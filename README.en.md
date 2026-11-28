@@ -43,8 +43,8 @@ sinedgiveaways/mkw-recomp fork). All credit for the recompilation goes to its au
 - **Automatic updates** from this repository: the start screen offers new MKW Together releases and installs them.
 - No more black (console) windows at start.
 
-> **Had 0.7?** Install 0.8 by hand once: 0.7 looks for updates at adriadam10/mkw-recomp and will not offer it. Unpack
-> 0.8 into a **new folder** and press **Set up** again, then change the path in the Steam launch options
+> **Had 0.7?** Install the latest version by hand once: 0.7 looks for updates at adriadam10/mkw-recomp and will not offer
+> it. Unpack it into a **new folder** and press **Set up** again, then change the path in the Steam launch options
 > (`mkw-together.exe`, see below). After that, later versions install themselves.
 
 ## What is in the zip

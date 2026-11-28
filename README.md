@@ -45,8 +45,8 @@ La v0.9 s'installe toute seule depuis la v0.8 (l'écran d'accueil la propose), s
   les installe.
 - Plus de fenêtres noires (consoles) au démarrage.
 
-> **Vous aviez la v0.7 ?** Installez la v0.8 à la main une fois : la v0.7 cherche ses mises à jour chez
-> adriadam10/mkw-recomp et ne la proposera pas. Dézippez la v0.8 dans un **nouveau dossier** et refaites **Set up**,
+> **Vous aviez la v0.7 ?** Installez la dernière version à la main une fois : la v0.7 cherche ses mises à jour chez
+> adriadam10/mkw-recomp et ne la proposera pas. Dézippez-la dans un **nouveau dossier** et refaites **Set up**,
 > puis changez le chemin dans les options de lancement Steam (`mkw-together.exe`, voir plus bas). Ensuite, les
 > versions suivantes s'installeront toutes seules.
 
