@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.8</h1>
+<h1 align="center">MKW Together v0.9</h1>
 
 <p align="center">
   <b>Français</b> · <a href="README.en.md">English</a>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.8/mkw-together-v0.8-windows-x64.zip"><b>⬇ Télécharger : MKW Together v0.8 (Windows x64, zip)</b></a>
+  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.9/mkw-together-v0.9-windows-x64.zip"><b>⬇ Télécharger : MKW Together v0.9 (Windows x64, zip)</b></a>
 </p>
 
 ---
@@ -27,6 +27,17 @@ Tout le mérite de la recompilation revient à son auteur et à ses contributeur
 > **Rien du jeu n'est inclus.** Il faut votre propre copie de Mario Kart World, extraite de votre propre console
 > (`exefs/` et `romfs/`, ou un fichier `.nup` / `.nx`). Version 1.0.0 ou 1.8.0.
 
+## Nouveautés de la v0.9
+
+- **Jeu en ligne dans un navigateur** : tes amis rejoignent ta partie depuis Chrome, Edge ou Firefox avec un simple
+  lien, sans Steam ni le jeu. Voir [Jouer en ligne dans un navigateur](#jouer-en-ligne-dans-un-navigateur).
+- Jusqu'à **3 amis** sur le même lien (joueurs 2 à 4), et **chaque manette** branchée chez un ami compte comme un joueur.
+- Steam Remote Play Together et le navigateur **dans la même partie** (par exemple joueur 2 par Steam, joueur 3 par le
+  navigateur).
+- Le choix **« Ami dans un navigateur (copier un lien) »** dans la question du multijoueur local.
+
+La v0.9 s'installe toute seule depuis la v0.8 (l'écran d'accueil la propose), sans refaire **Set up**.
+
 ## Nouveautés de la v0.8
 
 - Le programme s'appelle maintenant **`mkw-together.exe`**, dans un dossier `mkw-together/`.
@@ -41,7 +52,7 @@ Tout le mérite de la recompilation revient à son auteur et à ses contributeur
 
 ## Contenu du zip
 
-Le zip (`mkw-together-v0.8-windows-x64.zip`, 218 Mo, [Release v0.8](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.8)) contient le dossier `mkw-together/` avec les éléments
+Le zip (`mkw-together-v0.9-windows-x64.zip`, 218 Mo, [Release v0.9](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.9)) contient le dossier `mkw-together/` avec les éléments
 ci-dessous. Les quatre DLL sont aussi dans le dossier [`dll/`](dll/) de ce dépôt : si l'une manque à côté de
 `mkw-together.exe`, copiez-la depuis ce dossier.
 
@@ -74,7 +85,7 @@ Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui
 
 ### Installation
 
-1. Téléchargez le zip depuis ce [lien de téléchargement](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.8/mkw-together-v0.8-windows-x64.zip) et dézippez-le dans un dossier.
+1. Téléchargez le zip depuis ce [lien de téléchargement](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.9/mkw-together-v0.9-windows-x64.zip) et dézippez-le dans un dossier.
 2. Lancez `mkw-together.exe`, ouvrez **Fichiers du jeu**, choisissez votre dump puis appuyez sur **Set up**.
    La première préparation est longue (le jeu est compilé sur votre machine). Ensuite, **Jouer**.
 
@@ -123,6 +134,34 @@ Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui
 
 Dans `logs/mkw.log`, la ligne `steam: running as App ID ...; Remote Play Together ready` confirme que tout est prêt.
 
+## Jouer en ligne dans un navigateur
+
+Le jeu est diffusé dans le navigateur de tes amis par un lien Cloudflare. **Tes amis n'ont besoin que d'un navigateur**
+(Chrome, Edge ou Firefox, aussi sur téléphone) : ni Steam, ni le jeu. De ton côté, rien à régler : pas de port à ouvrir.
+
+1. Dans la partie, menu `F1` > General > **Online play in a browser (Cloudflare)** > **Start and copy the link**. Ou
+   choisis le multijoueur local, puis **Ami dans un navigateur (copier un lien)** quand il manque des manettes. La
+   première fois, `cloudflared.exe` (55 Mo, le programme officiel de Cloudflare, vérifié) est téléchargé à côté de
+   `mkw-together.exe`.
+2. Quelques secondes plus tard, un message dit que le lien est copié : une adresse `https://<mots>.trycloudflare.com`.
+   **Envoie-la à tes amis** (Discord, messagerie…), jusqu'à 3 amis sur le même lien.
+3. Chaque ami ouvre le lien et appuie sur **Sound: on**. Sa manette, son clavier ou les commandes tactiles de son
+   téléphone deviennent un joueur, et sa page affiche lequel (« Connected as player 2 »). Un message te prévient quand
+   il est là.
+4. Choisis le **multijoueur local** pour le nombre de joueurs : tes amis comptent comme des manettes branchées.
+
+- **Clavier de l'ami** : WASD pour le stick, flèches pour le stick droit, J/K/U/I = A/B/Y/X, Q/E = L/R, 1/3 = ZL/ZR,
+  Entrée = +, Retour arrière = -.
+- **Un ami avec plusieurs manettes** : chaque manette branchée chez lui (3 au maximum) prend un joueur dès qu'on appuie
+  sur un de ses boutons, et libère sa place 2 secondes après avoir été débranchée.
+- **Avec Steam Remote Play Together** : les 2 marchent dans la même partie, chacun prend le joueur libre suivant.
+  4 joueurs en tout.
+- Image 1280 x 720, jusqu'à 30 images par seconde. Chaque ami demande environ **4,5 Mb/s d'envoi** depuis ton PC
+  (environ 13,5 Mb/s pour 3 amis).
+- **Le lien est la clé** : toute personne qui l'a peut rejoindre tant que le flux tourne. `F1` > General > **Stop**
+  l'arrête, quitter le jeu aussi.
+- Windows seulement.
+
 ### Bon à savoir
 
 - Les invités ne peuvent pas ouvrir le menu (`Esc`, `F1`, `F10`, `F11` restent à l'hôte).
@@ -145,9 +184,9 @@ encore été faite au moment de son écriture.
 
 ### Vérifier le build
 
-Le zip est celui que GitHub Actions a construit pour le tag `v0.8` de la branche `mkw-together` du fork
+Le zip est celui que GitHub Actions a construit pour le tag `v0.9` de la branche `mkw-together` du fork
 `sinedgiveaways/mkw-recomp`, republié tel quel. SHA-256 du zip :
-`c444f75dece3bd9264137c15e12d3e875106aeca9f231b92e72be27c9e391d78`. Documentation détaillée :
+`6ef93b950997a3a3ab544d15c4639ae1d269d0d5df89cdd9fe7ba60f824b92bf`. Documentation détaillée :
 `docs/guides/remote-play.md` dans la branche `mkw-together` du fork.
 
 La v0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, avec `mkw.exe`) reste disponible dans sa

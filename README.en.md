@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.8</h1>
+<h1 align="center">MKW Together v0.9</h1>
 
 <p align="center">
   <a href="README.md">Français</a> · <b>English</b>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.8/mkw-together-v0.8-windows-x64.zip"><b>⬇ Download: MKW Together v0.8 (Windows x64, zip)</b></a>
+  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.9/mkw-together-v0.9-windows-x64.zip"><b>⬇ Download: MKW Together v0.9 (Windows x64, zip)</b></a>
 </p>
 
 ---
@@ -26,6 +26,17 @@ sinedgiveaways/mkw-recomp fork). All credit for the recompilation goes to its au
 > **Nothing of the game is included.** You need your own copy of Mario Kart World, dumped from your own console
 > (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0 or 1.8.0.
 
+## What's new in 0.9
+
+- **Online play in a browser**: your friends join your game from Chrome, Edge or Firefox with a link, without Steam
+  or the game. See [Online play in a browser](#online-play-in-a-browser).
+- Up to **3 friends** on the same link (players 2 to 4), and **every gamepad** plugged in at a friend's is a player.
+- Steam Remote Play Together and the browser **in the same race** (for example player 2 over Steam, player 3 in a
+  browser).
+- The **"Friend in a browser (copy a link)"** answer in the local multiplayer question.
+
+0.9 installs itself from 0.8 (the start screen offers it), without a new **Set up**.
+
 ## What's new in 0.8
 
 - The program is now called **`mkw-together.exe`**, in a `mkw-together/` folder.
@@ -38,7 +49,7 @@ sinedgiveaways/mkw-recomp fork). All credit for the recompilation goes to its au
 
 ## What is in the zip
 
-The zip (`mkw-together-v0.8-windows-x64.zip`, 218 MB, [Release v0.8](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.8))
+The zip (`mkw-together-v0.9-windows-x64.zip`, 218 MB, [Release v0.9](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.9))
 holds a `mkw-together/` folder with the files below. The four DLLs are also in this repository's [`dll/`](dll/)
 folder: if one is missing next to `mkw-together.exe`, copy it from there.
 
@@ -71,7 +82,7 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
 
 ### Installation
 
-1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.8/mkw-together-v0.8-windows-x64.zip)
+1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.9/mkw-together-v0.9-windows-x64.zip)
    and unpack it into a folder.
 2. Run `mkw-together.exe`, open **Game files**, choose your dump and press **Set up**. The first setup takes a while
    (the game is compiled on your machine). Then press **Play**.
@@ -118,6 +129,31 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
 
 In `logs/mkw.log`, the line `steam: running as App ID ...; Remote Play Together ready` confirms everything is ready.
 
+## Online play in a browser
+
+The game is streamed to your friends' browsers through a Cloudflare link. **Your friends need only a browser**
+(Chrome, Edge or Firefox, also on a phone): no Steam, no game. Nothing to set up on your side: no port to open.
+
+1. In the game, menu `F1` > General > **Online play in a browser (Cloudflare)** > **Start and copy the link**. Or pick
+   local multiplayer, then **Friend in a browser (copy a link)** when controllers are missing. The first time,
+   `cloudflared.exe` (55 MB, Cloudflare's own program, checked) is downloaded next to `mkw-together.exe`.
+2. A few seconds later a message says the link is copied: an address `https://<words>.trycloudflare.com`. **Send it to
+   your friends** (Discord, chat…), up to 3 friends on the same link.
+3. Each friend opens it and presses **Sound: on**. Their gamepad, keyboard or phone's touch controls become a player,
+   and their page shows which one ("Connected as player 2"). A message tells you when they are in.
+4. Pick **local multiplayer** for the number of players: your friends count as connected controllers.
+
+- **A friend's keyboard**: WASD stick, arrows right stick, J/K/U/I = A/B/Y/X, Q/E = L/R, 1/3 = ZL/ZR, Enter = +,
+  Backspace = -.
+- **A friend with several gamepads**: each gamepad plugged in at theirs (3 at most) takes a player at its first button,
+  and frees it 2 seconds after it is unplugged.
+- **With Steam Remote Play Together**: both work in the same race; each takes the next free player. 4 players in all.
+- Picture 1280 x 720, up to 30 frames a second. Each friend needs about **4.5 Mb/s of upload** from your PC (about
+  13.5 Mb/s for 3 friends).
+- **The link is the key**: anyone who has it can join while the stream runs. `F1` > General > **Stop** ends it, and so
+  does quitting the game.
+- Windows only.
+
 ### Good to know
 
 - Guests cannot open the menu (`Esc`, `F1`, `F10`, `F11` stay with the host).
@@ -139,9 +175,9 @@ project's documentation says a real session with friends over Steam had not been
 
 ### Checking the build
 
-The zip is the one GitHub Actions built for the `v0.8` tag of the `mkw-together` branch of the
+The zip is the one GitHub Actions built for the `v0.9` tag of the `mkw-together` branch of the
 `sinedgiveaways/mkw-recomp` fork, published unchanged. SHA-256 of the zip:
-`c444f75dece3bd9264137c15e12d3e875106aeca9f231b92e72be27c9e391d78`. Detailed documentation:
+`6ef93b950997a3a3ab544d15c4639ae1d269d0d5df89cdd9fe7ba60f824b92bf`. Detailed documentation:
 `docs/guides/remote-play.md` in the fork's `mkw-together` branch.
 
 0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, with `mkw.exe`) is still available in its
