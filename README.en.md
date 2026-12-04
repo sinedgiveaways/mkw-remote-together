@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.9</h1>
+<h1 align="center">MKW Together v0.10</h1>
 
 <p align="center">
   <a href="README.md">Français</a> · <b>English</b>
@@ -11,7 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.9/mkw-together-v0.9-windows-x64.zip"><b>⬇ Download: MKW Together v0.9 (Windows x64, zip)</b></a>
+  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64.zip"><b>⬇ Download: MKW Together v0.10 (Windows x64, zip)</b></a>
+</p>
+
+<p align="center">
+  CPU without AVX2 (AMD FX, Intel before Haswell): <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64-noavx2.zip">-noavx2 package</a>
 </p>
 
 ---
@@ -19,12 +23,28 @@
 ## Build source
 
 This build comes from **https://github.com/adriadam10/mkw-recomp**, a static recompilation of Mario Kart World for
-Linux and Windows. It is based on its **0.1.15** release, plus Steam Remote Play Together support and the MKW Together
+Linux and Windows. It is based on its **0.1.23** release, plus Steam Remote Play Together support and the MKW Together
 look (the [`mkw-together`](https://github.com/sinedgiveaways/mkw-recomp/tree/mkw-together) branch of the
 sinedgiveaways/mkw-recomp fork). All credit for the recompilation goes to its author and contributors.
 
 > **Nothing of the game is included.** You need your own copy of Mario Kart World, dumped from your own console
-> (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0 or 1.8.0.
+> (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0, 1.8.0 or 1.9.0.
+
+## What's new in 0.10
+
+- **Based on mkw-recomp 0.1.23** (was 0.1.15): **Mario Kart World 1.9.0**, no more silent exit at start on Windows 11
+  nor the 1.8.0 memory leak, the setup no longer stops at `spec.py failed`, AMD fixes, faster split screen, DLSS and
+  FSR 3.1, HDR, racing wheels and more languages. Details: mkw-recomp's
+  [releases](https://github.com/adriadam10/mkw-recomp/releases) 0.1.16 to 0.1.23.
+- **Even with a controller for every player**, local multiplayer asks how the others join: play with the connected
+  controllers, Steam Remote Play Together or a friend in a browser. Then pick the mode again to start the race.
+- **Browser stream quality** (`F1` > General): resolution (480p to 1080p), bit rate (2 to 12 Mb/s) and 30 or 60
+  frames a second, changeable while you play.
+- **No more "Add to Steam" button**: a "non-Steam game" shortcut does not get the guests' controllers.
+- **A zip for CPUs without AVX2** (`-noavx2`), which updates to the same package.
+
+0.10 installs itself from 0.9 (the start screen offers it). The update prepares again what changed in the game: this
+can take a while.
 
 ## What's new in 0.9
 
@@ -49,7 +69,7 @@ sinedgiveaways/mkw-recomp fork). All credit for the recompilation goes to its au
 
 ## What is in the zip
 
-The zip (`mkw-together-v0.9-windows-x64.zip`, 218 MB, [Release v0.9](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.9))
+The zip (`mkw-together-v0.10-windows-x64.zip`, 219 MB, [Release v0.10](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.10))
 holds a `mkw-together/` folder with the files below. The four DLLs are also in this repository's [`dll/`](dll/)
 folder: if one is missing next to `mkw-together.exe`, copy it from there.
 
@@ -74,7 +94,7 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
 
 ### Requirements
 
-- Windows 10 or 11 x64, an x86-64 CPU with AVX2, a Vulkan 1.3 GPU, about 30 GB free, 16 GB of RAM recommended.
+- Windows 10 or 11 x64, an x86-64 CPU with AVX2 (without AVX2: the `-noavx2` zip), a Vulkan 1.3 GPU, about 30 GB free, 16 GB of RAM recommended.
 - Steam installed, running and signed in on the PC that runs the game (the host).
 - A game of your library with Remote Play Together installed in Steam (for example Streets of Rage 4, or RetroArch,
   which is free).
@@ -82,7 +102,7 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
 
 ### Installation
 
-1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.9/mkw-together-v0.9-windows-x64.zip)
+1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64.zip)
    and unpack it into a folder.
 2. Run `mkw-together.exe`, open **Game files**, choose your dump and press **Set up**. The first setup takes a while
    (the game is compiled on your machine). Then press **Play**.
@@ -124,8 +144,9 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
    - **Invite friends** opens Steam's invite list;
    - **Copy guest link** copies a link to send to anyone (browser or Steam Link, no Steam friendship needed).
 
-   Picking local multiplayer (2 to 4 players) with fewer controllers than players offers to open the invite list.
-   Once your guests have joined and pressed a button on their controller, pick the mode again.
+   Picking local multiplayer (2 to 4 players) asks how the other players join, even when every player already has a
+   controller, and can open the invite list. Once your guests have joined and pressed a button on their controller,
+   pick the mode again.
 
 In `logs/mkw.log`, the line `steam: running as App ID ...; Remote Play Together ready` confirms everything is ready.
 
@@ -135,7 +156,7 @@ The game is streamed to your friends' browsers through a Cloudflare link. **Your
 (Chrome, Edge or Firefox, also on a phone): no Steam, no game. Nothing to set up on your side: no port to open.
 
 1. In the game, menu `F1` > General > **Online play in a browser (Cloudflare)** > **Start and copy the link**. Or pick
-   local multiplayer, then **Friend in a browser (copy a link)** when controllers are missing. The first time,
+   local multiplayer, then **Friend in a browser (copy a link)**. The first time,
    `cloudflared.exe` (55 MB, Cloudflare's own program, checked) is downloaded next to `mkw-together.exe`.
 2. A few seconds later a message says the link is copied: an address `https://<words>.trycloudflare.com`. **Send it to
    your friends** (Discord, chat…), up to 3 friends on the same link.
@@ -148,8 +169,9 @@ The game is streamed to your friends' browsers through a Cloudflare link. **Your
 - **A friend with several gamepads**: each gamepad plugged in at theirs (3 at most) takes a player at its first button,
   and frees it 2 seconds after it is unplugged.
 - **With Steam Remote Play Together**: both work in the same race; each takes the next free player. 4 players in all.
-- Picture 1280 x 720, up to 30 frames a second. Each friend needs about **4.5 Mb/s of upload** from your PC (about
-  13.5 Mb/s for 3 friends).
+- **Quality** (`F1` > General, under the stream): resolution 480p, 720p, 900p or 1080p, bit rate from 2 to 12 Mb/s,
+  30 or 60 frames a second. By default 720p, 4.5 Mb/s, 30 a second. Each friend takes that bit rate from your upload
+  (4.5 Mb/s for 3 friends: about 13.5 Mb/s). If the picture stutters for them, lower the bit rate first.
 - **The link is the key**: anyone who has it can join while the stream runs. `F1` > General > **Stop** ends it, and so
   does quitting the game.
 - Windows only.
@@ -175,9 +197,11 @@ project's documentation says a real session with friends over Steam had not been
 
 ### Checking the build
 
-The zip is the one GitHub Actions built for the `v0.9` tag of the `mkw-together` branch of the
-`sinedgiveaways/mkw-recomp` fork, published unchanged. SHA-256 of the zip:
-`6ef93b950997a3a3ab544d15c4639ae1d269d0d5df89cdd9fe7ba60f824b92bf`. Detailed documentation:
+The zips are the ones GitHub Actions built for the `v0.10` tag of the `mkw-together` branch of the
+`sinedgiveaways/mkw-recomp` fork, published unchanged. SHA-256:
+`927a357c788c1b4ec88d3e46544bedbe21b32300461b5a242b1c78b90d42220a` (`mkw-together-v0.10-windows-x64.zip`) and
+`6fe90f5f67f13945ed2b2481da11186d03a25ba899110c632ee60a0895b07fd4` (`-noavx2`). Check them with
+`certutil -hashfile <zip> SHA256`, and `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-recomp`. Detailed documentation:
 `docs/guides/remote-play.md` in the fork's `mkw-together` branch.
 
 0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, with `mkw.exe`) is still available in its
