@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.9</h1>
+<h1 align="center">MKW Together v0.10</h1>
 
 <p align="center">
   <b>Français</b> · <a href="README.en.md">English</a>
@@ -11,7 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.9/mkw-together-v0.9-windows-x64.zip"><b>⬇ Télécharger : MKW Together v0.9 (Windows x64, zip)</b></a>
+  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64.zip"><b>⬇ Télécharger : MKW Together v0.10 (Windows x64, zip)</b></a>
+</p>
+
+<p align="center">
+  Processeur sans AVX2 (AMD FX, Intel avant Haswell) : <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64-noavx2.zip">version -noavx2</a>
 </p>
 
 ---
@@ -19,13 +23,30 @@
 ## Source du build
 
 Ce build vient de **https://github.com/adriadam10/mkw-recomp** (recompilation statique de Mario Kart World pour
-Linux et Windows). Il est basé sur sa version **0.1.15**, avec en plus le support de Steam Remote Play Together
+Linux et Windows). Il est basé sur sa version **0.1.23**, avec en plus le support de Steam Remote Play Together
 et l'habillage MKW Together (branche [`mkw-together`](https://github.com/sinedgiveaways/mkw-recomp/tree/mkw-together)
 du fork sinedgiveaways/mkw-recomp).
 Tout le mérite de la recompilation revient à son auteur et à ses contributeurs.
 
 > **Rien du jeu n'est inclus.** Il faut votre propre copie de Mario Kart World, extraite de votre propre console
-> (`exefs/` et `romfs/`, ou un fichier `.nup` / `.nx`). Version 1.0.0 ou 1.8.0.
+> (`exefs/` et `romfs/`, ou un fichier `.nup` / `.nx`). Version 1.0.0, 1.8.0 ou 1.9.0.
+
+## Nouveautés de la v0.10
+
+- **Basé sur mkw-recomp 0.1.23** (au lieu de 0.1.15) : **Mario Kart World 1.9.0**, la fin du plantage silencieux au
+  démarrage sous Windows 11 et de la fuite mémoire de la 1.8.0, le setup qui ne s'arrête plus sur `spec.py failed`,
+  les corrections AMD, un écran partagé plus rapide, DLSS et FSR 3.1, le HDR, les volants, et d'autres langues. Le
+  détail : les [releases de mkw-recomp](https://github.com/adriadam10/mkw-recomp/releases) 0.1.16 à 0.1.23.
+- **Même avec une manette par joueur**, le multijoueur local demande comment les autres rejoignent : jouer avec les
+  manettes branchées, Steam Remote Play Together ou un ami dans un navigateur. Choisis ensuite de nouveau le mode pour
+  lancer la course.
+- **Qualité du flux navigateur** (`F1` > Général) : résolution (480p à 1080p), débit (2 à 12 Mb/s) et 30 ou 60 images
+  par seconde, modifiables pendant la partie.
+- **Plus de bouton « Ajouter à Steam »** : un raccourci « jeu non-Steam » ne reçoit pas les manettes des invités.
+- **Un zip pour les processeurs sans AVX2** (`-noavx2`), qui se met à jour avec le même paquet.
+
+La v0.10 s'installe depuis la v0.9 (l'écran d'accueil la propose). La mise à jour prépare de nouveau ce qui a changé
+dans le jeu : cela peut prendre un moment.
 
 ## Nouveautés de la v0.9
 
@@ -52,7 +73,7 @@ La v0.9 s'installe toute seule depuis la v0.8 (l'écran d'accueil la propose), s
 
 ## Contenu du zip
 
-Le zip (`mkw-together-v0.9-windows-x64.zip`, 218 Mo, [Release v0.9](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.9)) contient le dossier `mkw-together/` avec les éléments
+Le zip (`mkw-together-v0.10-windows-x64.zip`, 219 Mo, [Release v0.10](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.10)) contient le dossier `mkw-together/` avec les éléments
 ci-dessous. Les quatre DLL sont aussi dans le dossier [`dll/`](dll/) de ce dépôt : si l'une manque à côté de
 `mkw-together.exe`, copiez-la depuis ce dossier.
 
@@ -77,7 +98,7 @@ Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui
 
 ### Ce qu'il faut
 
-- Windows 10 ou 11 x64, processeur x86-64 avec AVX2, GPU Vulkan 1.3, environ 30 Go libres, 16 Go de RAM conseillés.
+- Windows 10 ou 11 x64, processeur x86-64 avec AVX2 (sans AVX2 : le zip `-noavx2`), GPU Vulkan 1.3, environ 30 Go libres, 16 Go de RAM conseillés.
 - Steam installé, lancé et connecté sur le PC qui fait tourner le jeu (l'hôte).
 - Un jeu de votre bibliothèque avec Remote Play Together installé dans Steam (par exemple Streets of Rage 4, ou
   RetroArch qui est gratuit).
@@ -85,7 +106,7 @@ Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui
 
 ### Installation
 
-1. Téléchargez le zip depuis ce [lien de téléchargement](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.9/mkw-together-v0.9-windows-x64.zip) et dézippez-le dans un dossier.
+1. Téléchargez le zip depuis ce [lien de téléchargement](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64.zip) et dézippez-le dans un dossier.
 2. Lancez `mkw-together.exe`, ouvrez **Fichiers du jeu**, choisissez votre dump puis appuyez sur **Set up**.
    La première préparation est longue (le jeu est compilé sur votre machine). Ensuite, **Jouer**.
 
@@ -128,9 +149,9 @@ Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui
    - **Invite friends** ouvre la liste d'invitation de Steam ;
    - **Copy guest link** copie un lien à envoyer à n'importe qui (navigateur ou Steam Link, sans compte ami).
 
-   En choisissant le multijoueur local (2 à 4 joueurs) avec moins de manettes que de joueurs, le jeu propose
-   d'ouvrir la liste d'invitation. Quand les invités ont rejoint et appuyé sur un bouton de leur manette,
-   choisissez de nouveau le mode.
+   En choisissant le multijoueur local (2 à 4 joueurs), le jeu demande comment les autres joueurs rejoignent, même
+   quand chaque joueur a déjà une manette, et peut ouvrir la liste d'invitation. Quand les invités ont rejoint et
+   appuyé sur un bouton de leur manette, choisissez de nouveau le mode.
 
 Dans `logs/mkw.log`, la ligne `steam: running as App ID ...; Remote Play Together ready` confirme que tout est prêt.
 
@@ -139,8 +160,8 @@ Dans `logs/mkw.log`, la ligne `steam: running as App ID ...; Remote Play Togethe
 Le jeu est diffusé dans le navigateur de tes amis par un lien Cloudflare. **Tes amis n'ont besoin que d'un navigateur**
 (Chrome, Edge ou Firefox, aussi sur téléphone) : ni Steam, ni le jeu. De ton côté, rien à régler : pas de port à ouvrir.
 
-1. Dans la partie, menu `F1` > General > **Online play in a browser (Cloudflare)** > **Start and copy the link**. Ou
-   choisis le multijoueur local, puis **Ami dans un navigateur (copier un lien)** quand il manque des manettes. La
+1. Dans la partie, menu `F1` > Général > **Partie en ligne dans un navigateur (Cloudflare)** > **Démarrer et copier le
+   lien**. Ou choisis le multijoueur local, puis **Ami dans un navigateur (copier un lien)**. La
    première fois, `cloudflared.exe` (55 Mo, le programme officiel de Cloudflare, vérifié) est téléchargé à côté de
    `mkw-together.exe`.
 2. Quelques secondes plus tard, un message dit que le lien est copié : une adresse `https://<mots>.trycloudflare.com`.
@@ -156,9 +177,10 @@ Le jeu est diffusé dans le navigateur de tes amis par un lien Cloudflare. **Tes
   sur un de ses boutons, et libère sa place 2 secondes après avoir été débranchée.
 - **Avec Steam Remote Play Together** : les 2 marchent dans la même partie, chacun prend le joueur libre suivant.
   4 joueurs en tout.
-- Image 1280 x 720, jusqu'à 30 images par seconde. Chaque ami demande environ **4,5 Mb/s d'envoi** depuis ton PC
-  (environ 13,5 Mb/s pour 3 amis).
-- **Le lien est la clé** : toute personne qui l'a peut rejoindre tant que le flux tourne. `F1` > General > **Stop**
+- **Qualité** (`F1` > Général, sous le flux) : résolution 480p, 720p, 900p ou 1080p, débit de 2 à 12 Mb/s, 30 ou 60
+  images par seconde. Par défaut 720p, 4,5 Mb/s, 30 images par seconde. Chaque ami prend ce débit sur ton envoi
+  (4,5 Mb/s pour 3 amis : environ 13,5 Mb/s). Si l'image saccade chez eux, baisse d'abord le débit.
+- **Le lien est la clé** : toute personne qui l'a peut rejoindre tant que le flux tourne. `F1` > Général > **Arrêter**
   l'arrête, quitter le jeu aussi.
 - Windows seulement.
 
@@ -184,9 +206,11 @@ encore été faite au moment de son écriture.
 
 ### Vérifier le build
 
-Le zip est celui que GitHub Actions a construit pour le tag `v0.9` de la branche `mkw-together` du fork
-`sinedgiveaways/mkw-recomp`, republié tel quel. SHA-256 du zip :
-`6ef93b950997a3a3ab544d15c4639ae1d269d0d5df89cdd9fe7ba60f824b92bf`. Documentation détaillée :
+Les zips sont ceux que GitHub Actions a construits pour le tag `v0.10` de la branche `mkw-together` du fork
+`sinedgiveaways/mkw-recomp`, republiés tels quels. SHA-256 :
+`927a357c788c1b4ec88d3e46544bedbe21b32300461b5a242b1c78b90d42220a` (`mkw-together-v0.10-windows-x64.zip`) et
+`6fe90f5f67f13945ed2b2481da11186d03a25ba899110c632ee60a0895b07fd4` (`-noavx2`). Vérifiable avec
+`certutil -hashfile <zip> SHA256`, et `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-recomp`. Documentation détaillée :
 `docs/guides/remote-play.md` dans la branche `mkw-together` du fork.
 
 La v0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, avec `mkw.exe`) reste disponible dans sa
