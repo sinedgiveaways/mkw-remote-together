@@ -219,7 +219,7 @@ def test_fetch_update_package(
     }))
     real_get = update.get
 
-    def local_get(url: str, timeout: int):
+    def local_get(url: str, timeout: int, token: str = "", accept: str = ""):
         # Redirect only the release API to a local JSON file; selection, reads and staging use production code.
         if url == f"https://api.github.com/repos/{update.REPO}/releases/latest":
             url = metadata.as_uri()
