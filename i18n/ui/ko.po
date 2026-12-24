@@ -4709,6 +4709,12 @@ msgctxt "UI_NOTICE_STREAM_FAILED"
 msgid "Online play is not available: %s."
 msgstr "온라인 플레이를 사용할 수 없습니다: %s."
 
+msgctxt "UI_NOTICE_STREAM_NO_DNS"
+msgid ""
+"Online play: Cloudflare has not published the link's address, so your friend may see \"address "
+"not found\". Stop the stream and start it again, or try later."
+msgstr ""
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "브라우저 온라인 플레이(Cloudflare)"

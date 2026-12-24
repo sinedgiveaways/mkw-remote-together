@@ -2,6 +2,7 @@
 // Windows (tests/runtime/stream/test_stream_rate.py). Ported from Orbitals Together's stream_win.c adapt_rate
 // (sinedgiveaways/Orbitals-Together @ 97d48cd, 22/12/2026), for several browsers: the slowest one sets the pace.
 #pragma once
+#include <stdint.h>
 
 // A browser's round trip as the page reports it, against its resting value (the lowest seen, drifting up slowly when
 // the network changes). The socket goes to cloudflared on this PC, which buffers: a slow link shows as a round trip that
@@ -20,3 +21,9 @@ int stream_rate_next(StreamRate *st, int cur, int target, int drops, int late, i
 // Frames a second in one browser on average, from the browsers' counts and the lengths of their report windows, each
 // added up over all of them (the log's "stream: frames/s:" line; 0 without a window).
 double stream_per_browser(int frames, int window_ms);
+
+// The capture cadence of webplay_push_video: a frame is taken when it comes no more than a quarter period before the
+// next one is due (due, ns, updated), and the next is then due one period later; behind by more than a period (a slower
+// game, a pause) or ahead by four, the cadence starts again from now, so no burst follows. From Orbitals Together's
+// webplay_push_video (b68d334, 22/12/2026). 1: take this frame.
+int stream_cadence_take(uint64_t *due, uint64_t now_ns, int fps);

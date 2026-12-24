@@ -27,6 +27,7 @@
 #include <ws2tcpip.h>
 #include <windows.h>
 #include <bcrypt.h>
+#include <windns.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -76,6 +77,7 @@ static SOCKET g_listen = INVALID_SOCKET;
 static int g_port;
 static volatile int g_running;
 static volatile int g_gen;   // the start a tunnel's output belongs to: an old reader that ends says nothing
+static volatile int g_joined_gen;   // the g_gen a browser joined in: its link works, whatever this PC's DNS says
 
 // MKW Together: up to three browsers, players 2 to 4 (the game's local multiplayer has 4; Orbitals Together's had one).
 // Each gets the same encoded picture and sound: one VP8 and one Opus encoder for all, the upload grows with each.
@@ -130,7 +132,7 @@ static PlatMutex g_in_lock = PLAT_MUTEX_INIT;
 static uint8_t *g_vin, *g_vwork;
 static size_t g_vcap;
 static int g_vin_ready, g_vin_w, g_vin_h, g_vin_stride, g_vin_rgba;
-static uint64_t g_last_vid_ns;
+static uint64_t g_vid_due_ns;   // when the next capture is due (stream_cadence_take)
 static float g_aring[AUDIO_RING];
 static uint64_t g_awr, g_ard;
 
@@ -642,6 +644,7 @@ static void handle_conn(SOCKET s) {
     for (int k = 0; k < MAX_PADS; k++) c->pad_player[k] = -1, c->pad_seen_ns[k] = c->pad_refused_ns[k] = 0;
     g_force_kf = 1;
     plat_mutex_unlock(&g_send_lock);
+    g_joined_gen = g_gen;
     rt_log("stream: a browser joined as player %d", p + 1);
     notice_text(UI_NOTICE_STREAM_JOINED, NULL, 6);
     if (!plat_thread_spawn(client_main, c, "stream client", 0)) {
@@ -944,11 +947,10 @@ int webplay_video_wanted(int *w, int *h) {
 
 void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {
     if (!g_running || !any_active() || !px || w <= 0 || h <= 0) return;
-    uint64_t now = plat_now_ns();
-    // a frame every 1/fps at most, with a tenth of slack: the game's presents come a little early or late (30 a second:
-    // 30 ms, as before)
-    if (now - g_last_vid_ns < 900000000ull / (uint64_t)(g_fps_now == 60 ? 60 : 30)) return;
-    g_last_vid_ns = now;
+    // 30 or 60 a second, kept as a cadence (stream_cadence_take): the rule before, at least 0.9 / fps since the last
+    // capture, refused a frame presented soon after a late one (Orbitals Together b68d334, 22/12/2026: 22.4 captures a
+    // second for 24.7 frames; here 51 captured for a game at 59)
+    if (!stream_cadence_take(&g_vid_due_ns, plat_now_ns(), g_fps_now == 60 ? 60 : 30)) return;
     size_t need = (size_t)stride * h;
     plat_mutex_lock(&g_in_lock);
     if (g_vcap < need) {
@@ -1057,34 +1059,95 @@ static int ensure_cloudflared(wchar_t *exe, size_t cap) {
     return 1;
 }
 
+// The link goes to the player (clipboard, notice, menu) once Cloudflare has registered the tunnel, not when cloudflared
+// prints the address before it. Then its name is checked in the background: on 22/12/2026 Cloudflare's quick tunnels
+// registered but their names never resolved for hours (ERR_NAME_NOT_RESOLVED in every browser), and nothing on the host
+// said so. Waiting for the name before giving the link held it back 41 s once Cloudflare worked again (Orbitals
+// Together, 22/12/2026), so the link comes at once and a notice says when the name still does not resolve after
+// LINK_CHECK_S. Ported from Orbitals Together (6533089), with one change: no notice once a browser has joined, since
+// the link works then (Orbitals' AMD test of 24/12/2026 warned with a friend already in: this PC's DNS server may not
+// see a name its friends' servers already have).
+static void announce_link(int gen, const char *link) {
+    plat_mutex_lock(&g_lock);
+    if (gen != g_gen || !g_running || g_link[0]) { plat_mutex_unlock(&g_lock); return; }
+    snprintf(g_link, sizeof g_link, "%s", link);
+    g_state = WEBPLAY_READY;
+    g_reason[0] = 0;
+    int announce = g_announce;
+    plat_mutex_unlock(&g_lock);
+    // Not the address: it is the room's secret (whoever has it can take a free player), and the log is what players
+    // attach to public issues (Orbitals Together c5c5378). The notice and the clipboard have it.
+    rt_log("stream: link ready (the address is not logged: it is the room's secret)");
+    if (announce) {
+        plat_clipboard_set(link);
+        notice_text(UI_NOTICE_STREAM_LINK, link, 20);
+    }
+}
+
+typedef struct { int gen; char link[256]; } LinkCheck;
+
+#define LINK_WAIT_REG_S 20   // cloudflared prints "Registered tunnel connection" a second or two after the address
+#define LINK_CHECK_S 60      // a working quick tunnel's name resolved within 41 s of its registration (22/12/2026)
+static volatile int g_cf_registered;   // the g_gen whose tunnel cloudflared registered
+
+// Waits for the registration (LINK_WAIT_REG_S at most: another cloudflared wording), gives the link, then asks the DNS
+// server for its name once a second, past this PC's cache, for LINK_CHECK_S or until a browser joins: a log line
+// either way, and a notice when it never resolves and nobody came.
+static void link_check_main(void *arg) {
+    LinkCheck *lc = arg;
+    wchar_t host[256];
+    const char *h = strstr(lc->link, "://");
+    h = h ? h + 3 : lc->link;
+    size_t k = 0;
+    for (; h[k] && h[k] != '/' && k < 255; k++) host[k] = (wchar_t)(unsigned char)h[k];
+    host[k] = 0;
+    for (int w = 0; w < LINK_WAIT_REG_S * 4 && g_cf_registered != lc->gen && g_running && lc->gen == g_gen; w++) Sleep(250);
+    announce_link(lc->gen, lc->link);
+    int secs = 0, resolved = 0;
+    for (; secs < LINK_CHECK_S && g_running && lc->gen == g_gen && g_joined_gen != lc->gen; secs++) {
+        PDNS_RECORD rec = NULL;
+        DNS_STATUS st = DnsQuery_W(host, DNS_TYPE_A, DNS_QUERY_BYPASS_CACHE | DNS_QUERY_NO_HOSTS_FILE, NULL, &rec, NULL);
+        if (rec) DnsRecordListFree(rec, DnsFreeRecordList);
+        if (st == 0) { resolved = 1; break; }
+        Sleep(1000);
+    }
+    if (g_running && lc->gen == g_gen) {
+        if (resolved) rt_log("stream: the link's name resolves after %d s", secs);
+        else if (g_joined_gen == lc->gen) rt_log("stream: a browser joined %d s after the link: it works", secs);
+        else {
+            rt_log("stream: the link's name still does not resolve after %d s: Cloudflare has not published it", secs);
+            notice_text(UI_NOTICE_STREAM_NO_DNS, NULL, 12);
+        }
+    }
+    free(lc);
+}
+
 static void tunnel_reader(void *arg) {
     int gen = (int)(intptr_t)arg;
-    char buf[512], line[1024];
+    char buf[512], line[1024], pending[256] = "";
     size_t li = 0;
     DWORD n;
+    int registered = 0, errors = 0;
+    uint64_t t0 = plat_now_ns();
     while (g_running && ReadFile(g_cf_pipe, buf, sizeof buf, &n, NULL) && n) {
         for (DWORD i = 0; i < n; i++) {
             if (buf[i] != '\n' && buf[i] != '\r' && li < sizeof line - 1) { line[li++] = buf[i]; continue; }
             line[li] = 0, li = 0;
             const char *u = strstr(line, "https://"), *e = u ? strstr(u, ".trycloudflare.com") : NULL;
-            if (!e || e - u > 200) continue;
-            plat_mutex_lock(&g_lock);
-            int first = !g_link[0];
-            snprintf(g_link, sizeof g_link, "%.*s", (int)(e + 18 - u), u);
-            g_state = WEBPLAY_READY;
-            g_reason[0] = 0;
-            int announce = first && g_announce;
-            char link[256];
-            snprintf(link, sizeof link, "%s", g_link);
-            plat_mutex_unlock(&g_lock);
-            if (!first) continue;
-            // Not the address: it is the room's secret (whoever has it can take a free player), and the log is what
-            // players attach to public issues (Orbitals Together c5c5378). The notice and the clipboard have it.
-            rt_log("stream: link ready (the address is not logged: it is the room's secret)");
-            if (announce) {
-                plat_clipboard_set(link);
-                notice_text(UI_NOTICE_STREAM_LINK, link, 20);
+            if (e && e - u <= 200) {
+                if (pending[0]) continue;
+                snprintf(pending, sizeof pending, "%.*s", (int)(e + 18 - u), u);
+                LinkCheck *lc = malloc(sizeof *lc);
+                if (lc) lc->gen = gen, snprintf(lc->link, sizeof lc->link, "%s", pending);
+                if (!lc || !plat_thread_spawn(link_check_main, lc, "stream link check", 0)) free(lc), announce_link(gen, pending);
+                continue;
             }
+            // cloudflared's own errors (no address in them), so a link that never works says why
+            if (strstr(line, " ERR ") && errors < 10) errors++, rt_log("stream: cloudflared: %.300s", line);
+            if (registered || !strstr(line, "Registered tunnel connection")) continue;
+            registered = 1;
+            g_cf_registered = gen;
+            rt_log("stream: tunnel registered %.1f s after start", (double)(plat_now_ns() - t0) / 1e9);
         }
     }
     if (g_running && gen == g_gen) fail("the Cloudflare tunnel stopped");

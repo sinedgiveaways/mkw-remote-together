@@ -13,19 +13,21 @@ Together (sinedgiveaways/Orbitals-Together @ 9294b3b), which adapted it from MTF
 | `stream_win.c` | Windows: HTTP and WebSocket server on 127.0.0.1, `cloudflared` (pinned 2026.11.2, sha256 checked) and its `trycloudflare.com` address, H.264 or VP8 (libvpx) and Opus on a thread of their own, the browser page and its input as a player (`input_remote_pad`) |
 | `h264_mf_win.c`, `h264_mf_win.h` | Windows: H.264 from the GPU's own encoder (NVENC, AMF, Quick Sync) through Media Foundation, `mfplat.dll` loaded at run time (Windows N editions have none: VP8) |
 | `h264_annexb.c`, `h264_annexb.h` | The picture as NV12 for that encoder (BT.601 limited range) and WebCodecs' codec string from an access unit's SPS |
-| `stream_rate.c`, `stream_rate.h` | The rate against the link: a browser's resting round trip, late or calm, and the rate for the next second |
+| `stream_rate.c`, `stream_rate.h` | The rate against the link (a browser's resting round trip, late or calm, the rate for the next second) and the capture cadence |
 | `linux_stream.c` | Linux: the menu's Start says the browser stream is Windows only |
 
 How it flows:
 
 - Start (F1 > General) starts the stream, and so does **Friend in a browser (copy a link)** in the question local
-  multiplayer asks (with too few controllers, and in MKW Together with one for every player too) (`steam/steam_rpt.c` `steam_rpt_multiplayer`, Steam or not). When `cloudflared` prints its address, the link goes to the clipboard and a
-  notice shows it.
+  multiplayer asks (with too few controllers, and in MKW Together with one for every player too) (`steam/steam_rpt.c` `steam_rpt_multiplayer`, Steam or not). Once Cloudflare has registered the tunnel (20 s at most
+  after `cloudflared` prints its address), the link goes to the clipboard and a notice shows it; then its name is
+  asked of the DNS server once a second for a minute, and a notice says when it never resolves and no browser came
+  (Cloudflare's quick tunnels registered without publishing their names for hours on 22/12/2026).
 - The friend opens the link: the page connects back over a WebSocket; `input_remote_attach` gives them the first free
   player, or the notice says every player already has a controller. The host then picks local multiplayer: the
   friend counts as a connected controller (`input_player_mask`).
 - While the browser is connected, each present blits the swapchain image to the stream's size (F1 > General: 480p, 720p by default, 900p or 1080p) and reads it back
-  (`gfx_present.c`; a new size waits for the GPU once and makes its buffers again); `webplay_push_video` copies the newest one for the encoder thread (30 or 60 per second at most, the Frames per second row). The
+  (`gfx_present.c`; a new size waits for the GPU once and makes its buffers again); `webplay_push_video` copies the newest one for the encoder thread, 30 or 60 a second (the Frames per second row) kept as a cadence: a frame up to a quarter period before its due time is taken, and the next is due one period after that time, so a present that comes early after a late one is not lost. The
   mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. H.264 from the GPU's encoder when every
   browser in decodes it (each page says so: its "caps" message) and the PC has one, VP8 otherwise, after any encoder
   error, or with `MKW_STREAM_CODEC=vp8` in `mkw.ini`; a browser that joins or says what it decodes starts the encoder
