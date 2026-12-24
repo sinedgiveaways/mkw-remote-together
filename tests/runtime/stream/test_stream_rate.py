@@ -28,8 +28,8 @@ int main(int argc, char **argv) {
     StreamRate st = {0};
     int cur = atoi(argv[2]), target = atoi(argv[3]);
     for (int i = 4; i < argc; i++) {
-        int d, l, c;
-        sscanf(argv[i], "%d,%d,%d", &d, &l, &c);
+        char *e;   /* strtol, not sscanf: Windows' clang warns about sscanf (-Werror) */
+        int d = (int)strtol(argv[i], &e, 10), l = (int)strtol(e + 1, &e, 10), c = (int)strtol(e + 1, &e, 10);
         cur = stream_rate_next(&st, cur, target, d, l, c);
         printf("%d ", cur);
     }
