@@ -1,0 +1,103 @@
+"""The browser page of the stream (runtime/stream/stream_win.c k_page), run with Node: its script parses, and a
+gamepad the browser maps as non-standard gives ZL/ZR from its trigger axes and its right stick from the axes after them.
+
+Why: on such a pad (Firefox, some DirectInput and Linux pads) the triggers come as axes resting at -1, not as buttons 6
+and 7: ZL/ZR did nothing and the right stick read a trigger stuck at -1 (Orbitals Together, 19/12/2026). The page is a
+C string: a quote or a brace lost in it breaks the whole page, and only a friend's browser would show it.
+Usage: uv run pytest tests/runtime/stream/test_stream_page.py
+"""
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def page_script() -> str:
+    src = (ROOT / "runtime/stream/stream_win.c").read_text(encoding="utf-8")
+    body = src[src.index("static const char k_page[] =") : src.index('</html>";') + len('</html>";')]
+    parts = re.findall(r'^"((?:[^"\\]|\\.)*)"', body, re.M)
+    html = "".join(parts).replace('\\"', '"').replace("\\\\", "\\")
+    return html[html.index("<script>") + len("<script>") : html.index("</script>")]
+
+
+@pytest.fixture(scope="module")
+def node() -> str:
+    exe = shutil.which("node")
+    if not exe:
+        pytest.skip("no Node.js")
+    return exe
+
+
+def test_the_script_parses(node: str, tmp_path: Path) -> None:
+    js = tmp_path / "page.js"
+    js.write_text(page_script(), encoding="utf-8")
+    done = subprocess.run([node, "--check", str(js)], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+
+
+# the page's own gamepad reading (padMap, trigAxes, gpRead) with a stub window, fed a pad over several samples
+HARNESS = """
+const listeners = {};
+globalThis.addEventListener = (n, f) => { listeners[n] = f; };
+let hostLayout = 0;
+%s
+const out = [];
+for (const sample of SAMPLES) {
+    const gp = {index: 0, id: 'Generic USB Joystick', mapping: PAD.mapping, axes: sample.axes,
+                buttons: Array.from({length: 16}, () => ({pressed: false}))};
+    const s = [0, 0, 0, 0, 0];
+    gpRead(gp, s);
+    out.push(s);
+}
+console.log(JSON.stringify(out));
+"""
+
+
+def statement(script: str, start: str) -> str:
+    """The page's statement that begins with start: up to its first ";" outside braces and parentheses, or, for a
+    function, its closing brace (the page has no braces in its strings or regular expressions)."""
+    i, depth = script.index(start), 0
+    for j in range(i, len(script)):
+        ch = script[j]
+        if ch in "{(":
+            depth += 1
+        elif ch in "})":
+            depth -= 1
+            if depth == 0 and ch == "}" and start.startswith("function"):
+                return script[i : j + 1]
+        elif ch == ";" and depth == 0:
+            return script[i : j + 1]
+    raise AssertionError(f"no end to {start}")
+
+
+def read_pad(node: str, tmp_path: Path, mapping: str, samples: list[list[float]]) -> list[list[int]]:
+    script = page_script()
+    wanted = [statement(script, start) for start in ("const XB=", "function padMap(", "const rest={}", "function trigAxes(",
+                                                      "function gpRead(")]  # fmt: skip
+    js = HARNESS % "\n".join(wanted)
+    js = js.replace("SAMPLES", json.dumps([{"axes": a} for a in samples])).replace("PAD.mapping", json.dumps(mapping))
+    f = tmp_path / "pad.js"
+    f.write_text(js, encoding="utf-8")
+    done = subprocess.run([node, str(f)], capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
+def test_non_standard_pad_triggers_are_zl_and_zr(node: str, tmp_path: Path) -> None:
+    # axes: left stick 0-1, left trigger 2, right stick 3-4, right trigger 5 (a common DirectInput layout)
+    rest = [0, 0, -1, 0, 0, -1]
+    pressed = [0, 0, 1, 0.5, 0, 0.2]
+    s = read_pad(node, tmp_path, "", [rest, pressed])
+    assert s[0] == [0, 0, 0, 0, 0]  # at rest the triggers press nothing and the right stick is still
+    assert s[1][0] & 256 and s[1][0] & 512  # ZL and ZR
+    assert s[1][3] == int(0.5 * 32767)  # the right stick from axis 3, not the trigger on axis 2
+
+
+def test_standard_pad_keeps_axes_two_and_three(node: str, tmp_path: Path) -> None:
+    s = read_pad(node, tmp_path, "standard", [[0, 0, 0.5, -0.5]])
+    assert s[0][0] == 0 and s[0][3] == int(0.5 * 32767) and s[0][4] == int(0.5 * 32767)

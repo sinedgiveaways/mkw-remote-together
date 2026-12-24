@@ -118,6 +118,8 @@ static const CfgRow rows[] = {
     S("STREAM_RES", "stream", "720", "480|720|900|1080", LIVE),
     S("STREAM_KBPS", "stream", "4500", "2000|3000|4500|6000|8000|12000", LIVE),
     S("STREAM_FPS", "stream", "30", "30|60", LIVE),   // the App IDs typed in the menu, comma-separated; the App ID row lists them
+    // auto: H.264 from the GPU's encoder when every browser decodes it, VP8 otherwise; vp8 keeps VP8 (stream_win.c)
+    S("STREAM_CODEC", "stream", "auto", "auto|vp8", LIVE),
     S("LAN", "language", "0", "0|1", RESTART),   // LAN play (sdk/ov/ov_socket.c), off until played between two PCs (#144)
     S("LAN_IP", NULL, "", NULL, RESTART),   // the address LAN play uses; unset: the best interface (ov_lanaddr.c); the Network row (#707)
     // Graphics: the console's look by default

@@ -14,5 +14,6 @@ Tests of [`runtime/`](../../runtime/), mirrored from the source tree ([tests/REA
 | [platform/](platform/) | Tests of `runtime/platform/` |
 | [plugin/](plugin/) | Tests of `runtime/plugin/` |
 | [sdk/](sdk/) | Tests of `runtime/sdk/` |
+| [stream/](stream/) | Tests of `runtime/stream/` |
 | [third_party/](third_party/) | Tests of `runtime/third_party/` |
 | [ui/](ui/) | Tests of `runtime/ui/` |
