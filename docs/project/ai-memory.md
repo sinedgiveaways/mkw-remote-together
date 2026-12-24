@@ -39,6 +39,18 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — Jeu en ligne par navigateur : reprise d'Orbitals (Kiro, PR #13, branche `feat/stream-orbitals`)**.
+  Choix du mainteneur parmi les correctifs d'Orbitals absents de MKW : (3) débit qui suit la connexion, (4) manettes
+  « non standard », (5) H.264 par la carte graphique, (6) compteurs d'images. Écartés pour l'instant : (1) le lien
+  donné à l'enregistrement du tunnel et l'alerte DNS, (2) la cadence de capture à 30 et la limite de retard du décodeur.
+  Adapté aux trois navigateurs de MKW : H.264 seulement si **tous** les navigateurs le décodent ; le navigateur le plus
+  lent fixe le débit (entre un tiers de la ligne « Bit rate » et cette valeur). Messages de la page : 0x13 (rapport de
+  lien, 0x12 étant déjà l'entrée manette de MKW), réponses type 7 (stats) et 8 (codec). Réglage `MKW_STREAM_CODEC`
+  (`auto`|`vp8`). Fichiers : `h264_mf_win.c` (repris tel quel d'Orbitals), `h264_annexb.c` et `stream_rate.c`
+  (portables, testés sous Linux), tests `tests/runtime/stream/` (dont la page lancée avec Node). CI verte sur
+  `73a329d`, build de test `test-73a329d` (version `0.11-8-g73a329d7`). **Non vérifié** : en jeu, avec un ou plusieurs
+  navigateurs, sur une carte AMD ou Intel (H.264 n'a été essayé que sur NVIDIA dans Orbitals).
+
 - **24/12/2026 — Ménage : MKW Together projet autonome (Kiro, PR #12, accord du mainteneur)**. Retirés : Dependabot et
   son auto-merge (PR #4 fermée), les workflows de modération de l'amont (issues, discussions, labeler, archive) et
   leurs scripts (`moderate.py`, `moderate_discussions.py`, `discuss.py`, `archive.py`, `topics.toml`), les formulaires
