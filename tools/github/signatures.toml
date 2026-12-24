@@ -1,0 +1,285 @@
+# Known error signatures and the issue that tracks each, read by classify.py: a new issue whose text holds every string
+# of `all` (case-insensitive) is answered "looks like #issue" and closed as its duplicate at once; its author's reply
+# reopens it. With `fixed`, only reports from an earlier release match: the same text on that release or later is a
+# regression and stays open for a person to read.
+# A row goes in when a reply groups issues by cause; keep the strings specific (a bare "failed (-4)" is every GPU loss).
+# `wiki` is the anchor of its section in the wiki's Troubleshooting page (what the player can do), linked from the
+# reply; a row goes in with its section. tests/github/test_issues.py checks that every row has one.
+# `title`: what the report's title must start with as well (a split-screen race is #600 only in a "perf:" report).
+
+[[signature]]
+issue = 22
+wiki = "nvidia-device-fault-instruction-pointer-invalid"
+all = ["instruction pointer invalid"]
+fixed = "v0.1.12"
+what = "the GPU faults mid-draw on NVIDIA (\"device fault: instruction pointer invalid\")"
+
+[[signature]]
+issue = 600
+wiki = "split-screen-2-4-players-below-60-fps"
+title = "perf:"
+all = ["race: split screen with"]
+what = "a 2-4 player split-screen race below 60 fps: each view's draws are replayed and drawn one after another"
+
+[[signature]]
+issue = 99
+wiki = "nvidia-crash-in-nvgpucomp64dll--libnvidia-gpucomp"
+all = ["nvgpucomp"]
+what = "NVIDIA's shader compiler (`nvgpucomp64.dll` / `libnvidia-gpucomp`) crashes while it compiles a pipeline"
+
+[[signature]]
+issue = 1
+wiki = "setup-errors-fixed-in-old-releases"
+all = ["gamelib.h", "file not found"]
+fixed = "v0.1.2"
+what = "the setup could not find `gamelib.h`"
+
+[[signature]]
+issue = 29
+wiki = "setup-errors-fixed-in-old-releases"
+all = ["spec.py", "args.cc.split"]
+fixed = "v0.1.5"
+what = "the shader step split the compiler's path at a space in the game folder"
+
+[[signature]]
+issue = 904
+wiki = "setup-errors-fixed-in-old-releases"
+all = ["from LD_PRELOAD cannot be preloaded", "nothing was captured"]
+fixed = "v0.1.19"
+what = "Linux: the shader step split the path of its helper library at a space in the game folder (`LD_PRELOAD`)"
+
+[[signature]]
+issue = 1060
+wiki = "is-not-mario-kart-world-100--is-not-a-known-version-of-mario-kart-world"
+all = ["is not a known version of Mario Kart World", "f5d2aabbe31e639e"]
+fixed = "v0.1.22"
+what = "the game copy is 1.9.0 (exefs/main build id f5d2aabbe31e639e), supported from v0.1.22 (#1073)"
+
+[[signature]]
+issue = 18
+wiki = "is-not-mario-kart-world-100--is-not-a-known-version-of-mario-kart-world"
+all = ["is not Mario Kart World 1.0.0 (build id"]
+what = "the game copy is not version 1.0.0 (usually an update merged into the dump)"
+
+[[signature]]
+issue = 18
+wiki = "is-not-mario-kart-world-100--is-not-a-known-version-of-mario-kart-world"
+all = ["is not a known version of Mario Kart World"]
+what = "the game copy is neither 1.0.0 nor 1.8.0 (another update merged into the dump)"
+
+[[signature]]
+issue = 83
+wiki = "crash-when-the-window-loses-focus-during-boot-reading-address-0xd8-f_7002637e5c"
+all = ["reading address 0xd8", "f_7002637e5c"]
+what = "the game window lost the focus during the boot, and the game read a manager it had not made yet"
+
+[[signature]]
+issue = 88
+wiki = "amd-on-windows-device-lost-detected-0-addresses-a-few-seconds-into-the-title"
+all = ["AMD proprietary driver", "Device lost detected; 0 addresses"]
+fixed = "v0.1.8"
+what = "AMD's Windows driver loses the device in a mesh shader dispatch a few seconds into the title"
+
+[[signature]]
+issue = 67
+wiki = "upload-submit-failed--2--device-local-allocation-failed-out-of-gpu-memory"
+all = ["upload submit failed (-2)"]
+what = "the driver refuses a submission for lack of GPU memory (`upload submit failed (-2)`) at the title, on an integrated GPU"
+
+[[signature]]
+issue = 443
+wiki = "upload-submit-failed--2--device-local-allocation-failed-out-of-gpu-memory"
+all = ["physical pool chunk", "device-local allocation failed"]
+what = "blocks of the game's GPU memory get no video memory on a 4 GB card and draw wrong (a dark band, flashing colours)"
+
+[[signature]]
+issue = 817
+wiki = "the-game-runs-too-fast-or-freezes-with-logic-rate-above-60-hz"
+all = ["(MKW_LOGIC_HZ, set logichz on)"]
+fixed = "v0.1.19"
+what = "the unfinished Logic rate above 60 Hz runs the game too fast, and can stop it at a loading screen or in a race"
+
+[[signature]]
+issue = 554
+wiki = "amd-polaris-on-linux-radv-stuck-at-the-loading-screen-after-first-write-to-level-10"
+all = ["first write to level 10 of 8192x8192", "RADV POLARIS"]
+what = "on Polaris with RADV the game stops right after the first writes to a large sparse texture's smallest levels"
+
+[[signature]]
+issue = 111
+wiki = "amd-on-windows-a-draw-gave-up-on-its-pipeline-after-30000-ms"
+all = ["a draw gave up on its pipeline after 30000 ms", "AMD proprietary driver"]
+what = "AMD's Windows driver takes minutes to compile a few shaders with indirect jumps, so draws give up on their pipelines (black or broken screen)"
+
+[[signature]]
+issue = 123
+wiki = "svc-0x1f-unknown-when-controllers-are-swapped"
+all = ["svc #0x1f unknown", "SwapNpadAssignment"]
+fixed = "v0.1.9"
+what = "the game swapped two players' controllers (`nn::hid::SwapNpadAssignment`), which the port did not handle"
+
+[[signature]]
+issue = 177
+wiki = "module-use-of-python312dll-conflicts-with-this-version-of-python"
+all = ["python312.dll conflicts"]
+what = "the setup's tools took another Python's `PYTHONPATH` or `PYTHONHOME` and failed at generate (\"Module use of python312.dll conflicts with this version of Python\")"
+
+[[signature]]
+issue = 174
+wiki = "intel-gpu-hang-iris-xe-uhd-meteor-lake"
+all = ["vendor 0x8086", "ccfd8df60515649e38fc902d961d4b8c396461b05b48c71988079c051c8d5156"]
+what = "Intel's GPUs hang in a compute program that reaches `barrier()` after an early return (the 1x1x1 dispatch after the 512x512 pass)"
+
+[[signature]]
+issue = 50
+wiki = "amd-on-linux-radv-device-lost-at-the-title"
+all = ["driver radv", "task/mesh draws as mesh shaders", "upload submit failed (-4)"]
+what = "RADV loses the device at the title with the game's mesh shaders run natively: from 0.1.10 RADV draws them as compute passes by default (`mesh_compute = 1` in `mkw.ini` does the same before)"
+
+[[signature]]
+issue = 860
+wiki = "amd-on-linux-radv-gpu-hang-in-the-intro-or-a-race-then-upload-submit-failed--4"
+all = ["driver radv", "reports no device loss", "colour formats 122, depth format 130", "upload submit failed (-4)"]
+what = "on RADV one submission of the main scene's render pass never finishes and the kernel resets the GPU at `amdgpu.lockup_timeout` (intro or race; RX 6900 XT, RX 7900 GRE/XTX, Ryzen Z1 Extreme): not fixed yet"
+
+[[signature]]
+issue = 152
+wiki = "amd-vega-7-integrated-ryzen-50007000-device-lost-while-the-first-textures-upload"
+all = ["device 0x1638", "upload submit failed (-4)"]
+what = "AMD's Vega 7 integrated GPU (Ryzen 5000/7000 APUs) loses the device while the first textures are uploaded"
+
+[[signature]]
+issue = 195
+wiki = "internal-resolution-or-other-settings-ignored-on-180"
+all = ["game version 1.8.0", "Product_100.sarc.zs missing"]
+what = "on game version 1.8.0 the internal resolution setting has no effect (the game keeps its own resolution)"
+
+[[signature]]
+issue = 207
+wiki = "download-fails-with-sha256-cuda_nvcc-archivezip"
+all = ["cuda_nvcc-windows-x86_64-12.8.93-archive.zip: sha256"]
+what = "NVIDIA's shader compiler download reached the setup damaged (a different checksum on each try: antivirus, proxy or a broken connection)"
+
+[[signature]]
+issue = 222
+wiki = "setup-errors-fixed-in-old-releases"
+all = ["max_workers must be <= 61"]
+fixed = "v0.1.10"
+what = "the setup's shader step failed on Windows PCs with more than 61 CPU threads"
+
+[[signature]]
+issue = 220
+wiki = "amd-on-windows-device-lost-at-the-title-or-in-the-warm-up-rx-9070-rx-5500m-890m"
+# with the device lost: the pair alone is in logs that run fine (18 of 27 matches in scratchpad/issues/, 04/12/2026:
+# #970, #1080, #1107's black screen), and every lost one ends in "failed (-4)"
+all = ["AMD proprietary driver", "61fb5ce38233a3f7", "d50d2bc0a9bdca54", "failed (-4)"]
+what = "AMD's Windows driver loses the device right after the same pair of programs (61fb5ce3… / d50d2bc0…), at the title or in the setup's warm-up"
+
+[[signature]]
+issue = 255
+wiki = "180-crash-at-2160p-reading-address-0xa0-main0xa66e0"
+all = ["reading address 0xa0", "main+0xa66e0"]
+fixed = "v0.1.11"
+what = "the render-buffer allocator of game version 1.8.0 runs out at 2160p and `ShadowPrePass` reads a null block (`main+0xa66e0`, address 0xa0)"
+
+[[signature]]
+issue = 315
+wiki = "are-from-different-versions-romfs--crash-in-lifted-function-f_700078ab50"
+all = ["in lifted function f_700078ab50"]
+fixed = "v0.1.12"
+what = "1.0.0's `exefs/main` with 1.8.0's `romfs/`: the game crashed reading its parameters while warming up"
+
+[[signature]]
+issue = 315
+wiki = "are-from-different-versions-romfs--crash-in-lifted-function-f_700078ab50"
+all = ["are from different versions (RomFS"]
+what = "`exefs` and `romfs` come from different game versions (the setup now refuses them)"
+
+[[signature]]
+issue = 325
+wiki = "shaders-step-translatepy-failed-with-keyerror-bits_-or-classes-carry-no-opcode-constant"
+all = ["translate.py failed", "KeyError: 'BITS_"]
+fixed = "v0.1.12"
+what = "a garbled capture of NVIDIA's disassembler left a broken shader spec in `sm86/` that every later setup reused"
+
+[[signature]]
+issue = 325
+wiki = "shaders-step-translatepy-failed-with-keyerror-bits_-or-classes-carry-no-opcode-constant"
+all = ["classes carry no Opcode constant"]
+fixed = "v0.1.12"
+what = "a garbled capture of NVIDIA's disassembler left a broken shader spec in `sm86/` that every later setup reused"
+
+[[signature]]
+issue = 426
+wiki = "vkcreateinstance-failed--9-no-vulkan-driver"
+all = ["vkCreateInstance failed (-9)"]
+what = "no Vulkan driver that can draw to a window is installed (the video driver is missing or Windows' basic one)"
+
+[[signature]]
+issue = 14
+wiki = "black-ground-or-terrain"
+all = ["Intel Corporation", "Vulkan block 64x64", "tile slots over MKW_SPARSE_MIB"]
+fixed = "v0.1.13"
+what = "Intel Arc on Windows: the terrain's sparse blocks read in the wrong unit, ground, roads and trees black or missing"
+
+[[signature]]
+issue = 467
+wiki = "memory-commit--failed-windows-the-game-closes-at-the-intro-or-in-the-menus"
+all = ["memory: commit", "failed"]
+what = "Windows refused the game more memory (\"memory: commit … failed\"): RAM plus page file used up"
+
+[[signature]]
+issue = 467
+wiki = "memory-commit--failed-windows-the-game-closes-at-the-intro-or-in-the-menus"
+all = ["FATAL: nvn: command recording buffer of"]
+what = "the game ran out of memory while recording its draws (\"nvn: command recording buffer\"): RAM plus page file used up"
+
+[[signature]]
+issue = 404
+all = ["reading address 0x150", "main+0xb879f0"]
+what = "the game's code at main+0xb879f0 reads a field of a resource that is not there (access violation at 0x150)"
+wiki = "180-crash-right-after-pressing-play-reading-address-0x150-main0xb879f0"
+
+[[signature]]
+issue = 1077
+all = ["reading address 0x150", "main+0xc87da0"]
+what = "1.9.0's code at main+0xc87da0 (1.8.0's main+0xb879f0, #404) reads the performance settings general_format did not give (access violation at 0x150): a 1.9.0 setup from a .nup over a folder set up with 1.8.0 kept 31 of 1.8.0's RomFS files; until the release after v0.1.22, delete the romfs folder in the game folder and set up again, or choose \"Use it where it is\" for the RomFS"
+wiki = "180-crash-right-after-pressing-play-reading-address-0x150-main0xb879f0"
+
+[[signature]]
+issue = 684
+wiki = "does-not-decompress-the-game-copy-is-damaged"
+all = ["does not decompress"]
+what = "a file of the game copy is damaged or cut short (\"does not decompress\"): copy or dump it again"
+
+[[signature]]
+issue = 502
+all = ["reading address 0x198", "main+0x5cf6e0"]
+what = "the game's code at main+0x5cf6e0 reads a field of a resource that is not there (access violation at 0x198)"
+wiki = "180-with-mods-crash-while-an-area-loads-reading-address-0x198-main0x5cf6e0"
+
+[[signature]]
+issue = 825
+wiki = "linux-error-while-loading-shared-libraries-libvpxso6"
+all = ["libvpx.so.6", "cannot open shared object file"]
+fixed = "v0.1.19"
+what = "Linux: the game closes at once (code 127) because the system has no libvpx.so.6, which the package's lib/ folder holds"
+
+[[signature]]
+issue = 1004
+wiki = "racing-wheel-crash-in-sdl3dll-right-after-pressing-play-reading-address-0x30"
+all = ["SDL3.dll+0x1d9de5", "reading address 0x30"]
+what = "with a force feedback wheel, the start screen and its wheel thread both free the wheel's effect at Play (`SDL3.dll+0x1d9de5`)"
+
+[[signature]]
+issue = 1031
+wiki = "amd-on-windows-stuck-at-the-warm-up-or-the-game-crawls-after-no-library-finished-in-20000-ms"
+all = ["pairs prewarm: no library finished in 20000 ms; the game starts"]
+fixed = "v0.1.22"
+what = "AMD's Windows driver never finishes some shader libraries of the prewarm, and the threads left in it starve the game (`speed 0.02x`)"
+
+[[signature]]
+issue = 950
+wiki = "amd-on-windows-crash-in-amdvlk64dll-when-the-menu-opens-reading-address-0xffffffffffffffff"
+all = ["amdvlk64.dll+0x245360", "0xffffffffffffffff"]
+what = "the AMD driver crashes in vkMapMemory when the in-game menu opens: ImGui's vertex buffer kept freed memory after a failed allocation"

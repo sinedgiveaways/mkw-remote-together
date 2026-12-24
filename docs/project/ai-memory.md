@@ -1,0 +1,88 @@
+# MKW Together — mémoire partagée
+
+Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte automatique, ouvrir le dépôt
+`sinedgiveaways/mkw-remote-together` (branche `main`) et lui donner cette consigne :
+
+> Lis AGENTS.md et docs/project/ai-memory.md. Vérifie la branche, le commit et les sources utiles.
+> Résume en français ce qui est établi pour ma demande. Après vérification, consigne toute découverte durable.
+
+## Où on en est (14/12/2026)
+
+À relire en premier par l'IA qui prend le relais ; mettre à jour quand un point change.
+
+- **Dépôts** (depuis le 24/12/2026) :
+  - `sinedgiveaways/mkw-remote-together` : **tout**, comme Orbitals Together : la page des joueurs (README, images,
+    `dll/`), les releases, et le code avec l'historique de `adriadam10/mkw-recomp` (remote `upstream` pour reprendre
+    ses versions). Le travail se fait sur une branche fusionnée dans `main` par PR. Les joueurs y ouvrent leurs issues,
+    et le bouton de rapport de bug du jeu y mène.
+  - `sinedgiveaways/mkw-recomp` : l'ancien fork, où le code était sur la branche `mkw-together` jusqu'au 24/12. Le
+    mainteneur compte l'archiver puis le supprimer. Les attestations de la v0.10 y sont.
+  - `sinedgiveaways/mkw-analysis`, **privé** : diagnostics, captures et fichiers tirés du jeu, sur la release
+    `analysis-data` (voir « Échanger des données »).
+- **Version publiée** : MKW Together 0.10 (04/12/2026), bâtie sur mkw-recomp 0.1.23, Mario Kart World 1.9.0, avec un
+  paquet pour les processeurs sans AVX2. Détail dans [CHANGELOG.md](../../CHANGELOG.md).
+- **Travail ouvert** : [roadmap](roadmap.md). Aucune issue ouverte sur `mkw-remote-together` au 14/12/2026.
+- **Branches** de l'ancien fork non reprises (accord du mainteneur, 24/12) : `mkw-together-v0.1.22-base`, `-clean`,
+  `-test`, `steam-remote-play`, `steam-rpt*`, étapes dépassées par `mkw-together`.
+
+## Échanger des données
+
+Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `analysis-data` de
+`sinedgiveaways/mkw-analysis`. L'IA doit avoir ce dépôt dans les dépôts autorisés de sa connexion GitHub.
+
+- Lister : `gh api repos/sinedgiveaways/mkw-analysis/releases/tags/analysis-data --jq '.assets[]|"\(.id) \(.name)"'`
+- Télécharger : `gh api -H "Accept: application/octet-stream" repos/sinedgiveaways/mkw-analysis/releases/assets/<id>`
+  (`gh release download` échoue dans certains environnements).
+- Supprimer quand plus aucune piste ouverte n'en a besoin :
+  `gh api -X DELETE repos/sinedgiveaways/mkw-analysis/releases/assets/<id>`.
+- Ne jamais déposer de données du jeu dans un dépôt public, ni dans git (règle d'AGENTS.md).
+
+## Repères historiques vérifiables
+
+- **24/12/2026 — Le code passe dans `mkw-remote-together` (Kiro, demandé par le mainteneur)**. But : ne plus utiliser
+  `sinedgiveaways/mkw-recomp`, que le mainteneur veut supprimer. L'historique de `mkw-together` (avec la PR #2 du fork,
+  les builds de test) est fusionné dans `main` (histoires sans lien commun, `--allow-unrelated-histories`). Le
+  `README.md` joueur reste, avec une section « Contenu du dépôt » ; le README de mkw-recomp passe en
+  `docs/project/developers.md` (liens corrigés) ; `dll/README.md` ajouté. `release.yml` crée la release brouillon ici
+  avec `github.token` (plus de `TOGETHER_RELEASE_TOKEN`), `publish-test.yml` tourne ici (secret `TEST_BUILDS_TOKEN` à
+  mettre sur ce dépôt). Les workflows de modération de l'amont (issues, discussions, labels, archive) ne tournent que
+  chez `adriadam10/mkw-recomp` ; les formulaires d'issue renvoient ici. Le lanceur cherchait déjà ses mises à jour ici.
+
+- **24/12/2026 — Builds de test proposés par le lanceur (Kiro, branche `feat/test-builds`)**. Demande du mainteneur :
+  comme Orbitals Together, le lanceur de MKW Together doit récupérer tout seul les builds de test. Portage de la voie
+  de test d'Orbitals (`sinedgiveaways/Orbitals-Together`, 22/12, `update.py`, `launcher_update.cpp`, `publish-test.yml`) :
+  - `.github/workflows/publish-test.yml` (lancé à la main sur une branche) : les deux zips Windows (normal et
+    `-noavx2`) publiés en release `test-<commit>` (prerelease) de `sinedgiveaways/mkw-analysis` (privé), notes
+    « Test build <version>, branch …, commit …, run … » ; 5 gardés. Version = `git describe` sur les tags MKW Together à
+    deux nombres (`v0.10-2-gf31d0f9`, sans le `v`), mise dans `MKW_PORT_VERSION` ; les tags de l'amont (`v0.1.23`) ne
+    comptent pas. Secret requis : `TEST_BUILDS_TOKEN` (Contents lecture et écriture sur `mkw-analysis` seulement).
+  - `tools/prepare/update.py --channel test` : clé sur stdin ; propose le build de test le plus récent s'il n'est pas
+    ce build et qu'il est plus récent, ou la release finale plus haute ; le plus récemment publié des deux. La ligne
+    `update` donne maintenant aussi la version du programme (`update <tag> <octets> <version>`), lue dans les notes d'un
+    build de test : `prepare.py --next --port` la prend (le tag `test-…` n'est pas une version). Le `-noavx2` reste sur
+    son paquet.
+  - Lanceur : réglage `MKW_UPDATE_TEST` (onglet Général, **Test builds**, Windows, pas sous RecompLauncher), **Test
+    builds key** collée depuis le presse-papiers (vidé ensuite), gardée chiffrée DPAPI dans `test-builds.key` à côté du
+    programme, **Forget the key**. Textes en anglais et en français.
+  - Vérifié hors jeu : `tests/launcher/test_update_channel.py` (10 cas), les tests `update` existants, `ruff`,
+    `tools/docs/check.py`, `tools/git/cfg_rows.py`, la compilation des textes, la syntaxe Windows de
+    `launcher_update.cpp` et `settings_tabs.cpp`. **Non vérifié** : un vrai build publié et proposé (il faut le secret).
+  - Le premier build avec l'option s'installe à la main une fois ; ensuite, le lanceur propose les suivants.
+  - **Décision du mainteneur (24/12)** : les builds de test restent sur `mkw-analysis`, privé, avec une clé comme pour
+    Orbitals. Écarté : des pré-releases publiques sur `mkw-remote-together` (plus simple, sans clé, mais visibles par
+    tous).
+
+## Transmettre une découverte
+
+Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
+par résultat utile. Si deux sessions divergent, conserver les versions et les conditions des deux tests.
+Marquer une conclusion dépassée avec un renvoi vers la nouvelle. Ne jamais déposer de données du jeu,
+captures, dumps, logs bruts, secrets, liens de session ou identifiants personnels.
+
+### Modèle à copier
+
+- Date, sujet, branche et commit testé, environnement pertinent.
+- Statut parmi signalé, hypothèse, reproduit, corrigé à vérifier, vérifié ou écarté.
+- Scénario, résultat attendu, observation et fréquence.
+- Changement ou essai infructueux, commande ou test effectué, résultat et référence.
+- Incertitude restante et prochain test qui permettrait de trancher.
