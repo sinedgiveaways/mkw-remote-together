@@ -39,6 +39,13 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — Premier build de test publié** : secret `TEST_BUILDS_TOKEN` ajouté par le mainteneur ; run
+  51618454626 sur `main` (`1ce58e7`) réussi, release `test-1ce58e7` (prerelease) de `mkw-analysis` avec les deux zips
+  (`mkw-together-v0.10-1340-g1ce58e70-windows-x64.zip` et `-noavx2`). Version `0.10-1340-g1ce58e70` : `git describe`
+  trouve le tag `v0.10` posé sur l'ancien historique README de ce dépôt (d'où 1340 commits) ; `update.py` la lit comme
+  0.10 et reconnaît son commit. À faire par le mainteneur : l'installer à la main une fois, activer **Test builds**,
+  coller la clé en lecture seule ; le build de test suivant doit alors être proposé par le lanceur.
+
 - **24/12/2026 — MKW Together devient un projet autonome (décision du mainteneur)**. Le projet a été fait par le
   mainteneur et Kiro ; adriadam10/mkw-recomp n'est plus que le point de départ, cité comme tel (crédit et licence MIT).
   Ordre décidé : (1) les builds de test dans le lanceur (le code est sur `main` ; il manque le secret
