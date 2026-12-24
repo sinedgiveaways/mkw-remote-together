@@ -63,7 +63,7 @@ def test_the_setup_writes_the_line_to_its_log() -> None:
 def test_runtime_exe_is_the_one_that_started_the_setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """#1283: a renamed mkw.exe starts the setup; its warm and unpack steps run that executable (MKW_RUNTIME_EXE, set by
     main.c), not a mkw.exe that is not there. An update's setup prepares the new folder beside: its own executable."""
-    name = "mkw.exe" if os.name == "nt" else "mkw"
+    name = "mkw-together.exe" if os.name == "nt" else "mkw"  # MKW Together's Windows program
     here, beside = tmp_path / "here", tmp_path / "beside"
     here.mkdir(), beside.mkdir()
     renamed = here / "MarioKartWorld.exe"

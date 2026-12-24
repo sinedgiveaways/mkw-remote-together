@@ -7,7 +7,7 @@ nothing asked for one, so a fix went in without the test that would have caught 
 The reason is free text (a GPU-only path, a game run, a comment), read in review.
 
 Usage: tools/git/commit-msg calls `notest.py --message FILE` on the staged files;
-       the CI calls `notest.py --range BASE..HEAD` on every commit of a pull request.
+       the CI calls `notest.py --range BASE..HEAD` on every commit of a pull request (not those a merge brings).
 """
 
 from __future__ import annotations
@@ -42,6 +42,17 @@ def refusal(message: str, files: list[str]) -> str | None:
             "'No-test: <why>' in the message")
 
 
+def range_refusals(rng: str) -> list[str]:
+    """Every commit of BASE..HEAD on the branch itself (--first-parent): a merge's other side is another project's
+    history taken whole (MKW Together's merge of upstream mkw-recomp), checked there and not rewritten here."""
+    out = []
+    for sha in git("rev-list", "--first-parent", "--no-merges", rng).split():
+        files = git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).split()
+        if r := refusal(git("log", "-1", "--format=%B", sha), files):
+            out.append(f"{sha[:10]}: {r}")
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--message", help="the commit message file (commit-msg hook): checks the staged files")
@@ -53,10 +64,7 @@ def main() -> int:
         if r := refusal(Path(args.message).read_text(encoding="utf-8"), files):
             out.append(r)
     if args.range:
-        for sha in git("rev-list", "--no-merges", args.range).split():
-            files = git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).split()
-            if r := refusal(git("log", "-1", "--format=%B", sha), files):
-                out.append(f"{sha[:10]}: {r}")
+        out += range_refusals(args.range)
     for r in out:
         print(f"no test: {r}", file=sys.stderr)
     return 1 if out else 0

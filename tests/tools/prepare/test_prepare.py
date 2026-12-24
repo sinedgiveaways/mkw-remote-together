@@ -311,7 +311,7 @@ def test_fetch_interrupted_download(
         "browser_download_url": "https://example.invalid/download",
     }
     monkeypatch.setattr(update, "latest_asset", lambda os_name, game: ("v9.8.7", asset))
-    monkeypatch.setattr(update, "get", lambda *_: InterruptedResponse(first))
+    monkeypatch.setattr(update, "get", lambda *_, **__: InterruptedResponse(first))
     monkeypatch.setattr(sys, "argv", ["update.py", "fetch", "--os", "linux", "--tag", "v9.8.7", "--dest", str(tmp_path)])
 
     with pytest.raises(SystemExit) as exited:
@@ -323,7 +323,7 @@ def test_fetch_interrupted_download(
     assert len(lines) == 2 and lines[1].startswith("error fetch ")
     assert not list(tmp_path.iterdir())
 
-    monkeypatch.setattr(update, "get", lambda *_: io.BytesIO(first + last))
+    monkeypatch.setattr(update, "get", lambda *_, **__: io.BytesIO(first + last))
     update.main()
     out = tmp_path / asset["name"]
     assert out.read_bytes() == first + last
