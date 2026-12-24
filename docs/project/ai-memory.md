@@ -19,8 +19,8 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
     mainteneur compte l'archiver puis le supprimer. Les attestations de la v0.10 y sont.
   - `sinedgiveaways/mkw-analysis`, **privé** : diagnostics, captures et fichiers tirés du jeu, sur la release
     `analysis-data` (voir « Échanger des données »).
-- **Version publiée** : MKW Together 0.11 (24/12/2026), bâtie sur mkw-recomp 0.1.27, la dernière version reprise de
-  l'amont ; MKW Together continue seul ensuite. Paquet normal et `-noavx2`. Détail dans [CHANGELOG.md](../../CHANGELOG.md).
+- **Version publiée** : MKW Together 0.12 (24/12/2026) : les corrections du jeu par navigateur reprises d'Orbitals,
+  sur la base de la 0.11 (mkw-recomp 0.1.27). Paquet normal et `-noavx2`. Détail dans [CHANGELOG.md](../../CHANGELOG.md).
 - **Travail ouvert** : [roadmap](roadmap.md). Aucune issue ouverte sur `mkw-remote-together` au 14/12/2026.
 - **Branches** de l'ancien fork non reprises (accord du mainteneur, 24/12) : `mkw-together-v0.1.22-base`, `-clean`,
   `-test`, `steam-remote-play`, `steam-rpt*`, étapes dépassées par `mkw-together`.
@@ -38,6 +38,11 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 - Ne jamais déposer de données du jeu dans un dépôt public, ni dans git (règle d'AGENTS.md).
 
 ## Repères historiques vérifiables
+
+- **24/12/2026 — v0.12 publiée par Kiro** (le mainteneur : « tu as tous les accès pour le faire »). Code de `main` =
+  `test-c5e4b90` essayé par le mainteneur (seule la mémoire diffère). PR #15 (CHANGELOG `## 0.12`), tag `v0.12` sur
+  `0647b5f`, run Release 51683180324, brouillon publié par l'API (`PATCH draft=false`, pas de deuxième release),
+  téléchargements vérifiés, `update.py check --version 0.11` propose `v0.12`. README FR/EN mis à jour (SHA-256).
 
 - **24/12/2026 — Points 1 et 2 du navigateur repris d'Orbitals (Kiro, PR #14, branche `feat/stream-link-cadence`)**.
   (1) Le lien n'est donné qu'une fois le tunnel enregistré par cloudflared (20 s au plus), puis son nom est demandé au

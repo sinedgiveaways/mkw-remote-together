@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.11</h1>
+<h1 align="center">MKW Together v0.12</h1>
 
 <p align="center">
   <a href="README.md">Français</a> · <b>English</b>
@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.11/mkw-together-v0.11-windows-x64.zip"><b>⬇ Download: MKW Together v0.11 (Windows x64, zip)</b></a>
+  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.12/mkw-together-v0.12-windows-x64.zip"><b>⬇ Download: MKW Together v0.12 (Windows x64, zip)</b></a>
 </p>
 
 <p align="center">
-  CPU without AVX2 (AMD FX, Intel before Haswell): <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.11/mkw-together-v0.11-windows-x64-noavx2.zip">-noavx2 package</a>
+  CPU without AVX2 (AMD FX, Intel before Haswell): <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.12/mkw-together-v0.12-windows-x64-noavx2.zip">-noavx2 package</a>
 </p>
 
 ---
@@ -29,6 +29,25 @@ is in this repository (see [Repository contents](#repository-contents)).
 
 > **Nothing of the game is included.** You need your own copy of Mario Kart World, dumped from your own console
 > (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0, 1.8.0 or 1.9.0.
+
+## What's new in 0.12
+
+**Online play in a browser** gets the fixes made for Orbitals Together:
+
+- **The picture is encoded by the graphics card** (H.264) when every friend's browser decodes it: less work for the
+  processor. VP8 otherwise, as before.
+- **The rate follows the slowest friend's connection**: down when it slows, back up after. The Bit rate row is now
+  the most it sends.
+- **ZL, ZR and a right stick** in a smartphone's touch controls, and gamepads the browser does not recognise
+  (Firefox, some DirectInput pads) get their triggers and right stick.
+- **A browser that falls behind** catches up, then the stream goes to 30 frames a second while it is in. With
+  Firefox, choose **720p** for 60 frames a second.
+- **The link comes once Cloudflare is ready**, and a notice says when its address is still not published a minute
+  later.
+- A **Stats** button on the friend's page (round trip, frames a second, rate, codec).
+- The log no longer holds the browser link nor Steam's guest link.
+
+0.12 installs itself from 0.11 (the start screen offers it).
 
 ## What's new in 0.11
 
@@ -82,7 +101,7 @@ can take a while.
 
 ## What is in the zip
 
-The zip (`mkw-together-v0.11-windows-x64.zip`, 220 MB, [Release v0.11](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.11))
+The zip (`mkw-together-v0.12-windows-x64.zip`, 220 MB, [Release v0.12](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.12))
 holds a `mkw-together/` folder with the files below. The four DLLs are also in this repository's [`dll/`](dll/)
 folder: if one is missing next to `mkw-together.exe`, copy it from there.
 
@@ -115,7 +134,7 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
 
 ### Installation
 
-1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.11/mkw-together-v0.11-windows-x64.zip)
+1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.12/mkw-together-v0.12-windows-x64.zip)
    and unpack it into a folder.
 2. Run `mkw-together.exe`, open **Game files**, choose your dump and press **Set up**. The first setup takes a while
    (the game is compiled on your machine). Then press **Play**.
@@ -210,9 +229,9 @@ project's documentation says a real session with friends over Steam had not been
 
 ### Checking the build
 
-The zips are the ones GitHub Actions built in this repository for the `v0.11` tag. SHA-256:
-`e4665142a849dd9fa21d60be7a8a7c5ddfe69c8ada84b50281184b6837bd7076` (`mkw-together-v0.11-windows-x64.zip`) and
-`50676609c7f098b81acf6ceb646416a7d1fab7b924b3b40f152c357b4b6d1bc6` (`-noavx2`). Check them with
+The zips are the ones GitHub Actions built in this repository for the `v0.12` tag. SHA-256:
+`9b7b595b740f475796b8c232ef258614b0b1dac1180e4c3b8e15267d85f8242f` (`mkw-together-v0.12-windows-x64.zip`) and
+`056c5ab6b0e1312707bb1b98cf71bdacaa38e97ed1acf4ddabeabd113065a6c2` (`-noavx2`). Check them with
 `certutil -hashfile <zip> SHA256` and `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`
 (v0.10: `--repo sinedgiveaways/mkw-recomp`). Detailed documentation:
 [`docs/guides/remote-play.md`](docs/guides/remote-play.md).
