@@ -33,7 +33,7 @@ FIELDS = (
     "race_s", "race_speed", "menu_speed", "session_speed", "fps_mean", "fps_low1", "over_25ms", "over_50ms", "exit_s", "error",
 )  # fmt: skip
 
-VERSION = re.compile(r"\[host\] log: (.*?) \(MKW Recomp ([\w.+-]+)\)")
+VERSION = re.compile(r"\[host\] log: (.*?) \(MKW (?:Recomp|Together) ([\w.+-]+)\)")  # Together since 0.13
 GPU = re.compile(r"\[host\] vk: using gpu \d+: (.+)")
 VRAM = re.compile(r"heap 1 limited to \d+ MiB: budget (\d+) MiB")
 RES = re.compile(r"\[host\] resolution: (\d+) lines \(3D (\d+)")

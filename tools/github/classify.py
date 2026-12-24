@@ -244,7 +244,7 @@ STILL = re.compile(
 )
 
 
-PORT_BUILD = re.compile(r"\[host\] log: .*\(MKW Recomp ([^)\s]+)\)")
+PORT_BUILD = re.compile(r"\[host\] log: .*\(MKW (?:Recomp|Together) ([^)\s]+)\)")  # Together since 0.13
 
 
 def modified_build(log: str) -> str | None:
