@@ -4,6 +4,34 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 0.11
+
+MKW Together 0.11: built on mkw-recomp 0.1.27 (was 0.1.23), the last version taken from it; from now on MKW Together
+goes on by itself. Among what 0.1.24 to 0.1.27 bring: separate Music, Sound effects and Voices volumes, AMD FSR 4,
+exclusive fullscreen and a choice of display, touch screen support, a shader prewarm progress window, shorter hitches
+at the start of cup races, the race ground on NVIDIA cards fixed, and Classic VS. races on 1.9.0 again. 0.10 offers
+the update on its start screen; it sets up again what the new version changed, which can take a while.
+
+### Changes
+
+- **Based on mkw-recomp 0.1.27** (was 0.1.23): the fixes and features of 0.1.24 to 0.1.27, whose sections follow
+  below, among them a first-person race camera and a Shake Controller key (both off by default), importing a save
+  from an emulator or a console backup tool, community gamepad mappings, AMD Anti-Lag 2, the game's regional
+  languages in the menu, faster 2-player split screen on Windows, and fixes for the game closing at start or while
+  playing. The Windows program is still `mkw-together.exe`, and Add to Steam stays off the start screen.
+- **When GitHub limits update checks** from your network, **Check now** says when to try again, in local time
+  (mkw-recomp 0.1.27).
+- **Test builds** (Settings > General, Windows): the maintainer's test builds, offered by the start screen like a
+  release once a test builds key is pasted. Off by default; a player without a key sees no change.
+- The code, the releases and their build attestations are now all in sinedgiveaways/mkw-remote-together:
+  `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`.
+
+### Tested
+
+- Played by the owner on Windows with the test build `test-7e2ea90` (24/12/2026): the same code as this release,
+  which only adds these notes.
+- Checked by the CI on that commit: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
 ## 0.1.27
 
 **Shorter hitches at the start of cup races**, **exclusive fullscreen and a choice of display**, **frame generation that
