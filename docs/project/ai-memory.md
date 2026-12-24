@@ -39,6 +39,26 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — Dernière reprise de l'amont : mkw-recomp 0.1.27 (Kiro, PR #9, branche `update-0.1.27`)**. 441
+  commits d'adriadam10 (0.1.24 à 0.1.27) fusionnés (`git merge v0.1.27`, remote `upstream`), 15 conflits. Choix :
+  - `tools/prepare/update.py` : la limite de débit de GitHub (`RateLimited`, `release_json`, fichier
+    `cache/github-retry`, jeton facultatif `MKWRECOMP_GITHUB_TOKEN`) et `--game` de l'amont, avec notre voie de test,
+    notre dépôt et `mkw-together.exe`. Le message « GitHub rejected MKWRECOMP_GITHUB_TOKEN » est passé dans
+    `release_json` : une clé de test refusée donne toujours `testkey refused`.
+  - `launcher_update.cpp` passe `--game` et `--channel test`. `launcher.cpp` : la nouvelle disposition des cartes de
+    l'amont, sans la carte Add to Steam que MKW Together a retirée. `machine.py runtime_exe` : `mkw-together.exe`.
+  - Les tests ont suivi la nouvelle arborescence de l'amont (`tests/tools/prepare/`, `tests/runtime/ui/launcher/`,
+    générée par `tools/tests/layout.py`) ; `test_update_channel.py` est maintenant dans `tests/tools/prepare/`.
+  - Les catalogues `i18n/ui/*.po` fusionnés avaient perdu un `msgstr` et des lignes vides entre entrées (le texte
+    `UI_MENU_STREAM_FPS_DESC` disparaissait à `catalog.py update`) : corrigé.
+  - `README.md` : le nôtre (le texte anglais de l'amont s'y était fusionné tout seul). Le `CHANGELOG.md` garde les
+    sections 0.1.24 à 0.1.27 de l'amont sous la nôtre.
+  - Nouveau contrôle CI de l'amont `tools/tests/notest.py` (un `fix`/`feat` sans test refusé sauf ligne
+    `No-test: <raison>`) : il ne regarde plus que les commits de la branche (`--first-parent`), pas ceux qu'apporte
+    une fusion ; test `tests/tools/tests/test_notest.py`.
+  - CI verte sur `1d3af5e` (run 51626164865, les six jobs). **Non vérifié** : le jeu lui-même avec ce code ; prochaine
+    étape, un build de test proposé par le lanceur et essayé en jeu par le mainteneur.
+
 - **24/12/2026 — La voie de test marche (vérifié par le mainteneur)** : `test-1ce58e7` installé à la main, **Test
   builds** activé, clé collée ; au démarrage suivant le lanceur a proposé `test-0b75870` (publié 14 min après), l'a
   téléchargé, préparé et installé. Prochaine étape : la reprise des versions 0.1.24 à 0.1.27 d'adriadam10, envoyée en
