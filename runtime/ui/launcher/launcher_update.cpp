@@ -43,107 +43,7 @@ static bool g_manual_check;
 static char g_dest[1200];   // where the download goes
 static char g_game[1200];   // the game folder the update is set up in, beside the version played
 static int g_key_status;    // TEST_KEY_*: what the last check said of the test builds key
-
-// ---- the test builds key (MKW_UPDATE_TEST): a GitHub token that reads the private repository of the test builds
-// (update.py TEST_REPO). Kept in test-builds.key next to the program, encrypted for this Windows account with DPAPI
-// (crypt32, loaded here: no new link library), never in mkw.ini (the diagnostic zip holds it), the log or the
-// environment; update.py gets it on stdin. From Orbitals Together's launcher_update.cpp (22/12/2026).
-#ifdef _WIN32
-// wincrypt.h's CRYPT_INTEGER_BLOB (left out by WIN32_LEAN_AND_MEAN; crypt32 is loaded below, not linked)
-struct KeyBlob {
-    DWORD cbData;
-    BYTE *pbData;
-};
-typedef BOOL(WINAPI *CryptFn)(KeyBlob *, LPCWSTR, KeyBlob *, PVOID, PVOID, DWORD, KeyBlob *);
-typedef BOOL(WINAPI *DecryptFn)(KeyBlob *, LPWSTR *, KeyBlob *, PVOID, PVOID, DWORD, KeyBlob *);
-static HMODULE crypt32(void) {
-    static HMODULE m = LoadLibraryW(L"crypt32.dll");
-    return m;
-}
-
-static bool key_path(char *out, size_t cap) {
-    char exe[1200];
-    if (!plat_exe_path(exe, sizeof exe)) return false;
-    char *cut = plat_last_sep(exe);
-    if (cut) *cut = 0;
-    return snprintf(out, cap, "%s/test-builds.key", exe) < (int)cap;
-}
-#endif
-
-// The key, decrypted; false when there is none (or it was saved for another Windows account).
-static bool key_load(char *out, size_t cap) {
-    out[0] = 0;
-#ifdef _WIN32
-    char p[1300];
-    DecryptFn dec = crypt32() ? (DecryptFn)(void *)GetProcAddress(crypt32(), "CryptUnprotectData") : nullptr;
-    if (!dec || !key_path(p, sizeof p)) return false;
-    size_t n = 0;
-    uint8_t *blob = (uint8_t *)SDL_LoadFile(p, &n);   // a UTF-8 path, as the other files here
-    if (!blob) return false;
-    KeyBlob in = {(DWORD)n, blob}, plain = {0, nullptr};
-    bool ok = n && dec(&in, nullptr, nullptr, nullptr, nullptr, 0, &plain) && plain.cbData && plain.cbData < cap;
-    if (ok) memcpy(out, plain.pbData, plain.cbData), out[plain.cbData] = 0;
-    if (plain.pbData) SecureZeroMemory(plain.pbData, plain.cbData), LocalFree(plain.pbData);
-    SDL_free(blob);
-    return ok;
-#else
-    (void)cap;
-    return false;
-#endif
-}
-
-int update_test_key_saved(void) {
-    char k[512];
-    bool ok = key_load(k, sizeof k);
-    memset(k, 0, sizeof k);
-    return ok;
-}
-
-int update_test_key_status(void) { return g_key_status; }
-
-int update_test_key_set(const char *token) {
-    size_t n = token ? strlen(token) : 0;
-    // a GitHub token: fine-grained (github_pat_...) or classic (ghp_...), letters, digits and underscores only
-    bool shaped = n >= 20 && n < 400 && (!strncmp(token, "github_pat_", 11) || !strncmp(token, "ghp_", 4));
-    for (size_t i = 0; shaped && i < n; i++)
-        shaped = (token[i] >= '0' && token[i] <= '9') || (token[i] >= 'a' && token[i] <= 'z') ||
-                 (token[i] >= 'A' && token[i] <= 'Z') || token[i] == '_';
-    if (!shaped) return 0;
-#ifdef _WIN32
-    char p[1300];
-    CryptFn enc = crypt32() ? (CryptFn)(void *)GetProcAddress(crypt32(), "CryptProtectData") : nullptr;
-    KeyBlob in = {(DWORD)n, (BYTE *)token}, out = {0, nullptr};
-    if (!enc || !key_path(p, sizeof p) || !enc(&in, L"MKW Together test builds", nullptr, nullptr, nullptr, 0, &out))
-        return 0;
-    SDL_IOStream *f = SDL_IOFromFile(p, "wb");
-    bool ok = f && SDL_WriteIO(f, out.pbData, out.cbData) == out.cbData;
-    if (f) ok = SDL_CloseIO(f) && ok;
-    LocalFree(out.pbData);
-    g_key_status = TEST_KEY_UNKNOWN;
-    rt_log("update: test builds key %s", ok ? "saved" : "not saved");
-    return ok;
-#else
-    return 0;
-#endif
-}
-
-void update_test_key_forget(void) {
-#ifdef _WIN32
-    char p[1300];
-    if (key_path(p, sizeof p)) SDL_RemovePath(p);
-#endif
-    g_key_status = TEST_KEY_UNKNOWN;
-    rt_log("update: test builds key removed");
-}
-
-// The test channel: MKW_UPDATE_TEST on, Windows, not under RecompLauncher (which updates its own install).
-static bool test_channel(void) {
-#ifdef _WIN32
-    return cfg_bool("MKW_UPDATE_TEST") && !updates_managed_externally();
-#else
-    return false;
-#endif
-}
+static bool key_load(char *out, size_t cap);   // the test builds key (below, with its storage)
 
 static void set_state(void (*fn)(UpdateState &, const char *), const char *arg) {
     SDL_LockMutex(g_lock);
@@ -347,6 +247,107 @@ static bool spawn(const char *const *args, bool preparing, bool with_key) {
     if (in && with_key) SDL_CloseIO(in);   // update.py reads one line at most: an end of file, not a pipe left open
     SDL_DetachThread(SDL_CreateThread(reader, "update", nullptr));
     return true;
+}
+
+// ---- the test builds key (MKW_UPDATE_TEST): a GitHub token that reads the private repository of the test builds
+// (update.py TEST_REPO). Kept in test-builds.key next to the program, encrypted for this Windows account with DPAPI
+// (crypt32, loaded here: no new link library), never in mkw.ini (the diagnostic zip holds it), the log or the
+// environment; update.py gets it on stdin. From Orbitals Together's launcher_update.cpp (22/12/2026).
+#ifdef _WIN32
+// wincrypt.h's CRYPT_INTEGER_BLOB (left out by WIN32_LEAN_AND_MEAN; crypt32 is loaded below, not linked)
+struct KeyBlob {
+    DWORD cbData;
+    BYTE *pbData;
+};
+typedef BOOL(WINAPI *CryptFn)(KeyBlob *, LPCWSTR, KeyBlob *, PVOID, PVOID, DWORD, KeyBlob *);
+typedef BOOL(WINAPI *DecryptFn)(KeyBlob *, LPWSTR *, KeyBlob *, PVOID, PVOID, DWORD, KeyBlob *);
+static HMODULE crypt32(void) {
+    static HMODULE m = LoadLibraryW(L"crypt32.dll");
+    return m;
+}
+
+static bool key_path(char *out, size_t cap) {
+    char exe[1200];
+    if (!plat_exe_path(exe, sizeof exe)) return false;
+    char *cut = plat_last_sep(exe);
+    if (cut) *cut = 0;
+    return snprintf(out, cap, "%s/test-builds.key", exe) < (int)cap;
+}
+#endif
+
+// The key, decrypted; false when there is none (or it was saved for another Windows account).
+static bool key_load(char *out, size_t cap) {
+    out[0] = 0;
+#ifdef _WIN32
+    char p[1300];
+    DecryptFn dec = crypt32() ? (DecryptFn)(void *)GetProcAddress(crypt32(), "CryptUnprotectData") : nullptr;
+    if (!dec || !key_path(p, sizeof p)) return false;
+    size_t n = 0;
+    uint8_t *blob = (uint8_t *)SDL_LoadFile(p, &n);   // a UTF-8 path, as the other files here
+    if (!blob) return false;
+    KeyBlob in = {(DWORD)n, blob}, plain = {0, nullptr};
+    bool ok = n && dec(&in, nullptr, nullptr, nullptr, nullptr, 0, &plain) && plain.cbData && plain.cbData < cap;
+    if (ok) memcpy(out, plain.pbData, plain.cbData), out[plain.cbData] = 0;
+    if (plain.pbData) SecureZeroMemory(plain.pbData, plain.cbData), LocalFree(plain.pbData);
+    SDL_free(blob);
+    return ok;
+#else
+    (void)cap;
+    return false;
+#endif
+}
+
+int update_test_key_saved(void) {
+    char k[512];
+    bool ok = key_load(k, sizeof k);
+    memset(k, 0, sizeof k);
+    return ok;
+}
+
+int update_test_key_status(void) { return g_key_status; }
+
+int update_test_key_set(const char *token) {
+    size_t n = token ? strlen(token) : 0;
+    // a GitHub token: fine-grained (github_pat_...) or classic (ghp_...), letters, digits and underscores only
+    bool shaped = n >= 20 && n < 400 && (!strncmp(token, "github_pat_", 11) || !strncmp(token, "ghp_", 4));
+    for (size_t i = 0; shaped && i < n; i++)
+        shaped = (token[i] >= '0' && token[i] <= '9') || (token[i] >= 'a' && token[i] <= 'z') ||
+                 (token[i] >= 'A' && token[i] <= 'Z') || token[i] == '_';
+    if (!shaped) return 0;
+#ifdef _WIN32
+    char p[1300];
+    CryptFn enc = crypt32() ? (CryptFn)(void *)GetProcAddress(crypt32(), "CryptProtectData") : nullptr;
+    KeyBlob in = {(DWORD)n, (BYTE *)token}, out = {0, nullptr};
+    if (!enc || !key_path(p, sizeof p) || !enc(&in, L"MKW Together test builds", nullptr, nullptr, nullptr, 0, &out))
+        return 0;
+    SDL_IOStream *f = SDL_IOFromFile(p, "wb");
+    bool ok = f && SDL_WriteIO(f, out.pbData, out.cbData) == out.cbData;
+    if (f) ok = SDL_CloseIO(f) && ok;
+    LocalFree(out.pbData);
+    g_key_status = TEST_KEY_UNKNOWN;
+    rt_log("update: test builds key %s", ok ? "saved" : "not saved");
+    return ok;
+#else
+    return 0;
+#endif
+}
+
+void update_test_key_forget(void) {
+#ifdef _WIN32
+    char p[1300];
+    if (key_path(p, sizeof p)) SDL_RemovePath(p);
+#endif
+    g_key_status = TEST_KEY_UNKNOWN;
+    rt_log("update: test builds key removed");
+}
+
+// The test channel: MKW_UPDATE_TEST on, Windows, not under RecompLauncher (which updates its own install).
+static bool test_channel(void) {
+#ifdef _WIN32
+    return cfg_bool("MKW_UPDATE_TEST") && !updates_managed_externally();
+#else
+    return false;
+#endif
 }
 
 bool updates_managed_externally(void) {

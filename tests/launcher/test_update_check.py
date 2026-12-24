@@ -56,6 +56,8 @@ bool find_tools(const char *, char *python, char *script, size_t) {
 int setup_step_index(const char *) { return -1; }
 void prepare_next() {}
 bool updates_managed_externally() { return managed; }
+static bool test_channel() { return false; }   // Windows only (MKW_UPDATE_TEST): off here
+int update_test_key_saved() { return 0; }
 """
 
 READ_WRITE = r"""
