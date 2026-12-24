@@ -4,6 +4,51 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 0.12
+
+MKW Together 0.12: **online play in a browser** gets the fixes Orbitals Together's stream had: the picture **encoded by
+the graphics card** (H.264) when every friend's browser decodes it, a **rate that follows the slowest friend's
+connection**, **ZL, ZR and a right stick** in the touch controls, gamepads the browser does not recognise, a browser
+that falls behind (Firefox at 1080p and 60 frames a second) put back on time, and the link given once Cloudflare is
+ready. 0.11 offers the update on its start screen.
+
+### Changes
+
+- **The picture is encoded by the graphics card** (H.264 through NVIDIA NVENC, AMD AMF or Intel Quick Sync, behind
+  Windows Media Foundation) when every friend's browser decodes it, instead of VP8 on the processor. VP8 stays when a
+  browser or the PC cannot, and after any encoder error; `stream_codec = vp8` under `[stream]` in `mkw.ini` keeps VP8.
+- **The rate follows the connection**: the Bit rate row is the most it sends; it goes down when a friend's round trip
+  grows well past its usual value and back up after calm seconds, never below a third. With several friends, the
+  slowest one sets it.
+- **Touch controls**: ZL and ZR under L and R, and a right stick left of the face buttons (above them on a phone held
+  upright).
+- **Gamepads the browser does not recognise** (Firefox, some DirectInput pads): their triggers work as ZL and ZR and the
+  right stick no longer reads a trigger.
+- **A browser that falls behind skips ahead**: past 20 frames waiting it jumps to the next full picture; after three
+  times the stream goes to 30 frames a second while that friend is in. Firefox does not keep up with 1080p at 60 (its
+  delay grew to 5 s); 720p at 60 works there.
+- **The link comes once Cloudflare has registered the tunnel**, and a notice says when its address is still not
+  published a minute later and no friend has joined (Cloudflare's quick tunnels did that for hours on 22/12/2026).
+- The capture keeps a steady 30 or 60 frames a second: a frame shown early after a late one is no longer lost.
+- The friend's page has a **Stats** button (round trip, frames a second, rate, size, codec); `logs/mkw.log` counts
+  the frames at each step every 10 s.
+- `logs/mkw.log` no longer holds the browser link nor Steam's guest link: whoever has one can join.
+- The RecompLauncher manifest in the zip starts `mkw-together.exe` from this repository (it named upstream's program).
+
+### Tested
+
+- Played by the owner on Windows with an RTX 4080 and friends in browsers (24/12/2026), test builds `test-73a329d` to
+  `test-c5e4b90`, the last one the code of this release: H.264 at 720p and 1080p, 30 and 60 frames a second, two
+  browsers at once, the rate going down on a 216 ms round trip and back up, Firefox at 1080p60 put back to 30 without
+  delay, the touch controls on a smartphone, the link ready 4.4 s after start and its address published 3 s later.
+- H.264 on an AMD card (RX 7900 XT) in Orbitals Together 0.7.5 with the same encoder code (24/12/2026).
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- With Firefox, choose 720p for 60 frames a second: at 1080p its decoder falls behind and the stream goes to 30.
+- H.264 was not tried on an Intel GPU; an encoder error there falls back to VP8.
+
 ## 0.11
 
 MKW Together 0.11: built on mkw-recomp 0.1.27 (was 0.1.23), the last version taken from it; from now on MKW Together
