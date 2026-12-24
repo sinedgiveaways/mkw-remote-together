@@ -1,8 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Help wiki
-    url: https://github.com/adriadam10/mkw-recomp/wiki
-    about: Installation, settings, controls, known errors by their log line, and a FAQ
-  - name: Question
-    url: https://github.com/adriadam10/mkw-recomp/discussions/categories/q-a
-    about: Building, setting up and running
+  - name: Installation and Remote Play Together guide
+    url: https://github.com/sinedgiveaways/mkw-remote-together#readme
+    about: Installing, setting up the game, Steam Remote Play Together and online play in a browser

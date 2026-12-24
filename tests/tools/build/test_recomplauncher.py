@@ -60,3 +60,11 @@ def test_mods_folder_button(windows):
     assert manifest["folders"]["mods"] == [{"path": "{data}/mods"}]
     button = next(a for a in manifest["actions"] if a["id"] == "mods")
     assert button["open"] == "mods" and button["label"] == "Open Mods Folder"
+
+
+def test_windows_package_starts_mkw_together():
+    # MKW Together's zip holds mkw-together.exe, not mkw.exe, and its releases are in its own repository: the
+    # manifest still named upstream's program and repository (24/12/2026)
+    manifest = json.loads(release.launcher_manifest("0.0.0", windows=True))
+    assert manifest["start"]["program"] == ["mkw-together.exe"]
+    assert manifest["repo"] == "sinedgiveaways/mkw-remote-together"

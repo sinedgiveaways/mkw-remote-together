@@ -1,6 +1,6 @@
 # Architecture
 
-How mkw-recomp goes from a game dump to pixels on screen. One diagram of the whole process, then each part explained.
+How MKW Together goes from a game dump to pixels on screen. One diagram of the whole process, then each part explained.
 Paths are relative to the repo root. Details of a folder live in its own `README.md`.
 
 ```mermaid

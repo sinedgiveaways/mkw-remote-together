@@ -20,12 +20,12 @@
 
 ---
 
-## Source du build
+## Origine du projet
 
-Ce build vient de **https://github.com/adriadam10/mkw-recomp** (recompilation statique de Mario Kart World pour
-Linux et Windows). Il est basé sur sa version **0.1.27**, avec en plus le support de Steam Remote Play Together
-et l'habillage MKW Together, dont le code est dans ce dépôt (voir [Contenu du dépôt](#contenu-du-dépôt)).
-Tout le mérite de la recompilation revient à son auteur et à ses contributeurs.
+MKW Together est développé par sinedgiveaways avec l'aide de l'assistant IA Kiro. Le projet est parti du travail
+d'adriadam10 et de ses contributeurs, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (recompilation statique
+de Mario Kart World, licence MIT), repris jusqu'à sa version 0.1.27. Depuis la v0.11, MKW Together évolue seul ; tout
+son code est dans ce dépôt (voir [Contenu du dépôt](#contenu-du-dépôt)).
 
 > **Rien du jeu n'est inclus.** Il faut votre propre copie de Mario Kart World, extraite de votre propre console
 > (`exefs/` et `romfs/`, ou un fichier `.nup` / `.nx`). Version 1.0.0, 1.8.0 ou 1.9.0.
@@ -48,7 +48,7 @@ dans le jeu : cela peut prendre un moment.
 - **Basé sur mkw-recomp 0.1.23** (au lieu de 0.1.15) : **Mario Kart World 1.9.0**, la fin du plantage silencieux au
   démarrage sous Windows 11 et de la fuite mémoire de la 1.8.0, le setup qui ne s'arrête plus sur `spec.py failed`,
   les corrections AMD, un écran partagé plus rapide, DLSS et FSR 3.1, le HDR, les volants, et d'autres langues. Le
-  détail : les [releases de mkw-recomp](https://github.com/adriadam10/mkw-recomp/releases) 0.1.16 à 0.1.23.
+  détail : les versions 0.1.16 à 0.1.23 dans le [CHANGELOG](CHANGELOG.md).
 - **Même avec une manette par joueur**, le multijoueur local demande comment les autres rejoignent : jouer avec les
   manettes branchées, Steam Remote Play Together ou un ami dans un navigateur. Choisis ensuite de nouveau le mode pour
   lancer la course.
@@ -78,8 +78,8 @@ La v0.9 s'installe toute seule depuis la v0.8 (l'écran d'accueil la propose), s
   les installe.
 - Plus de fenêtres noires (consoles) au démarrage.
 
-> **Vous aviez la v0.7 ?** Installez la dernière version à la main une fois : la v0.7 cherche ses mises à jour chez
-> adriadam10/mkw-recomp et ne la proposera pas. Dézippez-la dans un **nouveau dossier** et refaites **Set up**,
+> **Vous aviez la v0.7 ?** Installez la dernière version à la main une fois : la v0.7 ne cherche pas ses mises à
+> jour dans ce dépôt et ne la proposera pas. Dézippez-la dans un **nouveau dossier** et refaites **Set up**,
 > puis changez le chemin dans les options de lancement Steam (`mkw-together.exe`, voir plus bas). Ensuite, les
 > versions suivantes s'installeront toutes seules.
 
@@ -239,14 +239,11 @@ avant, le code était dans le fork `sinedgiveaways/mkw-recomp`).
 | `README.md`, `README.en.md`, `logo.jpg`, `background.jpg` | Cette page, en français et en anglais, et ses images |
 | `dll/` | Les DLL du zip, à copier à la main si l'une manque |
 | `recomp/`, `runtime/`, `sm86/`, `third_party/` | Le code : la recompilation du jeu, le runtime qui remplace la console, la traduction des shaders, le code d'autres projets |
-| `tools/`, `tests/`, `i18n/`, `docs/` | Les outils (build, setup, mises à jour), les tests, les textes des menus traduits et la documentation (dont [docs/project/developers.md](docs/project/developers.md)) |
+| `tools/`, `tests/`, `i18n/`, `docs/` | Les outils (build, setup, mises à jour), les tests, les textes des menus traduits et la documentation (pour les développeurs : [ARCHITECTURE.md](ARCHITECTURE.md) et [tools/build/](tools/build/README.md)) |
 | `.github/` | Les workflows : builds, releases, builds de test |
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.kiro/` | Les consignes des assistants IA |
 | `ARCHITECTURE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE` | L'architecture, les règles de contribution, les notes de version et la licence (MIT) |
 | `Makefile`, `pyproject.toml`, `uv.lock`, `.gitattributes`, `.gitignore` | La configuration du build et de Python |
-
-Le code vient de [adriadam10/mkw-recomp](https://github.com/adriadam10/mkw-recomp), dont l'historique est gardé pour
-reprendre ses nouvelles versions.
 
 ---
 

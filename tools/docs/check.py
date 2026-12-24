@@ -15,11 +15,9 @@ described the state of five days before. Checks, on the files git tracks (index)
      present, build/spirv/failed.tsv is no older than any program result (translate.py rewrites it; retry_shas.py does
      not) and tools/docs/progress.json counts the programs translated now (06/11/2026: 20 more programs went in with
      the README still at 11 511).
-  6. A note, not a refusal, when a translation of the README (docs/i18n/README.<lang>.md) was made from an older
-     README.md than the one committed (tools/docs/i18n_readme.py --check; Adrià 13/11/2026: it warns).
-  7. docs/project/performance.tsv has its columns, numbers where they go and its rows sorted by version, then by
+  6. docs/project/performance.tsv has its columns, numbers where they go and its rows sorted by version, then by
      internal resolution (perf_runs.py --check), and performance.md's summaries are the cog block of it.
-  8. The readings of the open batches of docs/logic-hz/ are well formed (frames_batches.py --check: contributors send
+  7. The readings of the open batches of docs/logic-hz/ are well formed (frames_batches.py --check: contributors send
      them by pull request and the CI has no game to check more) and each folder's table is the cog block of them.
 
 Usage: uv run tools/docs/check.py          (tools/git/pre-commit and the CI run it; exit 1 lists every problem)
@@ -194,24 +192,12 @@ def check_logic_hz() -> list[str]:
     return errors
 
 
-def note_translations() -> None:
-    sys.path.insert(0, str(ROOT / "tools/docs"))
-    import i18n_readme
-
-    # one line for all of them: eight lines on every commit buried the rest of the output (28/11/2026)
-    langs = [p.removeprefix("docs/i18n/README.").removesuffix(".md") for p in i18n_readme.stale()]
-    if langs:
-        print(f"docs: note: README translations older than README.md ({', '.join(langs)}): update "
-              "docs/i18n/<lang>.body.md and run tools/docs/i18n_readme.py", file=sys.stderr)  # fmt: skip
-
-
 def main() -> int:
     files = git("ls-files", "-z")
     staged = set(git("diff", "--cached", "--name-only", "--diff-filter=AM"))
     errors = check_folders(tree(files)) + check_links(files) + check_progress(staged) + check_readme() + check_perf_table() + check_roadmap() + check_logic_hz()
     for e in errors:
         print(f"docs: {e}", file=sys.stderr)
-    note_translations()
     return 1 if errors else 0
 
 

@@ -39,10 +39,21 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — Ménage : MKW Together projet autonome (Kiro, PR #12, accord du mainteneur)**. Retirés : Dependabot et
+  son auto-merge (PR #4 fermée), les workflows de modération de l'amont (issues, discussions, labeler, archive) et
+  leurs scripts (`moderate.py`, `moderate_discussions.py`, `discuss.py`, `archive.py`, `topics.toml`), les formulaires
+  de discussion, `docs/i18n/` et `i18n_readme.py`, `docs/project/developers.md`. Gardés dans `tools/github/` :
+  `signatures.toml` (les erreurs connues que l'écran d'accueil nomme) et les outils de logs. README FR/EN : section
+  « Origine du projet », seule mention d'adriadam10/mkw-recomp (MIT, repris jusqu'à 0.1.27). Corrigé : le manifeste
+  RecompLauncher du zip lançait `mkw.exe` depuis le dépôt de l'amont. Laissés tels quels : les liens d'issues de
+  l'amont qui servent de preuve (roadmap, research, signatures), le crédit dans le jeu (About), l'historique du
+  CHANGELOG. Plus aucune reprise de l'amont n'est prévue ; le remote `upstream` n'est plus nécessaire.
+
 - **24/12/2026 — v0.11** : le mainteneur a essayé `test-7e2ea90` en jeu, « ça fonctionne ». PR #10 (section `## 0.11`
   du CHANGELOG), tag `v0.11` sur `58c4f2f`, run Release 51633237647 : brouillon avec les deux zips (SHA-256 dans le
-  README), publié par le mainteneur. README FR et EN mis à jour après la publication (PR suivante). Prochaine étape :
-  le ménage de ce qui n'est qu'à l'amont, et la décision sur Dependabot.
+  README), publié par le mainteneur. Piège rencontré : la publication a d'abord créé une **deuxième** release v0.11
+  vide (lien de téléchargement en 404) ; corrigé en publiant le brouillon et en supprimant la vide. Publier en ouvrant
+  le brouillon, pas avec « Draft a new release ». README FR et EN mis à jour après la publication (PR #11).
 
 - **24/12/2026 — Dernière reprise de l'amont : mkw-recomp 0.1.27 (Kiro, PR #9, branche `update-0.1.27`)**. 441
   commits d'adriadam10 (0.1.24 à 0.1.27) fusionnés (`git merge v0.1.27`, remote `upstream`), 15 conflits. Choix :

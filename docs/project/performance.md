@@ -18,7 +18,7 @@ times written in the report (they were often better than the log):
 
 Older rows (before 0.1.17) were copied from the reports by hand: their figures are in the `note` column too.
 
-To add your machine, open a [performance report](https://github.com/adriadam10/mkw-recomp/issues/new?template=performance.yml)
+To add your machine, open a [performance report](https://github.com/sinedgiveaways/mkw-remote-together/issues/new?template=performance.yml)
 with `logs/mkw.log` attached; its row is added with a link to it.
 
 ## By GPU

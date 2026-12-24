@@ -141,7 +141,7 @@ def main() -> None:
     ap.add_argument("--asset", help="the release asset's name ending (default: windows-x64.zip for a .dll or .exe, "
                     "x86_64.AppImage otherwise)")  # fmt: skip
     ap.add_argument("--before", default="0x80", help="bytes disassembled before the address")
-    ap.add_argument("--repo", default="adriadam10/mkw-recomp")
+    ap.add_argument("--repo", default="sinedgiveaways/mkw-remote-together")
     args = ap.parse_args()
     m = re.fullmatch(r"(.+)\+0x([0-9a-fA-F]+)", args.where)
     if not m:
