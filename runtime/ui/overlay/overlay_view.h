@@ -7,7 +7,8 @@
 // (mkw_ui.h MKW_UI_TAB_OVERLAY, in the registry's order; there while the registration is, so one comes and goes with
 // its mod), Settings (pages::settings, the start screen's page), Mods (what is installed, and a mod's Options page).
 // A mod's tab and page are drawn by the start screen's renderer of descriptors (shell_modpage.h); a page that says
-// MKW_UI_PRESENT_DRAWER opens as the start screen's drawer over whatever is shown (shell_modpage.h DrawModDrawer).
+// MKW_UI_PRESENT_DRAWER opens as the start screen's drawer over whatever is shown (shell_modpage.h DrawModDrawer), one
+// that says MKW_UI_PRESENT_POPUP, or that a mod shows with MkwUiApi.popup, as its popup (DrawModPopup).
 #pragma once
 
 #include <cstdint>
@@ -82,6 +83,9 @@ class View {
     bool Moving() const { return moving_; }
     // The height of the picture's tile in stage units while the Game tab shows it, 0 when no picture is shown.
     float Tile() const { return tile_h_; }
+    // True when the overlay currently covers the stage opaquely (with_picture_) and, if closing, has not reached the
+    // end of its return animation yet (so a menu-only redraw tick will not flash black).
+    bool OpaqueAt(uint64_t now) const;
 
     // The key of the tab shown: "game", "settings", "mods", "tab:<owner>:<id>".
     const std::string &Shown() const { return selected_; }
@@ -94,8 +98,14 @@ class View {
     void AskRestart(); // the question before Restart game
     size_t Depth() const { return over_.size(); } // pages over the tab
     // The mod's page open as a drawer (mkw_ui.h MKW_UI_PRESENT_DRAWER) over the tab or the page over it:
-    // "mod:<mod folder>/<page>", "" none. Back closes it; a page or tab asked while it is up closes it first.
+    // "mod:<mod folder>/<page>", "" none. Back closes it; a page or tab asked while it is up closes it first. A popup
+    // (MKW_UI_PRESENT_POPUP, MkwUiApi.popup) takes the same place, in a card centred over the stage: Popup() says so.
     const std::string &Drawer() const { return drawer_; }
+    bool Popup() const { return popup_; }
+    // The host opens the menu for a mod's popup alone (MkwUiApi.popup while the game had the screen): said before the
+    // Frame that opens it. Closing that popup (Back, popup(ctx, NULL), its page gone) then closes the overlay too,
+    // unless the player went on from it to a page or a tab.
+    void OpenedForPopup() { alone_next_ = true; }
 
     // shell.h's calls of the pages land here (shell_page_sink).
     void BackUsed() { back_used_ = true; }
@@ -124,7 +134,10 @@ class View {
     shell::ModPage *PageFor(const std::string &key);
     void Leave(const std::string &key);
     void Show(kit::Ui &ui, const std::string &key, int from, int to);
-    void CloseDrawer();
+    // The drawer or popup goes. to_game: it was closed for good (Back, popup(ctx, NULL), its page gone), so an overlay
+    // that came up for it alone goes too; false: something takes its place (a page, another drawer or popup).
+    void CloseDrawer(bool to_game = true);
+    void OpenAside(const std::string &id, bool popup, uint32_t popup_serial); // a drawer or popup over what is shown
 
     Services services_;
     bool open_ = false, showing_ = false, moving_ = false;
@@ -146,6 +159,9 @@ class View {
     std::string drawer_;                    // the page open as a drawer, "" none
     std::unique_ptr<shell::ModPage> drawer_page_;
     bool drawer_entered_ = false;
+    bool popup_ = false;                    // drawer_ is shown as a popup
+    uint32_t popup_serial_ = 0;             // ... for this request of ui_reg_popup_get (0: MkwUiApi.open opened it)
+    bool alone_ = false, alone_next_ = false; // the overlay is up for the popup alone (OpenedForPopup)
     std::vector<std::string> asks_;
     int ask_back_ = 0;
     bool ask_quit_ = false, ask_restart_ = false;

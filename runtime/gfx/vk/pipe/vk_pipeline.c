@@ -33,7 +33,8 @@
 // binding strides only); and, where VK_EXT_extended_dynamic_state3 offers them, depth clamp, polygon mode, blend enables,
 // equations, write masks and alpha to coverage. The key holds the rest: shaders, target formats, sample count, topology
 // class, depth clip mode, logic op and what is not dynamic on the GPU. The VkPipelineCache persists to
-// pipeline-cache.bin next to mkw (MKW_PIPELINE_CACHE overrides the path).
+// pipeline-cache.bin next to mkw (MKW_PIPELINE_CACHE overrides the path), what later runs built beside it in
+// pipeline-cache-new.bin, with their index (vk_pipe_cache.c).
 //
 // Provenance: the NVN -> Vulkan enum mappings (blend factors and equations, compare functions, stencil ops), the vertex
 // format table with its 3-component fallback and the pipeline cache file handling follow LAS Recomp
@@ -73,70 +74,6 @@ uint64_t pipe_fnv(uint64_t h, const void *p, size_t n) {
 // Hash of a pipeline table key, 8 bytes per step: a draw hashes its whole GKey, and byte-wise FNV over it cost more
 // than the lookup. Only the in-memory table uses it; the key file keeps fnv.
 uint64_t key_hash(const void *k, size_t n) { return nvn_hm_hash(k, (uint32_t)n); }
-
-// The cache file lives in the selected game folder, so every installation (the main build and each private fork) has its own:
-// forks that shared build\v121's cache broke each other's runs (2026-10-22).
-static void cache_path_init(void) {
-    const char *cfg_path = cfg_get("MKW_PIPELINE_CACHE");
-    if (cfg_path && *cfg_path && strlen(cfg_path) < sizeof P.cache_path) {
-        strcpy(P.cache_path, cfg_path);
-        return;
-    }
-    P.cache_path[0] = 0;
-    snprintf(P.cache_path, sizeof P.cache_path, "%s/pipeline-cache.bin", cfg_game_dir());
-}
-
-// The cache's own leftovers: a run killed while saving it leaves a full-size temporary file (plat_file_write_atomic).
-static void cache_tmp_cleanup(void) {
-    int n = P.cache_path[0] ? plat_file_atomic_cleanup(P.cache_path) : 0;
-    if (n) rt_log("vk_pipeline: deleted %d unfinished cache writes of ended runs", n);
-}
-
-// The size of the driver's cache when it was loaded or last written: a save that finds the same size writes nothing.
-// The autosave's trigger counts pipelines built, cache hits included, so every boot saved the cache its prewarm had
-// only read and every exit saved it again: 14 of 19 saves in six Windows runs wrote the same 415,172 KiB, each one a
-// 405 MiB malloc, 71-159 ms of copy under the driver's cache lock and 309-426 ms of write and flush (23/11/2026).
-// It takes an unchanged size for an unchanged cache. Vulkan only promises the size query a maximum, but a cache only
-// gains entries: Mesa's common cache (RADV, ANV, NVK, the Deck) counts the bytes it would write over objects it never
-// drops, and NVIDIA 616.56's grew by 56-349 KiB at every save that followed new builds; AMD's and Intel's Windows
-// drivers were not measured. A save skipped wrongly costs those pipelines' compiles at the next boot, whose prewarm
-// rebuilds them from the key file.
-// Set by cache_load before the autosave thread starts, then under save_lock.
-static size_t cache_written;
-
-// Cache data whose header names another device or driver is dropped before Vulkan sees it.
-static void cache_load(VkCtx *c) {
-    cache_path_init();
-    cache_tmp_cleanup();
-    void *data = NULL;
-    size_t size = 0;
-    FILE *f = P.cache_path[0] ? fopen(P.cache_path, "rb") : NULL;
-    if (f) {
-        fseek(f, 0, SEEK_END);
-        long len = ftell(f);
-        fseek(f, 0, SEEK_SET);
-        if (len > (long)sizeof(VkPipelineCacheHeaderVersionOne) && (data = malloc((size_t)len)) &&
-            fread(data, 1, (size_t)len, f) == (size_t)len)
-            size = (size_t)len;
-        fclose(f);
-        VkPipelineCacheHeaderVersionOne h;
-        if (size) memcpy(&h, data, sizeof h);
-        if (size && (h.headerVersion != VK_PIPELINE_CACHE_HEADER_VERSION_ONE || h.vendorID != c->props.vendorID ||
-                     h.deviceID != c->props.deviceID || memcmp(h.pipelineCacheUUID, c->props.pipelineCacheUUID, VK_UUID_SIZE))) {
-            rt_log("vk_pipeline: %s was written by another device or driver; starting empty", P.cache_path);
-            size = 0;
-        }
-    }
-    VkPipelineCacheCreateInfo ci = {.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, .initialDataSize = size,
-                                    .pInitialData = size ? data : NULL};
-    if (vkCreatePipelineCache(c->device, &ci, NULL, &P.cache) != VK_SUCCESS) {
-        ci.initialDataSize = 0, ci.pInitialData = NULL;
-        if (vkCreatePipelineCache(c->device, &ci, NULL, &P.cache) != VK_SUCCESS) P.cache = VK_NULL_HANDLE;
-    }
-    free(data);
-    // what the driver would write now, not the file's size: it may keep the same entries in other bytes
-    if (P.cache && vkGetPipelineCacheData(c->device, P.cache, &cache_written, NULL) != VK_SUCCESS) cache_written = 0;
-}
 
 uint32_t vk_compute_shared_limit(void) {
     const VkCtx *c = vk_ctx();
@@ -864,9 +801,15 @@ static VkPipeline create_mesh(const VkPipeState *s, const GKey *k, const Layout 
                                        .stageCount = n, .pStages = st, .pViewportState = &vp, .pRasterizationState = &rs,
                                        .pMultisampleState = &ms, .pDepthStencilState = &ds, .pColorBlendState = &cb,
                                        .pDynamicState = &dy, .layout = l->layout};
+    VkPipelineCreationFeedbackCreateInfo fci;
+    VkPipelineCreationFeedback fb;
+    pi.pNext = cache_feedback(&fci, &fb, pi.pNext);
+    uint64_t cid = cache_id_gkey(k);
+    VkPipelineCache pc = cache_for(cid);
     uint64_t p0 = perf_begin();
-    VkResult r = vkCreateGraphicsPipelines(P.device, P.cache, 1, &pi, NULL, &pipe);
+    VkResult r = vkCreateGraphicsPipelines(P.device, pc, 1, &pi, NULL, &pipe);
     perf_end(PERF_PIPE, p0);
+    if (r == VK_SUCCESS) cache_built(cid, pc, &fb);
     if (r != VK_SUCCESS) {
         rt_log("vk_pipeline: mesh pipeline creation failed (%d)", (int)r);
         pipe = VK_NULL_HANDLE;
@@ -1132,9 +1075,15 @@ VkPipeline create_graphics(const VkPipeState *s, const GKey *k, const Layout *l,
     if (k->fbl & 2) pi.flags |= VK_PIPELINE_CREATE_DEPTH_STENCIL_ATTACHMENT_FEEDBACK_LOOP_BIT_EXT;
     if (vk_ctx()->has_exec_stats) pi.flags |= VK_PIPELINE_CREATE_CAPTURE_STATISTICS_BIT_KHR;
     if (vk_ctx()->has_exec_stats && cfg_get("MKW_SPEC_ISA")) pi.flags |= VK_PIPELINE_CREATE_CAPTURE_INTERNAL_REPRESENTATIONS_BIT_KHR;
+    VkPipelineCreationFeedbackCreateInfo fci;
+    VkPipelineCreationFeedback fb;
+    pi.pNext = cache_feedback(&fci, &fb, pi.pNext);
+    uint64_t cid = cache_id_gkey(k);
+    VkPipelineCache pc = cache_for(cid);
     uint64_t p0 = perf_begin();
-    VkResult r = vkCreateGraphicsPipelines(P.device, P.cache, 1, &pi, NULL, &pipe);
+    VkResult r = vkCreateGraphicsPipelines(P.device, pc, 1, &pi, NULL, &pipe);
     perf_end(PERF_PIPE, p0);   // counts on the render thread only, so background builds stay out of it
+    if (r == VK_SUCCESS) cache_built(cid, pc, &fb);
     if (r != VK_SUCCESS) {
         rt_log("vk_pipeline: vkCreateGraphicsPipelines failed (%d)", (int)r);
         pipe = VK_NULL_HANDLE;
@@ -1237,12 +1186,22 @@ void vk_pipeline_set_dynamic(VkCommandBuffer cb, const VkPipeState *s, const VkP
         rec_bool((PFN_vkCmdSetDepthClampEnableEXT)P.set_a2c, cb, s->ms.a2c != 0);   // the same signature
     int n = target_count(s);
     if (!n) return;
+    // the last state's targets: a target it did not have was never set, so a count above its own sets them all.
+    // Skip building/comparing the per-target blend/mask arrays when every input blend_arrays() and target_wmask() read
+    // is unchanged (ln == n also guarantees uses_src1() sees the same active targets).
+    int ln = last ? target_count(last) : 0;
+    if (ln == n &&
+        (s->fs == last->fs ||
+         (s->fs && last->fs && gfx_shader_outputs(s->fs, NULL) == gfx_shader_outputs(last->fs, NULL))) &&
+        s->color.blend_en == last->color.blend_en &&
+        !memcmp(s->blend, last->blend, (size_t)n * sizeof s->blend[0]) &&
+        !memcmp(&s->chmask, &last->chmask, sizeof s->chmask) &&
+        !memcmp(s->color_fmt, last->color_fmt, (size_t)n * sizeof s->color_fmt[0]))
+        return;
     VkBool32 en[8];
     VkColorBlendEquationEXT eq[8];
     VkColorComponentFlags wm[8];
     blend_arrays(s, n, en, eq, wm);
-    // the last state's targets: a target it did not have was never set, so a count above its own sets them all
-    int ln = last ? target_count(last) : 0;
     VkBool32 len[8];
     VkColorBlendEquationEXT leq[8];
     VkColorComponentFlags lwm[8];
@@ -1261,7 +1220,6 @@ void vk_pipeline_stats(VkPipeStats *s) {
     plat_mutex_unlock_shared(&P.lock);
 }
 
-static PlatMutex save_lock = PLAT_MUTEX_INIT;   // one cache save at a time; shutdown takes it to destroy the cache
 
 void vk_pipeline_save(void) {
     if (P.ready) keys_flush();
@@ -1284,82 +1242,7 @@ void vk_pipeline_save(void) {
             rt_log("vk_pipeline: gpl: %s libraries %llu (avg %.2f ms, max %.2f ms)", kn[i], (unsigned long long)P.g.lib_n[i],
                    P.g.lib_n[i] ? P.g.lib_ms[i] / P.g.lib_n[i] : 0.0, P.g.lib_max[i]);
     }
-    if (!P.ready || !P.cache || !P.cache_path[0]) return;
-    // Not under P.lock: the driver synchronises P.cache, and holding P.lock through the copy and the file write (about
-    // 60 ms on the 1.4.3 fight) stopped every pipeline lookup of the replay, a freeze at each 20 s autosave.
-    plat_mutex_lock(&save_lock);
-    if (!P.cache) {   // vk_pipeline_shutdown destroyed it
-        plat_mutex_unlock(&save_lock);
-        return;
-    }
-    size_t size = 0;
-    void *data = NULL;
-    uint64_t t0 = plat_now_ms();
-    if (vkGetPipelineCacheData(P.device, P.cache, &size, NULL) == VK_SUCCESS && size && size == cache_written) {
-        rt_log("vk_pipeline: cache unchanged, %zu KB: not written (size asked in %llu ms)", size >> 10,
-               (unsigned long long)(plat_now_ms() - t0));
-    } else if (size && (data = malloc(size)) && vkGetPipelineCacheData(P.device, P.cache, &size, data) == VK_SUCCESS) {
-        uint64_t t1 = plat_now_ms();
-        if (plat_file_write_atomic(P.cache_path, data, size)) cache_written = size;
-        else rt_log("vk_pipeline: cannot write %s", P.cache_path);
-        // one line per save (every 20 s at most): when and how long, against the frame times (#533)
-        rt_log("vk_pipeline: cache saved, %zu KB: copy %llu ms, write %llu ms%s", size >> 10,
-               (unsigned long long)(t1 - t0), (unsigned long long)(plat_now_ms() - t1), race_scene_on() ? " (in a race)" : "");
-    }
-    free(data);
-    plat_mutex_unlock(&save_lock);
-}
-
-// The game never shuts the device down (boot.c and the window end the process), so the cache is saved while it
-// runs: at most every 20 s, outside races, and only after the count of pipelines built changed (cache hits included);
-// vk_pipeline_save then writes it only when its size changed (cache_written). New pipeline keys are appended every 2 s.
-static void autosave_once(void) {
-    static uint64_t last_n, last_ms, last_keys;
-    if (!P.ready) return;
-    uint64_t now = plat_now_ms();
-    if (*(volatile uint32_t *)&K.pend_n && now - last_keys >= 2000) last_keys = now, keys_flush();
-    // MKW_PIPE_AUTOSAVE_S (perf-deck, default 20; 0 = never while running): each save copies the whole driver cache
-    // (92 MB on the Deck after a few races) under the driver's cache lock and writes it out, ~1 s hitches there.
-    static int64_t ivl = -1;
-    if (ivl < 0) {
-        const char *e = cfg_get("MKW_PIPE_AUTOSAVE_S");
-        char *end = NULL;
-        long s = e && *e ? strtol(e, &end, 10) : 20;
-        if (e && *e && (*end || s < 0)) {   // atoi made a typo ("off") mean 0, the save turned off silently
-            rt_log("vk_pipeline: MKW_PIPE_AUTOSAVE_S='%s' is not a number of seconds: default 20", e);
-            s = 20;
-        }
-        ivl = (int64_t)s * 1000;
-        if (ivl != 20000) rt_log("vk_pipeline: autosave %s (MKW_PIPE_AUTOSAVE_S)", ivl > 0 ? e : "off while running");
-    }
-    if (ivl <= 0 || now - last_ms < (uint64_t)ivl) return;
-    // Not in a race (#533, perf-deck: 0.3-1.1 s hitches mid-race on the Deck): the copy holds the driver's cache lock,
-    // which the replay's fast links wait on. The keys above still go every 2 s; the cache follows at the next menu.
-    if (race_scene_on()) return;
-    VkPipeStats s;
-    vk_pipeline_stats(&s);
-    if (s.graphics + s.compute == last_n) return;
-    last_n = s.graphics + s.compute, last_ms = now;
-    vk_pipeline_save();
-}
-
-// On its own thread: the save (vkGetPipelineCacheData and the file write, about 60 ms) and the key appends (a flush to
-// the disk each) ran on the present thread, and the render thread waited for it to take the next frame.
-static void autosave_main(void *arg) {
-    plat_thread_background();   // off the frame's fast cores (MKW_FAST_CORES)
-    (void)arg;
-    plat_thread_priority(PLAT_PRIO_BELOW_NORMAL);
-    for (;;) {
-        plat_sleep_ms(500);
-        autosave_once();
-    }
-}
-
-void vk_pipeline_autosave(void) {
-    static int32_t started;
-    if (!P.ready || plat_xchg32(&started, 1)) return;
-    if (!plat_thread_spawn(autosave_main, NULL, "pipe autosave", 0))
-        rt_log("vk_pipeline: cannot start the autosave thread; the cache is saved at exit only");
+    cache_save();
 }
 
 void vk_pipeline_shutdown(void) {
@@ -1393,10 +1276,7 @@ void vk_pipeline_shutdown(void) {
         }
         layouts[i] = NULL;
     }
-    plat_mutex_lock(&save_lock);   // not while the autosave thread copies it
-    if (P.cache) vkDestroyPipelineCache(P.device, P.cache, NULL);
-    P.cache = VK_NULL_HANDLE;
-    plat_mutex_unlock(&save_lock);
+    cache_destroy();
     memset(&P.stats, 0, sizeof P.stats);
     plat_xchg32(&P.ready, 0);
     plat_mutex_unlock(&P.lock);

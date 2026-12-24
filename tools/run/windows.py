@@ -5,6 +5,11 @@ without replacing the installed executable or changing mkw.ini. Run from the rep
   uv run tools/run/windows.py pace-ab --exe build/dist/windows/mkw-together.exe --install D:/Emulation/mkw-recomp \
     --why "Compare acquire timers in one race" --env MKW_ACQUIRE_HIRES=ab --env MKW_AB=6
   uv run tools/run/windows.py selftest --exe D:/Emulation/mkw-recomp/mkw.exe --mode selftest
+  uv run tools/run/windows.py split4 --players 4 --install D:/Emulation/mkw-recomp --why "Four-player frame time"
+--players 2-4 drives a split-screen Grand Prix instead of the time trial (#600): that many virtual pads
+(MKW_VIRTUAL_PADS) press tools/run/press-split<N>.txt, and the window starts at the race's start flag, since in a Grand
+Prix ReadyRace comes ~24 s before the course flyover ends (tools/runner/launch.py). The presses follow the menus of a
+save past the first-run screens.
 """
 
 import argparse
@@ -16,6 +21,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
+import need  # noqa: E402  # MKW_RUN_NEED and the out-of-game checks
 import paths  # noqa: E402  # build/run, or MKW_RUN_DIR
 
 
@@ -28,6 +34,8 @@ def main() -> int:
     parser.add_argument("--seconds", type=int, default=48, help="Race measurement window")
     parser.add_argument("--timeout", type=int, default=240, help="Wall-clock safety limit")
     parser.add_argument("--why", help="Expected outcome and how it will be interpreted (required for a race)")
+    parser.add_argument("--players", type=int, default=1, choices=(1, 2, 3, 4),
+                        help="Race players: 1 a time trial, 2-4 a split-screen Grand Prix on virtual pads")
     parser.add_argument("--env", action="append", default=[], metavar="MKW_KEY=VALUE")
     args = parser.parse_args()
     if sys.platform != "win32":
@@ -50,6 +58,13 @@ def main() -> int:
             "MKW_SKIP_MOVIES": "1", "MKW_TRACE": "perf,present", "MKW_GPU_GUARD": "1",
             "MKW_BACKGROUND_WINDOW": "1", "MKW_ASSUME_FOCUS": "1",
         })
+        if args.players > 1:
+            # The game runs with the installation as its folder: the script's path has to be absolute
+            press = Path(__file__).resolve().parent / f"press-split{args.players}.txt"
+            changes.update({
+                "MKW_QUICK_RACE": "off", "MKW_VIRTUAL_PADS": str(args.players), "MKW_INPUT_SCRIPT": str(press),
+                "MKW_SEQ_UNTIL": "-WaitIntroMovie,IsSequenceFlag",
+            })
     for entry in args.env:
         key, sep, value = entry.partition("=")
         if not sep or not key.startswith("MKW_") or not key[4:] or not key.replace("_", "").isalnum():
@@ -57,6 +72,9 @@ def main() -> int:
         changes[key] = value
     env = os.environ.copy()
     env.update(changes)
+    # 06/12/2026: thirteen runs here for page marks, ~30 s of each only to reach the race; need.py says what answers.
+    if args.mode == "race" and (no := need.refusals(env, paths.run_dir(), args.name)):
+        parser.error("\n".join(no))
     # Probe the runtime's existing byte lock before a race. Its duplicate-instance message box would otherwise
     # consume the entire unattended timeout. The runtime still takes the real lock, closing any launch-time race.
     if args.mode == "race":

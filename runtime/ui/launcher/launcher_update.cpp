@@ -381,8 +381,8 @@ void update_check_start(const char *exe_dir, bool manual) {
     g_state.step = -1;
     SDL_UnlockMutex(g_lock);
     bool test = test_channel();
-    const char *args[] = {python, "-I", script, "check", "--version", rt_port_version, test ? "--channel" : nullptr,
-                          "test", nullptr};
+    const char *args[] = {python, "-I", script, "check", "--version", rt_port_version, "--game", g_game,
+                          test ? "--channel" : nullptr, "test", nullptr};
     if (test) rt_log("update: test channel on (key %s)", update_test_key_saved() ? "saved" : "missing");
     if (!spawn(args, false, test)) {
         if (manual) set_state(fail, SDL_GetError());
@@ -401,7 +401,7 @@ void update_fetch_start(const char *exe_dir) {
     g_state.done = 0, g_state.total = s.bytes;
     SDL_UnlockMutex(g_lock);
     bool test = test_channel();
-    const char *args[] = {python, "-I", script, "fetch", "--tag", s.tag, "--dest", g_dest,
+    const char *args[] = {python, "-I", script, "fetch", "--tag", s.tag, "--dest", g_dest, "--game", g_game,
                           test ? "--channel" : nullptr, "test", nullptr};
     if (!spawn(args, false, test)) set_state(fail, SDL_GetError());
 }

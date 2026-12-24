@@ -81,7 +81,8 @@ typedef struct VkCtx {
         has_dma_buf,                        // VK_EXT_external_memory_dma_buf: zero-copy pools (MKW_UDMABUF, Linux)
         has_placed,                         // VK_EXT_map_memory_placed with unmap-reserve: pools as driver memory
         has_colorspace,                     // VK_EXT_swapchain_colorspace (instance): HDR10 swapchains (gfx_hdr.c)
-        has_hdr_metadata;                   // VK_EXT_hdr_metadata: the HDR10 swapchain's mastering metadata
+        has_hdr_metadata,                   // VK_EXT_hdr_metadata: the HDR10 swapchain's mastering metadata
+        has_unified_layouts;                // VK_KHR_unified_image_layouts: GENERAL as fast as the optimal layouts
                                             // mapped at their guest address (vk_memory.c placed_pool)
     // Feedback loops (maxwell.md 1.9, vk_exec_draw.c feedback_prepare): a draw samples a target of its open pass that
     // an earlier draw of the pass wrote. MKW_FEEDBACK=0: VK_FEEDBACK_OFF (sampled in GENERAL without a barrier, the
@@ -89,11 +90,22 @@ typedef struct VkCtx {
     // (attachable images get feedback usage, a by-region barrier inside the pass); else (or MKW_FEEDBACK=restart)
     // VK_FEEDBACK_RESTART (the pass ends and restarts behind the full barrier).
     int feedback;                           // VK_FEEDBACK_*
+    // Depth targets in DEPTH_STENCIL_ATTACHMENT_OPTIMAL while consecutive passes attach them, GENERAL again at the next
+    // barrier or pass without them (vk_exec.c vk_exec_pass_begin): GENERAL keeps the compression of depth off on some
+    // drivers (Longshot 20bedc6d: AMD Windows, -8.5 to -12.8 % of a pass's GPU time). MKW_DEPTH_LAYOUT: auto (default)
+    // on unless the driver has VK_KHR_unified_image_layouts or feedback loops are off (their scan sees a draw sampling
+    // the depth of its pass); 0, 1, ab, ba as rt_knob.
+    int depth_layout;
     uint32_t min_imported_host_alignment;   // VK_EXT_external_memory_host
     int has_occupancy;
     int has_present_wait;                   // VK_KHR_present_wait (gfx_present.c: the display's vblank phase)                      // VK_NV_compute_occupancy_priority (frame generation's compute)
+    int has_anti_lag;                       // VK_AMD_anti_lag with antiLag: AMD Anti-Lag 2 (vk_antilag.c)
+    int anti_lag_have;                      // the device has VK_AMD_anti_lag (enabled only with MKW_ANTILAG at start)
     int has_present_id;                     // VK_KHR_present_id with presentId: Reflex's markers name the presents
     int has_memory_priority;                // VK_EXT_memory_priority on: blocks get a priority (vk_mem_prio.c)
+    int has_maint6;                         // VK_KHR_maintenance6 on
+    int has_block_view_layers;              // maintenance6 blockTexelViewCompatibleMultipleLayers: an uncompressed view
+                                            // of a BC image may span its layers (vk_astc.c direct store)
     int has_pageable;                       // VK_EXT_pageable_device_local_memory on: it can change later
     PFN_vkSetDeviceMemoryPriorityEXT set_memory_priority;   // NULL without pageable memory
     uint32_t low_latency2_spec;             // VK_NV_low_latency2's revision when enabled (Reflex, vk_reflex_frame.c), else 0
@@ -167,10 +179,14 @@ void vk_lat_device(VkDevice device, int has_present_wait);                      
 // vk_present_blit for frame generation: presents already waiting stay waiting, so the frames of one game frame are
 // all blitted at once and each vk_present_flip then queues the next at its time.
 void vk_present_blit_ahead(VkImage src, VkImageLayout layout, VkFormat fmt, int w, int h, const int crop[4]);
+// Independent menu redraw (MKW_MENU_FPS=30|60): presents the native overlay without touching a live game texture.
+// Returns 1 when a swapchain frame was submitted and presented, 0 when skipped.
+int vk_present_menu_redraw(void);
 int vk_present_ahead_max(void);       // presents that may wait at once (the swapchain's spare images), at least 1
 double vk_present_refresh_hz(void);   // the window's monitor, 0 unknown
 // ---- frame generation (vk_framegen.c), the present thread
 #define VK_FG_MAX 4   // frames shown per game frame at most
+extern uint64_t vk_fg_queued;       // when the game presented that frame (ns), for MKW_FRAMEGEN=auto's fit
 extern uint64_t vk_fg_game_frame;   // the game frame the present thread makes frames for (vk_framegen.c)
 // An image of the upscaler that frame generation may read on the present thread, retired by the replay at game frame
 // frame: fn(arg) once no generation can read it (vk_framegen.c)
@@ -306,9 +322,11 @@ void vk_usnap_begin(const uint64_t *handles, int n, uint64_t fence);
 void vk_usnap_join(void);   // MKW_USNAP_SPLIT: the whole snapshot of the submission in place (replay thread)
 void vk_usnap_end(uint64_t fence);
 int vk_usnap_find(uint64_t addr, uint64_t n, uint64_t align, VkDescriptorBufferInfo *out);
+const uint8_t *vk_usnap_map(VkBuffer b);   // the host mapping of a snapshot arena vk_usnap_find hands out, else NULL
 uint64_t vk_usnap_ssbo_max(void);   // MKW_USNAP_SSBO: storage buffers up to this size in the uniform snapshot, 0 none
 uint64_t vk_usnap_vbuf_max(void);   // MKW_USNAP_VBUF: vertex buffers in the snapshot (bytes, 0 off)
 void vk_usnap_drop(uint64_t addr, uint64_t n);   // the replay makes the GPU write [addr, addr+n) of guest memory
+void vk_usnap_drop_pos(uint64_t addr, uint64_t n, uint64_t pos);   // MKW_PLAN_DROP: pre-stamp drop_at during plan()
 uint64_t vk_usnap_gen(void);                      // changes whenever a binding may resolve differently
 const uint8_t *vk_usnap_peek(uint64_t addr, uint64_t n, uint64_t align);   // vk_usnap_find's host copy, uncounted
 extern int ubo_ptr_snap;   // MKW_UBO_PTR_SNAP (vk_exec_ubuf.c): read by vk_usnap_begin, which keeps the host copy for it
@@ -337,6 +355,16 @@ void vk_mem_mirror_begin(void);
 int vk_mem_mirror_end(VkCommandBuffer cb, uint64_t fence);
 int vk_mem_mirror_pending(void);
 void vk_mem_mirror_prologue(VkCommandBuffer cb);
+// MKW_EARLY_PART (vk_sync_split_with): of pages[0..n), those final once the part of fence holding its first ops ops is
+// done kept at the front (their number returned), their mirrors' write-back recorded into cb (vk_mem_mmerge.c)
+int vk_mem_mirror_early(VkCommandBuffer cb, uint64_t *pages, int n, uint64_t fence, uint64_t ops);
+int vk_exec_early_final(uint64_t fence, uint64_t lo, uint64_t hi, uint64_t ops);   // vk_exec_early.c
+void *vk_memreport_setup(int offered, const char **ext, uint32_t *n_ext, void ***tail);   // vk_memreport.c, MKW_MEM_REPORT
+void vk_memreport_log(void);
+int vk_sync_cb_count(void);                          // vk_sync.c: command buffers made for submissions
+int vk_exec_par_cb_count(void);                      // vk_exec_par.c: for chunks
+void vk_exec_cb_pools(int64_t *made, int *spare);    // vk_exec_cb.c: descriptor pools created, spare
+void vk_sync_split_cover(uint64_t ops);   // the next part's commands hold its submission's first ops ops (0 unknown)
 // Shadow storage (vk_memory.c): vk_sync.c calls vk_mem_shadow_sync right before each submit; the replay notes every GPU
 // write into CPU-visible memory at record time (vk_mem_gpu_pending) and reports it at the fence with vk_gpu_written,
 // which copies the bytes back into guest memory before telling the texture cache (vk_guest_written).
@@ -416,7 +444,7 @@ void vk_mem_prio_hold(VkDeviceMemory mem, int add);
 // The render target reserve's most blocks for VMA (0: no cap): MKW_VK_RT_RESERVE set by the user or not.
 size_t vk_rt_reserve_max_blocks(int discrete, int set_by_user, int blocks);
 // ... and its blocks taken first (a discrete GPU at start): early_blocks from the resolution (vk_default_rt_early_mib).
-size_t vk_rt_reserve_min_blocks(int discrete, int set_by_user, int blocks, int early_blocks);
+size_t vk_rt_reserve_min_blocks(int discrete, int set_by_user, int blocks);
 void vk_headroom_stop(void);   // before vmaDestroyAllocator
 void vk_headroom_drop(void);   // the spare blocks held ahead go (MKW_TEX_RACE_PURGE)
 int vk_mem_resolve(uint64_t addr, uint64_t size, VkMemSpan *out);   // 1 when all of [addr, addr+size) is backed
@@ -460,6 +488,8 @@ int vk_mem_changed(uint64_t addr, uint64_t size, uint32_t since, uint32_t *now);
 // The same answer from per-epoch write-watch snapshots of 2 MiB regions: no system call once the regions were queried in
 // this epoch (a guest submission). For checks that may see writes made during the epoch one epoch late.
 int vk_mem_changed_snap(uint64_t addr, uint64_t size, uint32_t since, uint32_t epoch, uint32_t *now);
+void vk_mem_changed_snap_batch(const uint64_t *addrs, const uint64_t *sizes, const uint32_t *sinces, uint32_t epoch,
+                               int n, uint32_t *now_out, int8_t *ch_out);
 void vk_mem_snap_stats(uint64_t *checks, uint64_t *calls, uint64_t *untracked);   // since the last call
 
 // Upload batch: one command buffer on gfx_queue that texture uploads and texel copies record into. begin/end bracket
@@ -499,8 +529,9 @@ int vk_astc_gpu(void);                  // 1: ASTC images decoded to RGBA8 by th
 int vk_astc_bc7(void);                  // 1: and encoded again as BC7 (MKW_ASTC_BC7, default on): 1 byte a texel, not 4
 // One image region decoded from raw blocks: tight rows of 16-byte blocks at byte src of the source buffer (slices one
 // after the other), w x h texels and slices deep, written at offset of level / layer; lw x lh, that level's size (for
-// the BC7 copy's extent in whole blocks; 0: the region's own).
-typedef struct { VkDeviceSize src; uint32_t w, h, slices, level, layer; VkOffset3D offset; uint32_t lw, lh; } VkAstcRegion;
+// the BC7 copy's extent in whole blocks; 0: the region's own). layers > 1: the slices are that many array layers from
+// layer on (one 2D slice each), not the depth of a 3D image.
+typedef struct { VkDeviceSize src; uint32_t w, h, slices, level, layer; VkOffset3D offset; uint32_t lw, lh, layers; } VkAstcRegion;
 // Records into cb, the open upload batch (between vk_upload_begin and vk_upload_end): src (TRANSFER_SRC, src_size
 // bytes of blocks) goes to a device-local scratch buffer, a dispatch per region decodes it, and the texels are copied
 // into img (VK_IMAGE_LAYOUT_GENERAL). The caller records its usual barriers around an image copy before and after the
@@ -508,6 +539,18 @@ typedef struct { VkDeviceSize src; uint32_t w, h, slices, level, layer; VkOffset
 // 0 when the decoder is unavailable or the scratch buffer cannot be allocated (nothing recorded).
 int vk_astc_record(VkCommandBuffer cb, VkBuffer src, VkDeviceSize src_size, const VkAstcRegion *rg, int n, uint32_t bw,
                    uint32_t bh, int srgb, VkImage img, VkImageAspectFlags aspect, int bc7, VkBuffer readback);   // bc7: img is BC7
+void vk_astc_store_next(uint32_t w0, uint32_t h0);   // the next vk_astc_record's image has pub.astc_store; its level 0 size
+int vk_astc_store_on(void);                    // the store is on (MKW_ASTC_STORE, default on) and the driver has the views
+int vk_astc_store_ok(void);                    // an RGBA8 image may be made for it (on, and checked on this driver)
+int vk_astc_store_bc_ok(uint32_t levels, uint32_t layers);   // a BC image of that shape may (checked on this driver)
+// vk_astc_check.c: the store against the copy on this driver, on a thread of its own from the decoder's creation; until
+// its answer every image is made for the copy. compare: one shape both ways (also --probe-astc's); 1 when it ran.
+typedef struct { uint32_t subs, bad, levels; char why[128]; } VkAstcStoreResult;
+int vk_astc_store_compare(uint32_t bw, uint32_t w0, uint32_t h0, uint32_t layers, uint32_t levels, int kind,
+                          VkAstcStoreResult *r, void (*say)(void *ctx, const char *line), void *ctx);
+void vk_astc_store_check_start(void);
+void vk_astc_store_check_wait(void);           // --probe-astc: until the check at start has its answer
+int vk_astc_store_shape_ok(uint32_t levels, uint32_t layers, int bc);   // the check's answer for that shape
 void vk_astc_bc_readback(VkBuffer buf);        // the next vk_astc_record also copies its BC blocks into buf (host-visible)
 VkDeviceSize vk_astc_bc_readback_take(void);   // the bytes it copied there; clears the request
 uint32_t vk_astc_encoder_id(void);             // the decoder's and encoders' programs and tables as one number (vk_texpre.c)
@@ -571,6 +614,8 @@ typedef struct {
     uint8_t bound;                 // aliases physical-pool memory (physical and virtual pools)
     uint8_t block_views;           // BC image that renders through uncompressed views of its blocks (BLOCK_TEXEL_VIEW_
                                    // COMPATIBLE + EXTENDED_USAGE: only those views may use COLOR_ATTACHMENT)
+    uint8_t astc_store;            // ASTC re-encoded as BC7/BC1, made with STORAGE + block-texel views: the encoder
+                                   // writes its blocks into it (vk_astc.c direct store), no buffer-to-image copy
     uint8_t block_ca_skipped;      // the GFX9 guard (vk_tex_gfx9.c) left this 3D BC volume without that usage: it does
                                    // not crash addrlib, and a draw into it writes nothing (vk_exec_rt.c logs it)
     uint8_t swz[4];               // NVN texture swizzle selectors (nvnTextureBuilderSetSwizzle); a view swizzle replaces them
@@ -581,6 +626,9 @@ typedef struct {
                                    // copies, uploads and render targets of a dropped level are skipped
     uint8_t fb_learned;            // a draw sampled it while it was a written attachment of the open pass: its passes
                                    // attach it in ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT (vk_exec.c vk_exec_pass_begin)
+    uint8_t depth_sampled;         // a draw sampled it while its pass had it as depth in the optimal layout: its
+                                   // passes attach it in GENERAL from then on (VkCtx.depth_layout)
+    uint8_t water;                 // one of the game's water textures with MKW_ANISO on: sampled without it (vk_tex_water.c)
 } VkTexImage;
 // ASTC kept as RGBA8 copied into a BC7 image: decodes the source's blocks into dst (vk_texture.c); 0 when it cannot
 int vk_texture_astc_copy(const tex_t *src, uint32_t level, uint32_t layer, uint32_t layers, uint32_t x, uint32_t y,
@@ -620,15 +668,24 @@ uint32_t vk_texture_slot_format(int id, uint64_t *addr);   // NVN format the gam
 // _locked lookups; vk_texture_slots_gen changes whenever a slot may resolve to another image or view.
 void vk_texture_lock(void);
 void vk_texture_unlock(void);
+void vk_texture_lock_shared(void);
+void vk_texture_unlock_shared(void);
 const VkTexImage *vk_texture_by_id_locked(int id, view_t *view, int *has_view);
+int vk_texture_by_id_shared(int id, view_t *view, int *has_view, const VkTexImage **out);
+uint32_t vk_texture_precheck_batch(const uint32_t *tids, int n);
 // For a shadow slot (a depth-compare sampler): the D32_SFLOAT twin of a colour texture (vk_tex_twin.c), made and filled
 // on first use; NULL when img gets none (bound as it is)
 const VkTexImage *vk_texture_depth_twin_locked(const VkTexImage *img);
 VkSampler vk_sampler_by_id_locked(int id);
+int vk_sampler_by_id_shared(int id, VkSampler *out);
 // The slot's sampler with nearest filtering and no anisotropy: a depth texture read without a compare lands on one texel
 // on the Switch although the game binds a linear sampler, and MacNativeGames samples it the same way. VK_NULL_HANDLE
 // for an empty slot.
 VkSampler vk_sampler_point_by_id_locked(int id);
+int vk_sampler_point_by_id_shared(int id, VkSampler *out);
+// The slot's sampler as the game asks for it, without MKW_ANISO: for the water's textures (VkTexImage.water).
+VkSampler vk_sampler_game_by_id_locked(int id);
+int vk_sampler_game_by_id_shared(int id, VkSampler *out);
 uint32_t vk_texture_slots_gen(void);
 extern uint64_t vk_tex_reg_all, vk_tex_reg_same;   // texture registrations, and those repeating the slot (diagnosis)
 int vk_texture_checked(int id, uint32_t ep);   // unlocked: slot id's check in submit ep still stands (vk_tex_slots.c)
@@ -664,6 +721,8 @@ int vk_mem_phys_load(uint64_t addr, const void *p, uint64_t n);
 uint64_t vk_sparse_dump(void (*emit)(const void *key, uint32_t klen, const void *p, uint64_t n, void *ctx), void *ctx);
 void vk_sparse_load(const void *key, uint32_t klen, const void *p, uint64_t n);
 void vk_texture_storage_bound_locked(const VkTexImage *img);   // bound as a storage image in the recording submission
+int vk_texture_storage_bound_shared(const VkTexImage *img);    // 1 when already censused and wr_fence updated; 0 needs exclusive lock
+void vk_texture_storage_census_log(void);   // how many images were ever bound as storage, against those made with it
 uint64_t vk_texture_last_write(const tex_t *t);    // timeline value of the newest submission recorded to write it; 0: none
 size_t vk_texture_texel_span(const tex_t *t, const view_t *v, const NVNcopyRegion *r, uint64_t row, uint64_t img);   // bytes ReadTexels spans; 0 for a bad region
 int vk_texture_small_dirty(void);                   // a small or pitch mirrored target holds GPU texels its storage lacks
@@ -883,6 +942,19 @@ void vk_pipeline_async_busy(unsigned *inflight, int *building);
 // No-op without vk_pipeline_async_enable, with MKW_PIPE_PREBUILD=0 or with MKW_GPU=null. First the shader libraries of
 // every program pair of the game copy (pipeline-pairs.bin, vk_pipe_pairs.c).
 void vk_pipeline_prewarm(void);
+// Live progress of vk_pipeline_prewarm, read without locks by the boot window (#1166).
+typedef enum {
+    VK_PREWARM_IDLE = 0,
+    VK_PREWARM_LOADING,   // creating the Vulkan device, loading shaders and queuing jobs
+    VK_PREWARM_PAIRS,     // building shader libraries and compute pipelines (pipeline-pairs.bin)
+    VK_PREWARM_KEYS,      // building recorded graphics pipelines (pipeline-keys.bin)
+} VkPrewarmPhase;
+typedef struct {
+    VkPrewarmPhase phase;
+    uint32_t done, total;
+} VkPrewarmProgress;
+void vk_pipeline_prewarm_progress(VkPrewarmProgress *out);
+void vk_pipeline_prewarm_abandon(void);   // clean window close mid-prewarm: drop the crash mark so it is not a death
 VkPipeline vk_pipeline_compute(const GfxShader *cs, const VkPipeInfo **info);
 uint32_t vk_compute_shared_limit(void);   // usable workgroup bytes, including MKW_VK_SHARED_LIMIT
 // The same with the program's FIRST_STORE set (gfx_shader_first_store): 1 only the first invocation's stores, 2 all
@@ -916,9 +988,10 @@ PFN_vkUpdateDescriptorSetWithTemplate vk_pipeline_update_tpl_fn(void);
 int vk_pipeline_draw_cache(void);   // MKW_DRAW_CACHE (vk_pipeline.c)
 typedef struct { uint64_t graphics, compute, failures, hits, layouts, push_layouts, dyn_over, async_built, pending_skips; } VkPipeStats;
 void vk_pipeline_stats(VkPipeStats *s);
-void vk_pipeline_save(void);               // writes the VkPipelineCache to pipeline-cache.bin next to mkw when its size
-                                           // changed since it was loaded or last written
-void vk_pipeline_autosave(void);           // vk_pipeline_save at most every 20 s, when pipelines were built since
+void vk_pipeline_save(void);               // writes the pipelines this run added (pipeline-cache-new.bin and the index
+                                           // next to mkw; without an index the whole pipeline-cache.bin) when changed
+void vk_pipeline_autosave(void);           // vk_pipeline_save at most every 20 s (longer for a large file), when the
+                                           // index got new pipelines; merges the new file into the cache at boot
 void vk_pipeline_shutdown(void);           // waits for background builds, saves, destroys pipelines, layouts and the
                                            // cache; before vk_shutdown
 

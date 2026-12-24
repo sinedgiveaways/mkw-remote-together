@@ -40,12 +40,17 @@ typedef struct {
     uint64_t random_ctor_lr;   // sead::Random::Random, after its GetSystemTick call (set seed)
     uint64_t random_ctor2_lr;  // another Random constructor, the same
     uint64_t ui_text_lr;       // return address of the 2D text setup's projection getter call (set aspect)
+    uint64_t ui_renderer_vtable; // DrawInfo embedded in the UI renderer; its rendering layer supplies the viewport
     uint64_t fx_group_lr;      // the effect group draw's return from its call to the view copy's caller (set aspect,
                                // issue #425); 0: the screen effects keep the widened view
     uint8_t fx_group_frame;    // the frame record holding the draw group: 1 the view copy's, 2 its caller's
     uint8_t fx_group_word;     // the group's 8-byte word in that frame record (x29-relative)
     uint64_t fx_screen_group;  // the screen effects' value there (Knockout Tour's checkpoint rainbow)
     uint64_t ui_focus_fn;      // a menu button taking the cursor (seqwatch.c, MKW_UI_FOCUS)
+    uint64_t path_score, path_lists;   // the score of a segment against the course's paths, and the global holding the
+                                       // object with their list (path_score.c, set paths; none in 1.0.0)
+    uint64_t curves[3];              // the thinning of a recorded curve of rotations, values and points (curve_thin.c, set
+    uint64_t sin_table, atan_table;  // curves), and the first one's two tables; none in 1.0.0
     uint64_t camera_service;   // the global holding the camera service object (patches.c, set camera; 1.8.0)
     uint64_t aspect_first_lr;  // return of the camera aspect's first fdiv (set aspect): its projection stays 16:9 when
                                // tall; 0: tall Window is not offered (set vertplus)
@@ -58,6 +63,13 @@ typedef struct {
     uint8_t display_value_reg, display_base_reg;
     uint64_t pane_matrix_fn;   // nn::ui2d's pane global-matrix builder (pane, draw info) (set aspect, host_pane_matrix);
                                // 0: its callers are not in the version's table
+    // set fpcam (core/boot/fpcam.c, MKW_FPCAM): the camera manager's view setter (manager, player, &mode, {eye, at,
+    // up}) the chase camera calls, and the kart's position in the kart object (its rotation is at +8 in all three);
+    // 0: no first-person camera
+    uint64_t fpcam_set_view;
+    uint16_t fpcam_kart_pos;
+    // the camera blender's shakes (x0, x1): the function that adds them and the one that clears them
+    uint64_t fpcam_shake_fn, fpcam_shake_clear;
     RtRaceEvent race_events[RT_RACE_EVENTS];   // race_scene.c; none: 20 and 15 fps apply everywhere
     // sdk offsets: the NVN2 driver's proc table (tools/gpu/nvn2_procs.py TABLES, the same rows)
     uint64_t sdk_name_pool, sdk_name_offsets, sdk_pointers;

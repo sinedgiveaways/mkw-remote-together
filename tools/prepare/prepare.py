@@ -67,6 +67,7 @@ _LOGGED = _early_log()
 
 import argparse  # noqa: E402
 import hashlib  # noqa: E402
+import http.client
 import json
 import os
 import shutil
@@ -84,7 +85,17 @@ from gamecode import DamagedSource, compile_game, cpu_level
 from gamesource import check, is_nx, loose_romfs, package_key, unpack, verify_package
 from warmstep import gpu_key, warm
 import seqnodes  # (the phase table Straight to presses through the menus by)
-from gamecopy import BUILD_BYTES, check_space, clear_dir, copy_tree, own_dir, remove_stale, romfs_bytes, tree_bytes
+from gamecopy import (
+    BUILD_BYTES,
+    check_space,
+    clear_dir,
+    copy_tree,
+    host_path,
+    own_dir,
+    remove_stale,
+    romfs_bytes,
+    tree_bytes,
+)
 from nup import Nup
 from machine import (
     ZIG_CACHE,
@@ -93,6 +104,7 @@ from machine import (
     default_glslc,
     emit,
     environment,
+    hold_awake,
     hold_lock,
     mem_available_gb,
     mem_gb,
@@ -104,7 +116,7 @@ from machine import (
 import machine
 import nextsetup
 from beside import Beside
-from shaderstep import (  # noqa: F401  (spec_command: tests/launcher/test_setup.py)
+from shaderstep import (  # noqa: F401  (spec_command: tests/tools/prepare/test_prepare.py)
     PACK_VERSION,
     PAIRS_VERSION,
     ensure_pack,
@@ -117,6 +129,7 @@ from shaderstep import (  # noqa: F401  (spec_command: tests/launcher/test_setup
     translator_key,
 )
 import update  # (ca_file)
+import libs  # (refresh: the community's gamepad mappings)
 
 PREP_VERSION = 1  # bump when a step's output changes meaning: every step runs again
 # (build.py put recomp/ on the path)
@@ -228,11 +241,15 @@ def regenerate_if_cleaned(state: dict, keys: dict[str, str], work: Path) -> None
         state["done"].pop("generate", None)
 
 
-def redo_exefs_if_missing(state: dict, game: Path) -> None:
-    """Undoes the exefs step when its copy is gone: the step is skipped by its key (source and version), and a folder
-    emptied or moved since made generate stop on "module main not in the layout" (#419), which names no cause."""
+def redo_copies_if_missing(state: dict, game: Path) -> None:
+    """Undoes the exefs and romfs steps when their copy is gone: a step is skipped by its key (source and version), and
+    a folder emptied or moved since made generate stop on "module main not in the layout" (#419), which names no cause;
+    a romfs/ deleted to copy it again was skipped and cleanup failed on a missing font (#1077)."""
     if "exefs" in state["done"] and not (game / "exefs/main").is_file():
         state["done"].pop("exefs")
+    romfs = game / "romfs"
+    if state["done"].get("romfs", "").startswith("copy") and not (romfs.is_dir() and any(romfs.iterdir())):
+        state["done"].pop("romfs")
 
 
 GENERATOR = [
@@ -240,6 +257,16 @@ GENERATOR = [
     *sorted((ROOT / "recomp").glob("patches-mkw*.txt")),
 ]  # each version's table
 COMPILER = [*GENERATOR, ROOT / "tools/build/build.py", ROOT / "tools/prepare/gamecode.py"]
+
+
+def gamepad_mappings(game: Path) -> None:
+    """The community's gamepad mappings into the game folder as libs.tsv pins them (input/wheel.c reads them when the
+    player has no gamecontrollerdb.txt of their own); offline or failed, the setup goes on without them."""
+    try:
+        if got := libs.refresh("gamepads", game, libs.this_os()):
+            print(f"gamepads: {', '.join(got)} fetched", file=sys.stderr)
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        print(f"warning: gamepad mappings not fetched: {e}", file=sys.stderr)
 
 
 def clear_work(work: Path) -> None:
@@ -263,6 +290,20 @@ def save_state(game: Path, state: dict) -> None:
     p.with_suffix(".tmp").replace(p)
 
 
+def configure_tls() -> None:
+    """Drop a stale SSL_CERT_FILE with a warning, then export pip's CA bundle when the system store is unusable
+    (issues #102, #456, #1301)."""
+    ca = os.environ.get("SSL_CERT_FILE")
+    if ca and not Path(ca).is_file():
+        print(
+            f"setup: SSL_CERT_FILE={ca} is not a file (left by another program?); ignored, using the system's certificates",
+            file=sys.stderr,
+        )
+        del os.environ["SSL_CERT_FILE"]
+    if ca := update.ca_file():  # spec.py downloads NVIDIA's redistributables with this Python (issue #102, NixOS)
+        os.environ["SSL_CERT_FILE"] = ca
+
+
 def main() -> None:
     # This Python runs with -I, but the tools it starts (gen.py, spec.py, translate.py and their workers) would take the
     # player's PYTHONPATH or PYTHONHOME and load another Python's modules: "Module use of python312.dll conflicts" (#177)
@@ -275,7 +316,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
         "--source",
-        type=Path,
+        type=host_path,  # the start screens pass the recorded one, a Wine Z:\ path after a setup under Proton
         help="the folder with the player's exefs/ and romfs/, or their .nup package (default: the last's)",
     )
     ap.add_argument("--game", type=Path, required=True, help="the game installation folder")
@@ -299,8 +340,8 @@ def main() -> None:
         ap.error("--recomplauncher requires --romfs copy and cannot be used with --next")
     machine.stdout_event = recomplauncher_progress() if args.recomplauncher else None
     own_children()
-    if ca := update.ca_file():  # spec.py downloads NVIDIA's redistributables with this Python (issue #102, NixOS)
-        os.environ["SSL_CERT_FILE"] = ca
+    hold_awake()
+    configure_tls()
     # Keep the launcher's accepted spelling: resolving a short symlink/junction can expand beyond the runtime's
     # directory limit, making warm-up reject the very installation this setup just built.
     game = args.game.absolute()
@@ -320,6 +361,7 @@ def main() -> None:
         sys.exit(1)
     # the played version's outputs promote set aside, deleted beside this run's steps (joined at its end)
     removing = Beside("remove-old", lambda _: nextsetup.remove_old(game)) if not args.next else None
+    mappings = Beside("gamepads", lambda _: gamepad_mappings(game))  # a download beside the steps, joined at the end
     state = load_state(game)
     dest = game  # where the outputs the game reads, and the state, are written
     if args.next:  # beside the played version's, the state with them (nextsetup.py)
@@ -332,12 +374,12 @@ def main() -> None:
         if not last:
             emit("error", "source", "no earlier setup in this folder")
             sys.exit(2)
-        args.source = Path(last)
+        args.source = host_path(last)
         args.romfs = args.romfs or state.get("romfs_mode") or state["done"].get("romfs", "copy").split(" ", 1)[0]
         if not args.source.exists():
             # a copy keeps the whole game in this folder: once the player deleted the original files, this folder is
             # the source (#501: "choose it again" was impossible after an update, and choosing the game folder worked)
-            if args.romfs == "copy" and (game / "exefs/main").is_file() and own_dir(game / "romfs", Path(last)):
+            if args.romfs == "copy" and (game / "exefs/main").is_file() and own_dir(game / "romfs", args.source):
                 print(f"setup: {last} is gone; the copy in {game} is the source", file=sys.stderr)
                 args.source = game
             else:
@@ -447,7 +489,7 @@ def main() -> None:
                 if not (game / output).exists():
                     state["done"].pop(step_name, None)
         regenerate_if_cleaned(state, keys, work)
-        redo_exefs_if_missing(state, game)
+        redo_copies_if_missing(state, game)
         # The room the steps to come take: the RomFS copy less what a cut one left, and the game's build the first
         # time (an update writes over its files instead of beside them)
         need = 0
@@ -522,8 +564,8 @@ def main() -> None:
                     nup.extract("exefs", game / "exefs", lambda d, t: emit("progress", d, t), verify_existing=True)
                     remove_stale(game / "exefs", exefs_src, set(nup.files("exefs")), version.name)
                 else:
-                    copy_tree(exefs_src, game / "exefs", sum(1 for p in exefs_src.iterdir() if p.is_file()),
-                              version.name)
+                    files = sum(1 for p in exefs_src.iterdir() if p.is_file() and not p.name.startswith("."))
+                    copy_tree(exefs_src, game / "exefs", files, version.name)
             elif step == "romfs":
                 if args.romfs == "copy" and is_nx(romfs_src):
                     clear_dir(romfs, romfs_src)
@@ -588,7 +630,7 @@ def main() -> None:
             save_state(dest, state)
             cpu = children_cpu() - c_step  # the CPU of its tools: whether a step leaves cores idle (H1, build/updates)
             print(f"time: {step} {time.monotonic() - t_step:.1f} s, cpu {cpu:.1f} s", file=sys.stderr)
-        for b in (seeding, removing, tidying):
+        for b in (seeding, removing, tidying, mappings):
             if b:
                 b.join()
         print(f"time: setup {time.monotonic() - t_all:.1f} s", file=sys.stderr)

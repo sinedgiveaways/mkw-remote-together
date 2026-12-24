@@ -18,6 +18,7 @@
 #define ZSTD_STATIC_LINKING_ONLY
 #include <zstd.h>
 
+#include "audio_tags.h"
 #include "cfg.h"
 #include "hacks.h"
 #include "host.h"
@@ -135,6 +136,8 @@ static size_t host_decode(uint64_t dst, uint64_t cap, uint64_t src, uint64_t siz
 static size_t tracked_decode(Cpu *c, uint64_t dst, uint64_t cap, uint64_t src, uint64_t size, uint64_t dict,
                              uint64_t dict_size, uint64_t ddict, int *ok) {
     int *d = kern_host_track && c->thread ? kern_host_depth(c->thread) : NULL;
+    uint64_t pc = c->pc;
+    __atomic_store_n(&c->pc, 0, __ATOMIC_RELAXED);   // not in the host function called last (hostfn.c hostfn_refused)
     if (d) __atomic_store_n(d, *d + 1, __ATOMIC_RELAXED);
     int away = size >= AWAY_BYTES ? kern_core_away() : 0;
     if (away) __atomic_add_fetch(&S.away, 1, __ATOMIC_RELAXED);
@@ -145,6 +148,7 @@ static size_t tracked_decode(Cpu *c, uint64_t dst, uint64_t cap, uint64_t src, u
         __atomic_store_n(d, n, __ATOMIC_RELAXED);
         if (!n && kern_preempt_pending(c->thread)) kern_host_left(c->thread);
     }
+    c->pc = pc;
     return r;
 }
 
@@ -159,6 +163,15 @@ static void count(uint64_t in, uint64_t out, uint64_t ns) {
                S.in / 1048576.0, S.out / 1048576.0, S.ns / 1e6, S.guest_ns / 1e6, (unsigned long long)S.fallbacks,
                (unsigned long long)S.inplace, (unsigned long long)S.away);
 }
+
+// The bytes of [dst, dst + cap) libzstd may have changed in a decode of r bytes, all of them marked: it writes past the
+// output it returns. Since 1.5 a block's literals stay in the output buffer when there is room
+// (zstd_decompress_block.c ZSTD_allocateLiteralsBuffer, 1.5.7): in a one-shot decode at the block's start plus its
+// largest size plus WILDCOPY_OVERLENGTH (32), so up to two blocks past r; in a streamed one at the end of the block's
+// expected output, min(largest block, room). Its wild copies run up to WILDCOPY_OVERLENGTH past a sequence, inside cap.
+// In a Grand Prix those pages were most of what MKW_PAGE_MARKS=check still found unmarked once the decoded bytes were
+// marked, zstd's literal decoders their writer (MKW_WRITERS=3, 1.9.0, 21/12/2026).
+static uint64_t zstd_touched(uint64_t r, uint64_t cap, uint64_t past) { return r + past < cap ? r + past : cap > r ? cap : r; }
 
 // x0 dctx, x1 dst, x2 capacity, x3 src, x4 size, then (dict, dict size, ddict) as the entry has them. guest: the
 // guest function with the same arguments, n of them.
@@ -229,8 +242,10 @@ static void decode(Cpu *c, uint64_t dict, uint64_t dict_size, uint64_t ddict, ui
         return;
     }
     c->x[0] = r;
+    mem_mark(dst, zstd_touched(r, cap, 2 * ZSTD_BLOCKSIZE_MAX + 64));   // as the lifted decoder's stores would mark
     count(size, r, kern_now_ns() - t0);
     classic_seen(gp(dst), r);
+    audio_tag_decoded(gp(dst), r);
 }
 
 static void host_multiframe(Cpu *c) { decode(c, c->x[5], c->x[6], c->x[7], GUEST_MULTIFRAME, 8); }
@@ -260,9 +275,11 @@ static struct {
 
 static uint8_t *gb(uint64_t a) { return (uint8_t *)(uintptr_t)a; }
 static int32_t rd32(uint64_t a) { int32_t v; memcpy(&v, gb(a), 4); return v; }
-static void wr32(uint64_t a, int32_t v) { memcpy(gb(a), &v, 4); }
+// The stream's host writes into guest memory mark their pages (memory_marks.c), as the lifted decoder's stores do.
+static void wr32(uint64_t a, int32_t v) { memcpy(gb(a), &v, 4), mem_mark(a, 4); }
 static uint64_t rd64(uint64_t a) { uint64_t v; memcpy(&v, gb(a), 8); return v; }
-static void wr64(uint64_t a, uint64_t v) { memcpy(gb(a), &v, 8); }
+static void wr64(uint64_t a, uint64_t v) { memcpy(gb(a), &v, 8), mem_mark(a, 8); }
+static void wr8(uint64_t a, uint8_t v) { gb(a)[0] = v, mem_mark(a, 1); }
 
 // The host context of a stream; create: a new one (or the old one reset) for a new frame. NULL: not a host stream.
 static ZSTD_DCtx *stream_ctx(uint64_t obj, int create) {
@@ -301,7 +318,7 @@ static void stream_output_get(uint64_t obj, uint64_t *start, uint64_t *size) {
 }
 
 static int32_t stream_fail(uint64_t obj, int32_t r) {
-    gb(obj)[0] = 3;
+    wr8(obj, 3);
     stream_drop(obj);
     return r;
 }
@@ -309,6 +326,8 @@ static int32_t stream_fail(uint64_t obj, int32_t r) {
 // One block as the guest's ZSTD_decompressContinue call would decode it; advances dst, room and content left.
 static int stream_block(Cpu *c, uint64_t obj, ZSTD_DCtx *d, const void *src, size_t n, int32_t *err) {
     int *depth = kern_host_track && c->thread ? kern_host_depth(c->thread) : NULL;
+    uint64_t pc = c->pc;
+    __atomic_store_n(&c->pc, 0, __ATOMIC_RELAXED);   // as tracked_decode
     if (depth) __atomic_store_n(depth, *depth + 1, __ATOMIC_RELAXED);
     int away = n >= AWAY_BYTES ? kern_core_away() : 0;
     uint64_t dst = rd64(obj + 8);
@@ -319,12 +338,14 @@ static int stream_block(Cpu *c, uint64_t obj, ZSTD_DCtx *d, const void *src, siz
         __atomic_store_n(depth, k, __ATOMIC_RELAXED);
         if (!k && kern_preempt_pending(c->thread)) kern_host_left(c->thread);
     }
+    c->pc = pc;
     if (ZSTD_isError(r)) {   // the guest: -2 when the output is too small, else -1
         static int logged;
         if (logged++ < 8) rt_log("zstd stream %#llx: %s", (unsigned long long)obj, ZSTD_getErrorName(r));
         *err = ZSTD_getErrorCode(r) == ZSTD_error_dstSize_tooSmall ? -2 : -1;
         return 0;
     }
+    mem_mark(dst, zstd_touched(r, (uint64_t)(int64_t)rd32(obj + 0x10), ZSTD_BLOCKSIZE_MAX + 64));
     wr64(obj + 8, dst + (uint64_t)(int64_t)(int32_t)r);
     wr32(obj + 0x10, rd32(obj + 0x10) - (int32_t)r);
     wr32(obj + 0x14, rd32(obj + 0x14) - (int32_t)r);
@@ -352,7 +373,7 @@ static int32_t stream_chunk(Cpu *c, uint64_t obj, const uint8_t *src, int32_t si
         if (ZSTD_isError(dd ? ZSTD_decompressBegin_usingDDict(d, dd) : ZSTD_decompressBegin(d))) return stream_fail(obj, -1);
         uint64_t mem = rd64(obj + 0x18);
         wr64(obj + 0x30, mem & 7 ? 0 : mem);
-        gb(obj)[0] = 2;
+        wr8(obj, 2);
         __atomic_add_fetch(&SS.frames, 1, __ATOMIC_RELAXED);
     } else if (state == 3) {
         return -1;
@@ -372,7 +393,7 @@ static int32_t stream_chunk(Cpu *c, uint64_t obj, const uint8_t *src, int32_t si
         if (staged < 1) {
             if (size < exp) {   // a block split across chunks: wait for the rest in the staging buffer
                 if (rd32(obj + 0x28) < exp) return stream_fail(obj, -1);
-                memcpy(gb(stage), src, (size_t)size);
+                memcpy(gb(stage), src, (size_t)size), mem_mark(stage, (uint64_t)size);
                 wr32(obj + 0x2c, size);
                 break;
             }
@@ -381,10 +402,13 @@ static int32_t stream_chunk(Cpu *c, uint64_t obj, const uint8_t *src, int32_t si
             continue;
         }
         int32_t n = exp - staged < size ? exp - staged : size;
-        if (n > 0) memcpy(gb(stage) + staged, src, (size_t)n), src += n, size -= n, staged += n, wr32(obj + 0x2c, staged);
+        if (n > 0)
+            memcpy(gb(stage) + staged, src, (size_t)n), mem_mark(stage + (uint64_t)staged, (uint64_t)n), src += n,
+                size -= n, staged += n, wr32(obj + 0x2c, staged);
         if (staged < exp) continue;
         if (!stream_block(c, obj, d, gb(stage), (size_t)exp, &err)) return stream_fail(obj, err);
-        if (staged != exp) memmove(gb(stage), gb(stage) + exp, (size_t)(staged - exp));
+        if (staged != exp)
+            memmove(gb(stage), gb(stage) + exp, (size_t)(staged - exp)), mem_mark(stage, (uint64_t)(staged - exp));
         wr32(obj + 0x2c, staged - exp);
     }
     size_t left = ZSTD_nextSrcSizeToDecompress(d);
@@ -392,8 +416,8 @@ static int32_t stream_chunk(Cpu *c, uint64_t obj, const uint8_t *src, int32_t si
     if (!left) {
         uint64_t start = 0, n = 0;
         stream_output_get(obj, &start, &n);
-        gb(obj)[0] = 4, stream_drop(obj);
-        if (start && n) classic_seen(gp(start), (size_t)n);
+        wr8(obj, 4), stream_drop(obj);
+        if (start && n) classic_seen(gp(start), (size_t)n), audio_tag_decoded(gp(start), n);
     }
     return rd32(obj + 0x14);
 }

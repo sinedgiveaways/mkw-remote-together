@@ -43,6 +43,7 @@ uint64_t perf_gpu_busy_total(void) { return (uint64_t)__atomic_load_n(&gpu_busy_
 void prof_start(void) {
     flight_init();
     ctl_init();
+    cpuload_start();
     atexit(perf_summary_flush);   // boot.c's _exit path goes through prof_write instead
     perf_base = (rt_trace & RT_TRACE_PERF) || flight_on;
     perf_on = perf_base || overlay == 2;
@@ -52,6 +53,7 @@ void prof_start(void) {
 void prof_write(void) {   // everything a run writes at exit for its diagnostics
     perf_summary_flush();
     impcensus_write();
+    fncensus_write();
     prof_sampler_write();
 }
 
@@ -64,11 +66,16 @@ uint64_t perf_begin(void) { return kern_now_ns(); }
 void perf_replay_thread(void) { prof_replay_tid = plat_thread_id(); }
 void perf_main_thread(void) { prof_main_tid = plat_thread_id(); }
 
+static volatile int64_t fence_total_ns;   // PERF_FENCE since the start, never reset (perf_fence_total)
+
+uint64_t perf_fence_total(void) { return (uint64_t)__atomic_load_n(&fence_total_ns, __ATOMIC_RELAXED); }
+
 void perf_end(int kind, uint64_t t0) {
     if (!t0) return;
     uint32_t tid = plat_thread_id();
     if (tid != prof_render_tid && tid != prof_replay_tid) return;
     uint64_t d = kern_now_ns() - t0;
+    if (kind == PERF_FENCE) plat_add64(&fence_total_ns, (int64_t)d);
     if (tid == prof_render_tid && !prof_replay_tid) {   // one thread adds: no atomics on the synchronous path
         wait_ns[kind] += d;
         frame_ns[kind] += d;
@@ -148,6 +155,7 @@ void perf_summary_flush(void) {   // at exit (prof_write)
     simtrace_flush();
     if (summary_t0) {
         ft_report(kern_now_ns(), "exit");
+        kern_late_exit();
         gfx_exit_log();
     }
     summary_t0 = 0;
@@ -287,6 +295,7 @@ void perf_present(uint64_t frame) {
     if (__atomic_load_n(&overlay, __ATOMIC_RELAXED))   // the overlay's only cost while it is off: this branch
         perfmon_frame(now, d, frame_ns, rep, __atomic_load_n(&counts[PERF_CNT_TEX_UP], __ATOMIC_RELAXED));
     kern_core_diag_frame(frame, d);
+    kern_late_frame((uint32_t)frame, now, frame_present_interval());
     if (flight_on) flight_frame(frame, now, d, frame_ns, counts);
     if (!(rt_trace & RT_TRACE_PERF)) {
         memset(frame_ns, 0, sizeof frame_ns);

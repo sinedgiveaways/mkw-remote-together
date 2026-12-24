@@ -3,8 +3,362 @@
 Each version's section is that release's notes: `tools/build/notes.py` puts it into `docs/project/release-template.md` (install,
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
-From 0.1.19, `### Changes` has `#### For players` (what a player sees) and `#### For developers` (small optimisations,
-measurements and diagnostics, and what is off by default with the reason); the summary only says what matters most.
+
+## 0.1.27
+
+**Shorter hitches at the start of cup races**, **exclusive fullscreen and a choice of display**, **frame generation that
+gives way when the GPU has no time for it**, the game's **regional languages** in the menu, the **music volume over all of
+the game's music**, and fixes for the game closing at start or while playing (leftover files in the save, the Classic
+switch, older NVIDIA cards), tiled water, the camera turning by itself on some controllers and Add to Steam.
+
+Thanks to @andreknieriem, @v4l3r10, @wazerxo, @marcellomassardo-collab, @LautaroAlderete68, @GrimacingSoftly and
+@danielnoam.
+
+### Changes
+
+#### For players
+
+From pull requests:
+
+- **#1307 by @marcellomassardo-collab: exclusive fullscreen and a choice of display** (Settings > Screen): **Fullscreen
+  mode** is borderless as before, or any 16:9 mode of the display. The display the game opens on is chosen in `mkw.ini`:
+  `DISPLAY = 2` or part of its name, under `[display]` (takes effect after a restart).
+- **#1326 by @v4l3r10: a shorter hitch at the start of a cup's second and third races**: the game's `powf` runs as native
+  code with the same results, bit for bit. In the Shell Cup at 150cc the third race's longest frame went from
+  178-193 ms to 141-151 ms in eight of nine runs (Ryzen 9 5900X); the average frame rate does not change.
+- **#1294 by @andreknieriem: less repeated work recording a frame**: parts of it are no longer recorded twice
+  when the game overwrites data they use.
+- **#1315 by @andreknieriem: no needless GPU waits between consecutive compute dispatches**, now on by default.
+- **#1316 by @andreknieriem: whole-screen clears are part of the pass that follows them**, instead of a
+  GPU step of their own.
+- **#1309 by @wazerxo: the music volume also applies to the Jukebox's music and the movies'**.
+- **#1289 by @LautaroAlderete68: Menu frame rate** (Settings > General > Interface; the game's rate by default): with the
+  native in-game menu, draws it at 30 or 60 fps whatever the game's rate, as in 3-4 player split screen. Frame generation
+  pauses meanwhile.
+- **#1311 by @wazerxo: the setup's downloads no longer fail when `SSL_CERT_FILE` names a file that is gone** (#1301):
+  it is ignored with a warning.
+- **#1287 by @GrimacingSoftly: the update check says when to try again** if GitHub limits your network's requests, and
+  can use a token of your own (`MKWRECOMP_GITHUB_TOKEN`, optional; see the README).
+- **#1290 by @danielnoam: an Open Mods Folder button in RecompLauncher**.
+
+Ours:
+
+- **Fewer long frames in a cup** (1.8.0 and 1.9.0): besides `powf`, the rating of the course's paths before a race and the
+  thinning of recorded curves run as native code with the game's exact results (9.6 ms instead of 67.9, and 119 ms
+  instead of 875 over 150 s of a race). In every version, the game's `memset` is native too.
+- **Frame generation on `auto` gives way when the GPU has no time for the made frames**: it stops making them while
+  that gives a better frame rate, and tries again later. Frame generation itself stays off by default.
+- **Water no longer looks tiled with Texture filtering raised** (#1314, Starview Peak): the water keeps the game's own
+  filtering.
+- **The game no longer closes at start over leftover files in the save**: a folder inside the save's own folders (#1310)
+  or a working copy Windows will not delete (#1317).
+- **The Classic switch no longer closes the game** when memory is freed while it looks for its place (#1318, #1325).
+- **Older NVIDIA cards (Quadro M1000M, GTX 750) no longer close the game** when the driver refuses part of a texture's
+  memory (#606, #953); that part may be missing from the picture.
+- **The camera no longer turns by itself with controllers SDL already knows** (#1322): the community's gamepad
+  mappings are only used for the ones it does not.
+- **Upscalers in handheld mode** (#1319): the game has no upscale pass there, so the scene now keeps its full resolution
+  instead of being shrunk and stretched, and the menu says why.
+- **Español (Latinoamérica), English (UK) and Français (Canada)** in Settings > General > Game language
+  (discussion #1291).
+- **Esc opens the menu** (Settings > Controls, on by default): off leaves the menu to F1 alone, for front ends such as
+  LaunchBox that quit with Esc (discussion #1286).
+- **The racing wheel page stays with the wheel mode off** (#1225), so it can be turned back on.
+- **`mkw.exe` can be renamed** (#1283), as AMD Adrenalin's game profiles need.
+- **Replacing only `mkw.exe` when updating is noticed** (#1279): the log says to extract the whole release, instead of the
+  setup running again and again.
+- **Add to Steam keeps the shortcut's launch options and categories**, saves a backup of the file, and asks to close Steam
+  first, since Steam overwrites what is added while it runs.
+- **Start screen**: no more flicker on KDE Plasma Wayland, a GameBanana mod is installed even if you press OK quickly, and
+  the desktop shortcut's card no longer covers the game files line.
+- **A game set up by the Windows package under Proton opens with the Linux one**, instead of "error moved".
+- **The menu's upscaler descriptions are translated again** in every language.
+
+#### For developers
+
+- **#1323 by @v4l3r10: the host's zstd decodes mark the pages they write** for `MKW_PAGE_MARKS`, which stays off by
+  default while its remaining unmarked writes are looked into.
+- **#1321 by @dependabot: ruff 0.17.8**.
+- **The log says more about slow frames**: a `cpu:` line each minute with the machine's load, the game's and other
+  programs' (#1324), `late:` lines with the game functions that held a late frame (`MKW_LATE_PROF=0` turns them off), the
+  host calls behind the preemption count, and waits for the GPU counted as such (#637).
+- **Every `mkw.ini` key the runtime reads is known to it** (#1213, #637): 269 that were applied were logged as "not one of
+  the settings' keys".
+- **Draws skipped while their pipeline compiles are logged** with their frame, pass and targets (#1070).
+- **`mkwgame.dll` no longer imports from `mkw.exe`**: the runtime hands it its services when it loads.
+- **Switches to compare with the old behaviour**: `MKW_PATH_NATIVE=0`, `MKW_CURVE_NATIVE=0`, `MKW_FG_FIT=0`,
+  `MKW_DISPATCH_NOBARRIER=0`, `MKW_CLEAR_LOAD_OP=0`, `MKW_PLAN_DROP=0`.
+- **New tools**: `lifted_fn.py` and `sdk_math_diff.py` (a native function against the game's, bit for bit),
+  `longframes.py`, `drift.py`, `latefns.py` and `materials.py`.
+
+### Tested
+
+- (from the packages, after `prep_check.py --draft` on Linux and Windows)
+
+## 0.1.26
+
+**Touch screen support** (a PC's or Steam Deck's touch screen, and optionally the mouse), **importing a save from an
+emulator or a console backup tool**, **community gamepad mappings** for controllers SDL only saw as joysticks, a
+**shader prewarm progress window**, **faster 2-player split screen on Windows**, **AMD Anti-Lag 2** (off by default),
+and fixes for 3-4 player upscaling, Intel's black explosions, HDR on NVIDIA, mods made for another game version,
+wheels without force feedback and very long boots on NVIDIA.
+
+Thanks to @juan-trini-lang, @wazerxo, @louisdibiasi, @roverdrubber and @ArjanvanEe1998.
+
+### Changes
+
+#### For players
+
+From pull requests:
+
+- **#1268 by @wazerxo: the shader prewarm shows its progress in the game window** (#1166): a first start, a new
+  driver or a cold cache no longer looks hung behind a black screen; closing that window is not counted as a crash.
+- **#1242 by @wazerxo: the pipeline cache is saved again after misses** (#1121): when the driver reported the same
+  cache size, nothing was written and every start rebuilt the same pipelines (4+ minute boots on NVIDIA).
+- **#1243 by @wazerxo: Koopa Troopa Beach's TV screens and other in-game screens show their picture** (#598)
+  instead of white.
+- **#1231 by @juan-trini-lang: 2-player split screen on 6-core Windows CPUs** (Ryzen 5 5600 and alike) no longer
+  pins the replay thread to one core, which starved the game's threads.
+- **#1230 by @juan-trini-lang: no texture thrashing near the VRAM limit** on 8 GB cards in split screen: the
+  eviction frees 64 MiB of headroom before it stops instead of running nearly every frame.
+- **#1260 by @ArjanvanEe1998: `fps = auto` steps down past 30 fps only when two seconds of frames miss it**, not for
+  a single hitch.
+- **#1209 by @roverdrubber: AMD Anti-Lag 2** (Settings > Graphics, `antilag = on`; off by default, takes effect
+  after a restart), Reflex's counterpart on Radeon. On RADV it measured no latency gain; **AMD players on Windows:
+  please try it and tell us** in an issue or on Discord.
+- **#1274 by @louisdibiasi: 5.1 surround reverb routes its early reflections** to the right speakers.
+- **#1272 by @louisdibiasi: 5.1 surround reverb's centre channel** no longer adds onto the dry sound.
+- **#1275 by @louisdibiasi: Shake Controller stops when its controller disconnects**, instead of staying held.
+
+Ours:
+
+- **Touch screen** (Settings > Controls, `touch`, on by default as on the console): a PC's or Steam Deck's touch
+  screen taps the game's menus and drags the photo mode stickers; `mouse_touch` (off by default) makes the
+  left mouse button a finger. With `MKW_ASPECT` (ultrawide) a touch maps to the game's 16:9 middle.
+- **Import a save** (Tools, in both start screens; #984): picks the folder of a Ryujinx, Eden or JKSV save and
+  makes it yours, after a zip of the current one in `backups/`.
+- **Controllers SDL only knows as joysticks work** (discussion #1187: GameSir Nova Pro, 8BitDo Ultimate): the setup
+  fetches the community's SDL_GameControllerDB, used when you have no `gamecontrollerdb.txt` of your own.
+- **Wheels find their force feedback by name** (#1225: PXN VD6), not only by a list of makers.
+- **3-4 player races with an upscaler** (#1145, #1222): each view is upscaled on its own; player 1 no longer covers
+  the others nor the karts shake.
+- **Intel GPUs draw task/mesh shaders as compute** by default, as AMD does (#640, #1235: black explosions and stripes
+  on Arc A770 and B580); `mesh_compute = 0` gives the native form back.
+- **The ASTC direct store is checked on your own driver at start** (#1217, #1190, #925: fine lines on the ground on
+  AMD and Intel since 0.1.24), not by a rule for NVIDIA's.
+- **HDR on NVIDIA under some Wayland compositors** (#1240): the HDR10 format is found in the whole list of the
+  display's formats.
+- **DLSS after changing the screen in the menu** (#1261), and the start screen no longer says "after a restart" for
+  ever.
+- **A mod made for another game version is left out**, with a line in the log, instead of closing the game at start
+  (#1221, #1141, #1210).
+- **A prewarm skipped after two closed starts is tried again** with each new version (#1237; ~40 % of AMD Windows
+  logs skipped it for good and built pipelines mid-race).
+- **Older AMD cards with sparse images off** (#1244, RX 580): an image too large for any heap fails at once instead
+  of dropping textures and waiting for the GPU every frame (3 fps races).
+- **Game 1.9.0 at ultrawide** fits the engine-class icons and the Grand Prix notice like 1.8.0 (#561).
+- **With an immediate present**, a late frame no longer makes the next one short (`MKW_PRESENT_READY`, on).
+- **MKWMP's LAN mode** no longer aborts (#1246): a plugin's `call_original` reaches the runtime's replacement.
+- **Crash reports are complete** when a second thread faults meanwhile (#1224), and `mkw.log` is on disk before the
+  game ends or restarts.
+- **Linux: the live Classic switch and the opened folder's helper start** (their 64 KiB threads failed).
+- **The classic Mods page leaves out a mod that is only a theme** of the new interface.
+- **RecompLauncher checks your copy** by Mario Kart World's title ID (#1238).
+
+#### For developers
+
+Less CPU per frame in 2-player split screen (Ryzen 5 5600 + RX 6600 XT, Windows):
+
+- **#1226 by @juan-trini-lang:** `copy_lock` with atomic fast paths and frees deferred outside it.
+- **#1227 by @juan-trini-lang:** `tex_lock` as a read-write lock with shared read paths.
+- **#1241 by @juan-trini-lang:** striped `slots_lock` and `mirror_sync`, double-buffered `gen_drain`, shared
+  `mm_lock`.
+- **#1233 by @juan-trini-lang:** pooled queue-order allocations, hashed event lookups, faster command recording.
+- **#1234 by @juan-trini-lang:** hostfn dispatch fast path, fewer QPC calls in core waits, lighter SVCs and kernel
+  locks.
+- **#1250 by @juan-trini-lang:** per-draw descriptor, feedback, state and vertex-buffer cost in the chunk threads
+  (replay -1.3 ms a frame).
+- **#1251 by @juan-trini-lang:** batched precheck, inlined plan walk, memoized target lookups and a smaller `c24`
+  (walk -1.1 ms a frame).
+- **#1252 by @juan-trini-lang:** prescan texture ids deduplicated and a tighter opt-in `MKW_REPLAY_PAR_COST` cap.
+
+Others:
+
+- **#1265 by @wazerxo:** released GPU-written textures kept across the post-race purge, the count cap and alias
+  replacement (#996, by reading the code).
+- **#1271 by @wazerxo:** ASTC direct-store views take only the usage of their format (Vulkan validation errors).
+- **#1266 by @wazerxo:** `test_wheel_ffb.py` and `test_romfs_mods.py` pass on a Windows host.
+- **#1273 by @louisdibiasi:** integer prewarm hints only where the register is never a float.
+- **#1223 by @louisdibiasi:** batch d20 of the 1.9.0 per-step sites read.
+- **#1259 by @dependabot:** ruff 0.17.7.
+- **#1277 by @dependabot:** pytest-xdist 3.9.0.
+- New guest threads start with their creator's FPCR, as on the console (denormals flushed where the game asks).
+- `MKW_LOGIC_HZ` (still a test switch): 1.9.0's fixed 1/60 s steps, frame timers, countdowns and per-step physics
+  follow N Hz; the per-step sites open to contributors in batches (`docs/logic-hz`, `frames_batches.py`).
+- `MKW_GPU_CLOCKS=adaptive` (Linux, AMD; not a default): the peak pstate while the render thread waits for the GPU.
+- `MKW_WW_FAST` (Linux 6.10+, on): the written-page scan tests the write bit alone, 2.5x faster.
+- A full-screen draw skipped while its pipeline builds is logged (#1070); `MKW_TEX_NEW_LOG`, `MKW_FN_CENSUS`,
+  `fps_auto_ab.py`, `twin.py`, `argtrace.py`, `perstep.py`, `fncensus.py`; touch lines in input scripts.
+- The issue bot: new signatures (#467's out of commit, #1221's mod of another version), comments that fetch and run
+  code deleted, answered `needs-logs` issues closed for no reply.
+
+### Tested
+
+From the packages Actions built for this tag, before publishing:
+
+- The whole setup from the Linux AppImage (game 1.0.0) ran every step (generate, compile, shaders, warm-up) and ended
+  OK.
+- The whole setup from the Windows zip (6-thread Windows PC, game 1.0.0) in about 22 minutes.
+
+## 0.1.25
+
+**AMD FSR 4 upscaling**, **the race ground on NVIDIA cards no longer draws as strips and garbage**, a setup that no
+longer fails on a dump copied from a Mac, a **Shake Controller** key or button for controllers without a motion
+sensor, and a choice of music for the title screen.
+
+Thanks to @roverdrubber, @v4l3r10 and @Pyronewbic.
+
+### Changes
+
+#### For players
+
+From pull requests:
+
+- **#1173 by @roverdrubber: AMD FSR 4 as a temporal upscaler** (Settings > Graphics, `temporal = fsr4`; off by
+  default like the other upscalers). On Windows it uses the AMD library FSR 3.1 already downloads; where the GPU
+  cannot run FSR 4, FSR 3.1 takes its place, and the log names the version in use. On Linux it needs a Vulkan build
+  of AMD's library that you provide ([upscaling.md](docs/project/upscaling.md#fsr-4)).
+- **#1194 by @v4l3r10: NVIDIA cards draw the race ground right again** (#1188): since 0.1.24 the ground's texture
+  arrays (the dirt road of Salty Salty Speedway and others) drew as strips, a mosaic and patches of garbage.
+- **#1200 by @Pyronewbic: a dump copied from a Mac sets up** (#1199): its `._` files no longer stop the setup at
+  its last step with `not a little-endian SARC`, nor show up in the game's folders.
+
+Ours:
+
+- **Shake Controller** (discussion #1203): a key, mouse button or controller button in Settings > Controls shakes the
+  player's controller while held, also one without a motion sensor (Xbox pads, keyboard).
+- **Title screen music** (discussion #790): Settings > Sound picks the original theme (the default) or a random one
+  of five looping menu themes each start.
+- **A controller SDL sees only as a joystick is named in the log** with its USB id (discussion #1187), so a
+  `gamecontrollerdb.txt` line can be written for it.
+
+#### For developers
+
+- **#1173 by @roverdrubber:** `fsr3` pins the newest FSR 3.x the library lists and each context logs its provider;
+  `MKW_FSR4_LIBRARY` points Linux at a library for testing.
+- **#1194 by @v4l3r10:** `--probe-astc` checks the direct BC store against the copy in every layer and level of
+  BC7, BC1 and RGBA8 arrays.
+- The issue and discussion bots close what a maintainer's reply settles, and count a log pasted without a fence.
+
+### Tested
+
+From the packages Actions built for this tag, before publishing:
+
+- The whole setup from the Linux AppImage (game 1.0.0) ran every step (generate, compile, shaders, warm-up) and ended
+  OK.
+- The whole setup from the Windows zip under Wine 11.23 (12-thread Linux PC, game 1.0.0) in about 56 minutes.
+
+## 0.1.24
+
+**Separate Music, Sound effects and Voices volumes**, **a first-person race camera** (off by default), **force
+feedback on wheels that expose several devices** (Fanatec CSL DD), **saves in a linked folder** (Syncthing on Steam
+Deck), **the pipeline cache no longer rewrites ~150 MB every 20 s**, fewer race hitches on Windows with Intel hybrid
+CPUs, black ground fixed on 4 GB cards, **Classic VS. races on 1.9.0 again**, GameBanana sounds in Get Mods, and
+split screen on ultrawide screens.
+
+Thanks to @v4l3r10, @andreknieriem, @tchaikov, @kylianbrun, @Shawson, @Mrppkk, @RainBWP, @anarqz, @PilaScat and
+@roverdrubber.
+
+### Changes
+
+#### For players
+
+From pull requests:
+
+- **#1129 by @kylianbrun: 1.9.0 runs Classic VS. races and Classic Grand Prix again** (#1113), and almost every
+  RomFS load decodes on the host instead of the slower game decoder: one zstd call of 1.9.0 was not patched.
+- **#1112 by @Shawson: split screen on ultrawide resolutions** keeps its HUD, world map layers and footers aligned.
+- **#1183 by @v4l3r10: the replay is split into chunks from 4 physical cores** (it was 6), the largest gain left for
+  split screen on 4-core CPUs. On by default.
+- **#1182 by @v4l3r10: Windows counts only the processors the game may use** (`start /affinity`, a launcher): a Ryzen
+  9 5900X held to 8 sized its threads for 24.
+- **#1128 by @andreknieriem: ASTC textures upload straight into the image**, not layer by layer: textures that stream
+  in mid-race cost 4-12 ms in their frames on RADV.
+- **#1127 by @andreknieriem: four-player races no longer allocate GPU memory nearly every frame** (16 MiB scratch
+  chunks, 96 kept): 1 % low 21.6-24.0 → 23.5-25.8 fps on a Steam Machine.
+- **#1162 by @Mrppkk: VRAM pressure eviction on by default on 6-8 GB discrete GPUs.**
+- **#1120 by @tchaikov: language names and the Chinese menu no longer show question marks.**
+- **#1119 by @tchaikov: the new start screen shows up again on GNOME Wayland** (it prefers Vulkan as the classic
+  launcher does).
+- **#1115 by @RainBWP: Get Mods lists GameBanana's sounds** (music and voice packs), with an audio preview.
+- **#1161 by @anarqz: mods can open popups** over the start screen, the overlay or the game, and lay pages out in
+  columns.
+- **#1177 by @PilaScat: the screen may sleep during the setup and when nobody plays**; the PC itself stays awake
+  while the setup runs.
+
+Ours:
+
+- **Separate Music, Sound effects and Voices volumes**, applied live from Settings > Sound (discussion #834).
+- **First-person race camera** from the driver's seat (#1133): off by default; Settings > Screen has the toggle and
+  live sliders for height, offset and tilt; key P, or a controller or wheel button. Replays, intros and photo mode
+  keep their cameras.
+- **Racing wheels: force feedback tries each of the wheel's devices until one opens** (#1151, Fanatec CSL DD on
+  Windows).
+- **A save folder that is a link** (Syncthing, another drive) is followed instead of failing at start with `cannot
+  create directory` (#1154).
+- **The pipeline cache is saved incrementally** (#1140): before, every autosave rewrote 140-160 MB (~790 MB written
+  in a short session); now only what a run adds is written.
+- **Windows with a hybrid Intel CPU: far fewer 100-500 ms hitches in races** (#1125): the replay thread is no longer
+  pinned to a core there (13.7 frames over 100 ms a minute → 3.4-6.5 on an i5-13600K). `MKW_REPLAY_CORE=1` turns
+  pinning back on.
+- **4 GB discrete GPUs: the race ground no longer draws black at high resolution**: terrain tiles use the free space
+  already allocated, and the render target reserve no longer holds 640 MiB before the textures.
+- **4 GB or smaller discrete GPUs: re-encoded ASTC textures drop their top level** (about half of their memory).
+  The menu's Texture quality at half or quarter now saves memory too, not only bandwidth.
+- **Out-of-race texture purge on by default on 6-8 GB discrete GPUs** (`MKW_TEX_RACE_PURGE`, #481: 51-55 → 56-59
+  fps in a cup's 4th race on an 8 GB laptop).
+- **Linux: the GPU memory merge is cheaper on the replay thread** (-10 ms of replay a frame in a measurement run on
+  an i5-8400).
+- **AMD discrete GPUs keep their render targets compressed** (DCC), and depth targets keep their optimal layout while
+  their passes last. Both on by default.
+- **The setup compiles the game with 27 % less CPU.**
+- **SteamOS with RecompLauncher: the setup no longer fails at the shader step** when two translations write at once
+  (#1108).
+- **Deleting `romfs/` and running the setup copies it again** instead of skipping the step (#1077).
+- **A crash for lack of memory while reading the game says so** (#965), instead of telling you the dump is damaged.
+- **Themes can draw a still focus ring** in their accent colour (`[shape] ring_gradient = 0`, #1147).
+- **Get Mods fetches a page's sound previews ahead** (64 MB cache), and **a mouse's back button goes back in the F1
+  menu**.
+
+#### For developers
+
+- **#1181 by @v4l3r10: `MKW_REPLAY_PAR_COST`** cuts replay chunks by what their draws cost (-0.74 ms of replay a
+  frame in 1 player). Off by default: each extra chunk ends its pass behind a full barrier.
+- **#1184 by @v4l3r10:** the log says when `MKW_QUEUE_WAITS=auto` turns the queue order on or off.
+- **#1110 by @v4l3r10: `windows.py --players 2-4`**, split-screen races on virtual pads (#600).
+- **#1180 by @v4l3r10:** a Windows host splits the compiler's path by Windows' rules.
+- **#1132 by @kylianbrun:** `MKW_QUICK_RACE=tt` picks 1.9.0's course layout.
+- **#1160 by @andreknieriem:** `VK_KHR_unified_image_layouts` defined where the Vulkan headers lack it (Linux CI).
+- **#1159 by @dependabot:** `astral-sh/setup-uv` 10.4.0 → 10.4.2 in CI.
+- **Tests, #1174 by @roverdrubber and #1179 by @v4l3r10:** every `fix`/`feat` brings the test that fails without it,
+  mirrored on its source, gated in the pre-commit.
+- Off by default, as measurements: `MKW_PAGE_MARKS` (write tracking from the lifted stores; unknown writers while
+  loading), `MKW_EARLY_PART`/`MKW_EARLY_WALK`, `MKW_FENCE_LATE`. `MKW_PASS_HAZARDS` on (-1.6 ms GPU on an RX 6700
+  XT); `MKW_GUEST_PRIO` stays off (+1.87 ms a frame).
+- Bindless bank reads at a literal index without the per-read bound; replay chunks cut a long pass at the chunk's
+  draws (-0.9 ms a frame).
+- The log names amdgpu's `vm_size` when sparse address space runs out (#314) and says when sparse images are off
+  (#815); `MKW_MEMORY=verify` fixed (#1068); `MKW_REUSE`'s log counts a window refused by a packet
+  apart; `nup.py list`, `MKW_TRACE_TL`, `MKW_MEM_REPORT` and the `MKW_RUN_NEED`
+  gate for runs.
+
+### Tested
+
+From the packages Actions built for this tag, before publishing:
+
+- The whole setup from the Linux AppImage (game 1.0.0) ran every step (generate, compile, shaders, warm-up) and ended
+  OK.
+- The whole setup from the Windows zip (6-thread Windows PC, game 1.0.0) in about 23 minutes.
 
 ## 0.10
 
@@ -183,7 +537,11 @@ Ours:
 
 ### Tested
 
-- (from the packages, after `prep_check.py --draft` on Linux and Windows)
+From the packages Actions built for this tag, before publishing:
+
+- The whole setup from the Linux AppImage (game 1.0.0) ran every step (generate, compile, shaders, warm-up) and ended
+  OK.
+- The whole setup from the Windows zip (6-thread Windows PC, game 1.0.0) in about 19 minutes.
 
 ## 0.1.22
 

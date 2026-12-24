@@ -47,6 +47,7 @@ typedef struct Tex {
     uint64_t shash;               // XXH3 of the storage at the last upload (same_storage: no write watch)
     uint32_t shash_epoch;         // submit_epoch of the last hash check
     uint8_t sparse;               // a Vulkan sparse image whose tiles follow the game's MapVirtual (vk_sparse.c)
+    uint8_t st_bound;             // bound as a storage image at least once (vk_texture_storage_bound_locked's census)
     VkSparseTail sparse_tail;      // privately backed small mips; zeroed at image initialization, without touching shared tiles
     uint64_t use;                 // MKW_GPU_GUARD: newest submission part that looked it up (vk_guard_note)
     uint8_t pf;                   // made by vk_tex_prefetch.c and not looked up by a draw yet
@@ -55,6 +56,7 @@ typedef struct Tex {
     VkTexImage dtwin;             // vk_tex_twin.c: its D32_SFLOAT copy for depth-compare sampling (image NULL: none)
     VmaAllocation dtwin_alloc;
 } Tex;
+extern volatile int32_t vk_tex_storage_rt_made;   // render targets created with STORAGE usage (vk_tex_image.c)
 
 // A slot keeps what vk_texture_by_id resolved for it, so a draw binding skips the key lookup and the address chain: the
 // entry (ce), valid while the generation of its address (agen) is still cgen, the view and has_view handed out with it,
@@ -70,19 +72,21 @@ typedef struct {
     view_t v;
     tex_t t;
 } TexSlot;
-typedef struct { samp_par p; VkSampler s, sp; uint8_t used; } SampSlot;   // s: vk_sampler_for(&p) once looked up; sp:
-                                                                           // its point-sampled form (vk_sampler_point_by_id_locked)
+typedef struct { samp_par p; VkSampler s, sp, sg; uint8_t used; } SampSlot;   // s: vk_sampler_for(&p) once looked up; sp:
+                                                                           // its point-sampled form (vk_sampler_point_by_id_locked);
+                                                                           // sg: without MKW_ANISO (vk_sampler_game_by_id_locked)
 
 // vk_texture.c: image-cache state under tex_lock; slot-table state under slots_lock (see below).
 // Lock order when more than one is held: tex_lock → slots_lock → view_lock (vk_exec_view.c) — never reverse.
 // slots_lock alone for register / sampler-slot / token-facing table work; when both tex and slots are needed
 // (by_id_locked: resolve + freshness), take tex_lock first then slots_lock (vk_texture_lock does that).
 #define AGEN_N 4096
-extern PlatRMutex tex_lock;     // by_key / by_addr / Tex lifetime / uploads / release / evict / tex_gen / agen / submit_epoch
+extern PlatMutex tex_lock;      // by_key / by_addr / Tex lifetime / uploads / release / evict / tex_gen / agen / submit_epoch
 extern PlatMutex slots_lock;    // tslots / sslots / slots_gen / samp_gen / reg_serial / sinfo / schk / samplers hashmap
+extern _Thread_local int tex_excl_depth, tex_shared_depth;
 extern PlatOnce tex_once;
 extern volatile int32_t tex_ready;
-extern nvn_hmap by_key, by_addr, samplers;
+extern nvn_hmap by_key, by_addr, samplers, samplers_game;
 extern TexSlot *tslots;
 extern int ntslots;
 extern SampSlot *sslots;
@@ -105,6 +109,8 @@ void tex_gen_bump(uint64_t addr);
 void make_key(const tex_t *t, TexKey *k);
 int same_but_swizzle(const TexKey *a, const TexKey *b);
 int tex_mirrored(const tex_t *t);
+float vk_tex_aniso_min(void);       // vk_tex_water.c: MKW_ANISO, 0 for the game's own
+int vk_tex_water(const tex_t *t);   // a water texture: sampled with the game's own anisotropy
 void vk_tex_dup_note(const Tex *e);   // vk_tex_dup.c: a first upload's storage, for MKW_TEX_DUP
 void log_limited(volatile int32_t *n, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 void barrier(VkCommandBuffer cb, VkPipelineStageFlags2 src, VkAccessFlags2 sa, VkPipelineStageFlags2 dst,
@@ -113,15 +119,46 @@ void barrier(VkCommandBuffer cb, VkPipelineStageFlags2 src, VkAccessFlags2 sa, V
 
 static inline void lock(void) {
     if (!__atomic_load_n(&tex_ready, __ATOMIC_ACQUIRE)) plat_once(&tex_once, tex_init, NULL);
-    plat_rmutex_lock(&tex_lock);
+    if (tex_excl_depth++) return;
+    // PlatMutex has no shared -> exclusive upgrade: taking it here while this thread holds it shared would wait on
+    // itself forever. Nothing does today; a change that nests stops here instead of hanging.
+    if (tex_shared_depth) rt_fatal("vk: the texture lock taken exclusive by a thread that holds it shared");
+    plat_mutex_lock(&tex_lock);
 }
-static inline void unlock(void) { plat_rmutex_unlock(&tex_lock); }
+static inline void unlock(void) {
+    if (--tex_excl_depth) return;
+    plat_mutex_unlock(&tex_lock);
+}
+static inline void lock_shared(void) {
+    if (!__atomic_load_n(&tex_ready, __ATOMIC_ACQUIRE)) plat_once(&tex_once, tex_init, NULL);
+    if (tex_excl_depth) return;
+    if (tex_shared_depth++) return;
+    plat_mutex_lock_shared(&tex_lock);
+}
+static inline void unlock_shared(void) {
+    if (tex_excl_depth) return;
+    if (--tex_shared_depth) return;
+    plat_mutex_unlock_shared(&tex_lock);
+}
+static inline int trylock_excl(void) {
+    if (!__atomic_load_n(&tex_ready, __ATOMIC_ACQUIRE)) plat_once(&tex_once, tex_init, NULL);
+    if (tex_excl_depth) { tex_excl_depth++; return 1; }
+    if (tex_shared_depth) return 0;   // never deadlock upgrading shared -> exclusive
+    if (!plat_mutex_trylock(&tex_lock)) return 0;
+    tex_excl_depth = 1;
+    return 1;
+}
 
 static inline void lock_slots(void) {
     if (!__atomic_load_n(&tex_ready, __ATOMIC_ACQUIRE)) plat_once(&tex_once, tex_init, NULL);
     plat_mutex_lock(&slots_lock);
 }
 static inline void unlock_slots(void) { plat_mutex_unlock(&slots_lock); }
+static inline void lock_slots_shared(void) {
+    if (!__atomic_load_n(&tex_ready, __ATOMIC_ACQUIRE)) plat_once(&tex_once, tex_init, NULL);
+    plat_mutex_lock_shared(&slots_lock);
+}
+static inline void unlock_slots_shared(void) { plat_mutex_unlock_shared(&slots_lock); }
 
 static inline uint32_t umax(uint32_t a, uint32_t b) { return a > b ? a : b; }
 static inline uint32_t mip(uint32_t v, unsigned lv) { return umax(v >> lv, 1); }
@@ -134,7 +171,7 @@ void tex_pf_first_use(Tex *e, uint32_t uploads_before);   // a draw's first look
 void tex_pf_init_first(Tex *e);   // under tex_lock, before anything records GPU work on a =create entry: its first barrier
 
 // MKW_TEX_TIMING=1 (diagnosis): where a frame's texture creation and upload time goes, one line per frame past 5 ms
-enum { TT_CREATE, TT_ALPHA, TT_IMAGE, TT_UPLOAD, TT_STAGE, TT_DESW, TT_ASTC, TT_FLUSH, TT_N };
+enum { TT_CREATE, TT_ALPHA, TT_IMAGE, TT_UPLOAD, TT_STAGE, TT_DESW, TT_ASTC, TT_FLUSH, TT_ASTC_CPU, TT_ASTC_REC, TT_ASTC_REG, TT_ASTC_CALLS, TT_AX_IN, TT_AX_DEC, TT_AX_ENC, TT_AX_IMG, TT_AX_SLICES, TT_AX_TEXELS, TT_N };
 extern int64_t tex_tt[TT_N];
 extern int tex_tt_on;
 #define TT_LEADS 6
@@ -161,6 +198,7 @@ void own_add(Tex *e);
 int owned_lower(uint64_t a);
 void rel_append(Tex *e);
 void rel_unlink(Tex *e);
+int tex_recreatable(const Tex *e);
 void sweep_released(void);
 
 // vk_tex_pressure.c: idle recreatable textures out when VMA's blocks near the live VRAM budget (MKW_TEX_PRESSURE)

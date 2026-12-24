@@ -1,0 +1,143 @@
+"""Cut a piece of runtime/ out of its real source and build it alone with a harness: the C test that answers a runtime
+question in seconds instead of a game run (tools/runner/need.py runs the tests that cite a changed file before any).
+
+A test names its source by repo path (`SOURCE = ROOT / "runtime/..."`, which is how need.py finds it), cuts the
+function or section it checks, writes stubs and a main that `#include` the cut, and asserts on what it prints:
+
+    exe = srccut.build(tmp, HARNESS, {"lazy_fault.inc": srccut.function(SOURCE, "static int lazy_fault(")})
+    assert srccut.run(exe).returncode == 0
+
+The cut is the source of the moment, so a fix in runtime/ is tested as written; a test written before the fix fails
+on main for the bug's reason.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# C++ standard library types and headers. A C++ cut that uses them links libstdc++ (the C driver does not), and is
+# skipped on Windows: the CI's clang is older than the MSVC STL accepts (STL1000 in yvals_core.h; 7929bdf6 turned
+# setup-windows red). Without them a C++ cut builds everywhere, so harnesses keep to C headers when they can.
+STL = re.compile(r"#\s*include\s*<(string|vector|atomic|functional|map|unordered_map|memory|algorithm|mutex)>|\bstd::")
+
+
+def uses_stl(*texts: str) -> bool:
+    return any(STL.search(t) for t in texts)
+
+
+def compiler() -> str:
+    """The C compiler at hand ($SRCCUT_CC first); the test is skipped without one."""
+    cc = os.environ.get("SRCCUT_CC") or shutil.which("clang") or shutil.which("cc") or shutil.which("gcc")
+    if not cc:
+        pytest.skip("no C compiler")
+    return cc
+
+
+_PROBE = (
+    "typedef float v4 __attribute__((ext_vector_type(4)));\n"
+    "v4 f(v4 a) { return __builtin_elementwise_fma(__builtin_elementwise_sqrt(a), a, a); }\n"
+)
+
+
+def project_clang(tmp: Path) -> str:
+    """A clang that builds the game's own code (runtime/cpu/simd_fp.h's elementwise builtins): llvm-mingw's from
+    tools/build/windeps.py, $CC, then clang; the test is skipped when none does (Strawberry's clang 16 does not)."""
+    probe = tmp / "probe.c"
+    probe.write_text(_PROBE, encoding="utf-8")
+    for cc in (str(ROOT / "build/win/llvm-mingw/bin/clang.exe"), os.environ.get("CC"), shutil.which("clang")):
+        if cc and Path(cc).exists() or (cc and shutil.which(cc)):
+            r = subprocess.run([cc, "-c", str(probe), "-o", str(tmp / "probe.o")], capture_output=True, timeout=60)
+            if r.returncode == 0:
+                return cc
+    pytest.skip("no clang with the elementwise builtins of runtime/cpu/simd_fp.h")
+
+
+def _close(text: str, open_at: int) -> int:
+    """Index just past the brace matching text[open_at], skipping strings, characters and comments."""
+    depth, i, n = 0, open_at, len(text)
+    while i < n:
+        c = text[i]
+        if text.startswith("//", i):
+            i = text.find("\n", i)
+            i = n if i < 0 else i
+        elif text.startswith("/*", i):
+            i = text.index("*/", i + 2) + 1
+        elif c in "\"'":
+            i += 1
+            while text[i] != c:
+                i += 2 if text[i] == "\\" else 1
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    raise ValueError("unbalanced braces")
+
+
+def function(source: Path, head: str) -> str:
+    """The definition that starts with `head` (e.g. "static int lazy_fault("), through its closing brace."""
+    text = source.read_text(encoding="utf-8")
+    start = text.index(head)
+    return text[start : _close(text, text.index("{", start))] + "\n"
+
+
+def between(source: Path, begin: str, end: str) -> str:
+    """The text from the line `begin` starts on up to `end` (a section marked by comments)."""
+    text = source.read_text(encoding="utf-8")
+    start = text.rfind("\n", 0, text.index(begin)) + 1
+    return text[start : text.index(end, start)]
+
+
+# POSIX names a cut may call and the UCRT spells its own way (build passes them as -D on Windows)
+WINDOWS_POSIX = {"strtok_r": "strtok_s", "strcasecmp": "_stricmp", "strncasecmp": "_strnicmp"}
+
+
+def posix_defines(windows: bool) -> list[str]:
+    return [f"-D{a}={b}" for a, b in WINDOWS_POSIX.items()] if windows else []
+
+
+def build(
+    tmp: Path,
+    harness: str,
+    cuts: dict[str, str],
+    name: str = "t",
+    flags: tuple[str, ...] = ("-std=gnu11",),
+    cc: str | None = None,
+) -> Path:
+    """Writes each cut under its file name and the harness as main.c in tmp, builds them, returns the program, linked
+    with the C maths library (separate on Linux, in the C runtime on Windows: LNK1181 on m.lib)."""
+    cxx = "c++" in flags
+    stl = cxx and uses_stl(harness, *cuts.values())
+    if stl and os.name == "nt":
+        pytest.skip("a C++ cut with the STL: the MSVC STL refuses the Windows CI's clang (STL1000)")
+    for file, text in cuts.items():
+        (tmp / file).write_text(text, encoding="utf-8")
+    (tmp / "main.c").write_text(harness, encoding="utf-8")
+    exe = tmp / f"{name}.exe"
+    # Windows CI: the UCRT deprecates getenv, fopen, sscanf... and the POSIX names (strdup), an error under -Werror
+    if os.environ.get("SRCCUT_CC"):  # another compiler's run checks behaviour; its own warnings are not the test's
+        flags = tuple(f for f in flags if f != "-Werror")
+    cmd = [cc or compiler(), *flags, "-D_CRT_SECURE_NO_WARNINGS", "-D_CRT_NONSTDC_NO_DEPRECATE", str(tmp / "main.c")]
+    # ...and has no POSIX strtok_r / strcasecmp / strncasecmp, which a whole runtime file cut here may call (07/12/2026:
+    # test_input_map.py's input_map.c turned setup-windows red); the game's build gets them from its toolchain
+    cmd += posix_defines(os.name == "nt")
+    cmd += ["-I", str(tmp), "-o", str(exe)]
+    cmd += [] if os.name == "nt" else ["-lm"]
+    cmd += ["-lstdc++"] if stl else []
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, "build failed:\n" + r.stderr[-3000:]
+    return exe
+
+
+def run(exe: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([str(exe), *args], capture_output=True, text=True, timeout=30)

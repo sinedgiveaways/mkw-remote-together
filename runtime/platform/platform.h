@@ -270,6 +270,10 @@ void plat_shared_close(PlatShared *s);   // pages still mapped by plat_mem_share
 int plat_mem_share(uint64_t addr, uint64_t n, const PlatShared *s, uint64_t off);
 uint8_t *plat_mem_shared_at(uint64_t addr);   // the view of the page of addr when plat_mem_share put it there, or NULL
 int64_t plat_threads_cpu_ns_named(const char *name);   // CPU time of this process's threads so named; -1 unknown
+// This process's threads: id, name (empty: none given, a driver's or a library's) and CPU time, user and system. How
+// many went to out, at most cap. Takes milliseconds on Windows (a snapshot of the whole machine's threads).
+typedef struct { uint32_t id; char name[32]; int64_t cpu_ns; } PlatThreadCpu;
+int plat_threads_cpu(PlatThreadCpu *out, int cap);
 // A write-fault hook that runs before the others and also gets the faulting host instruction (diagnostic write
 // watches, nvn2.c MKW_GEN_WATCH); 1: handled, the write retries.
 void plat_mem_watch_hook(int (*fn)(uint64_t addr, uint64_t rip));
@@ -430,6 +434,7 @@ typedef struct PlatAppend PlatAppend;
 PlatAppend *plat_append_open(const char *path);           // creates or truncates path; NULL on failure
 int plat_append_write(PlatAppend *f, const void *data, size_t n);   // 1 when all n bytes landed
 void plat_append_close(PlatAppend *f);                    // another process may open the file for writing again
+int plat_append_sync(PlatAppend *f);                      // what was written is on the disk; 1 when it is
 // Calls cb(name, ctx) for each file in dir whose name ends in ext (".in"); name has no directory part. cb returns 0 to
 // stop. Returns 0 when dir cannot be listed.
 int plat_file_list(const char *dir, const char *ext, int (*cb)(const char *name, void *ctx), void *ctx);
@@ -459,6 +464,9 @@ enum { PLAT_FS_OK, PLAT_FS_NOT_FOUND, PLAT_FS_EXISTS, PLAT_FS_NOT_EMPTY, PLAT_FS
 enum { PLAT_FS_MISSING = -1, PLAT_FS_FILE, PLAT_FS_DIR, PLAT_FS_LINK };   // plat_fs_kind; LINK: a symbolic link or
                                                                          // reparse point, never followed
 int plat_fs_kind(const char *path);
+// The absolute path path names once every link and junction on the way is followed, into out; 0 when it cannot be
+// reached (a link to nothing) or does not fit.
+int plat_fs_real_path(const char *path, char *out, size_t cap);
 int plat_fs_mkdir(const char *path);                      // PLAT_FS_EXISTS when something is there
 int plat_fs_os_error(void);   // the OS error code (GetLastError, errno) of this thread's last failed plat_fs_* call
 int plat_fs_rmdir(const char *path);                      // an empty directory (a read-only one too), or a link to one
@@ -575,6 +583,8 @@ typedef struct PlatLoad PlatLoad;
 // Opens the counters: CPU times, the thermal zones, and the GPU engine and memory counters of the adapter whose LUID is
 // gpu_luid (8 bytes, Vulkan's deviceLUID; NULL: the busiest adapter). Never NULL.
 PlatLoad *plat_load_open(const uint8_t *gpu_luid);
+// The same for the two CPU percentages of plat_cpu_load alone: no counters to open, no temperature. NULL: no memory.
+PlatLoad *plat_load_open_cpu(void);
 void plat_load_close(PlatLoad *l);
 // Since the previous call on l (the first call gives -1): CPU use of the machine and of this process, percent of all
 // logical processors, and the hottest ACPI thermal zone in degrees Celsius.

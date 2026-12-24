@@ -18,10 +18,22 @@ from pathlib import Path
 import ctl, report
 from paths import ROOT, Run
 
-import abstat
+import abcut
+import doomed
 import expect
+import memory
+import need
 
 MIN_AVAIL = 8500   # MB: below it the system OOM killed runs and the desktop (integrated GPU, 07/11/2026)
+
+
+def other_jobs(units: list[str], cgroup: str) -> list[str]:
+    """The jobs a run must not start beside; cgroup: this process's (/proc/self/cgroup). Inside a job, none: the turn
+    is its own. Refused there, a run could not be queued, and waited outside while queued builds went ahead of it
+    (fgfit2, 22/12/2026: 15 minutes)."""
+    if "/job-" in cgroup:
+        return []
+    return [u for u in units if u.startswith("job-") and u.endswith((".scope", ".service"))]
 
 
 def default(env: dict[str, str], key: str, value: str, *, if_empty: bool = True) -> None:
@@ -148,6 +160,8 @@ def refusals(run: Run, binary: Path, env: dict[str, str], measure: bool = False)
         caps = " ".join(sorted(p.name for p in (ROOT / "build/cap").glob("*"))) or "none"
         out.append('a run needs MKW_RUN_WHY="what I expect to see; what I conclude from each result". A back-end '
                    f"change is checked on a capture in seconds: tools/test/replay.sh build/cap/<name> ({caps})")
+    # 06/12/2026: thirteen Windows runs for page marks with the rule above in place; need.py checks what it can.
+    out += need.refusals(env, run.dir, run.name, checks=is_runtime(binary))
     if env.get("CLAUDECODE") and env.get("MKW_AB"):
         # 28/11/2026: 34 of 114 split-screen measurements were A/Bs that showed nothing. An A/B says the number it
         # expects (tools/runner/expect.py), is refused when it cannot tell that number from zero, and stops once decided.
@@ -171,7 +185,7 @@ def refusals(run: Run, binary: Path, env: dict[str, str], measure: bool = False)
     if shutil.which("job-runner") and not env.get("JOB_PARALLEL"):
         units = subprocess.run(["systemctl", "--user", "list-units", "job-*", "--state=active", "--no-legend",
                                 "--plain"], capture_output=True, text=True).stdout.split()
-        if busy := [u for u in units if u.startswith("job-") and u.endswith((".scope", ".service"))]:
+        if busy := other_jobs(units, Path("/proc/self/cgroup").read_text()):
             out.append(f"another job is running ({', '.join(busy)}): wait for it, or JOB_PARALLEL=1 for a run that "
                        "measures nothing beside it")
     # 03/12/2026: g190a, a setup folder's mkw run outside its AppImage, died at once on libvpx.so.6 and read as a crash.
@@ -180,6 +194,8 @@ def refusals(run: Run, binary: Path, env: dict[str, str], measure: bool = False)
     if missing := [ln.split()[0] for ln in ldd.stdout.splitlines() if "not found" in ln]:
         out.append(f"{binary} lacks {', '.join(missing)}: a setup folder's mkw takes them from its package, "
                    "LD_LIBRARY_PATH=<mount>/lib with the AppImage's --appimage-mount (as dev/tools/prep_check.py)")
+    if is_runtime(binary):
+        out += doomed.before(env, binary, ROOT)
     floor = int(env.get("MIN_AVAIL") or MIN_AVAIL)
     if floor < MIN_AVAIL:
         out.append(f"MIN_AVAIL={floor} refused: the floor is {MIN_AVAIL} MB; wait for memory instead (WAIT_MEM)")
@@ -227,6 +243,7 @@ class Plan:
     settle: int = 5
     say: object = print
     stop_note: list[str] = field(default_factory=list)
+    useless: str | None = None   # why the run was stopped as of no use (doomed.py)
 
 
 def make_plan(name: str, kind: str, seconds: int | None, env: dict[str, str] | None = None) -> Plan:
@@ -241,19 +258,18 @@ def make_plan(name: str, kind: str, seconds: int | None, env: dict[str, str] | N
     default(env, "WORLD_SECS", str(int(race_secs) + 30))
     if seconds is None:   # the race runs at ~0.5x on the 660M (mem5, 24/11/2026: killed in its first race at 240)
         seconds = {"live": 900, "plain": 120}.get(kind) or max(240, int(env["WORLD_SECS"]) * 2 + 60)
-    if env.get("MKW_AB") or env.get("MKW_GPU_SIM") or env.get("MKW_CRIT"):
-        # An A/B compares frame times: with `auto` the game changes its present interval as the blocks go by and the
-        # pacer holds the faster ones (wsim2-both, 26/11/2026: 218 changes a minute, A blocks 84 % in pacing). The same
-        # for the other runs that measure waits (sim2-ahead-keep: 60 % of the frame in pacing at 20 fps under `auto`).
+    if kind in ("race", "tt", "gp") or env.get("MKW_AB") or env.get("MKW_GPU_SIM") or env.get("MKW_CRIT"):
+        # A race run measures frame times: with `auto` the game changes its present interval as it goes and the pacer
+        # holds the faster frames (wsim2-both, 26/11/2026: 218 changes a minute, A blocks 84 % in pacing; w1091e,
+        # 05/12/2026: no rate figure at all). The same for the other runs that measure waits (sim2-ahead-keep: 60 % of
+        # the frame in pacing at 20 fps under `auto`).
         default(env, "MKW_FPS", "60")
     target = env.get("MKW_AB_TARGET")
     return Plan(run, kind, seconds, env, binary, perf=env.get("RUN_PERF", "1") != "0" and kind != "live",
                 target_ms=float(target) if target else None)
 
 
-# The stop's least pairs (MKW_AB_MIN_PAIRS): the 95 % interval stands on the pairs' spread, and from three pairs that
-# spread is a guess (gpab1, 25/11/2026: stopped at 3 pairs ±0.53 ms, 6 s into a race whose first 17 s were its intro)
-STOP_MIN_PAIRS = 10
+STOP_MIN_PAIRS = abcut.MIN_PAIRS   # MKW_AB_MIN_PAIRS's default
 
 
 def ab_stop(plan: Plan, done: threading.Event, every: float = 5.0) -> None:
@@ -263,25 +279,35 @@ def ab_stop(plan: Plan, done: threading.Event, every: float = 5.0) -> None:
     least = int(plan.env.get("MKW_AB_MIN_PAIRS") or STOP_MIN_PAIRS)
     e = expect.parse(plan.env.get("MKW_RUN_WHY"))
     while not done.wait(every):
-        if not plan.run.frames.exists():
-            continue
-        v, _ = abstat.analyse([plan.run.frames], plan.settle, plan.target_ms, metric)
-        diffs = abstat.pair_diffs(abstat.blocks(abstat.read_rows(plan.run.frames), plan.settle, metric))
-        if e and len(diffs) >= least and (d := expect.decided(e, diffs)):
-            plan.stop_note.append(f"expect={e.text()} decided on {metric}: {d[0]} at {len(diffs)} pairs"
-                                  f" (B - A {d[1]:+.2f} ±{d[2]:.2f}, always-valid 95 %)")
+        if r := abcut.stop_reason(plan.run.frames, plan.settle, plan.target_ms, metric, least, e):
+            plan.stop_note.append(r)
             try:
                 ctl.send(plan.run, ["exit"], timeout=5)
             except ctl.NotRunning:
                 pass
             return
-        if v.half_ms is not None and plan.target_ms and v.half_ms <= plan.target_ms and v.pairs >= least:
-            plan.stop_note.append(f"MKW_AB_TARGET {plan.target_ms} ms on {metric} reached at {v.pairs} pairs"
-                                  f" (±{v.half_ms:.2f})")
+
+
+def useless_stop(plan: Plan, done: threading.Event, every: float = 1.0) -> None:
+    """Ends the run as soon as its log says it cannot answer its question, and says so (doomed.py)."""
+    watch, at, t0 = doomed.Doomed(plan.env), 0, time.monotonic()
+    while not done.wait(every):
+        try:
+            with plan.run.log.open("rb") as f:
+                f.seek(at)
+                new = f.read()
+        except OSError:
+            continue
+        new = new[:new.rfind(b"\n") + 1]
+        at += len(new)
+        why = next((w for ln in new.decode(errors="replace").splitlines() if (w := watch.line(ln))), None)
+        if why := why or watch.waited(time.monotonic() - t0):
+            plan.useless = why
+            plan.say(f"run: USELESS: {plan.run.name} stopped after {time.monotonic() - t0:.0f} s: {why}")
             try:
                 ctl.send(plan.run, ["exit"], timeout=5)
-            except ctl.NotRunning:
-                pass
+            except (ctl.NotRunning, OSError):
+                ctl.stop(plan.run)
             return
 
 
@@ -336,6 +362,7 @@ def race(plan: Plan) -> dict:
     stopper = threading.Thread(target=ab_stop, args=(plan, done, every), daemon=True)
     if plan.env.get("MKW_AB") and (plan.target_ms or expect.parse(plan.env.get("MKW_RUN_WHY"))):
         stopper.start()
+    threading.Thread(target=useless_stop, args=(plan, done), daemon=True).start()
     t0 = time.monotonic()
     prev = sig.signal(sig.SIGTERM, _raise_terminated)
     try:
@@ -358,7 +385,9 @@ def race(plan: Plan) -> dict:
         stopper.join(10)
     signal = 9 if rc in (-9, 137) else None
     meta["stop"] = "; ".join(plan.stop_note) or None
+    meta["useless"] = plan.useless
     # perf and timeout pass the kill on: SIGKILL shows as -9 or 137 either way (checked 25/11/2026)
+    meta["memory"] = memory.peaks(run.name, meta["started_unix"], plan.env)
     doc = report.write(run, meta, rc=rc, signal=signal, timed_out=elapsed >= plan.seconds - 1, ended=time.time())
     run.fifo.unlink(missing_ok=True)
     if plan.perf and (ROOT / f"scratchpad/{run.name}.perf").exists() and "-g" not in plan.env.get("PERF_ARGS", "") \

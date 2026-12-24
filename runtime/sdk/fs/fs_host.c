@@ -111,9 +111,15 @@ int fs_save_busy(void) {
 }
 
 // ---- host directories
+// A link or junction to a directory: a save folder a player moved elsewhere (#1154).
+static int link_to_dir(const char *p) {
+    char real[1100];
+    return plat_fs_kind(p) == PLAT_FS_LINK && plat_fs_real_path(p, real, sizeof real) && plat_fs_kind(real) == PLAT_FS_DIR;
+}
+
 static int make_dir(const char *p) {
     int e = plat_fs_mkdir(p);
-    return !e || (e == PLAT_FS_EXISTS && plat_fs_kind(p) == PLAT_FS_DIR);
+    return !e || (e == PLAT_FS_EXISTS && (plat_fs_kind(p) == PLAT_FS_DIR || link_to_dir(p)));
 }
 
 // p and every missing parent.
@@ -190,6 +196,7 @@ static int remove_tree_retry(const char *path) {
 //
 //   <profile>/save/<uid>/          committed save: what the next start loads when no finished commit waits
 //   <profile>/save-tx/work/        working copy, the save mount's root; deleted at the last Unmount and at start
+//                                  (work-<n> in a run that could not delete the one before)
 //   <profile>/save-tx/new/         Commit's staging copy of the working copy
 //   <profile>/save-tx/ready-<n>/   a finished commit not swapped in yet: the newest save
 //   <profile>/save-tx/old/         the committed save a Commit replaced, on its way to save-backup
@@ -394,8 +401,13 @@ static void rotate_backup(void) {
         while (strcmp(name, newest) <= 0 && k < 100000);
     }
     char *dst = join(backup_root, name);
-    if (move_dir(old_root, dst, MOVE_TRIES)) {
-        rt_log("fs: cannot move the replaced save to save-backup; deleted");
+    if (move_dir(old_root, dst, MOVE_TRIES)) {   // a save folder on another drive (save_follow_link) is copied
+        int n = 0, linked = 0;
+        uint64_t bytes = 0;
+        if (copy_tree(old_root, dst, NULL, 1, &n, &linked, &bytes)) {
+            rt_log("fs: cannot move the replaced save to save-backup; deleted");
+            remove_tree(dst);
+        }
         remove_tree(old_root);
     }
     free(dst);
@@ -461,6 +473,28 @@ static void ready_scan(void) {
     listing_free(l.e, l.n);
 }
 
+// Startup: the last run's working copy goes, and those older runs could not delete. One that cannot go (a file made
+// while the game ran as administrator, or held by another program: OS error 5) keeps its place, for a later start to
+// try again, and this run works in a new folder: its content is worth nothing, no reason to close the game (#1317).
+// 1 when there was one.
+static int work_clear(void) {
+    Listing l;
+    list_dir(tx_root, &l);
+    for (int i = 0; i < l.n; i++)
+        if (l.e[i].kind == PLAT_FS_DIR && !strncmp(l.e[i].name, "work-", 5)) {
+            char *p = join(tx_root, l.e[i].name);
+            remove_tree(p);
+            free(p);
+        }
+    listing_free(l.e, l.n);
+    if (!exists(work_root)) return 0;
+    if (!remove_tree_retry(work_root)) return 1;
+    for (int n = 2; exists(work_root); n++) snprintf(work_root, sizeof work_root, "%s/work-%d", tx_root, n);
+    rt_log("fs: cannot delete the old save working copy: %s (OS error %d); this run's is %s", remove_failed, remove_error,
+           work_root);
+    return 1;
+}
+
 // Startup: finish or roll back an interrupted Commit and drop uncommitted changes (the rule above).
 static void save_recover(void) {
     const char *did = "nothing to recover";
@@ -483,12 +517,8 @@ static void save_recover(void) {
     if (*ready_root)
         did = swap_in() ? "a finished commit still waits in save-tx; the game loads it from there"
                         : "completed a finished commit";
-    if (exists(work_root)) {
-        if (remove_tree_retry(work_root))
-            rt_fatal("fs: cannot delete the old save working copy: %s (OS error %d)", remove_failed, remove_error);
-        if (!strcmp(did, "nothing to recover"))
-            did = "deleted the last run's working copy (changes after its last Commit)";
-    }
+    if (work_clear() && !strcmp(did, "nothing to recover"))
+        did = "dropped the last run's working copy (changes after its last Commit)";
     rt_log("host save recovery: %s", did);
 }
 
@@ -497,7 +527,8 @@ static void work_create(void) {
     int n = 0, linked = 0;
     uint64_t bytes = 0;
     if (remove_tree(work_root) || copy_tree(newest_save(), work_root, NULL, 0, &n, &linked, &bytes))
-        rt_fatal("fs: cannot make the save working copy");
+        rt_fatal("fs: cannot make the save working copy in %s: the game must be able to write there without administrator "
+                 "rights (move its folder out of Program Files)", work_root);
     rt_log("host save working copy: %d files, %.1f MiB", n, bytes / 1048576.0);
 }
 
@@ -643,6 +674,33 @@ void fs_host_migrate_profile(const char *from, const char *to) {
            from, to, n, bytes / 1048576.0, kept, e ? "; account.uid not moved, the next start tries again" : "");
 }
 
+// save/<uid>, or save itself, a link or junction to a folder elsewhere (#1154: a Syncthing folder on a Steam Deck). A
+// commit swaps whole directories by renaming them (see "save transactions"), and a rename moves the link, not the
+// folder it points to, and cannot cross drives: the first commit would leave a plain folder where the link was and the
+// synced folder would get no more saves. Then the committed save is the target itself, and the staging (new, ready-<n>,
+// old) goes beside it, in a hidden .mkw-save-tx-<uid> on the same drive. The working copy and save-backup stay in the
+// profile: they are only copied to and from. 1 when the save folder is elsewhere.
+static int save_follow_link(const char *save_dir, const char *uid) {
+    char real[1100];
+    if (plat_fs_kind(save_root) == PLAT_FS_LINK) {
+        if (!plat_fs_real_path(save_root, real, sizeof real) || plat_fs_kind(real) != PLAT_FS_DIR)
+            rt_fatal("fs: the save folder %s is a link to a folder that cannot be reached", save_root);
+    } else if (plat_fs_kind(save_dir) == PLAT_FS_LINK) {
+        char dir[1100];
+        if (!plat_fs_real_path(save_dir, dir, sizeof dir) || plat_fs_kind(dir) != PLAT_FS_DIR)
+            rt_fatal("fs: the save folder %s is a link to a folder that cannot be reached", save_dir);
+        need(snprintf(real, sizeof real, "%s/%s", dir, uid) < (int)sizeof real, "save path");
+    } else
+        return 0;
+    const char *slash = strrchr(real, '/'), *back = strrchr(real, '\\');
+    if (back > slash) slash = back;
+    need(slash != NULL && snprintf(tx_root, sizeof tx_root, "%.*s/.mkw-save-tx-%s", (int)(slash - real), real, uid) <
+                              (int)sizeof tx_root, "save path");
+    rt_log("fs: the save folder %s is a link to %s; commits are staged in %s", save_root, real, tx_root);
+    snprintf(save_root, sizeof save_root, "%s", real);
+    return 1;
+}
+
 // ---- storage roots
 static void storage_init(void *param) {
     (void)param;
@@ -654,12 +712,14 @@ static void storage_init(void *param) {
     account_uid(uid);
     snprintf(p, sizeof p, "%s/save", profile);
     make_dirs(p);
-    need(snprintf(save_root, sizeof save_root, "%s/save/%016llx%016llx", profile, (unsigned long long)uid[1],
-                  (unsigned long long)uid[0]) < (int)sizeof save_root, "save path");
+    char uid_name[40];
+    snprintf(uid_name, sizeof uid_name, "%016llx%016llx", (unsigned long long)uid[1], (unsigned long long)uid[0]);
+    need(snprintf(save_root, sizeof save_root, "%s/%s", p, uid_name) < (int)sizeof save_root, "save path");
     need(snprintf(tx_root, sizeof tx_root, "%s/save-tx", profile) < (int)sizeof tx_root, "save path");
     snprintf(work_root, sizeof work_root, "%s/work", tx_root);
     snprintf(backup_root, sizeof backup_root, "%s/save-backup", profile);
     make_dirs(tx_root);
+    if (save_follow_link(p, uid_name)) make_dirs(tx_root);
     make_dirs(backup_root);
     snprintf(new_root, sizeof new_root, "%s/new", tx_root);
     snprintf(old_root, sizeof old_root, "%s/old", tx_root);
@@ -1140,6 +1200,24 @@ static int romfs_listed(const char *name, int is_dir, uint64_t size, void *ctx) 
     return 0;   // romfs_list goes on while the callback returns 0
 }
 
+// The save's own folders (Play) hold only files. The game walks the save with 25 KB of stack for each level of folders,
+// and a folder a player or another tool left inside one of them ran its thread's stack out at every start (#1310, 1.9.0,
+// main+0xe70670): below the save's root only the files are listed. The extra folder stays on the disk.
+static void save_hide_nested(const char *path, Listing *l) {
+    const char *in = strchr(path, ':');
+    if (!in || !in[1 + strspn(in + 1, "/")]) return;   // the root
+    int n = 0;
+    for (int i = 0; i < l->n; i++) {
+        if (l->e[i].kind != PLAT_FS_DIR) {
+            l->e[n++] = l->e[i];
+            continue;
+        }
+        rt_log("fs: the folder \"%s\" inside %s is not the game's: left out of what the game sees", l->e[i].name, path);
+        free(l->e[i].name);
+    }
+    l->n = n;
+}
+
 static uint32_t open_directory(uint64_t *out, const char *path, int mode) {
     if (!out || mode < 1 || mode > 3) return FS_R_INVALID_ARGUMENT;
     Listing l = {0};
@@ -1148,11 +1226,13 @@ static uint32_t open_directory(uint64_t *out, const char *path, int mode) {
         if (r) return listing_free(l.e, l.n), r;
     } else {
         char p[PATH_CAP];
-        uint32_t r = host_path(path, p, sizeof p);
+        int kind;
+        uint32_t r = host_path_kind(path, p, sizeof p, &kind);
         if (r) return r;
         if (plat_fs_kind(p) != PLAT_FS_DIR) return FS_R_PATH_NOT_FOUND;
         int e = list_dir(p, &l);
         if (e) return fs_result(e);
+        if (kind == M_SAVE || kind == M_SAVE_RO) save_hide_nested(path, &l);
     }
     plat_mutex_lock(&lock);
     for (int i = 0; i < NDIRS; i++)
@@ -1205,9 +1285,20 @@ static void ov_open_file(Cpu *c) { ret_x(c, open_file(arg_p(c, 0), arg_p(c, 1), 
 static void ov_file_size(Cpu *c) { ret_x(c, file_size(arg_p(c, 0), arg_x(c, 1))); }
 static void ov_close_file(Cpu *c) { close_file(arg_x(c, 0)); }
 static void ov_entry_type(Cpu *c) { ret_x(c, entry_type(arg_p(c, 0), arg_p(c, 1))); }
-static void ov_read_file(Cpu *c) { ret_x(c, read_file(arg_p(c, 0), arg_x(c, 1), I64(2), arg_p(c, 3), arg_x(c, 4))); }
-static void ov_read_options(Cpu *c) { ret_x(c, read_file(arg_p(c, 0), arg_x(c, 1), I64(2), arg_p(c, 3), arg_x(c, 4))); }
-static void ov_read_exact(Cpu *c) { ret_x(c, read_exact(arg_x(c, 0), I64(1), arg_p(c, 2), arg_x(c, 3))); }
+// The reads write the game's buffer on the host: its pages are marked as the lifted code's stores mark theirs (the
+// replay's write tracking, memory_marks.c), for the whole length asked.
+static void ov_read_file(Cpu *c) {
+    ret_x(c, read_file(arg_p(c, 0), arg_x(c, 1), I64(2), arg_p(c, 3), arg_x(c, 4)));
+    mem_mark(arg_x(c, 3), arg_x(c, 4));
+}
+static void ov_read_options(Cpu *c) {
+    ret_x(c, read_file(arg_p(c, 0), arg_x(c, 1), I64(2), arg_p(c, 3), arg_x(c, 4)));
+    mem_mark(arg_x(c, 3), arg_x(c, 4));
+}
+static void ov_read_exact(Cpu *c) {
+    ret_x(c, read_exact(arg_x(c, 0), I64(1), arg_p(c, 2), arg_x(c, 3)));
+    mem_mark(arg_x(c, 2), arg_x(c, 3));
+}
 static void ov_write_file(Cpu *c) { ret_x(c, write_file(arg_x(c, 0), I64(1), arg_p(c, 2), arg_x(c, 3), arg_p(c, 4))); }
 static void ov_set_file_size(Cpu *c) { ret_x(c, set_file_size(arg_x(c, 0), I64(1))); }
 static void ov_flush_file(Cpu *c) { ret_x(c, flush_file(arg_x(c, 0))); }

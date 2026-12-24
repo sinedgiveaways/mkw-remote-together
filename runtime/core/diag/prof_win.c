@@ -357,9 +357,12 @@ void prof_sampler_write(void) {
     }
     fprintf(f, "mkw-prof 1\nbase %llx\nperiod_us 1000\nsamples %llu\ndropped %llu\n", (unsigned long long)(uintptr_t)GetModuleHandleW(NULL),
             (unsigned long long)total, (unsigned long long)dropped);
-    for (int i = 0; i < n_threads; i++)
-        fprintf(f, "thread %lu %llu %llu %u\n", threads[i].tid, (unsigned long long)threads[i].n,
-                (unsigned long long)threads[i].in_exe, threads[i].role);
+    for (int i = 0; i < n_threads; i++) {   // main, render and replay by their ids (the sample roles), else the name's
+        DWORD t = threads[i].tid;
+        unsigned role = t == main_tid ? 1 : t == render_tid ? 2 : t == replay_tid ? 3 : threads[i].role;
+        fprintf(f, "thread %lu %llu %llu %u\n", t, (unsigned long long)threads[i].n, (unsigned long long)threads[i].in_exe,
+                role);
+    }
     write_modules(f);
     int cnt = 0;
     for (uint32_t i = 0; i < PROF_SLOTS; i++)
@@ -421,11 +424,14 @@ int prof_sampler_start(void) {
 }
 
 // perf_present, every present: the frame the sampler's MKW_PROFILE_FRAMES window counts, and a MKW_PROFILE_SLOW
-// dump of a present at least slow_ns after the previous one (d 0 on the first present).
+// dump of a present at least slow_ns after the previous one (d 0 on the first present), inside that window only: the
+// window has no samples outside it, and the loading's slow presents used up the 64 dumps before the race.
 void prof_sampler_frame(uint64_t frame, uint64_t now, uint64_t d) {
     cur_frame = frame;
     if (write_at && frame == write_at) prof_sampler_write();
-    if (slow_ns && d >= slow_ns && !dump_hi) {
+    int64_t w = world_hi ? frame_step_world_us() : 0;
+    int in_window = (!frame_hi || (frame >= frame_lo && frame < frame_hi)) && (!world_hi || (w >= world_lo && w < world_hi));
+    if (slow_ns && d >= slow_ns && !dump_hi && in_window) {
         dump_lo = (LONG64)(now - d - 20000000ull);
         dump_frame = (LONG64)frame;
         InterlockedExchange64(&dump_hi, (LONG64)now);

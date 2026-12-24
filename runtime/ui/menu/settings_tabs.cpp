@@ -103,6 +103,27 @@ static void row_window_size(void) {
     opt_choice_list("MKW_WINDOW_SIZE", UI_MENU_WINDOW_SIZE, pv, pn, n, UI_MENU_WINDOW_SIZE_DESC);
 }
 
+// Fullscreen mode: borderless in the desktop's mode, or exclusive in one of the display's 16:9 modes (and the current
+// value when the display does not list it).
+enum { MAX_FS_MODES = 32 };
+static void row_fullscreen_mode(void) {
+    char modes[MAX_FS_MODES][24], shown[MAX_FS_MODES + 1][40];
+    const char *pv[MAX_FS_MODES + 2], *pn[MAX_FS_MODES + 2];
+    int n = gfx_window_fullscreen_modes(modes, MAX_FS_MODES), k = 0;
+    pv[k] = "desktop", pn[k] = menu_text(UI_MENU_FULLSCREEN_MODE_DESKTOP), k++;
+    const char *cur = cfg_value("MKW_FULLSCREEN_MODE");
+    bool listed = !strcmp(cur, "desktop");
+    for (int i = 0; i < n; i++) {
+        int w, h, hz;
+        if (sscanf(modes[i], "%dx%d@%d", &w, &h, &hz) != 3) continue;
+        snprintf(shown[k], sizeof shown[k], "%d × %d, %d Hz", w, h, hz);   // U+00D7, the multiplication sign
+        listed |= !strcmp(cur, modes[i]);
+        pv[k] = modes[i], pn[k] = shown[k], k++;
+    }
+    if (!listed && *cur) pv[k] = cur, pn[k] = cur, k++;
+    opt_choice_list("MKW_FULLSCREEN_MODE", UI_MENU_FULLSCREEN_MODE, pv, pn, k, UI_MENU_FULLSCREEN_MODE_DESC);
+}
+
 static void row_gpu(void) {
     const char *vals[MAX_GPUS + 1], *names[MAX_GPUS + 1];
     char idx[MAX_GPUS][4];
@@ -117,12 +138,13 @@ static void row_gpu(void) {
 }
 
 // The game language: one entry per language MKW ships (romfs/Mals: a Switch code that names it), each under its
-// own name. The value must be the code the game matches its texts by: a region tag (zh-CN, zh-TW) names no text set
-// and the game falls back to Japanese.
+// own name, the regional variants too (EUen, CAfr, USes: discussion #1291). The value must be the code the game matches
+// its texts by: a region tag (zh-CN, zh-TW) names no text set and the game falls back to Japanese.
 static void row_game_lang(void) {
     static const struct { const char *code; UiTextId name; } langs[] = {
-        {"en-US", UI_MENU_LANGNAME_EN}, {"ja", UI_MENU_LANGNAME_JA}, {"fr", UI_MENU_LANGNAME_FR},
-        {"de", UI_MENU_LANGNAME_DE}, {"it", UI_MENU_LANGNAME_IT}, {"es", UI_MENU_LANGNAME_ES},
+        {"en-US", UI_MENU_LANGNAME_EN}, {"en-GB", UI_MENU_LANGNAME_EN_GB}, {"ja", UI_MENU_LANGNAME_JA},
+        {"fr", UI_MENU_LANGNAME_FR}, {"fr-CA", UI_MENU_LANGNAME_FR_CA}, {"de", UI_MENU_LANGNAME_DE},
+        {"it", UI_MENU_LANGNAME_IT}, {"es", UI_MENU_LANGNAME_ES}, {"es-419", UI_MENU_LANGNAME_ES_419},
         {"nl", UI_MENU_LANGNAME_NL}, {"pt", UI_MENU_LANGNAME_PT}, {"pt-BR", UI_MENU_LANGNAME_PT_BR},
         {"ru", UI_MENU_LANGNAME_RU},
         {"zh-Hans", UI_MENU_LANGNAME_ZH_HANS}, {"zh-Hant", UI_MENU_LANGNAME_ZH_HANT}, {"ko", UI_MENU_LANGNAME_KO},
@@ -143,7 +165,7 @@ static void row_game_lang(void) {
     names[0] = menu_text(UI_MENU_GAME_LANG_AUTO);
     const char *now = cfg_value("MKW_LANG");
     int cur = *now ? -1 : 0;
-    // Prefer a dedicated row over a shared UI catalog. Aliases such as en-GB still show their language.
+    // Prefer a dedicated row over a shared UI catalog. Aliases such as zh-CN still show their language.
     int i = 1;
     for (const auto &l : langs) {
         if ((!strcmp(l.code, "pl") || !strcmp(l.code, "th")) && !romfs_has_language(l.code)) continue;
@@ -188,6 +210,7 @@ static void locked_next(void) {
 static void tab_screen(float scale) {
     opt_begin("##screen", scale);
     opt_toggle("MKW_FULLSCREEN", UI_MENU_FULLSCREEN, UI_MENU_FULLSCREEN_DESC);
+    row_fullscreen_mode();
     row_window_size();
     row_gpu();
     static const UiTextId present[] = {UI_MENU_PRESENT_MAILBOX, UI_MENU_PRESENT_VSYNC, UI_MENU_PRESENT_IMMEDIATE};
@@ -205,6 +228,11 @@ static void tab_screen(float scale) {
         const char *names[2] = {menu_text(UI_MENU_HUD_POSITION_16X9), menu_text(UI_MENU_HUD_POSITION_EDGES)};
         opt_choice_list("MKW_HUD_POSITION", UI_MENU_HUD_POSITION, vals, names, 2, UI_MENU_HUD_POSITION_DESC);
     }
+    opt_toggle("MKW_FPCAM", UI_MENU_FPCAM, UI_MENU_FPCAM_DESC);   // core/boot/fpcam.c, live; also its key (menu_fpcam_key)
+    opt_toggle("MKW_FPCAM_SHAKE", UI_MENU_FPCAM_SHAKE, UI_MENU_FPCAM_SHAKE_DESC);   // fpcam.c, live
+    opt_slider("MKW_FPCAM_HEIGHT", UI_MENU_FPCAM_HEIGHT, 0, 250, UI_MENU_FPCAM_HEIGHT_DESC, 5, "%.0f cm");
+    opt_slider("MKW_FPCAM_AHEAD", UI_MENU_FPCAM_AHEAD, -150, 150, UI_MENU_FPCAM_AHEAD_DESC, 5, "%.0f cm");
+    opt_slider("MKW_FPCAM_PITCH", UI_MENU_FPCAM_PITCH, -45, 20, UI_MENU_FPCAM_PITCH_DESC, 1, "%.0f°");
     {   // the game's own HDR picture on an HDR display (gfx/nvn/host/gfx_hdr.c), live
         static const char *const vals[] = {"auto", "off"};
         const char *names[2] = {menu_text(UI_MENU_FPS_AUTO), menu_text(UI_MENU_PERF_OFF)};
@@ -355,30 +383,41 @@ static void auto_undo(void) {
 // What the graphics card draws and how much, each row the console's by default: the preset first with the four rows it
 // sets hanging under it, then the resolution, then how fast frames come.
 // Under an upscaler, frame generation engine or Reflex row: its value applies after a restart (1), or this PC cannot
-// run it (2: the game's own picture and pacing stay)
+// run it (2: the game's own picture and pacing stay), or the game runs in handheld mode, where it does nothing (4)
 static void engine_note(int state) {
     if (state == 1) opt_text(UI_MENU_AFTER_RESTART, true);
     else if (state == 2) opt_text(UI_MENU_NOT_AVAILABLE, true);
+    else if (state == 4) opt_text(UI_MENU_DOCKED_ONLY, true);
 }
 
-// The libraries the upscaler, the frame generation engine and RenHDrum picked now need (tools/prepare/libs.tsv's
-// features), fetched beside the program (on Linux into the game folder) when that pick changes
-// (ui/launcher/libs_fetch.cpp): players had to download and copy them by hand. DLSS only for an NVIDIA card, its
-// licence's condition. On Linux only DLSS and its frame generation: FSR 3.1 has no Linux library and RenHDrum
-// publishes no .so.
-static void libs_sync(void) {
-    bool nv = g_gpu_n <= 0 || g_gpu_nvidia[gpu_index()];   // no list yet: the runtime still says when it cannot run
-    const char *t = cfg_value("MKW_TEMPORAL"), *e = cfg_value("MKW_FG_ENGINE");
-    bool fg = strcmp(cfg_value("MKW_FRAMEGEN"), "off") != 0;
-    char want[64] = "";
-    auto add = [&](const char *f) { snprintf(want + strlen(want), sizeof want - strlen(want), "%s%s", *want ? "," : "", f); };
+// The libraries the upscaler t, the frame generation engine e (fg: on) and RenHDrum picked now need
+// (tools/prepare/libs.tsv's features, comma-separated into want). DLSS only for an NVIDIA card (nv), its licence's
+// condition. On Linux (windows false) only DLSS and its frame generation: FSR 3.1 has no Linux library, RenHDrum
+// publishes no .so, and FSR 4's is the player's own (AMD publishes none). FSR 4 on Windows takes FSR 3.1's files: AMD's
+// SDK 2.4.0 library holds both.
+static void libs_wanted(char *want, size_t cap, bool nv, const char *t, bool fg, const char *e, bool renhdrum,
+                        bool windows) {
+    auto add = [&](const char *f) { snprintf(want + strlen(want), cap - strlen(want), "%s%s", *want ? "," : "", f); };
     if (nv && !strcmp(t, "dlss")) add("dlss");
     if (fg && nv && !strcmp(e, "dlss")) add("dlssg");
-#ifdef _WIN32
-    if (!strcmp(t, "fsr3")) add("fsr3");
+    if (!windows) return;
+    if (!strcmp(t, "fsr3") || !strcmp(t, "fsr4")) add("fsr3");
     if (fg && !strcmp(e, "fsr3")) add("fsr3,fsr3fg");
-    if (!strcmp(cfg_value("MKW_RENHDRUM"), "1")) add("renhdrum");
+    if (renhdrum) add("renhdrum");
+}
+
+// libs_wanted's, fetched beside the program (on Linux into the game folder) when that pick changes
+// (ui/launcher/libs_fetch.cpp): players had to download and copy them by hand.
+static void libs_sync(void) {
+    bool nv = g_gpu_n <= 0 || g_gpu_nvidia[gpu_index()];   // no list yet: the runtime still says when it cannot run
+#ifdef _WIN32
+    const bool windows = true;
+#else
+    const bool windows = false;
 #endif
+    char want[64] = "";
+    libs_wanted(want, sizeof want, nv, cfg_value("MKW_TEMPORAL"), strcmp(cfg_value("MKW_FRAMEGEN"), "off") != 0,
+                cfg_value("MKW_FG_ENGINE"), !strcmp(cfg_value("MKW_RENHDRUM"), "1"), windows);
     static char last[64];
     if (!strcmp(want, last)) return;
     snprintf(last, sizeof last, "%s", want);
@@ -402,6 +441,55 @@ static void libs_note(const char *feature, const char *name, int state) {
         snprintf(text, sizeof text, menu_text(UI_MENU_LIB_READY), name);
         opt_text(text, true);
     } else engine_note(state);
+}
+
+// The note under the upscaler row for the engine t picked: its library's download, or what vk_tmp_menu_state says
+// (state, engine_note). FSR 4 on Windows shows the download of FSR 3.1's files under its own name. no_library: Linux's
+// FSR 4 without its library, which AMD does not publish: where one goes, read at the next start.
+static void temporal_note(const char *t, const char *const names[4], int state, bool no_library) {
+    bool fsr4 = !strcmp(t, "fsr4"), dlss = !strcmp(t, "dlss");
+    if (fsr4 && no_library) {
+        opt_text(UI_MENU_FSR4_LINUX_LIBRARY, true);
+        return;
+    }
+    libs_note(dlss ? "dlss" : "fsr3", names[dlss ? 1 : fsr4 ? 3 : 2], state);
+}
+
+// DLSS, FSR 3.1 or FSR 4 in the place of the game's upscale (gfx/vk/exec/vk_temporal.c), live
+#ifndef _WIN32
+// Whether fsr4's library is nowhere it is looked for (Linux), looked up again only when a setting changes: the row
+// asked on every frame of the open menu, one or two access() calls each (review of #1173). Picking fsr4 or setting
+// MKW_FSR4_LIBRARY moves cfg_version; a file put in place with the menu open shows at the next change of any row.
+static bool fsr4_library_missing(void) {
+    static unsigned seen;
+    static bool looked, missing;
+    unsigned v = cfg_version();
+    if (!looked || v != seen) {
+        char path[4096];
+        missing = !vk_tmp_fsr4_library_path(path, sizeof path);
+        looked = true, seen = v;
+    }
+    return missing;
+}
+#endif
+
+static void row_temporal(void) {
+    static const char *const vals[] = {"off", "dlss", "fsr3", "fsr4"};
+    const char *names[4] = {menu_text(UI_MENU_PERF_OFF), "NVIDIA DLSS", "AMD FSR 3.1", "AMD FSR 4"};
+    opt_choice_list("MKW_TEMPORAL", UI_MENU_TEMPORAL, vals, names, 4, UI_MENU_TEMPORAL_DESC);
+    libs_sync();
+    const char *t = cfg_value("MKW_TEMPORAL");
+    bool no_library = false;   // Windows: FSR 4 is in AMD's own library, fetched with FSR 3.1's files
+#ifndef _WIN32
+    no_library = !strcmp(t, "fsr4") && fsr4_library_missing();
+#endif
+    temporal_note(t, names, vk_tmp_menu_state("MKW_TEMPORAL"), no_library);
+}
+
+// The quality row's 100 % entry for the upscaler t picked, by the name its maker gives the mode: NVIDIA's DLAA; AMD's
+// "Native AA" for FSR 3.1 and FSR 4 (FSR's quality modes, AMD's documentation). No engine picked: the text it had.
+static UiTextId native_quality_label(const char *t) {
+    return !strcmp(t, "fsr3") || !strcmp(t, "fsr4") ? UI_MENU_TQ_NATIVE_AA : UI_MENU_TQ_NATIVE;
 }
 
 static void tab_graphics(float scale) {
@@ -444,16 +532,10 @@ static void tab_graphics(float scale) {
     opt_choice("MKW_UPSCALER", UI_MENU_UPSCALER, up, 2, UI_MENU_UPSCALER_DESC);
     if (strcmp(cfg_value("MKW_UPSCALER"), "fsr")) opt_disable_next(UI_MENU_SHARPNESS_FSR_ONLY);   // FSR's own pass
     opt_slider("MKW_SHARPNESS", UI_MENU_SHARPNESS, 0, 100, UI_MENU_SHARPNESS_DESC, 5, "%.0f %%");
-    {   // DLSS or FSR 3.1 in the place of the game's upscale (gfx/vk/exec/vk_temporal.c): the engine live, the quality
-        // at the next start
-        static const char *const vals[] = {"off", "dlss", "fsr3"};
-        const char *names[3] = {menu_text(UI_MENU_PERF_OFF), "NVIDIA DLSS", "AMD FSR 3.1"};
-        opt_choice_list("MKW_TEMPORAL", UI_MENU_TEMPORAL, vals, names, 3, UI_MENU_TEMPORAL_DESC);
-        libs_sync();
-        bool dlss = !strcmp(cfg_value("MKW_TEMPORAL"), "dlss");
-        libs_note(dlss ? "dlss" : "fsr3", names[dlss ? 1 : 2], vk_tmp_menu_state("MKW_TEMPORAL"));
+    {   // the upscaler: the engine live, the quality at the next start
+        row_temporal();
         static const char *const qv[] = {"native", "quality", "balanced", "performance", "ultra"};
-        const char *qn[5] = {menu_text(UI_MENU_TQ_NATIVE), menu_text(UI_MENU_TQ_QUALITY), menu_text(UI_MENU_TQ_BALANCED),
+        const char *qn[5] = {menu_text(native_quality_label(cfg_value("MKW_TEMPORAL"))), menu_text(UI_MENU_TQ_QUALITY), menu_text(UI_MENU_TQ_BALANCED),
                               menu_text(UI_MENU_TQ_PERFORMANCE), menu_text(UI_MENU_TQ_ULTRA)};
         opt_choice_list("MKW_TEMPORAL_QUALITY", UI_MENU_TEMPORAL_QUALITY, qv, qn, 5, UI_MENU_TEMPORAL_QUALITY_DESC);
         static const char *const pv[] = {"default", "j", "k", "l", "m"};
@@ -495,6 +577,12 @@ static void tab_graphics(float scale) {
         opt_choice_list("MKW_REFLEX", UI_MENU_REFLEX, vals, names, 3, UI_MENU_REFLEX_DESC);
         engine_note(vk_rfx_menu_state());
     }
+    {   // AMD Anti-Lag 2 (gfx/vk/device/vk_antilag.c): after a restart the first time, then live
+        static const char *const vals[] = {"off", "on"};
+        const char *names[2] = {menu_text(UI_MENU_PERF_OFF), menu_text(UI_MENU_ON)};
+        opt_choice_list("MKW_ANTILAG", UI_MENU_ANTILAG, vals, names, 2, UI_MENU_ANTILAG_DESC);
+        engine_note(vk_al_menu_state());
+    }
     opt_toggle("MKW_VRR", UI_MENU_VRR, UI_MENU_VRR_DESC);   // gfx/vk/device/vk_framegen.c fits, live
     opt_toggle("MKW_LOW_LATENCY", UI_MENU_LOW_LATENCY, UI_MENU_LOW_LATENCY_DESC);   // core/boot/frame_jit.c, live
 #ifndef _WIN32
@@ -508,11 +596,20 @@ static void tab_graphics(float scale) {
 static void tab_sound(float scale) {
     opt_begin("##sound", scale);
     opt_slider("MKW_VOLUME", UI_MENU_VOLUME, 0, 100, UI_MENU_VOLUME_DESC, 5, "%.0f %%");
+    // each sound by the file it was read from (audio/audio_tags.c), live like the master volume
+    opt_slider("MKW_MUSIC_VOLUME", UI_MENU_MUSIC_VOLUME, 0, 100, UI_MENU_MUSIC_VOLUME_DESC, 5, "%.0f %%");
+    opt_slider("MKW_EFFECTS_VOLUME", UI_MENU_EFFECTS_VOLUME, 0, 100, UI_MENU_EFFECTS_VOLUME_DESC, 5, "%.0f %%");
+    opt_slider("MKW_VOICE_VOLUME", UI_MENU_VOICE_VOLUME, 0, 100, UI_MENU_VOICE_VOLUME_DESC, 5, "%.0f %%");
     {   // the game's 5.1 mix on a 6-channel output (audio/audio_mixer.c audio_output_channels), at the next start
         static const char *const vals[] = {"auto", "2", "6"};
         const char *names[3] = {menu_text(UI_MENU_FPS_AUTO), menu_text(UI_MENU_SPEAKERS_STEREO),
                                 menu_text(UI_MENU_SPEAKERS_51)};
         opt_choice_list("MKW_AUDIO_CHANNELS", UI_MENU_SPEAKERS, vals, names, 3, UI_MENU_SPEAKERS_DESC);
+    }
+    {   // the title screen's theme (sdk/fs/romfs_music.c, discussion #790), at the next start
+        static const char *const vals[] = {"original", "random"};
+        const char *names[2] = {menu_text(UI_MENU_TITLE_MUSIC_ORIGINAL), menu_text(UI_MENU_TITLE_MUSIC_RANDOM)};
+        opt_choice_list("MKW_TITLE_MUSIC", UI_MENU_TITLE_MUSIC, vals, names, 2, UI_MENU_TITLE_MUSIC_DESC);
     }
     opt_toggle("MKW_BACKGROUND_MUTE", UI_MENU_BACKGROUND_MUTE, UI_MENU_BACKGROUND_MUTE_DESC);   // audio/audio_mixer.c
     opt_toggle("MKW_MUTE", UI_MENU_MUTE, UI_MENU_MUTE_DESC);   // also the Mute Toggle key (Controls tab, menu_mute_key)
@@ -581,6 +678,7 @@ static void tab_controls(float scale) {
     opt_choice("MKW_MENU_SHORTCUT", UI_MENU_MENU_SHORTCUT, shortcut, 2, UI_MENU_MENU_SHORTCUT_DESC, nullptr,
                shortcut_guide_note());
     opt_toggle("MKW_MENU_TOUCHPAD", UI_MENU_MENU_TOUCHPAD, UI_MENU_MENU_TOUCHPAD_DESC);   // input.c, live
+    opt_toggle("MKW_MENU_ESC", UI_MENU_MENU_ESC, UI_MENU_MENU_ESC_DESC);   // menu_sdl.cpp, live
     opt_toggle("MKW_MOTION", UI_MENU_MOTION, UI_MENU_MOTION_DESC);
     opt_slider("MKW_RUMBLE_STRENGTH", UI_MENU_RUMBLE_STRENGTH, 0, 300, UI_MENU_RUMBLE_STRENGTH_DESC, 10, "%.0f %%");
     opt_slider("MKW_RUMBLE_CURVE", UI_MENU_RUMBLE_CURVE, 0.2f, 1.5f, UI_MENU_RUMBLE_CURVE_DESC, 0.05f, "%.2f");
@@ -598,6 +696,8 @@ static void tab_controls(float scale) {
     opt_slider("MKW_STICK_DEADZONE", UI_MENU_STICK_DEADZONE, 0, 40, UI_MENU_STICK_DEADZONE_DESC, 1, "%.0f %%");   // input.c
     opt_toggle("MKW_KEYBOARD_MOUSE", UI_MENU_KEYBOARD_MOUSE, UI_MENU_KEYBOARD_MOUSE_DESC);   // input.c, live
     opt_slider("MKW_MOUSE_SENS", UI_MENU_MOUSE_SENS, 0, 10, UI_MENU_MOUSE_SENS_DESC, 0.1f, "%.1f");
+    opt_toggle("MKW_TOUCH", UI_MENU_TOUCH, UI_MENU_TOUCH_DESC);   // input/input_touch.c, live
+    opt_toggle("MKW_MOUSE_TOUCH", UI_MENU_MOUSE_TOUCH, UI_MENU_MOUSE_TOUCH_DESC);   // input_sdl.c, live
     wheel_rows();   // wheel_page.cpp: only while a racing wheel is connected
     binds_rows(scale);
     opt_end();
@@ -791,6 +891,9 @@ static void tab_general(float scale) {
         static const UiTextId contrast[] = {UI_MENU_CONTRAST_LOW, UI_MENU_CONTRAST_NORMAL, UI_MENU_CONTRAST_HIGH,
                                             UI_MENU_CONTRAST_HIGHER};
         opt_choice("MKW_UI_CONTRAST", UI_MENU_UI_CONTRAST, contrast, 4, UI_MENU_UI_CONTRAST_DESC);
+        static const char *const mfps_vals[] = {"game", "30", "60"};
+        const char *mfps_names[3] = {menu_text(UI_MENU_MENU_FPS_GAME), "30 fps", "60 fps"};
+        opt_choice_list("MKW_MENU_FPS", UI_MENU_MENU_FPS, mfps_vals, mfps_names, 3, UI_MENU_MENU_FPS_DESC, -1);
     }
     opt_toggle("MKW_DISCORD", UI_MENU_DISCORD, UI_MENU_DISCORD_DESC);   // core/presence/presence.c
     rows_remote_play();   // its own group: last, so no row of the tab falls under its heading

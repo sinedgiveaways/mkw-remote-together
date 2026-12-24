@@ -47,6 +47,9 @@ int storage_texels(const tex_t *t, const Region *g, const NVNcopyRegion *r, uint
                            (uint32_t)g->hb, t->mem, mem + (size_t)z * g->img, g->row, !write))
             return 0;
     }
+    // A host write into the guest's memory, which the OS's write watch sees: the page marks must too (memory_marks.c;
+    // the GPU's renders written back here were 7680 of the ~14000 unmarked pages a check window, dshot0 06/12/2026)
+    if (write) mem_mark((uint64_t)(uintptr_t)t->mem, t->L.size);
     return 1;
 }
 
@@ -390,10 +393,42 @@ void vk_write_texels(const tex_t *t, const view_t *v, const NVNcopyRegion *r, co
 
 // A storage image may be written by the shaders of the submission being recorded (texture lock held, vk_exec_bind.c
 // tex_info). Its storage is not marked GPU-owned: only the write fence for ReadTexels.
+// Storage census: images get STORAGE usage whenever their format allows it (vk_tex_image.c), and a driver may then keep
+// a render target uncompressed (RADV: no DCC). Which images the game ever binds as storage, against the render targets
+// made with that usage, says how many could go without it.
+volatile int32_t vk_tex_storage_rt_made;
+static int32_t st_bound_n, st_bound_rt;
+
+void vk_texture_storage_census_log(void) {
+    if (st_bound_n || vk_tex_storage_rt_made)
+        rt_log("vk: storage census: %d images bound as storage, %d of them render targets; %d render targets made with "
+               "storage usage", st_bound_n, st_bound_rt, vk_tex_storage_rt_made);
+}
+
 void vk_texture_storage_bound_locked(const VkTexImage *img) {
     Tex *e = (Tex *)img;   // pub is the first member
+    if (!e->st_bound) {   // under the texture lock
+        __atomic_store_n(&e->st_bound, 1, __ATOMIC_RELEASE);
+        int rt = (img->usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) != 0;
+        int32_t n = ++st_bound_n;
+        st_bound_rt += rt;
+        if (n <= 16 || !(n & (n - 1)))
+            rt_log("vk: storage census: %ux%ux%u VkFormat %d usage %#x bound as storage (%d images so far, %d of them "
+                   "render targets; %d render targets made with storage usage)", img->width, img->height, img->depth,
+                   (int)img->format, (unsigned)img->usage, n, st_bound_rt, vk_tex_storage_rt_made);
+    }
     uint64_t f = vk_exec_recording_fence();
-    if (f > e->wr_fence) e->wr_fence = f;
+    uint64_t cur = __atomic_load_n(&e->wr_fence, __ATOMIC_RELAXED);
+    while (f > cur && !__atomic_compare_exchange_n(&e->wr_fence, &cur, f, 1, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+}
+
+int vk_texture_storage_bound_shared(const VkTexImage *img) {
+    Tex *e = (Tex *)img;
+    if (!__atomic_load_n(&e->st_bound, __ATOMIC_ACQUIRE)) return 0;
+    uint64_t f = vk_exec_recording_fence();
+    uint64_t cur = __atomic_load_n(&e->wr_fence, __ATOMIC_RELAXED);
+    while (f > cur && !__atomic_compare_exchange_n(&e->wr_fence, &cur, f, 1, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+    return 1;
 }
 
 uint64_t vk_texture_last_write(const tex_t *t) {

@@ -31,6 +31,8 @@ void menu_toggle(void);                   // F1 / Esc on the keyboard, Minus+Plu
 void menu_test_now(void);                 // ctl "menu": MKW_MENU_TEST's walk over the tabs from the next frame
 void menu_perf_cycle(void);               // F10: the performance overlay off, fps, full
 void menu_mute_key(int key);              // a key down outside the menu: the Mute Toggle row's keys flip MKW_MUTE
+void menu_fpcam_key(int key);             // the same for the First-Person Camera row's keys and MKW_FPCAM
+void menu_host_press(uint64_t actions);   // gamepad buttons bound to those rows began a press (bits B_MUTE, B_FPCAM)
 void menu_notice(const char *text, int seconds);   // a line at the top of the picture for that long, menu closed or not
 // A question in a small window over the game, in place of the menu's (the menu opens for it, so the game gets no input
 // meanwhile): title and n (1..4) button labels, copied. The player answers with the pad (A / B), the keys or the mouse;
@@ -61,11 +63,28 @@ typedef struct {
     int picture[4];                       // where the game's picture is in the swapchain image: x, y, w, h (bars around it)
     int hdr;                              // an HDR10 swapchain: the overlay is drawn in sRGB and composed (vk_hdr_ui.c)
     struct VmaAllocator_T *vma;           // the device's allocator (a VmaAllocator), for the plugins' overlay textures
+    int menu_only;                        // 1: independent menu redraw tick (MKW_MENU_FPS); no new game picture to blit
 } MenuTarget;
+// Independent menu refresh rate (MKW_MENU_FPS): 0 ("game"), 30 or 60. menu_fps_active: 1 on the present thread when
+// the native overlay is opaque on screen and can be redrawn at that rate independently of the game's presents.
+// menu_fps_pauses_fg: 1 while frame generation should stay paused for the independent menu rate (open or closing).
+int menu_fps_target(void);
+int menu_fps_active(void);
+int menu_fps_pauses_fg(void);
 // Lays out this frame's overlay; 1 when there is something to draw. frame: the presented frame (0 unknown). *shot: a
 // path when the test hook wants this frame's swapchain image saved, else NULL. The first open starts ImGui's Vulkan
 // back end and uploads the font. With the menu closed it costs two loads and a compare.
 int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const char **shot);
+// Boot prewarm progress overlay (#1166), drawn before the game starts when vk_pipeline_prewarm runs long.
+// While active is set, menu_toggle is ignored so F1/Esc does not open the in-game menu over the progress card.
+typedef enum {
+    MENU_PREWARM_IDLE = 0,
+    MENU_PREWARM_LOADING,
+    MENU_PREWARM_PAIRS,
+    MENU_PREWARM_KEYS,
+} MenuPrewarmPhase;
+void menu_prewarm_set_active(int active);
+int menu_prewarm_frame(const MenuTarget *t, MenuPrewarmPhase phase, uint32_t done, uint32_t total);
 // Records the frame menu_overlay_frame laid out into cb, which is inside dynamic rendering on the image.
 void menu_overlay_draw(VkCommandBuffer cb);
 void menu_vk_release(void);               // before the device goes away (gfx_window_release_vk)
@@ -88,6 +107,9 @@ void gfx_window_request_close(void);      // as the window's close button: the p
 void gfx_window_request_to_start(void);   // Close game: the game ends the same way and the start screen comes back
 void gfx_window_request_restart(void);    // Restart game: the game ends the same way and starts again at once
 int gfx_window_monitor_size(int *w, int *h);   // pixels of the monitor the window is on; 0 when unknown
+// the 16:9 modes for exclusive fullscreen of the display the game goes fullscreen on, as MKW_FULLSCREEN_MODE values
+// ("<w>x<h>@<hz>"), largest first; at most max, 0 when unknown
+int gfx_window_fullscreen_modes(char (*vals)[24], int max);
 // The present mode the swapchain got, as a MKW_VK_PRESENT value ("fifo" when mailbox is missing); "" before the first
 // swapchain. Any thread.
 const char *gfx_window_present_mode(void);
@@ -98,6 +120,9 @@ int vk_fg_uneven(void);
 // restart, 2 not available on this PC (gfx/vk/exec/vk_temporal.c, gfx/vk/device/vk_reflex_frame.c)
 int vk_tmp_menu_state(const char *key);
 int vk_rfx_menu_state(void);
+// (gfx/vk/exec/vk_tmp_ffx.cpp) Linux: FSR 4's library found (its path in out, 1), the note under the upscaler row
+int vk_tmp_fsr4_library_path(char *out, size_t cap);
+int vk_al_menu_state(void);   // gfx/vk/device/vk_antilag.c
 // (gfx/vk/mem/vk_headroom.c) a discrete GPU's VRAM at or past the driver's live budget: the note under the resolution
 int vk_vram_full(void);
 

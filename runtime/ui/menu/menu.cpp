@@ -51,8 +51,9 @@ int vk_tmp_upscale_sizes(uint32_t *w, uint32_t *h, uint32_t *ow, uint32_t *oh, c
 }
 
 // ---- open state, any thread
-static std::atomic<int> g_open;     // the menu is open
-static std::atomic<int> g_reset;    // opened or closed since the last laid-out frame: drop stale input
+static std::atomic<int> g_open;          // the menu is open
+static std::atomic<int> g_reset;         // opened or closed since the last laid-out frame: drop stale input
+static std::atomic<int> g_prewarm_up;    // boot prewarm progress screen is shown (#1166)
 
 // g_open, the input block and the log line change together under open_lock, so they cannot disagree when the window thread
 // (F1, Esc), the polling thread (combo) and the present path (Continue, B) race.
@@ -76,7 +77,9 @@ static void set_open(int open) { change_open(open); }
 
 static int g_failed_flag();
 extern "C" int menu_is_open(void) { return g_open.load(std::memory_order_relaxed); }
+extern "C" void menu_prewarm_set_active(int active) { g_prewarm_up.store(active != 0, std::memory_order_relaxed); }
 extern "C" void menu_toggle(void) {
+    if (g_prewarm_up.load(std::memory_order_relaxed)) return;
     if (text_entry_up()) return;   // the number pad is modal, as the applet
     // opening while a plugin holds the menu (MkwPluginApi.menu_redirect, plugin API 6): its page, never ours
     if (!g_open.load() && plugins_menu_redirect()) return;
@@ -250,6 +253,7 @@ static int fonts_up(float scale) {
     ImFontAtlas *fa = ImGui::GetIO().Fonts;
     fa->ClearInputData();   // the glyphs are in the texture: the font files and the pixels are not needed again
     fa->ClearTexData();
+    overlay_fonts_uploaded();
     g_font_scale = ok ? scale : 0;
     return ok;
 }
@@ -496,14 +500,31 @@ extern "C" void menu_perf_cycle(void) {
     g_perf_save.store(1);
 }
 
-extern "C" void menu_mute_key(int key) {
+// A host action's setting flipped (MKW_MUTE, MKW_FPCAM: core/boot/fpcam.c, live), with the same deferred write as F10's
+static void host_flip(const char *var) {
+    cfg_set(var, cfg_int(var) ? "0" : "1");
+    g_perf_save.store(1);
+}
+
+static bool key_bound(int action, int key) {
     InputMap m;
     uint8_t k[INPUT_BINDING_MAX];
     input_map_snapshot(&m);
-    int n = input_map_keys_of(&m, B_MUTE, k, INPUT_BINDING_MAX);
-    if (!key || !memchr(k, key, (size_t)n)) return;
-    cfg_set("MKW_MUTE", cfg_int("MKW_MUTE") ? "0" : "1");
-    g_perf_save.store(1);   // (the same deferred write as F10's)
+    int n = input_map_keys_of(&m, action, k, INPUT_BINDING_MAX);
+    return key && memchr(k, key, (size_t)n);
+}
+
+extern "C" void menu_mute_key(int key) {
+    if (key_bound(B_MUTE, key)) host_flip("MKW_MUTE");
+}
+
+extern "C" void menu_fpcam_key(int key) {
+    if (key_bound(B_FPCAM, key)) host_flip("MKW_FPCAM");
+}
+
+extern "C" void menu_host_press(uint64_t actions) {
+    if (actions & 1ull << B_MUTE) host_flip("MKW_MUTE");
+    if (actions & 1ull << B_FPCAM) host_flip("MKW_FPCAM");
 }
 
 // The device the game renders on, for perfmon's GPU counters (by LUID), NVML (by name) and ADL (by PCI bus, else
@@ -624,7 +645,11 @@ static float perf_gb(float mb) { return mb < 0 ? -1 : mb / 1024; }
 // The picture lines: the window, the game image the present shows, the resolution the game renders at inside it (the
 // MKW_RESOLUTION applied at start, sdk/fs/romfs_res.c: the scene at those lines, 16:9), how the present scales the image to
 // the window (gfx_present.c, the last present) and the presentation mode in use.
-// With DLSS or FSR 3.1 running, one more line: the 3D size the upscaler took this frame (the game's dynamic
+// The upscaler that made the frame, as vk_tmp_upscale_sizes gives it (vk_temporal.h's VK_TMP_DLSS 1, VK_TMP_FSR3 2,
+// VK_TMP_FSR4 3): the engine that ran, so FSR 3.1 where it ran in FSR 4's place.
+static const char *upscale_engine_name(int up) { return up == 1 ? "DLSS" : up == 3 ? "FSR 4" : "FSR 3.1"; }
+
+// With DLSS, FSR 3.1 or FSR 4 running, one more line: the 3D size the upscaler took this frame (the game's dynamic
 // resolution moves it) and the picture it made.
 static void perf_picture(const MenuTarget *t, const ImVec4 &c) {
     enum { N = 6 };
@@ -639,7 +664,7 @@ static void perf_picture(const MenuTarget *t, const ImVec4 &c) {
     // swaps the model unseen, and NGX has no query for the one in use; NVIDIA's DLSS indicator shows that one.
     if (up == 1 && preset)
         snprintf(engine, sizeof engine, "DLSS %c (%s)", preset, menu_text(dflt ? UI_MENU_OV_DEFAULT : UI_MENU_OV_REQUESTED));
-    else snprintf(engine, sizeof engine, "%s", up == 1 ? "DLSS" : "FSR 3.1");
+    else snprintf(engine, sizeof engine, "%s", upscale_engine_name(up));
     if (up) snprintf(v[5], sizeof v[5], menu_text(UI_MENU_OV_FMT_UPSCALE), engine, uw, uh, uow, uoh);
     snprintf(v[0], sizeof v[0], menu_text(UI_MENU_OV_FMT_SIZE), t->width, t->height);
     snprintf(v[1], sizeof v[1], menu_text(UI_MENU_OV_FMT_SIZE), (unsigned)t->image_w, (unsigned)t->image_h);
@@ -822,6 +847,10 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     if (overlay_switch()) g_font_scale = 0, g_reset.store(1);   // the other interface chosen: its fonts, a fresh menu
     bool open = g_open.load(std::memory_order_relaxed);
     if (!open && g_choice_up.load()) choice_answer(-1);   // F1 or Esc closed the menu over a choice: no answer
+    if (!open && !g_failed_flag() && overlay_popup_opens()) {   // a mod's popup while the game has the screen
+        set_open(1);
+        open = true;
+    }
     if (!open) {
         if (g_save_pending) g_save_pending = opt_save_tick(1);   // closed: the last change goes to mkw.ini now
         if (g_test.at && !g_test.opened && frame >= g_test.at) {
@@ -922,6 +951,67 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     return ImGui::GetDrawData()->TotalVtxCount > 0;
 }
 
+extern "C" int menu_prewarm_frame(const MenuTarget *t, MenuPrewarmPhase phase, uint32_t done, uint32_t total) {
+    if (g_failed_flag()) return 0;
+    uint64_t t0 = plat_now_ns();
+    if (!g_ctx_ok) make_context();
+    float scale = menu_look_scale(t->height);
+    if (!vk_up(t) || ((g_font_scale != scale || menu_look_fonts_stale()) && !fonts_up(scale))) {
+        rt_log("menu: Dear ImGui Vulkan back end set-up failed; prewarm progress not drawn");
+        g_failed.store(1);
+        return 0;
+    }
+    if (g_style_scale != scale) {
+        ImGui::GetStyle() = g_base_style;
+        ImGui::GetStyle().ScaleAllSizes(scale);
+        g_style_scale = scale;
+    }
+    ImGuiIO &io = ImGui::GetIO();
+    io.DisplaySize = ImVec2((float)t->width, (float)t->height);
+    double dt = g_last_ns ? (t0 - g_last_ns) / 1e9 : 1 / 60.0;
+    io.DeltaTime = (float)(dt < 1e-4 ? 1e-4 : dt > 0.1 ? 0.1 : dt);
+    g_last_ns = t0;
+    ImGui_ImplVulkan_NewFrame();
+    ImGui::NewFrame();
+
+    float card_w = 560.0f * scale;
+    if (card_w > (float)t->width * 0.9f) card_w = (float)t->width * 0.9f;
+    float bar_w = card_w - ImGui::GetStyle().WindowPadding.x * 2.0f;
+    if (bar_w < 120.0f * scale) bar_w = 120.0f * scale;
+    ImGui::SetNextWindowPos(ImVec2((float)t->width * 0.5f, (float)t->height * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(card_w, 0.0f), ImGuiCond_Always);
+    ImGuiWindowFlags wf = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoNav |
+                          ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_AlwaysAutoResize;
+    if (ImGui::Begin("##prewarm", nullptr, wf)) {
+        ImGui::TextUnformatted(menu_text(UI_PREWARM_TITLE));
+        ImGui::Spacing();
+        char status[160];
+        int det = (phase == MENU_PREWARM_PAIRS || phase == MENU_PREWARM_KEYS) && total > 0;
+        if (det) snprintf(status, sizeof status, menu_text(phase == MENU_PREWARM_PAIRS ? UI_PREWARM_PAIRS : UI_PREWARM_KEYS), done, total);
+        else snprintf(status, sizeof status, "%s", menu_text(UI_PREWARM_LOADING));
+        ImGui::TextUnformatted(status);
+        const ImVec4 *cols = ImGui::GetStyle().Colors;
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, cols[ImGuiCol_Tab]);
+        ImGui::PushStyleColor(ImGuiCol_PlotHistogram, cols[ImGuiCol_TabSelected]);
+        if (det) {
+            float frac = done >= total ? 1.0f : (float)done / (float)total;
+            char pct[16];
+            snprintf(pct, sizeof pct, "%u%%", (unsigned)(frac * 100.0f));
+            ImGui::ProgressBar(frac, ImVec2(bar_w, 0.0f), pct);
+        } else {
+            ImGui::ProgressBar(-1.0f * (float)ImGui::GetTime(), ImVec2(bar_w, 0.0f), "");
+        }
+        ImGui::PopStyleColor(2);
+        ImGui::Spacing();
+        ImGui::PushTextWrapPos(ImGui::GetCursorPos().x + bar_w);
+        ImGui::TextDisabled("%s", menu_text(UI_PREWARM_NOTE));
+        ImGui::PopTextWrapPos();
+    }
+    ImGui::End();
+    ImGui::Render();
+    return ImGui::GetDrawData()->TotalVtxCount > 0;
+}
+
 extern "C" void menu_overlay_draw(VkCommandBuffer cb) {
     uint64_t t0 = plat_now_ns();
     ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), cb);
@@ -930,4 +1020,21 @@ extern "C" void menu_overlay_draw(VkCommandBuffer cb) {
         rt_log("menu: %.3f ms CPU per open frame (layout and recording, mean of 600)", g_cost_ns / 600 / 1e6);
         g_cost_ns = g_cost_frames = 0;
     }
+}
+
+extern "C" int menu_fps_target(void) {
+    const char *v = cfg_value("MKW_MENU_FPS");
+    if (!strcmp(v, "60")) return 60;
+    if (!strcmp(v, "30")) return 30;
+    return 0;
+}
+
+extern "C" int menu_fps_active(void) {
+    if (!menu_fps_target() || g_test.page >= 0) return 0;
+    return overlay_can_redraw();
+}
+
+extern "C" int menu_fps_pauses_fg(void) {
+    if (!menu_fps_target() || g_test.page >= 0) return 0;
+    return overlay_active_for_menu_fps();
 }

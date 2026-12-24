@@ -347,6 +347,22 @@ msgctxt "UI_MENU_FULLSCREEN_DESC"
 msgid "Fills the screen with the game; F11 toggles it."
 msgstr "تملأ اللعبة الشاشة؛ يبدل F11 هذا الوضع."
 
+msgctxt "UI_MENU_FULLSCREEN_MODE"
+msgid "Fullscreen mode"
+msgstr "وضع ملء الشاشة"
+
+msgctxt "UI_MENU_FULLSCREEN_MODE_DESC"
+msgid ""
+"Borderless keeps the desktop's resolution and refresh rate. A mode from the list is exclusive "
+"fullscreen: the display switches to it while the game is fullscreen and back when it leaves."
+msgstr ""
+"يحافظ وضع «بلا حدود» على دقة سطح المكتب ومعدل تحديثه. اختيار وضع من القائمة يعني ملء الشاشة "
+"الحصري: تنتقل الشاشة إليه ما دامت اللعبة بملء الشاشة، ثم تعود عند الخروج منه."
+
+msgctxt "UI_MENU_FULLSCREEN_MODE_DESKTOP"
+msgid "Borderless"
+msgstr "بلا حدود"
+
 msgctxt "UI_MENU_WINDOW_SIZE"
 msgid "Window size"
 msgstr "حجم النافذة"
@@ -424,6 +440,63 @@ msgstr "منطقة 16:9"
 msgctxt "UI_MENU_HUD_POSITION_EDGES"
 msgid "Screen edges"
 msgstr "حواف الشاشة"
+
+msgctxt "UI_MENU_FPCAM"
+msgid "First-Person Camera"
+msgstr "كاميرا الشخص الأول"
+
+msgctxt "UI_MENU_FPCAM_DESC"
+msgid ""
+"In a race, see the course from the driver's seat instead of from behind the kart, for playing "
+"with a wheel. Not in the console's game. The First-Person Camera key (Controls tab, P by default) "
+"switches it in a race."
+msgstr ""
+"في السباق، شاهد الحلبة من مقعد السائق بدلًا من خلف الكارت، للعب بعجلة القيادة. ليست في لعبة "
+"المنصة. مفتاح كاميرا الشخص الأول (تبويب التحكم، P افتراضيًا) يبدّلها أثناء السباق."
+
+msgctxt "UI_MENU_FPCAM_SHAKE"
+msgid "First-Person Camera Shake"
+msgstr "اهتزاز كاميرا الشخص الأول"
+
+msgctxt "UI_MENU_FPCAM_SHAKE_DESC"
+msgid ""
+"Keep the game's camera shakes (bumps, landings, explosions) in the first-person camera. Off by "
+"default: from the driver's seat they shake the whole view."
+msgstr ""
+"إبقاء اهتزازات كاميرا اللعبة (المطبات والهبوط والانفجارات) في كاميرا الشخص الأول. متوقف "
+"افتراضيًا: من مقعد السائق تهز الصورة كلها."
+
+msgctxt "UI_MENU_FPCAM_HEIGHT"
+msgid "First-Person Camera Height"
+msgstr "ارتفاع كاميرا الشخص الأول"
+
+msgctxt "UI_MENU_FPCAM_HEIGHT_DESC"
+msgid "How high above the kart the first-person camera sits. Changes at once, in a race too."
+msgstr "مدى ارتفاع كاميرا الشخص الأول فوق الكارت. يتغير فورًا، حتى أثناء السباق."
+
+msgctxt "UI_MENU_FPCAM_AHEAD"
+msgid "First-Person Camera Forward"
+msgstr "تقدّم كاميرا الشخص الأول"
+
+msgctxt "UI_MENU_FPCAM_AHEAD_DESC"
+msgid ""
+"How far forward the first-person camera sits: further forward leaves the driver's head behind it, "
+"further back shows more of the kart. Changes at once, in a race too."
+msgstr ""
+"مدى تقدّم كاميرا الشخص الأول: كلما تقدّمت تركت رأس السائق خلفها، وكلما تراجعت أظهرت المزيد من "
+"الكارت. يتغير فورًا، حتى أثناء السباق."
+
+msgctxt "UI_MENU_FPCAM_PITCH"
+msgid "First-Person Camera Tilt"
+msgstr "ميل كاميرا الشخص الأول"
+
+msgctxt "UI_MENU_FPCAM_PITCH_DESC"
+msgid ""
+"How much the first-person camera looks down (negative) or up: looking down a little shows the "
+"steering wheel and the front of the kart. Changes at once, in a race too."
+msgstr ""
+"مدى نظر كاميرا الشخص الأول إلى الأسفل (سالب) أو الأعلى: النظر قليلًا إلى الأسفل يُظهر المقود "
+"ومقدمة الكارت. يتغير فورًا، حتى أثناء السباق."
 
 msgctxt "UI_MENU_PRESENT"
 msgid "Presentation"
@@ -628,6 +701,18 @@ msgctxt "UI_MENU_REFLEX_BOOST"
 msgid "On + Boost"
 msgstr "تشغيل + Boost"
 
+msgctxt "UI_MENU_ANTILAG"
+msgid "AMD Anti-Lag 2"
+msgstr "AMD Anti-Lag 2"
+
+msgctxt "UI_MENU_ANTILAG_DESC"
+msgid ""
+"Starts each frame as late as the GPU allows, so what you press reaches the screen sooner. AMD "
+"Radeon GPUs only."
+msgstr ""
+"يؤخر بدء كل إطار قدر ما يسمح به معالج الرسوميات، فيصل ما تضغطه إلى الشاشة أسرع. لبطاقات AMD "
+"Radeon فقط."
+
 msgctxt "UI_MENU_TEMPORAL"
 msgid "AI upscaling"
 msgstr "تكبير بالذكاء الاصطناعي"
@@ -635,6 +720,11 @@ msgstr "تكبير بالذكاء الاصطناعي"
 msgctxt "UI_MENU_NOT_AVAILABLE"
 msgid "Not available on this PC: the game's own picture stays."
 msgstr "غير متاح على هذا الكمبيوتر: تبقى صورة اللعبة الأصلية."
+
+msgctxt "UI_MENU_DOCKED_ONLY"
+msgid "Only works with Console mode set to Docked: in handheld mode the game has no upscale step."
+msgstr ""
+"يعمل فقط عندما يكون وضع الجهاز على «موصول»: في الوضع المحمول لا توجد في اللعبة خطوة لرفع الدقة."
 
 msgctxt "UI_MENU_LIB_FETCHING"
 msgid "Downloading %s from its official source: %d %%"
@@ -648,14 +738,24 @@ msgctxt "UI_MENU_LIB_READY"
 msgid "%s downloaded: it works after a restart."
 msgstr "تم تنزيل %s: يعمل بعد إعادة التشغيل."
 
+msgctxt "UI_MENU_FSR4_LINUX_LIBRARY"
+msgid ""
+"AMD publishes no FSR 4 for Linux. A Vulkan build of its library named "
+"amd_fidelityfx_upscaler_vk.so goes in the game folder and is used from the next start; until then "
+"FSR 3.1 runs in its place."
+msgstr ""
+"لا تنشر AMD نسخة FSR 4 لنظام Linux. ضع نسخة Vulkan من مكتبتها باسم amd_fidelityfx_upscaler_vk.so "
+"في مجلد اللعبة لتُستخدم من التشغيل التالي؛ وحتى ذلك الحين يعمل FSR 3.1 مكانها."
+
 msgctxt "UI_MENU_TEMPORAL_DESC"
 msgid ""
 "Renders the race at a lower resolution and rebuilds it from several frames: NVIDIA DLSS (RTX "
-"GPUs) or AMD FSR 3.1 (any GPU). Sharper and steadier edges than the game's own scaling; the HUD "
-"stays sharp."
+"GPUs), AMD FSR 3.1 (any GPU) or AMD FSR 4 (the Radeon GPUs its library supports). Sharper and "
+"steadier edges than the game's own scaling; the HUD stays sharp."
 msgstr ""
 "يرسم السباق بدقة أقل ويعيد بناءه من عدة إطارات: NVIDIA DLSS (بطاقات RTX) أو AMD FSR 3.1 (أي "
-"بطاقة). حواف أوضح وأثبت من تكبير اللعبة نفسها؛ وتبقى الواجهة واضحة."
+"بطاقة) أو AMD FSR 4 (بطاقات Radeon التي تدعمها مكتبته). حواف أوضح وأثبت من تكبير اللعبة نفسها؛ "
+"وتبقى الواجهة واضحة."
 
 msgctxt "UI_MENU_TEMPORAL_QUALITY"
 msgid "Upscaling quality"
@@ -663,11 +763,11 @@ msgstr "جودة التكبير"
 
 msgctxt "UI_MENU_TEMPORAL_QUALITY_DESC"
 msgid ""
-"The share of the screen's resolution the race renders at: Native (DLAA) 100 %, Quality 67 %, "
-"Balanced 58 %, Performance 50 %, Ultra performance 33 %. Applies at the next start."
+"The share of the screen's resolution the race renders at: Native 100 %, Quality 67 %, Balanced 58 "
+"%, Performance 50 %, Ultra performance 33 %. Applies at the next start."
 msgstr ""
-"نسبة دقة الشاشة التي يرسم بها السباق: أصلية (DLAA) 100 %، الجودة 67 %، متوازن 58 %، الأداء 50 %، "
-"أداء فائق 33 %. يسري عند البدء التالي."
+"نسبة دقة الشاشة التي يرسم بها السباق: أصلية 100 %، الجودة 67 %، متوازن 58 %، الأداء 50 %، أداء "
+"فائق 33 %. يسري عند البدء التالي."
 
 msgctxt "UI_MENU_TQ_NATIVE"
 msgid "Native (DLAA)"
@@ -688,6 +788,10 @@ msgstr "الأداء"
 msgctxt "UI_MENU_TQ_ULTRA"
 msgid "Ultra performance"
 msgstr "أداء فائق"
+
+msgctxt "UI_MENU_TQ_NATIVE_AA"
+msgid "Native AA"
+msgstr "AA أصلي"
 
 msgctxt "UI_MENU_DLSS_PRESET"
 msgid "DLSS model"
@@ -954,6 +1058,30 @@ msgctxt "UI_MENU_VOLUME_DESC"
 msgid "Master volume of the game."
 msgstr "مستوى الصوت الرئيسي للعبة."
 
+msgctxt "UI_MENU_MUSIC_VOLUME"
+msgid "Music"
+msgstr "الموسيقى"
+
+msgctxt "UI_MENU_MUSIC_VOLUME_DESC"
+msgid "Volume of the music, on top of the master volume."
+msgstr "مستوى صوت الموسيقى، فوق مستوى الصوت العام."
+
+msgctxt "UI_MENU_EFFECTS_VOLUME"
+msgid "Sound effects"
+msgstr "المؤثرات الصوتية"
+
+msgctxt "UI_MENU_EFFECTS_VOLUME_DESC"
+msgid "Volume of the sound effects (engines, items, menus), on top of the master volume."
+msgstr "مستوى صوت المؤثرات (المحركات، العناصر، القوائم)، فوق مستوى الصوت العام."
+
+msgctxt "UI_MENU_VOICE_VOLUME"
+msgid "Voices"
+msgstr "الأصوات"
+
+msgctxt "UI_MENU_VOICE_VOLUME_DESC"
+msgid "Volume of the characters' voices, on top of the master volume."
+msgstr "مستوى صوت أصوات الشخصيات، فوق مستوى الصوت العام."
+
 msgctxt "UI_MENU_SPEAKERS"
 msgid "Speakers"
 msgstr "السماعات"
@@ -965,6 +1093,27 @@ msgstr "ستريو"
 msgctxt "UI_MENU_SPEAKERS_51"
 msgid "5.1 surround"
 msgstr "محيطي 5.1"
+
+msgctxt "UI_MENU_TITLE_MUSIC"
+msgid "Title screen music"
+msgstr "موسيقى شاشة العنوان"
+
+msgctxt "UI_MENU_TITLE_MUSIC_DESC"
+msgid ""
+"Original plays the game's title theme. Random picks one of the menu themes (the title's, the one "
+"without its brass opening, course selection, watch and replay) at each start. Applies at the next "
+"start."
+msgstr ""
+"الأصلية تشغّل لحن العنوان في اللعبة. العشوائية تختار في كل تشغيل أحد ألحان القوائم (لحن العنوان، "
+"ونسخته بلا افتتاحية النحاسيات، واختيار الحلبة، والمشاهدة والإعادة). يُطبَّق في التشغيل التالي."
+
+msgctxt "UI_MENU_TITLE_MUSIC_ORIGINAL"
+msgid "Original"
+msgstr "الأصلية"
+
+msgctxt "UI_MENU_TITLE_MUSIC_RANDOM"
+msgid "Random"
+msgstr "عشوائية"
 
 msgctxt "UI_MENU_BACKGROUND_MUTE"
 msgid "Mute in background"
@@ -1078,6 +1227,27 @@ msgid ""
 msgstr ""
 "إيقاف: تتجاهل اللعبة لوحة المفاتيح والماوس (الأذرع فقط) ويبقى مؤشر الماوس حرا. يبقى Esc يفتح هذه "
 "القائمة."
+
+msgctxt "UI_MENU_TOUCH"
+msgid "Touch screen"
+msgstr "شاشة اللمس"
+
+msgctxt "UI_MENU_TOUCH_DESC"
+msgid ""
+"A touch screen (Steam Deck, laptops) works as the console's: the game sees your fingers on its "
+"picture."
+msgstr ""
+"تعمل شاشة اللمس (Steam Deck والحواسيب المحمولة) مثل شاشة الجهاز: ترى اللعبة أصابعك على صورتها."
+
+msgctxt "UI_MENU_MOUSE_TOUCH"
+msgid "Mouse as touch screen"
+msgstr "الفأرة كشاشة لمس"
+
+msgctxt "UI_MENU_MOUSE_TOUCH_DESC"
+msgid ""
+"The left mouse button touches the screen where the cursor is. The mouse camera is off while this "
+"is on."
+msgstr "يلمس زر الفأرة الأيسر الشاشة حيث يوجد المؤشر. تتوقف كاميرا الفأرة ما دام هذا مفعّلًا."
 
 msgctxt "UI_MENU_MOUSE_SENS"
 msgid "Mouse camera sensitivity"
@@ -1219,6 +1389,18 @@ msgid ""
 msgstr ""
 "تشغيل: الضغط على لوحة اللمس في DualShock 4 أو DualSense يفتح هذه القائمة أو يغلقها. إيقاف: لوحة "
 "اللمس لا تفعل شيئًا."
+
+msgctxt "UI_MENU_MENU_ESC"
+msgid "Esc opens the menu"
+msgstr "Esc يفتح القائمة"
+
+msgctxt "UI_MENU_MENU_ESC_DESC"
+msgid ""
+"On: Esc opens this menu, as F1 does. Off: only F1 opens it, for front ends such as LaunchBox that "
+"quit the game with Esc. With the menu open, Esc still goes back."
+msgstr ""
+"تشغيل: يفتح Esc هذه القائمة مثل F1. إيقاف: يفتحها F1 فقط، لواجهات التشغيل مثل LaunchBox التي تغلق "
+"اللعبة بـ Esc. عندما تكون القائمة مفتوحة، يظل Esc للرجوع."
 
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
@@ -1837,6 +2019,14 @@ msgctxt "UI_BIND_MUTE"
 msgid "Mute Toggle"
 msgstr "تبديل الكتم"
 
+msgctxt "UI_BIND_FPCAM"
+msgid "First-Person Camera"
+msgstr "كاميرا الشخص الأول"
+
+msgctxt "UI_BIND_SHAKE"
+msgid "Shake Controller"
+msgstr "هز وحدة التحكم"
+
 msgctxt "UI_BIND_DESC_A"
 msgid "Accelerate; confirm in menus."
 msgstr "تسارع؛ تأكيد في القوائم."
@@ -1900,11 +2090,31 @@ msgstr "يدير الكاميرا مثل العصا اليمنى. ويعمل ا�
 
 msgctxt "UI_BIND_DESC_MUTE"
 msgid ""
-"Turns the sound on and off at any time, as the Sound tab's Mute. Keys only: the mouse buttons and "
-"F2 to F5 cannot be used."
+"Turns the sound on and off at any time, as the Sound tab's Mute. A key or a controller button, "
+"which then no longer reaches the game; the mouse buttons and F2 to F5 cannot be used."
 msgstr ""
-"يشغل الصوت ويوقفه في أي وقت، مثل «كتم الصوت» في تبويب الصوت. مفاتيح فقط: لا يمكن استخدام أزرار "
-"الماوس ولا F2 إلى F5."
+"يشغل الصوت ويوقفه في أي وقت، مثل «كتم الصوت» في تبويب الصوت. مفتاح أو زر في الذراع، ولن يصل عندها "
+"إلى اللعبة؛ لا يمكن استخدام أزرار الماوس ولا F2 إلى F5."
+
+msgctxt "UI_BIND_DESC_FPCAM"
+msgid ""
+"Switches the race camera between behind the kart and the driver's seat, as the Screen tab's "
+"First-Person Camera. A key or a controller or wheel button, which then no longer reaches the "
+"game; the mouse buttons and F2 to F5 cannot be used."
+msgstr ""
+"يبدّل كاميرا السباق بين خلف الكارت ومقعد السائق، مثل كاميرا الشخص الأول في تبويب الشاشة. مفتاح أو "
+"زر في الذراع أو عجلة السباق، ولن يصل عندها إلى اللعبة؛ لا يمكن استخدام أزرار الفأرة ولا F2 إلى F5."
+
+msgctxt "UI_BIND_DESC_SHAKE"
+msgid ""
+"While held, the game reads your controller as being shaken, for controllers without motion "
+"sensors. Controllers with them (DualSense, DualShock 4, Switch controllers) can also just be "
+"shaken. A key, a mouse button or a controller button, which then no longer reaches the game; F2 "
+"to F5 cannot be used."
+msgstr ""
+"أثناء الضغط، تقرأ اللعبة وحدة التحكم كأنها تُهز، للوحدات التي لا تحتوي على مستشعرات حركة. أما "
+"التي تحتويها (DualSense وDualShock 4 ووحدات تحكم Switch) فيكفي هزها. مفتاح أو زر فأرة أو زر في "
+"وحدة التحكم، لا يصل بعدها إلى اللعبة؛ لا يمكن استخدام F2 إلى F5."
 
 msgctxt "UI_KEY_SPACE"
 msgid "Space"
@@ -3348,6 +3558,48 @@ msgctxt "UI_TOOLS_BACKUP_BUTTON"
 msgid "Back up"
 msgstr "نسخ احتياطي"
 
+#. Tools page row: a save made elsewhere (an emulator, a console backup tool) replaces the player's.
+msgctxt "UI_TOOLS_IMPORT"
+msgid "Import a save"
+msgstr "استيراد ملف حفظ"
+
+#. Under Import a save: %s is the player's name. "Play" is the name of a folder in the save: keep it as is.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_NOTE"
+msgid ""
+"Replaces %s's save with one from an emulator or a backup tool: choose the folder with Play "
+"inside. The current save is backed up first"
+msgstr ""
+"يستبدل ملف حفظ %s بآخر من محاكي أو أداة نسخ احتياطي: اختر المجلد الذي بداخله Play. يُنسخ ملف "
+"الحفظ الحالي احتياطيًا أولًا"
+
+#. Button of Import a save: opens a folder picker.
+msgctxt "UI_TOOLS_IMPORT_BUTTON"
+msgid "Choose folder"
+msgstr "اختيار مجلد"
+
+#. After an import: %s is the zip with the save it replaced.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_DONE"
+msgid "Imported. The previous save is in backups: %s"
+msgstr "تم الاستيراد. ملف الحفظ السابق في النسخ الاحتياطية: %s"
+
+#. After an import when the player had no save yet.
+msgctxt "UI_TOOLS_IMPORT_DONE_FIRST"
+msgid "Imported"
+msgstr "تم الاستيراد"
+
+#. An import whose folder holds no save: %s is the folder. "Play" is a folder name: keep it as is.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_NOSAVE"
+msgid "No save in %s: choose the folder that has the Play folder inside"
+msgstr "لا يوجد ملف حفظ في %s: اختر المجلد الذي بداخله مجلد Play"
+
+#. An import of the player's own save folder or one of its backups.
+msgctxt "UI_TOOLS_IMPORT_SAME"
+msgid "That folder is already this player's save"
+msgstr "هذا المجلد هو بالفعل ملف حفظ هذا اللاعب"
+
 #. Tools page row with the two folders' buttons.
 msgctxt "UI_TOOLS_SAVES_FOLDERS"
 msgid "Saves and backups"
@@ -3388,22 +3640,16 @@ msgctxt "UI_TOOLS_STEAM_DONE"
 msgid "Added to Steam"
 msgstr "أضيفت إلى Steam"
 
-#. After Add to Steam while Steam runs.
-msgctxt "UI_TOOLS_STEAM_RESTART"
-msgid "Added: restart Steam to see it"
-msgstr "تمت الإضافة: أعد تشغيل Steam لتراها"
+#. Why Add to Steam did nothing: Steam writes its own list of games over the file while it runs.
+msgctxt "UI_TOOLS_STEAM_RUNNING"
+msgid "Steam is open: close it, then add the game again"
+msgstr "Steam مفتوح: أغلقه ثم أضف اللعبة مرة أخرى"
 
 #. After Add to Steam, when only some profiles could be updated.
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_TOOLS_STEAM_PARTIAL"
 msgid "Updated %d of %d Steam profiles"
 msgstr "تم تحديث %d من %d ملفات تعريف Steam"
-
-#. After Add to Steam, when only some profiles could be updated and Steam is running.
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_TOOLS_STEAM_PARTIAL_RESTART"
-msgid "Updated %d of %d Steam profiles. Restart Steam to see the shortcut."
-msgstr "تم تحديث %d من %d ملفات تعريف Steam. أعد تشغيل Steam لترى الاختصار."
 
 #. Why Add to Steam failed.
 msgctxt "UI_TOOLS_STEAM_NONE"
@@ -3998,6 +4244,46 @@ msgctxt "UI_GB_FAILED"
 msgid "The mod was not installed"
 msgstr "لم يتم تثبيت الإضافة"
 
+#. The Get Mods page: the category that shows only GameBanana's sounds (music and voices), listed with its mods and heard before installing
+msgctxt "UI_GB_KIND_SOUNDS"
+msgid "Sounds"
+msgstr "الأصوات"
+
+#. The Get Mods page: a sound's audio preview, the label of its line in the sound's page
+msgctxt "UI_GB_PREVIEW"
+msgid "Preview"
+msgstr "معاينة"
+
+#. The Get Mods page: the hint of the button that plays a sound's preview
+msgctxt "UI_GB_PREVIEW_PLAY"
+msgid "Play"
+msgstr "تشغيل"
+
+#. The Get Mods page: the hint of the button that pauses a sound's preview
+msgctxt "UI_GB_PREVIEW_PAUSE"
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+#. The Get Mods page: a sound's preview is being heard (a card's pill)
+msgctxt "UI_GB_PREVIEW_PLAYING"
+msgid "Playing"
+msgstr "قيد التشغيل"
+
+#. The Get Mods page: a sound's preview is paused (a card's pill)
+msgctxt "UI_GB_PREVIEW_PAUSED"
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+#. The Get Mods page: a sound's preview is being downloaded (a card's pill)
+msgctxt "UI_GB_PREVIEW_LOADING"
+msgid "Loading..."
+msgstr "جارٍ التحميل..."
+
+#. The Get Mods page: a sound's preview could not be downloaded or read
+msgctxt "UI_GB_PREVIEW_FAILED"
+msgid "The preview could not be played"
+msgstr "تعذّر تشغيل المعاينة"
+
 #. The in-game overlay: the first tab, with the game's picture, Continue and Quit game
 msgctxt "UI_OVERLAY_GAME"
 msgid "Game"
@@ -4333,6 +4619,23 @@ msgctxt "UI_MENU_CONTRAST_HIGHER"
 msgid "Higher"
 msgstr "أعلى"
 
+#. Settings, General: refresh rate of the new in-game menu independent of the game's frame rate
+msgctxt "UI_MENU_MENU_FPS"
+msgid "Menu frame rate"
+msgstr "معدل إطارات القائمة"
+
+msgctxt "UI_MENU_MENU_FPS_DESC"
+msgid ""
+"Refresh rate of the new in-game menu while it is open, independent of the game's frame rate. "
+"\"Same as game\" draws the menu only when the game presents a frame."
+msgstr ""
+"معدل تحديث القائمة الجديدة داخل اللعبة وهي مفتوحة، مستقلًا عن معدل إطارات اللعبة. «مثل اللعبة» "
+"يرسم القائمة فقط عندما تعرض اللعبة إطارًا."
+
+msgctxt "UI_MENU_MENU_FPS_GAME"
+msgid "Same as game"
+msgstr "مثل اللعبة"
+
 #. The classic start screen's card that offers the new interface
 msgctxt "UI_LAUNCH_NEWUI_TITLE"
 msgid "Try the new interface"
@@ -4619,3 +4922,30 @@ msgid ""
 "60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
 "sharpness."
 msgstr ""
+
+#. Boot prewarm progress screen in the game window (#1166)
+msgctxt "UI_PREWARM_TITLE"
+msgid "Preparing shaders"
+msgstr "تجهيز المظللات"
+
+msgctxt "UI_PREWARM_LOADING"
+msgid "Loading shaders..."
+msgstr "جارٍ تحميل المظللات..."
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_PREWARM_PAIRS"
+msgid "Building shader libraries (%u / %u)"
+msgstr "بناء مكتبات المظللات (%u / %u)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_PREWARM_KEYS"
+msgid "Building pipelines (%u / %u)"
+msgstr "بناء المسارات الرسومية (%u / %u)"
+
+msgctxt "UI_PREWARM_NOTE"
+msgid ""
+"The first start and the first start after a driver update build the graphics; later starts are "
+"faster. Closing the window is safe."
+msgstr ""
+"يبني التشغيل الأول وأول تشغيل بعد تحديث برنامج التشغيل الرسوميات؛ وتكون التشغيلات اللاحقة أسرع. "
+"إغلاق النافذة آمن."

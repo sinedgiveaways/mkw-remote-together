@@ -259,17 +259,18 @@ static void op_draw_idx_ind(VkExec *ex, const p_draw_idx_ind *d) {
 
 // ---- dispatch and uniform buffer updates
 
-// MKW_DISPATCH_NOBARRIER (default 0; "ab": in the B blocks): no barrier between a dispatch and the one right after
-// it. A measurement only, of what the full barrier before every dispatch costs (~110 a race frame, rt-y5); without it
-// a dispatch may read what the previous one has not written yet.
+// MKW_DISPATCH_NOBARRIER (default 1; 0: full barrier before every dispatch; "ab": in the B blocks): no extra barrier
+// between consecutive game dispatches when nothing else (no OP_BARRIER, draw pass, copy or clear) came between them;
+// NVN relies on the game's own nvnCommandBufferBarrier, which OP_BARRIER already replays.
 static void dispatch_barrier(VkExec *ex) {
     static int mode = -1;
     if (mode < 0) {
-        mode = rt_knob("DISPATCH_NOBARRIER", "0");
-        if (mode) rt_log("vk: no barrier between consecutive dispatches%s (MKW_DISPATCH_NOBARRIER, a measurement)",
-                         mode == 2 ? " in the B blocks" : "");
+        mode = rt_knob("DISPATCH_NOBARRIER", "1");
+        if (mode != 1) rt_log("vk: barrier before every consecutive dispatch%s (MKW_DISPATCH_NOBARRIER)",
+                              mode == 2 ? " in the A blocks" : "");
     }
-    if (mode && RT_KNOB_ON(mode) && !ex->in_pass && ex->last_dispatch == ex->recorded) return;
+    // a clear waiting for a pass (MKW_CLEAR_LOAD_OP) has recorded nothing yet: the dispatch may read what it clears
+    if (mode && RT_KNOB_ON(mode) && !ex->in_pass && !ex->pend_clr_mask && ex->last_dispatch == ex->recorded) return;
     vk_exec_barrier(ex);
 }
 
@@ -443,12 +444,16 @@ static void op_update_ub(VkExec *ex, const p_update_ub *u) {
 
 // ---- bind ops
 
-static void bind_handles(uint64_t *dst, int cap, const p_bind_handles *b) {
+static int bind_handles(uint64_t *dst, int cap, const p_bind_handles *b) {
     if (b->stage < 0 || b->stage >= NVN_BIND_STAGES || b->first < 0 || b->n < 0 || b->n > 32 || b->first + b->n > cap) {
         warn_once(W_BIND, "a bind of %d handles at %d of stage %d is out of range: ignored", b->n, b->first, b->stage);
-        return;
+        return 0;
     }
-    memcpy(&dst[b->first], b->h, sizeof(uint64_t) * (size_t)b->n);
+    if (!b->n) return 0;
+    size_t bytes = sizeof(uint64_t) * (size_t)b->n;
+    if (!memcmp(&dst[b->first], b->h, bytes)) return 0;
+    memcpy(&dst[b->first], b->h, bytes);
+    return 1;
 }
 
 // DrawMeshTasks without VK_EXT_mesh_shader: the task program (if any) and the mesh
@@ -586,8 +591,10 @@ int vk_exec_bind_state(VkExec *ex, uint32_t op, const void *payload) {
     }
     case OP_BIND_TEX: {
         const p_bind_handles *b = payload;
-        bind_handles(b->stage >= 0 && b->stage < NVN_BIND_STAGES ? ex->tex[b->stage] : NULL, 128, b);
-        ex->tex_serial++;
+        if (bind_handles(b->stage >= 0 && b->stage < NVN_BIND_STAGES ? ex->tex[b->stage] : NULL, 128, b)) {
+            ex->tex_serial++;
+            if (b->stage == NVN_STAGE_FS) ex->fs_tex_serial++;
+        }
         break;
     }
     case OP_BIND_SAMP: {
@@ -597,8 +604,8 @@ int vk_exec_bind_state(VkExec *ex, uint32_t op, const void *payload) {
     }
     case OP_BIND_IMG: {
         const p_bind_handles *b = payload;
-        bind_handles(b->stage >= 0 && b->stage < NVN_BIND_STAGES ? ex->img[b->stage] : NULL, 32, b);
-        ex->tex_serial++;   // feedback_scan reads only textures: a rescan at most
+        if (bind_handles(b->stage >= 0 && b->stage < NVN_BIND_STAGES ? ex->img[b->stage] : NULL, 32, b))
+            ex->tex_serial++;   // feedback_scan reads only FS textures (fs_tex_serial)
         break;
     }
     case OP_PUSH_CONST: {   // the recorder clamped offset and size to the bank (nvn_api_cmd.c push_const)
@@ -609,9 +616,7 @@ int vk_exec_bind_state(VkExec *ex, uint32_t op, const void *payload) {
         const p_push_const *b = payload;
         if (b->stage >= 0 && b->stage < NVN_BIND_STAGES && b->offset >= 0 && b->size >= 0 &&
             (uint32_t)b->offset + (uint32_t)b->size <= NVN_C24_BYTES) {
-            for (int st = 0; st < NVN_BIND_STAGES; st++)
-                if (b->stage == NVN_STAGE_CS ? st == NVN_STAGE_CS : st != NVN_STAGE_CS)
-                    memcpy(ex->c24[st] + b->offset, b->data, (size_t)b->size);
+            memcpy(ex->c24[b->stage == NVN_STAGE_CS] + b->offset, b->data, (size_t)b->size);
         }
         break;
     }

@@ -2,12 +2,22 @@
 
 Boot: the program entry point, the game code tables, module loading, patches and the game clock.
 
+On 1.8.0, regenerated game tables with `uiproj` fit each DrawInfo at its projection writer using its rendering
+viewport (#197). Two-player halves at 32:9 are already 16:9; shared UI and four-player quarters use their own
+aspects. All projection readers see the same fit. Older tables keep the existing draw-time hooks.
+The pannable `Map_00` layers keep that fitted projection even when larger than the canvas: expanding them as
+backdrops makes the terrain slide faster than the location illustrations. Two-player character-selection footer
+bands fill their player halves, with Sort prompts at the outer edges. The character-list mask blending remains separate work.
+
 | File | What it is |
 |---|---|
 | `main.c`, `boot.c` | Program entry (`MKW_ALLOW_PTRACE=1` lets gdb attach; before it, the first constructor tells a CPU without AVX2 so in a box) and boot sequence; `--boot` stops at MKW's first NVN call (1.0.0 `main+0xcf3a5c`, 1.8.0 `main+0xdd07c8`). `main.c` also runs the start screen and then the game in a new process, and takes the player back from the game to the start screen (the native overlay's Close game): on Windows the start screen's process waits, and runs the start screen again when the game ends with the exit code that asks for it; on Linux the game replaces itself with the start screen. A crash or the window's close button ends everything |
 | `gamelib.c`, `gamelib.h` | Game code tables (modules, functions, ExeFS hashes, patches): linked into `build/mkw`, or loaded from `mkwgame.so`/`mkwgame.dll` in the selected installation folder in the player's build (`build.py --dist`), with its header id |
 | `loader.c` | Loads the modules at their addresses, relocations, import binding, constructor flag (with Switch 2's `PACIBSP`); `--probe-loader` compares against MKW 1.0.0's numbers (another version's are printed only) |
 | `game.c` | MKW's own: the game clock (`frame_step_*`, counts presents; totk-pc-recomp takes it from `frame_rate.c` and its patches); the world clock of A/B runs (`MKW_AB`) counts from the `MKW_SEQ_UNTIL` event; the frame rate setting (`MKW_FPS` auto/game/60/30/20/15: the game's present interval, through its frame object's vtable slot; auto while a plugin holds the hacks' lock, `fps_setting`) and the `game: speed` line every 5 s |
+| `fpcam.c`, `fpcam.h` | `MKW_FPCAM` (Screen tab and the First-Person Camera key, P; off by default, live, #1133): the chase camera's two calls to the camera manager's view setter go through a host function (set `fpcam`) that puts the eye in the driver's seat from the kart's frame and looks along it (backwards in the game's look-back view), and the camera blender's shakes are cleared in first person unless `MKW_FPCAM_SHAKE` is on; replays, intros and photo mode keep their cameras |
+| `curve_thin.c` | Which samples of a recorded curve (rotations, values, points) to keep, on the host (patch set `curves`, `MKW_CURVE_NATIVE`, 1.8.0 and 1.9.0): most of some of a race's 70-100 ms frames; the game's bits, `MKW_CURVE_CHECK=1` runs both and logs what differs |
+| `path_score.c` | The score of a stretch of the course against its paths, on the host (patch set `paths`, `MKW_PATH_NATIVE`, 1.8.0 and 1.9.0): most of one long frame before a cup's second and third races; the game's bits, `MKW_PATH_CHECK=1` runs both and logs what differs |
 | `race_scene.c` | Whether the game is in a race, from the start of a few of its sequence nodes (their start method's vtable slot points at a host function, no cost elsewhere): `MKW_FPS`'s 20 and 15 apply only there, 30 at most in menus, movies and loads (`game.c`) |
 | `power_hold.c` | `MKW_POWER_PROFILE` (Settings > Graphics, Linux, on by default, live): the system's "performance" power profile held while the game runs, on a thread of its own (`plat_power_hold`; #1081); `ab` holds it in the B blocks |
 | `fps_auto.c` | `MKW_FPS=auto`: the present interval 1-4 (60 to 15 fps) from the time the game measured for each frame and the real frame period, with hysteresis and a hold after each step up (`--probe-fps`). `game.c` writes only its 3 and 4 (in a race, without frame generation): at 1 or 2 the game picks each frame |
