@@ -39,6 +39,14 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — Points 1 et 2 du navigateur repris d'Orbitals (Kiro, PR #14, branche `feat/stream-link-cadence`)**.
+  (1) Le lien n'est donné qu'une fois le tunnel enregistré par cloudflared (20 s au plus), puis son nom est demandé au
+  DNS une fois par seconde pendant une minute ; notice `UI_NOTICE_STREAM_NO_DNS` s'il ne se résout jamais **et
+  qu'aucun navigateur n'est venu** (différence avec Orbitals, dont l'essai AMD a donné une fausse alerte avec l'ami
+  déjà connecté) ; lignes ERR de cloudflared dans le log ; `-ldnsapi` ajouté à `build.py`. (2) Capture en cadence
+  (`stream_cadence_take` dans `stream_rate.c`, testé) au lieu de « 0,9/fps depuis la dernière » (51 captures/s pour un
+  jeu à 59). CI verte sur `c5e4b90`, build de test `test-c5e4b90`. **Non vérifié en jeu.**
+
 - **24/12/2026 — Jeu en ligne par navigateur : reprise d'Orbitals (Kiro, PR #13, branche `feat/stream-orbitals`)**.
   Choix du mainteneur parmi les correctifs d'Orbitals absents de MKW : (3) débit qui suit la connexion, (4) manettes
   « non standard », (5) H.264 par la carte graphique, (6) compteurs d'images. Écartés pour l'instant : (1) le lien
