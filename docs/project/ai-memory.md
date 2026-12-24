@@ -56,6 +56,14 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
     affichées, file du décodeur ≤ 4). Les baisses à 19-23 images/s venaient du jeu lui-même (`frametime` moyenne 22,4
     images/s), pas du flux. Défaut vu : « the link's name still does not resolve after 60 s » alors que l'ami était
     déjà connecté (l'alerte DNS d'Orbitals, point 1, non reprise ici) : à corriger avant de la reprendre.
+  - **Premier essai en jeu de `test-73a329d` (mainteneur, 24/12/2026, RTX 4080 ; `mkw-analysis`, `mkw.7z`)** : H.264
+    `NVIDIA H.264 Encoder MFT` en 1080p60, 5,5 à 9,6 ms par image ; deux navigateurs (joueurs 2 et 3), chacun relance
+    l'encodeur à son arrivée (VP8 puis H.264 après son « caps ») ; aucune image perdue ; un pic d'aller-retour à
+    216 ms a fait passer le débit de 6000 à 4500 kb/s puis il est remonté en 3 étapes. Avec deux navigateurs à 60
+    images/s, la file du décodeur du plus lent est montée à 25-30 images (le point 2 non repris : la limite de retard).
+    Corrigé ensuite (`e037619`) : le log écrivait encore l'adresse du flux et le lien invité Steam (secrets) ; la ligne
+    `frames/s` divisait les comptes des navigateurs par une seconde (484 reçues pour 50 encodées). Les touches tactiles
+    ZL, ZR et le stick droit ajoutés (`87cb5f6`, demande du mainteneur sur smartphone).
 
 - **24/12/2026 — Ménage : MKW Together projet autonome (Kiro, PR #12, accord du mainteneur)**. Retirés : Dependabot et
   son auto-merge (PR #4 fermée), les workflows de modération de l'amont (issues, discussions, labeler, archive) et
