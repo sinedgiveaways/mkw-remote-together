@@ -61,7 +61,7 @@ from happy_eyeballs import race_create_connection as _race_create_connection  # 
 
 GAME = 22152  # Mario Kart World on GameBanana
 API = "https://gamebanana.com/apiv11"
-USER_AGENT = "mkw-recomp (+https://github.com/adriadam10/mkw-recomp)"
+USER_AGENT = "mkw-together (+https://github.com/sinedgiveaways/mkw-remote-together)"
 TTL, PER_MINUTE, PER_PAGE = 600, 60, 20
 SORTS = {"downloads": "Generic_MostDownloaded", "new": "Generic_Newest", "likes": "Generic_MostLiked"}
 # The field two sections' lists are merged by, for each order (--kind all): Index records have no download count

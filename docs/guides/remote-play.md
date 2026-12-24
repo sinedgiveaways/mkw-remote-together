@@ -166,21 +166,14 @@ leaving, a guest's controller as player 2 with the host's Steam Input twin left 
 guest link, a missing overlay, and each failure (no library, no Steam, wrong App ID). Picking local multiplayer with too few controllers opens the invite list (13/11/2026, against the mock).
 A real session with friends over Steam has not been run yet.
 
-## Taking in upstream releases
+## Releases and test builds
 
-MKW Together's code lives in `sinedgiveaways/mkw-remote-together` with mkw-recomp's history (since 24/12/2026; before,
-in the fork `sinedgiveaways/mkw-recomp`). Pushing a `vX.Y` tag runs `.github/workflows/release.yml`, which drafts the
-release here with the Windows zips (Steam's DLL included); it is published from the Releases page once checked. A test
-build of a branch (`.github/workflows/publish-test.yml`, run by hand) goes to the private `sinedgiveaways/mkw-analysis`
-as the release `test-<commit>`; the start screen offers it with the **Test builds** option and the maintainer's key
-(General tab). It needs this repository's secret `TEST_BUILDS_TOKEN` (a fine-grained token with Contents read and
-write on `mkw-analysis` only); the key pasted in the launcher is another one, read-only on the same repository.
-To take in a new upstream release (`vX.Y.Z` here):
-
-```sh
-git remote add upstream https://github.com/adriadam10/mkw-recomp.git   # once
-git fetch upstream --tags
-git switch -c update-X.Y.Z main
-git merge vX.Y.Z               # fix any conflict, then git add <file> && git commit
-git push origin update-X.Y.Z   # then a pull request into main, a test build, and a vX.Y tag once checked
-```
+MKW Together's code lives in `sinedgiveaways/mkw-remote-together` (since 24/12/2026; before, in the fork
+`sinedgiveaways/mkw-recomp`). It started from mkw-recomp, taken up to 0.1.27; since 0.11 no upstream release is taken
+in. Pushing a `vX.Y` tag runs `.github/workflows/release.yml`, which drafts the release here with the Windows zips
+(Steam's DLL included); it is published from the Releases page once checked: open the draft and publish it, not a new
+release on the same tag. A test build of a branch (`.github/workflows/publish-test.yml`, run by hand) goes to the
+private `sinedgiveaways/mkw-analysis` as the release `test-<commit>`; the start screen offers it with the **Test
+builds** option and the maintainer's key (General tab). It needs this repository's secret `TEST_BUILDS_TOKEN` (a
+fine-grained token with Contents read and write on `mkw-analysis` only); the key pasted in the launcher is another
+one, read-only on the same repository.

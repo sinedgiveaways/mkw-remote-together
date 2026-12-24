@@ -20,11 +20,12 @@
 
 ---
 
-## Build source
+## Where it comes from
 
-This build comes from **https://github.com/adriadam10/mkw-recomp**, a static recompilation of Mario Kart World for
-Linux and Windows. It is based on its **0.1.27** release, plus Steam Remote Play Together support and the MKW Together
-look, whose code is in this repository (see [Repository contents](#repository-contents)). All credit for the recompilation goes to its author and contributors.
+MKW Together is developed by sinedgiveaways with the help of the Kiro AI assistant. It started from the work of
+adriadam10 and its contributors, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (a static recompilation of
+Mario Kart World, MIT license), taken up to its 0.1.27 release. Since 0.11, MKW Together goes on by itself; all its code
+is in this repository (see [Repository contents](#repository-contents)).
 
 > **Nothing of the game is included.** You need your own copy of Mario Kart World, dumped from your own console
 > (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0, 1.8.0 or 1.9.0.
@@ -46,8 +47,8 @@ can take a while.
 
 - **Based on mkw-recomp 0.1.23** (was 0.1.15): **Mario Kart World 1.9.0**, no more silent exit at start on Windows 11
   nor the 1.8.0 memory leak, the setup no longer stops at `spec.py failed`, AMD fixes, faster split screen, DLSS and
-  FSR 3.1, HDR, racing wheels and more languages. Details: mkw-recomp's
-  [releases](https://github.com/adriadam10/mkw-recomp/releases) 0.1.16 to 0.1.23.
+  FSR 3.1, HDR, racing wheels and more languages. Details: versions 0.1.16 to 0.1.23 in the
+  [CHANGELOG](CHANGELOG.md).
 - **Even with a controller for every player**, local multiplayer asks how the others join: play with the connected
   controllers, Steam Remote Play Together or a friend in a browser. Then pick the mode again to start the race.
 - **Browser stream quality** (`F1` > General): resolution (480p to 1080p), bit rate (2 to 12 Mb/s) and 30 or 60
@@ -75,8 +76,8 @@ can take a while.
 - **Automatic updates** from this repository: the start screen offers new MKW Together releases and installs them.
 - No more black (console) windows at start.
 
-> **Had 0.7?** Install the latest version by hand once: 0.7 looks for updates at adriadam10/mkw-recomp and will not offer
-> it. Unpack it into a **new folder** and press **Set up** again, then change the path in the Steam launch options
+> **Had 0.7?** Install the latest version by hand once: 0.7 does not look for updates in this repository and
+> will not offer it. Unpack it into a **new folder** and press **Set up** again, then change the path in the Steam launch options
 > (`mkw-together.exe`, see below). After that, later versions install themselves.
 
 ## What is in the zip
@@ -223,5 +224,4 @@ The zips are the ones GitHub Actions built in this repository for the `v0.11` ta
 
 This repository holds the players' page, the releases and all of MKW Together's code (since 24/12/2026; before, the
 code was in the fork `sinedgiveaways/mkw-recomp`). The folders are listed in the French [README](README.md#contenu-du-dépôt);
-developers start with [docs/project/developers.md](docs/project/developers.md). The code comes from
-[adriadam10/mkw-recomp](https://github.com/adriadam10/mkw-recomp), whose history is kept to take in its new versions.
+developers start with [ARCHITECTURE.md](ARCHITECTURE.md) and [tools/build/](tools/build/README.md).

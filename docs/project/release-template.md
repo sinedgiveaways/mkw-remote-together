@@ -20,14 +20,14 @@
 - The zip and the `mkw-together.exe` in it carry a build attestation: `gh attestation verify mkw-together.exe --repo
   sinedgiveaways/mkw-remote-together` shows it was built by GitHub Actions from this repository. An antivirus that
   flags it by its behaviour (it compiles and loads the game's code) is a false positive.
-- Source of the build: https://github.com/sinedgiveaways/mkw-remote-together, built on
-  https://github.com/adriadam10/mkw-recomp.
+- Source of the build: https://github.com/sinedgiveaways/mkw-remote-together. MKW Together started from
+  https://github.com/adriadam10/mkw-recomp (MIT), taken up to its 0.1.27 release.
 
 ## Updating
 
 From 0.8 on, the start screen offers a newer MKW Together release (**Update to vX**) and installs it: it downloads it,
 checks it, replaces the program and sets up again only what changed. From 0.7, once by hand: unpack the zip into a new
-folder and press **Set up** (0.7 looks for updates at adriadam10/mkw-recomp).
+folder and press **Set up** (0.7 does not look for updates in this repository).
 
 ## Known issues
 

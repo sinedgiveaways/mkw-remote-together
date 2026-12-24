@@ -31,7 +31,7 @@ env:
 
 jobs:
   linux:
-    if: github.repository == 'adriadam10/mkw-recomp'   # MKW Together ships the Windows zip only
+    if: false   # MKW Together ships the Windows zip only
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
@@ -85,7 +85,7 @@ jobs:
           retention-days: 7
 
   linux-aarch64:
-    if: github.repository == 'adriadam10/mkw-recomp'
+    if: false   # MKW Together ships the Windows zip only
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
