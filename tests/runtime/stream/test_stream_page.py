@@ -153,3 +153,52 @@ def test_a_decoder_behind_skips_to_a_key_frame_then_asks_for_30(node: str, tmp_p
     assert out["decoded"] == ["key", "key", "key"]  # only the key frames after each lag
     assert out["cKf"] == 6
     assert out["sent"] == ['{"type":"kf"}'] * 3 + ['{"type":"slow"}']
+
+
+SOUND = """
+const listeners = {}, els = {};
+globalThis.addEventListener = (n, f) => { (listeners[n] = listeners[n] || []).push(f); };
+globalThis.document = {getElementById: id => els[id] || (els[id] = {id, textContent: ''})};
+globalThis.AudioContext = class { constructor() { this.state = 'suspended'; } async resume() { this.state = 'running'; } };
+let actx = null, audioOn = false, nextPlay = 0;
+%s
+%s
+%s
+%s
+%s
+(async () => {
+    const out = [];
+    const fire = async (name, target) => { for (const f of listeners[name] || []) f({target}); await new Promise(r => setTimeout(r, 0)); };
+    if (FIRST === 'button') { await fire('pointerdown', els.btnAudio); await els.btnAudio.onclick(); }
+    else await fire('pointerdown', {id: 'cv'});
+    out.push(audioOn);
+    await fire('pointerdown', {id: 'cv'});   // later touches change nothing
+    out.push(audioOn, els.btnAudio.textContent);
+    console.log(JSON.stringify(out));
+})();
+"""
+
+
+def sound_after(node: str, tmp_path: Path, first: str) -> list:
+    script = page_script()
+    parts = [statement(script, s) for s in ("async function setAudio(", "document.getElementById('btnAudio').onclick=",
+                                             "let soundAsked=false;", "const firstGesture=",
+                                             "addEventListener('pointerdown',firstGesture")]  # fmt: skip
+    js = (SOUND % tuple(parts)).replace("FIRST", json.dumps(first))
+    f = tmp_path / "sound.js"
+    f.write_text(js, encoding="utf-8")
+    return json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+
+
+def test_the_first_touch_turns_the_sound_on(node: str, tmp_path: Path) -> None:
+    assert sound_after(node, tmp_path, "page") == [True, True, "Sound: on"]
+
+
+def test_the_sound_button_as_first_touch_still_toggles(node: str, tmp_path: Path) -> None:
+    # the Sound button itself is not taken as the first gesture: it turns the sound on, as before
+    assert sound_after(node, tmp_path, "button") == [True, True, "Sound: on"]
+
+
+def test_a_new_codec_resets_the_skip_count() -> None:
+    # after the host tries 60 again (a new size), three skips are needed again before "slow"
+    assert "else if(t===8){lagN=0;makeVdec(" in page_script()

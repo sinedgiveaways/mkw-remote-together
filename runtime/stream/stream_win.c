@@ -321,9 +321,14 @@ static const char k_page[] =
 "addEventListener('keyup',e=>{keys[e.code]=0;});"
 "document.getElementById('btnFs').onclick=()=>{const st=document.getElementById('stage');"
 "if(!document.fullscreenElement)(st.requestFullscreen||st.webkitRequestFullscreen).call(st);else document.exitFullscreen();};"
-"document.getElementById('btnAudio').onclick=async()=>{if(!actx)actx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});"
-"if(actx.state==='suspended')await actx.resume();audioOn=!audioOn;"
-"document.getElementById('btnAudio').textContent='Sound: '+(audioOn?'on':'off');nextPlay=0;};"
+"async function setAudio(on){if(on&&!actx)actx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});"
+"if(on&&actx.state==='suspended')await actx.resume();audioOn=on;"
+"document.getElementById('btnAudio').textContent='Sound: '+(audioOn?'on':'off');nextPlay=0;}"
+"document.getElementById('btnAudio').onclick=()=>setAudio(!audioOn);"
+// the sound comes on at the first touch, click or key on the page: browsers play nothing before one, and friends did
+// not see the Sound button (24/12/2026). Not on the Sound button itself, which then turns it off as before.
+"let soundAsked=false;const firstGesture=e=>{if(soundAsked)return;soundAsked=true;if(e.target&&e.target.id==='btnAudio')return;setAudio(true);};"
+"addEventListener('pointerdown',firstGesture,true);addEventListener('keydown',firstGesture,true);"
 // the video decoder for the codec the host names (type 8: "vp8", or "avc1..." as an Annex B stream); a key frame first
 "function makeVdec(c){if(vdec)try{vdec.close()}catch(_){}needKf=true;vcodec=c;"
 "vdec=new VideoDecoder({output:f=>{const w=f.displayWidth,h=f.displayHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}"
@@ -352,7 +357,7 @@ static const char k_page[] =
 "else if(t===5){pl[u[1]]=u[2];showPl();}else if(t===6){delete pl[u[1]];showPl();}"
 "else if(t===7){lastRtt=Math.max(1,Math.round(performance.now()-dv.getFloat64(1,true)));"
 "statsEl.textContent=lastRtt+' ms \u00b7 '+fpsRx+' fps \u00b7 '+(dv.getUint32(9,true)/1000).toFixed(1)+' Mb/s \u00b7 '+dv.getUint16(15,true)+'p \u00b7 '+(vcodec==='vp8'?'VP8':'H.264');}"
-"else if(t===8){makeVdec(new TextDecoder().decode(u.subarray(3,3+u[2])));}"
+"else if(t===8){lagN=0;makeVdec(new TextDecoder().decode(u.subarray(3,3+u[2])));}"
 "else if(t===4){statEl.textContent='The game has no free player: every player already has a controller, or three friends are in';}}"
 "function connect(){if(ws){ws.close();ws=null;}lagN=0;"
 "if(!('VideoDecoder'in window)){statEl.textContent='This browser cannot decode the stream: use Chrome, Edge or Firefox';return;}"
@@ -850,6 +855,15 @@ static void encoder_main(void *arg) {
         if (!ready || !any_active()) continue;
         StreamQuality q = quality();
         int want = !h264_off && all_decode_h264() ? 2 : 1;
+        // a new size chosen in F1 > General: 60 a second is tried again for the browsers that fell behind (at 720p
+        // Firefox keeps up where it did not at 1080p; the owner's test of 24/12/2026 stayed at 30 after going down)
+        static int asked_w, asked_h;
+        if (asked_w && (q.w != asked_w || q.h != asked_h)) {
+            int had = 0;
+            for (int i = 0; i < MAX_CLIENTS; i++) had |= g_cl[i].slow, g_cl[i].slow = 0;
+            if (had && q.fps == 60) rt_log("stream: %dx%d chosen: 60 frames a second tried again", q.w, q.h);
+        }
+        asked_w = q.w, asked_h = q.h;
         if (q.fps == 60 && any_slow()) q.fps = 30;
         // a browser joined (its page starts on VP8 and must hear the codec) or said what it decodes, a new size or frame
         // rate, or a failed encoder: a new encoder, its first picture a key frame
