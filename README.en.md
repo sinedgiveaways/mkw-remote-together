@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.10</h1>
+<h1 align="center">MKW Together v0.11</h1>
 
 <p align="center">
   <a href="README.md">Français</a> · <b>English</b>
@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64.zip"><b>⬇ Download: MKW Together v0.10 (Windows x64, zip)</b></a>
+  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.11/mkw-together-v0.11-windows-x64.zip"><b>⬇ Download: MKW Together v0.11 (Windows x64, zip)</b></a>
 </p>
 
 <p align="center">
-  CPU without AVX2 (AMD FX, Intel before Haswell): <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64-noavx2.zip">-noavx2 package</a>
+  CPU without AVX2 (AMD FX, Intel before Haswell): <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.11/mkw-together-v0.11-windows-x64-noavx2.zip">-noavx2 package</a>
 </p>
 
 ---
@@ -23,11 +23,24 @@
 ## Build source
 
 This build comes from **https://github.com/adriadam10/mkw-recomp**, a static recompilation of Mario Kart World for
-Linux and Windows. It is based on its **0.1.23** release, plus Steam Remote Play Together support and the MKW Together
+Linux and Windows. It is based on its **0.1.27** release, plus Steam Remote Play Together support and the MKW Together
 look, whose code is in this repository (see [Repository contents](#repository-contents)). All credit for the recompilation goes to its author and contributors.
 
 > **Nothing of the game is included.** You need your own copy of Mario Kart World, dumped from your own console
 > (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0, 1.8.0 or 1.9.0.
+
+## What's new in 0.11
+
+- **Based on mkw-recomp 0.1.27** (was 0.1.23), the last version taken from it: MKW Together now goes on by itself.
+  Among others: separate Music, Sound effects and Voices volumes, AMD FSR 4, exclusive fullscreen and a choice of
+  display, touch screen support, a shader prewarm progress window, shorter hitches at the start of cups, the race
+  ground fixed on NVIDIA cards, and Classic VS. races on 1.9.0 again.
+- **When GitHub limits update checks**, **Check now** says when to try again.
+- **Test builds** (Settings > General): the option that gets the maintainer's test builds, with a key. Off by
+  default, it changes nothing without a key.
+
+0.11 installs itself from 0.10 (the start screen offers it). The update prepares again what changed in the game: this
+can take a while.
 
 ## What's new in 0.10
 
@@ -68,7 +81,7 @@ can take a while.
 
 ## What is in the zip
 
-The zip (`mkw-together-v0.10-windows-x64.zip`, 219 MB, [Release v0.10](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.10))
+The zip (`mkw-together-v0.11-windows-x64.zip`, 220 MB, [Release v0.11](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.11))
 holds a `mkw-together/` folder with the files below. The four DLLs are also in this repository's [`dll/`](dll/)
 folder: if one is missing next to `mkw-together.exe`, copy it from there.
 
@@ -101,7 +114,7 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
 
 ### Installation
 
-1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.10/mkw-together-v0.10-windows-x64.zip)
+1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.11/mkw-together-v0.11-windows-x64.zip)
    and unpack it into a folder.
 2. Run `mkw-together.exe`, open **Game files**, choose your dump and press **Set up**. The first setup takes a while
    (the game is compiled on your machine). Then press **Play**.
@@ -196,12 +209,11 @@ project's documentation says a real session with friends over Steam had not been
 
 ### Checking the build
 
-The zips are the ones GitHub Actions built for the `v0.10` tag of the `mkw-together` branch of the
-`sinedgiveaways/mkw-recomp` fork, published unchanged. SHA-256:
-`927a357c788c1b4ec88d3e46544bedbe21b32300461b5a242b1c78b90d42220a` (`mkw-together-v0.10-windows-x64.zip`) and
-`6fe90f5f67f13945ed2b2481da11186d03a25ba899110c632ee60a0895b07fd4` (`-noavx2`). Check them with
-`certutil -hashfile <zip> SHA256`, and for v0.10 `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-recomp`
-(later versions: `--repo sinedgiveaways/mkw-remote-together`). Detailed documentation:
+The zips are the ones GitHub Actions built in this repository for the `v0.11` tag. SHA-256:
+`e4665142a849dd9fa21d60be7a8a7c5ddfe69c8ada84b50281184b6837bd7076` (`mkw-together-v0.11-windows-x64.zip`) and
+`50676609c7f098b81acf6ceb646416a7d1fab7b924b3b40f152c357b4b6d1bc6` (`-noavx2`). Check them with
+`certutil -hashfile <zip> SHA256` and `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`
+(v0.10: `--repo sinedgiveaways/mkw-recomp`). Detailed documentation:
 [`docs/guides/remote-play.md`](docs/guides/remote-play.md).
 
 0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, with `mkw.exe`) is still available in its

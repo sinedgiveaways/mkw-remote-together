@@ -6,7 +6,7 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
 > Lis AGENTS.md et docs/project/ai-memory.md. Vérifie la branche, le commit et les sources utiles.
 > Résume en français ce qui est établi pour ma demande. Après vérification, consigne toute découverte durable.
 
-## Où on en est (14/12/2026)
+## Où on en est (24/12/2026)
 
 À relire en premier par l'IA qui prend le relais ; mettre à jour quand un point change.
 
@@ -19,8 +19,8 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
     mainteneur compte l'archiver puis le supprimer. Les attestations de la v0.10 y sont.
   - `sinedgiveaways/mkw-analysis`, **privé** : diagnostics, captures et fichiers tirés du jeu, sur la release
     `analysis-data` (voir « Échanger des données »).
-- **Version publiée** : MKW Together 0.10 (04/12/2026), bâtie sur mkw-recomp 0.1.23, Mario Kart World 1.9.0, avec un
-  paquet pour les processeurs sans AVX2. Détail dans [CHANGELOG.md](../../CHANGELOG.md).
+- **Version publiée** : MKW Together 0.11 (24/12/2026), bâtie sur mkw-recomp 0.1.27, la dernière version reprise de
+  l'amont ; MKW Together continue seul ensuite. Paquet normal et `-noavx2`. Détail dans [CHANGELOG.md](../../CHANGELOG.md).
 - **Travail ouvert** : [roadmap](roadmap.md). Aucune issue ouverte sur `mkw-remote-together` au 14/12/2026.
 - **Branches** de l'ancien fork non reprises (accord du mainteneur, 24/12) : `mkw-together-v0.1.22-base`, `-clean`,
   `-test`, `steam-remote-play`, `steam-rpt*`, étapes dépassées par `mkw-together`.
@@ -38,6 +38,11 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 - Ne jamais déposer de données du jeu dans un dépôt public, ni dans git (règle d'AGENTS.md).
 
 ## Repères historiques vérifiables
+
+- **24/12/2026 — v0.11** : le mainteneur a essayé `test-7e2ea90` en jeu, « ça fonctionne ». PR #10 (section `## 0.11`
+  du CHANGELOG), tag `v0.11` sur `58c4f2f`, run Release 51633237647 : brouillon avec les deux zips (SHA-256 dans le
+  README), publié par le mainteneur. README FR et EN mis à jour après la publication (PR suivante). Prochaine étape :
+  le ménage de ce qui n'est qu'à l'amont, et la décision sur Dependabot.
 
 - **24/12/2026 — Dernière reprise de l'amont : mkw-recomp 0.1.27 (Kiro, PR #9, branche `update-0.1.27`)**. 441
   commits d'adriadam10 (0.1.24 à 0.1.27) fusionnés (`git merge v0.1.27`, remote `upstream`), 15 conflits. Choix :
