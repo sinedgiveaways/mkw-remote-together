@@ -10,7 +10,10 @@ Together (sinedgiveaways/Orbitals-Together @ 9294b3b), which adapted it from MTF
 | File | What it is |
 |---|---|
 | `stream.h` | The interface (`webplay_*`): start, stop, state and link for the menu; the hand-over of frames (`gfx/nvn/host/gfx_present.c`) and samples (`audio/audio_mixer.c`) |
-| `stream_win.c` | Windows: HTTP and WebSocket server on 127.0.0.1, `cloudflared` (pinned 2026.11.2, sha256 checked) and its `trycloudflare.com` address, VP8 (libvpx) and Opus on a thread of their own, the browser page and its input as a player (`input_remote_pad`) |
+| `stream_win.c` | Windows: HTTP and WebSocket server on 127.0.0.1, `cloudflared` (pinned 2026.11.2, sha256 checked) and its `trycloudflare.com` address, H.264 or VP8 (libvpx) and Opus on a thread of their own, the browser page and its input as a player (`input_remote_pad`) |
+| `h264_mf_win.c`, `h264_mf_win.h` | Windows: H.264 from the GPU's own encoder (NVENC, AMF, Quick Sync) through Media Foundation, `mfplat.dll` loaded at run time (Windows N editions have none: VP8) |
+| `h264_annexb.c`, `h264_annexb.h` | The picture as NV12 for that encoder (BT.601 limited range) and WebCodecs' codec string from an access unit's SPS |
+| `stream_rate.c`, `stream_rate.h` | The rate against the link: a browser's resting round trip, late or calm, and the rate for the next second |
 | `linux_stream.c` | Linux: the menu's Start says the browser stream is Windows only |
 
 How it flows:
@@ -23,11 +26,27 @@ How it flows:
   friend counts as a connected controller (`input_player_mask`).
 - While the browser is connected, each present blits the swapchain image to the stream's size (F1 > General: 480p, 720p by default, 900p or 1080p) and reads it back
   (`gfx_present.c`; a new size waits for the GPU once and makes its buffers again); `webplay_push_video` copies the newest one for the encoder thread (30 or 60 per second at most, the Frames per second row). The
-  mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. VP8 at
-  the Bit rate row's rate (2 to 12 Mb/s, 4.5 by default; a change applies to the running encoder), Opus 20 ms frames.
+  mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. H.264 from the GPU's encoder when every
+  browser in decodes it (each page says so: its "caps" message) and the PC has one, VP8 otherwise, after any encoder
+  error, or with `MKW_STREAM_CODEC=vp8` in `mkw.ini`; a browser that joins or says what it decodes starts the encoder
+  again (type 8 tells the pages the codec). The Bit rate row (2 to 12 Mb/s, 4.5 by default; a change applies to the
+  running encoder) is the most it sends: once a second the rate goes down a quarter when a browser's round trip grows
+  well past its resting value (cloudflared buffers on this PC, so a slow link shows as a delay, not as dropped frames)
+  or frames were dropped, and back up a tenth after 5 calm seconds, never below a third (`stream_rate.c`; the slowest
+  browser sets the pace). Opus 20 ms frames.
+- Each page reports its link once a second (0x13: round trip, frames drawn, and the frames received, skipped, decoded
+  and drawn with the decoder's longest queue); its **Stats** button shows round trip, frames a second, rate, size and
+  codec. Every 10 s `logs/mkw.log` has a `stream: link:` line (the slowest round trip, the rate) and a `stream: frames/s:`
+  line: captured, overwritten before the encoder took them, encoded (and the time each took), dropped, then received,
+  waiting for a key frame, decoded and drawn in the browsers: where the frames that do not arrive go.
+- A browser whose decoder falls behind (more than 20 frames queued) skips to the next key frame, which it asks for;
+  after three such skips it asks for 30 frames a second ("slow"), and the stream runs at 30 while it is in (one encoder
+  serves every browser). Firefox's H.264 decoder does not keep up with 1080p at 60 (24/12/2026: 320 frames, 5 s late).
+- A gamepad the browser maps as non-standard (Firefox, some DirectInput pads) gives its triggers as axes resting at -1:
+  the page reads them as ZL and ZR and takes the sticks from the other axes.
 - A browser sends each of its gamepads (3 at most): the first one, with the keyboard and touch controls, is the
   browser's player; a second or third one gets the next free player at its first button (the game's 4 at most) and
   frees it after 2 s without input (unplugged). The page shows every player it has.
-- Every browser gets the same picture and sound: one VP8 and one Opus encoder for all, the bit rate (4.5 Mb/s by default) of upload per
+- Every browser gets the same picture and sound: one video and one Opus encoder for all, the bit rate (4.5 Mb/s by default) of upload per
   browser. A browser that cannot take a frame at once skips the rest until the next key frame, which it asks for.
 - The address is the room's secret: anyone with it can join while the stream runs. Stop ends it.

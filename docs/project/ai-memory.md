@@ -39,6 +39,45 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — Jeu en ligne par navigateur : reprise d'Orbitals (Kiro, PR #13, branche `feat/stream-orbitals`)**.
+  Choix du mainteneur parmi les correctifs d'Orbitals absents de MKW : (3) débit qui suit la connexion, (4) manettes
+  « non standard », (5) H.264 par la carte graphique, (6) compteurs d'images. Écartés pour l'instant : (1) le lien
+  donné à l'enregistrement du tunnel et l'alerte DNS, (2) la cadence de capture à 30 et la limite de retard du décodeur.
+  Adapté aux trois navigateurs de MKW : H.264 seulement si **tous** les navigateurs le décodent ; le navigateur le plus
+  lent fixe le débit (entre un tiers de la ligne « Bit rate » et cette valeur). Messages de la page : 0x13 (rapport de
+  lien, 0x12 étant déjà l'entrée manette de MKW), réponses type 7 (stats) et 8 (codec). Réglage `MKW_STREAM_CODEC`
+  (`auto`|`vp8`). Fichiers : `h264_mf_win.c` (repris tel quel d'Orbitals), `h264_annexb.c` et `stream_rate.c`
+  (portables, testés sous Linux), tests `tests/runtime/stream/` (dont la page lancée avec Node). CI verte sur
+  `73a329d`, build de test `test-73a329d` (version `0.11-8-g73a329d7`). **Non vérifié** : en jeu, avec un ou plusieurs
+  navigateurs, sur une carte Intel.
+  - **AMD vérifié dans Orbitals 0.7.5 (ami du mainteneur, 24/12/2026, RX 7900 XT, Ryzen 9 5950X, Windows 11 ;
+    `orbitals-analysis`, `nd9t5kt.zip`)** : encodeur `AMDh264Encoder`, 6 à 9 ms par image (720p puis 1080p, 30 puis
+    60 images/s), aller-retour 23 à 49 ms, aucune image perdue entre l'hôte et le navigateur (reçues = décodées =
+    affichées, file du décodeur ≤ 4). Les baisses à 19-23 images/s venaient du jeu lui-même (`frametime` moyenne 22,4
+    images/s), pas du flux. Défaut vu : « the link's name still does not resolve after 60 s » alors que l'ami était
+    déjà connecté (l'alerte DNS d'Orbitals, point 1, non reprise ici) : à corriger avant de la reprendre.
+  - **Premier essai en jeu de `test-73a329d` (mainteneur, 24/12/2026, RTX 4080 ; `mkw-analysis`, `mkw.7z`)** : H.264
+    `NVIDIA H.264 Encoder MFT` en 1080p60, 5,5 à 9,6 ms par image ; deux navigateurs (joueurs 2 et 3), chacun relance
+    l'encodeur à son arrivée (VP8 puis H.264 après son « caps ») ; aucune image perdue ; un pic d'aller-retour à
+    216 ms a fait passer le débit de 6000 à 4500 kb/s puis il est remonté en 3 étapes. Avec deux navigateurs à 60
+    images/s, la file du décodeur du plus lent est montée à 25-30 images (le point 2 non repris : la limite de retard).
+    Corrigé ensuite (`e037619`) : le log écrivait encore l'adresse du flux et le lien invité Steam (secrets) ; la ligne
+    `frames/s` divisait les comptes des navigateurs par une seconde (484 reçues pour 50 encodées). Les touches tactiles
+    ZL, ZR et le stick droit ajoutés (`87cb5f6`, demande du mainteneur sur smartphone).
+  - **Deuxième essai, `test-e037619` (mainteneur, 24/12/2026, `mkw.7z` du soir)** : « comme pour Orbitals, ça ne
+    marche pas très bien avec Firefox ». Le log : hôte à 58-60 images/s, aucune perdue, mais la file du décodeur d'un
+    navigateur monte à 204, 288 puis 320 images (5 s de retard) en 1080p60, et « drawn » reste sous « decoded ». Même
+    cause que dans Orbitals : le décodeur H.264 de Firefox ne suit pas le 1080p à 60. Corrigé (`42d3577`, repris
+    d'Orbitals 3e82f6c) : au-delà de 20 images en file, saut à l'image clé suivante ; après trois sauts, « slow », et le
+    flux passe à 30 images/s tant que ce navigateur est là (un seul encodeur pour tous). En 720p, Firefox suit le 60
+    dans Orbitals. Le débit a bien suivi la connexion (pics à 186-256 ms puis remontée), y compris à 12000 kb/s.
+  - **Troisième essai, `test-42d3577` (mainteneur, 24/12/2026) : validé, « tout me convient »**. En 1080p60 le
+    navigateur a pris du retard (file 21) puis « slow » : 30 images/s sans retard (file 0-2). Reconnecté en 720p60
+    puis passé en 1080p60 : 57-60 images/s, file ≤ 2. Jeu à 60 images/s, aucune image perdue. Un navigateur « slow »
+    reste à 30 jusqu'à sa reconnexion, même après un changement de résolution (amélioration possible, non demandée).
+    PR #13 fusionnée ensuite. Restent les points 1 (lien donné à l'enregistrement du tunnel, alerte DNS sans fausse
+    alerte une fois un navigateur connecté) et 2 (cadence de capture).
+
 - **24/12/2026 — Ménage : MKW Together projet autonome (Kiro, PR #12, accord du mainteneur)**. Retirés : Dependabot et
   son auto-merge (PR #4 fermée), les workflows de modération de l'amont (issues, discussions, labeler, archive) et
   leurs scripts (`moderate.py`, `moderate_discussions.py`, `discuss.py`, `archive.py`, `topics.toml`), les formulaires

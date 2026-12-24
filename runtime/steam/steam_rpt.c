@@ -318,7 +318,8 @@ static void on_link(const SteamGuestInvite *inv) {
     snprintf(link_url, sizeof link_url, "%.*s", (int)sizeof inv->url, inv->url);
     plat_mutex_unlock(&link_lock);
     plat_xchg32(&link_state, LINK_READY);
-    rt_log("steam: guest link %s", link_url);   // the log has it too, when the clipboard does not
+    // not the link itself: whoever has it joins as a guest, and the log goes to public issues (Orbitals Together c5c5378)
+    rt_log("steam: guest link ready (not logged: whoever has it joins as a guest)");
 }
 
 static void callbacks(void) {
