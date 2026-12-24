@@ -49,7 +49,13 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   (`auto`|`vp8`). Fichiers : `h264_mf_win.c` (repris tel quel d'Orbitals), `h264_annexb.c` et `stream_rate.c`
   (portables, testés sous Linux), tests `tests/runtime/stream/` (dont la page lancée avec Node). CI verte sur
   `73a329d`, build de test `test-73a329d` (version `0.11-8-g73a329d7`). **Non vérifié** : en jeu, avec un ou plusieurs
-  navigateurs, sur une carte AMD ou Intel (H.264 n'a été essayé que sur NVIDIA dans Orbitals).
+  navigateurs, sur une carte Intel.
+  - **AMD vérifié dans Orbitals 0.7.5 (ami du mainteneur, 24/12/2026, RX 7900 XT, Ryzen 9 5950X, Windows 11 ;
+    `orbitals-analysis`, `nd9t5kt.zip`)** : encodeur `AMDh264Encoder`, 6 à 9 ms par image (720p puis 1080p, 30 puis
+    60 images/s), aller-retour 23 à 49 ms, aucune image perdue entre l'hôte et le navigateur (reçues = décodées =
+    affichées, file du décodeur ≤ 4). Les baisses à 19-23 images/s venaient du jeu lui-même (`frametime` moyenne 22,4
+    images/s), pas du flux. Défaut vu : « the link's name still does not resolve after 60 s » alors que l'ami était
+    déjà connecté (l'alerte DNS d'Orbitals, point 1, non reprise ici) : à corriger avant de la reprendre.
 
 - **24/12/2026 — Ménage : MKW Together projet autonome (Kiro, PR #12, accord du mainteneur)**. Retirés : Dependabot et
   son auto-merge (PR #4 fermée), les workflows de modération de l'amont (issues, discussions, labeler, archive) et
