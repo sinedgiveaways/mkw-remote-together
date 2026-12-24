@@ -3829,17 +3829,19 @@ msgstr ""
 
 msgctxt "UI_MENU_UPDATE_TEST"
 msgid "Test builds"
-msgstr ""
+msgstr "टेस्ट बिल्ड"
 
 msgctxt "UI_MENU_UPDATE_TEST_DESC"
 msgid ""
 "Also offers the maintainer's test builds as updates, before they are final. They need the test "
 "builds key below. Checked at the next start of the launcher."
 msgstr ""
+"मेंटेनर के टेस्ट बिल्ड भी, फ़ाइनल होने से पहले, अपडेट के रूप में दिखाता है। इनके लिए नीचे दी गई "
+"टेस्ट बिल्ड कुंजी चाहिए। लॉन्चर के अगली बार शुरू होने पर जाँचा जाता है।"
 
 msgctxt "UI_MENU_TEST_KEY"
 msgid "Test builds key"
-msgstr ""
+msgstr "टेस्ट बिल्ड कुंजी"
 
 msgctxt "UI_MENU_TEST_KEY_DESC"
 msgid ""
@@ -3847,30 +3849,34 @@ msgid ""
 "kept encrypted for this Windows account next to the program. It is never shown, logged or put in "
 "the diagnostic. Select it again with another key to replace it."
 msgstr ""
+"कुंजी कॉपी करें, फिर यह पंक्ति चुनें: कुंजी क्लिपबोर्ड से ली जाती है, क्लिपबोर्ड फिर खाली कर दिया "
+"जाता है, और कुंजी इस Windows खाते के लिए एन्क्रिप्ट करके प्रोग्राम के पास रखी जाती है। इसे कभी "
+"दिखाया, लॉग किया या डायग्नोस्टिक में डाला नहीं जाता। बदलने के लिए दूसरी कुंजी के साथ इसे फिर "
+"चुनें।"
 
 msgctxt "UI_MENU_TEST_KEY_NONE"
 msgid "not set"
-msgstr ""
+msgstr "सेट नहीं"
 
 msgctxt "UI_MENU_TEST_KEY_SAVED"
 msgid "saved"
-msgstr ""
+msgstr "सहेजी गई"
 
 msgctxt "UI_MENU_TEST_KEY_REFUSED"
 msgid "refused by GitHub"
-msgstr ""
+msgstr "GitHub ने अस्वीकार की"
 
 msgctxt "UI_MENU_TEST_KEY_NOT_KEY"
 msgid "no key in the clipboard"
-msgstr ""
+msgstr "क्लिपबोर्ड में कोई कुंजी नहीं"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET"
 msgid "Forget the key"
-msgstr ""
+msgstr "कुंजी भूल जाएँ"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
-msgstr ""
+msgstr "सहेजी गई कुंजी हटाता है: फिर सिर्फ़ फ़ाइनल रिलीज़ दिखाई जाती हैं।"
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
@@ -4703,83 +4709,87 @@ msgstr "आज़माएँ"
 #. A product name: keep it as Steam shows it in your language.
 msgctxt "UI_MENU_GROUP_RPT"
 msgid "Steam Remote Play Together"
-msgstr ""
+msgstr "Steam Remote Play Together"
 
 msgctxt "UI_MENU_RPT_INVITE"
 msgid "Invite friends"
-msgstr ""
+msgstr "दोस्तों को आमंत्रित करें"
 
 msgctxt "UI_MENU_RPT_INVITE_DESC"
 msgid ""
 "Opens Remote Play Together in the Steam overlay. Friends who join see and hear the game; each "
 "one's controller, or keyboard, becomes the next free player."
 msgstr ""
+"Steam ओवरले में Remote Play Together खोलता है। जुड़ने वाले दोस्त गेम देखते और सुनते हैं; हर एक का "
+"कंट्रोलर या कीबोर्ड अगला खाली खिलाड़ी बनता है।"
 
 msgctxt "UI_MENU_RPT_LINK"
 msgid "Copy guest link"
-msgstr ""
+msgstr "मेहमान लिंक कॉपी करें"
 
 msgctxt "UI_MENU_RPT_LINK_DESC"
 msgid ""
 "Copies a link that lets anyone join from a browser or the Steam Link app, without being your "
 "Steam friend."
 msgstr ""
+"एक लिंक कॉपी करता है जिससे कोई भी ब्राउज़र या Steam Link ऐप से जुड़ सकता है, आपका Steam दोस्त हुए "
+"बिना।"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CONNECTED"
 msgid "%d connected"
-msgstr ""
+msgstr "%d कनेक्टेड"
 
 msgctxt "UI_MENU_RPT_NO_OVERLAY"
 msgid "no Steam overlay"
-msgstr ""
+msgstr "Steam ओवरले नहीं"
 
 msgctxt "UI_MENU_RPT_WAITING"
 msgid "waiting for Steam"
-msgstr ""
+msgstr "Steam का इंतज़ार"
 
 #. steam_appid and mkw.ini are a setting and a file name: keep them.
 msgctxt "UI_MENU_RPT_NEED_APPID"
 msgid "Needs steam_appid in mkw.ini"
-msgstr ""
+msgstr "mkw.ini में steam_appid चाहिए"
 
 msgctxt "UI_MENU_RPT_AT_START"
 msgid "Starts with the game"
-msgstr ""
+msgstr "गेम के साथ शुरू होता है"
 
 msgctxt "UI_MENU_RPT_FAILED"
 msgid "Steam is not available: see the log"
-msgstr ""
+msgstr "Steam उपलब्ध नहीं: लॉग देखें"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_JOINED"
 msgid "%s joined Remote Play Together"
-msgstr ""
+msgstr "%s Remote Play Together में जुड़े"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_LEFT"
 msgid "%s left Remote Play Together"
-msgstr ""
+msgstr "%s ने Remote Play Together छोड़ा"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_PAD"
 msgid "A Remote Play guest's controller is player %d"
-msgstr ""
+msgstr "Remote Play मेहमान का कंट्रोलर खिलाड़ी %d है"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_KEYBOARD"
 msgid "%s plays on the keyboard as player %d"
-msgstr ""
+msgstr "%s कीबोर्ड पर खिलाड़ी %d के रूप में खेल रहे हैं"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_FULL"
 msgid "%s: no free player for the keyboard"
-msgstr ""
+msgstr "%s: कीबोर्ड के लिए कोई खाली खिलाड़ी नहीं"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_FAILED"
 msgid "Remote Play Together is off: %s"
-msgstr ""
+msgstr "Remote Play Together बंद है: %s"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_INVITE"
@@ -4787,32 +4797,34 @@ msgid ""
 "%d players need a controller each: %d connected. Steam's invite list is open: once your friends' "
 "controllers are in, pick the mode again."
 msgstr ""
+"%d खिलाड़ियों को एक-एक कंट्रोलर चाहिए: %d कनेक्टेड। Steam की आमंत्रण सूची खुली है: दोस्तों के "
+"कंट्रोलर जुड़ जाने पर मोड फिर चुनें।"
 
 msgctxt "UI_NOTICE_RPT_NO_OVERLAY"
 msgid ""
 "The Steam overlay did not open: start the game from Steam, or send a guest link (menu > Game)."
-msgstr ""
+msgstr "Steam ओवरले नहीं खुला: गेम Steam से शुरू करें, या मेहमान लिंक भेजें (मेन्यू > गेम)।"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CHOICE"
 msgid "Local multiplayer for %d players: %d controllers connected. How do the other players join?"
-msgstr ""
+msgstr "%d खिलाड़ियों के लिए लोकल मल्टीप्लेयर: %d कंट्रोलर कनेक्टेड। बाकी खिलाड़ी कैसे जुड़ें?"
 
 msgctxt "UI_MENU_RPT_CHOICE_LOCAL"
 msgid "Local players (connect more controllers)"
-msgstr ""
+msgstr "लोकल खिलाड़ी (और कंट्रोलर कनेक्ट करें)"
 
 msgctxt "UI_MENU_RPT_CHOICE_STEAM"
 msgid "Steam Remote Play Together (invite friends)"
-msgstr ""
+msgstr "Steam Remote Play Together (दोस्तों को आमंत्रित करें)"
 
 msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
 msgid "Friend in a browser (copy a link)"
-msgstr ""
+msgstr "ब्राउज़र में दोस्त (लिंक कॉपी करें)"
 
 msgctxt "UI_MENU_RPT_APPID"
 msgid "Steam App ID"
-msgstr ""
+msgstr "Steam App ID"
 
 msgctxt "UI_MENU_RPT_APPID_DESC"
 msgid ""
@@ -4820,23 +4832,27 @@ msgid ""
 "start mkw (\"C:\\...\\mkw.exe\" %command%), so any Steam game you own with Remote Play Together "
 "works. Another number: steam_appid in mkw.ini. Takes effect at the next start."
 msgstr ""
+"वह Steam गेम जिसके रूप में mkw, Remote Play Together के लिए चलता है। स्वचालित: वह गेम जिसके लॉन्च "
+"विकल्प mkw शुरू करते हैं (\"C:\\...\\mkw.exe\" %command%), इसलिए Remote Play Together वाला आपका "
+"कोई भी Steam गेम काम करता है। दूसरी संख्या: mkw.ini में steam_appid। अगली बार शुरू करने पर लागू "
+"होता है।"
 
 msgctxt "UI_MENU_RPT_APPID_OFF"
 msgid "Off"
-msgstr ""
+msgstr "बंद"
 
 msgctxt "UI_MENU_RPT_APPID_AUTO"
 msgid "Automatic (the game Steam started)"
-msgstr ""
+msgstr "स्वचालित (Steam द्वारा शुरू किया गया गेम)"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_APPID_CUSTOM"
 msgid "%s (mkw.ini)"
-msgstr ""
+msgstr "%s (mkw.ini)"
 
 msgctxt "UI_MENU_RPT_APPID_ADD"
 msgid "Enter a Steam App ID"
-msgstr ""
+msgstr "Steam App ID डालें"
 
 msgctxt "UI_MENU_RPT_APPID_ADD_DESC"
 msgid ""
@@ -4845,14 +4861,18 @@ msgid ""
 "press Enter or A. mkw runs as that game from the next start, and the Steam App ID row above keeps "
 "it in its list (steam_appids in mkw.ini). Backspace deletes a digit."
 msgstr ""
+"Remote Play Together वाले अपने किसी Steam गेम का App ID कीबोर्ड की नंबर कीज़ से टाइप करें (यह गेम "
+"के स्टोर पते में दी गई संख्या है, store.steampowered.com/app/<number>/), फिर Enter या A दबाएँ। "
+"अगली बार शुरू करने से mkw उसी गेम के रूप में चलता है, और ऊपर की Steam App ID पंक्ति उसे अपनी सूची "
+"में रखती है (mkw.ini में steam_appids)। Backspace एक अंक मिटाता है।"
 
 msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
 msgid "type the number"
-msgstr ""
+msgstr "संख्या टाइप करें"
 
 msgctxt "UI_NOTICE_STREAM_STARTING"
 msgid "Online play: making a link for your friend (Cloudflare)…"
-msgstr ""
+msgstr "ऑनलाइन खेल: आपके दोस्त के लिए लिंक बना रहे हैं (Cloudflare)…"
 
 #. %s: the link (https://...trycloudflare.com)
 #. printf format: keep every %... conversion, in the same order.
@@ -4861,38 +4881,42 @@ msgid ""
 "Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
 "local multiplayer again."
 msgstr ""
+"ऑनलाइन खेल: लिंक कॉपी हुआ, इसे अपने दोस्तों को भेजें (3 तक): %s। उनके जुड़ जाने पर लोकल "
+"मल्टीप्लेयर फिर चुनें।"
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
 msgid "Your friend joined from their browser as a player."
-msgstr ""
+msgstr "आपका दोस्त अपने ब्राउज़र से खिलाड़ी के रूप में जुड़ा।"
 
 msgctxt "UI_NOTICE_STREAM_LEFT"
 msgid "Your friend left the browser stream."
-msgstr ""
+msgstr "आपके दोस्त ने ब्राउज़र स्ट्रीम छोड़ दी।"
 
 msgctxt "UI_NOTICE_STREAM_FULL"
 msgid "Your friend could not join: every player already has a controller."
-msgstr ""
+msgstr "आपका दोस्त नहीं जुड़ सका: हर खिलाड़ी के पास पहले से कंट्रोलर है।"
 
 #. %s: why, in English
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_STREAM_FAILED"
 msgid "Online play is not available: %s."
-msgstr ""
+msgstr "ऑनलाइन खेल उपलब्ध नहीं: %s।"
 
 msgctxt "UI_NOTICE_STREAM_NO_DNS"
 msgid ""
 "Online play: Cloudflare has not published the link's address, so your friend may see \"address "
 "not found\". Stop the stream and start it again, or try later."
 msgstr ""
+"ऑनलाइन खेल: Cloudflare ने लिंक का पता प्रकाशित नहीं किया, इसलिए आपके दोस्त को \"पता नहीं मिला\" "
+"दिख सकता है। स्ट्रीम रोककर फिर शुरू करें, या बाद में कोशिश करें।"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
-msgstr ""
+msgstr "ब्राउज़र में ऑनलाइन खेल (Cloudflare)"
 
 msgctxt "UI_MENU_STREAM_START"
 msgid "Start and copy the link"
-msgstr ""
+msgstr "शुरू करें और लिंक कॉपी करें"
 
 msgctxt "UI_MENU_STREAM_START_DESC"
 msgid ""
@@ -4900,81 +4924,92 @@ msgid ""
 "gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
 "start downloads cloudflared (55 MB)."
 msgstr ""
+"Cloudflare लिंक के ज़रिए गेम को दोस्त के ब्राउज़र पर स्ट्रीम करता है, लिंक क्लिपबोर्ड पर कॉपी "
+"होता है; उनका गेमपैड, कीबोर्ड या टच कंट्रोल अगला खिलाड़ी बनता है। फिर लोकल मल्टीप्लेयर चुनें। "
+"पहली बार शुरू करने पर cloudflared (55 MB) डाउनलोड होता है।"
 
 msgctxt "UI_MENU_STREAM_STOP"
 msgid "Stop"
-msgstr ""
+msgstr "रोकें"
 
 msgctxt "UI_MENU_STREAM_STOP_DESC"
 msgid "Ends the stream and its link: your friend is disconnected."
-msgstr ""
+msgstr "स्ट्रीम और उसका लिंक बंद करता है: आपका दोस्त डिस्कनेक्ट हो जाता है।"
 
 msgctxt "UI_MENU_STREAM_OFF"
 msgid "off"
-msgstr ""
+msgstr "बंद"
 
 msgctxt "UI_MENU_STREAM_STARTING"
 msgid "starting…"
-msgstr ""
+msgstr "शुरू हो रहा है…"
 
 msgctxt "UI_MENU_STREAM_READY"
 msgid "link ready"
-msgstr ""
+msgstr "लिंक तैयार"
 
 msgctxt "UI_MENU_STREAM_PLAYING"
 msgid "friend connected"
-msgstr ""
+msgstr "दोस्त कनेक्टेड"
 
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
-msgstr ""
+msgstr "विफल (लॉग देखें)"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CHOICE_READY"
 msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
 msgstr ""
+"%d खिलाड़ियों के लिए लोकल मल्टीप्लेयर: %d कंट्रोलर कनेक्टेड। अभी खेलें, या दोस्तों को आमंत्रित "
+"करें?"
 
 msgctxt "UI_MENU_RPT_CHOICE_PLAY"
 msgid "Play with the connected controllers"
-msgstr ""
+msgstr "कनेक्टेड कंट्रोलर से खेलें"
 
 msgctxt "UI_NOTICE_RPT_AGAIN"
 msgid "Pick the mode again to start the race."
-msgstr ""
+msgstr "रेस शुरू करने के लिए मोड फिर चुनें।"
 
 msgctxt "UI_NOTICE_RPT_INVITE_READY"
 msgid ""
 "Steam's invite list is open: once your friends have joined, pick the mode again (with more "
 "players for them)."
 msgstr ""
+"Steam की आमंत्रण सूची खुली है: दोस्तों के जुड़ जाने पर मोड फिर चुनें (उनके लिए ज़्यादा खिलाड़ियों "
+"के साथ)।"
 
 msgctxt "UI_MENU_STREAM_RES"
 msgid "Stream resolution"
-msgstr ""
+msgstr "स्ट्रीम रिज़ॉल्यूशन"
 
 msgctxt "UI_MENU_STREAM_RES_DESC"
 msgid "The size of the picture your friends see. Higher is sharper but needs a higher bit rate."
 msgstr ""
+"आपके दोस्तों को दिखने वाली तस्वीर का आकार। ज़्यादा होने पर साफ़ दिखता है, पर ज़्यादा बिट रेट "
+"चाहिए।"
 
 msgctxt "UI_MENU_STREAM_KBPS"
 msgid "Stream bit rate"
-msgstr ""
+msgstr "स्ट्रीम बिट रेट"
 
 msgctxt "UI_MENU_STREAM_KBPS_DESC"
 msgid ""
 "Your upload for each friend (three friends: three times this). Lower it if the picture stutters "
 "or freezes."
-msgstr ""
+msgstr "हर दोस्त के लिए आपका अपलोड (तीन दोस्त: इसका तीन गुना)। तस्वीर अटके या रुके तो इसे कम करें।"
 
 msgctxt "UI_MENU_STREAM_FPS"
 msgid "Stream frames per second"
-msgstr ""
+msgstr "स्ट्रीम फ़्रेम प्रति सेकंड"
 
 msgctxt "UI_MENU_STREAM_FPS_DESC"
 msgid ""
 "60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
 "sharpness."
 msgstr ""
+"जहाँ गेम 60 पर चलता है वहाँ 60 ज़्यादा स्मूद है, और उतनी ही स्पष्टता के लिए लगभग दोगुना बिट रेट "
+"चाहिए।"
 
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"

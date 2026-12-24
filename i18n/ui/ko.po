@@ -3680,17 +3680,17 @@ msgstr "시작할 때 GitHub에서 이 포트의 새 릴리스를 확인하고 �
 
 msgctxt "UI_MENU_UPDATE_TEST"
 msgid "Test builds"
-msgstr ""
+msgstr "테스트 빌드"
 
 msgctxt "UI_MENU_UPDATE_TEST_DESC"
 msgid ""
 "Also offers the maintainer's test builds as updates, before they are final. They need the test "
 "builds key below. Checked at the next start of the launcher."
-msgstr ""
+msgstr "정식 버전이 나오기 전의 관리자 테스트 빌드도 업데이트로 안내합니다. 아래의 테스트 빌드 키가 필요합니다. 다음에 런처를 시작할 때 확인합니다."
 
 msgctxt "UI_MENU_TEST_KEY"
 msgid "Test builds key"
-msgstr ""
+msgstr "테스트 빌드 키"
 
 msgctxt "UI_MENU_TEST_KEY_DESC"
 msgid ""
@@ -3698,30 +3698,32 @@ msgid ""
 "kept encrypted for this Windows account next to the program. It is never shown, logged or put in "
 "the diagnostic. Select it again with another key to replace it."
 msgstr ""
+"키를 복사한 다음 이 행을 선택하세요. 키는 클립보드에서 가져오며 클립보드는 비워집니다. 키는 이 Windows 계정용으로 암호화되어 프로그램 옆에 보관됩니다. 표시되거나 "
+"로그에 기록되거나 진단 정보에 포함되지 않습니다. 다른 키로 바꾸려면 다시 선택하세요."
 
 msgctxt "UI_MENU_TEST_KEY_NONE"
 msgid "not set"
-msgstr ""
+msgstr "설정 안 됨"
 
 msgctxt "UI_MENU_TEST_KEY_SAVED"
 msgid "saved"
-msgstr ""
+msgstr "저장됨"
 
 msgctxt "UI_MENU_TEST_KEY_REFUSED"
 msgid "refused by GitHub"
-msgstr ""
+msgstr "GitHub에서 거부됨"
 
 msgctxt "UI_MENU_TEST_KEY_NOT_KEY"
 msgid "no key in the clipboard"
-msgstr ""
+msgstr "클립보드에 키가 없음"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET"
 msgid "Forget the key"
-msgstr ""
+msgstr "키 삭제"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
-msgstr ""
+msgstr "저장된 키를 삭제합니다. 이후에는 정식 릴리스만 안내됩니다."
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
@@ -4689,11 +4691,11 @@ msgctxt "UI_NOTICE_STREAM_LINK"
 msgid ""
 "Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
 "local multiplayer again."
-msgstr ""
+msgstr "온라인 플레이: 링크를 복사했습니다. 친구에게 보내세요(최대 3명): %s. 친구가 참여하면 로컬 멀티플레이를 다시 선택하세요."
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
 msgid "Your friend joined from their browser as a player."
-msgstr ""
+msgstr "친구가 브라우저에서 플레이어로 참여했습니다."
 
 msgctxt "UI_NOTICE_STREAM_LEFT"
 msgid "Your friend left the browser stream."
@@ -4701,7 +4703,7 @@ msgstr "친구가 브라우저 스트림에서 나갔습니다."
 
 msgctxt "UI_NOTICE_STREAM_FULL"
 msgid "Your friend could not join: every player already has a controller."
-msgstr ""
+msgstr "친구가 참여하지 못했습니다: 모든 플레이어에게 이미 컨트롤러가 있습니다."
 
 #. %s: why, in English
 #. printf format: keep every %... conversion, in the same order.
@@ -4714,6 +4716,8 @@ msgid ""
 "Online play: Cloudflare has not published the link's address, so your friend may see \"address "
 "not found\". Stop the stream and start it again, or try later."
 msgstr ""
+"온라인 플레이: Cloudflare가 링크의 주소를 아직 게시하지 않아 친구에게 \"주소를 찾을 수 없음\"이 표시될 수 있습니다. 스트림을 중지하고 다시 시작하거나 나중에 "
+"다시 시도하세요."
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
@@ -4729,6 +4733,8 @@ msgid ""
 "gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
 "start downloads cloudflared (55 MB)."
 msgstr ""
+"클립보드에 복사되는 Cloudflare 링크로 친구의 브라우저에 게임을 스트리밍합니다. 친구의 게임패드, 키보드 또는 터치 조작이 다음 플레이어가 됩니다. 그런 다음 로컬 "
+"멀티플레이를 선택하세요. 처음 시작할 때 cloudflared(55 MB)를 다운로드합니다."
 
 msgctxt "UI_MENU_STREAM_STOP"
 msgid "Stop"
