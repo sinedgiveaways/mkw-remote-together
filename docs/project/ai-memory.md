@@ -39,6 +39,13 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — Première vraie session Steam Remote Play Together relevée dans un log (mainteneur, v0.12, RTX 4080 ;
+  `mkw-analysis`, `mkw.7z` de 23:28)** : App ID 1118310 ; le multijoueur local a ouvert la liste d'invitation, un
+  invité (le compte du mainteneur sur un autre PC) a rejoint, sa manette est devenue le joueur 2 (avec vibration),
+  jeu à 59-60 images/s pendant environ 2 min, départ propre ; aucune erreur. Puis le navigateur : **Firefox 720p60**
+  tient le 60 (file ≤ 13), **Firefox 1080p60** décroche et passe à 30 sans retard, **Chrome 1080p60** tient le 60
+  (file ≤ 2). Ce log vient de la v0.12, pas de `test-c96e08f` : les améliorations de la PR #17 n'y sont pas encore.
+
 - **24/12/2026 — Améliorations 1 à 4 choisies par le mainteneur (Kiro, PR #17, branche `feat/stream-sound-60-i18n`)** :
   (1) un changement de résolution relance le 60 images/s pour un navigateur passé à 30 ; (2) le son de la page de
   l'ami s'active à son premier toucher, clic ou touche (pas sur le bouton Sound lui-même) ; (3) les 537 textes
