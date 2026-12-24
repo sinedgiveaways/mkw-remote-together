@@ -39,6 +39,14 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — Améliorations 1 à 4 choisies par le mainteneur (Kiro, PR #17, branche `feat/stream-sound-60-i18n`)** :
+  (1) un changement de résolution relance le 60 images/s pour un navigateur passé à 30 ; (2) le son de la page de
+  l'ami s'active à son premier toucher, clic ou touche (pas sur le bouton Sound lui-même) ; (3) les 537 textes
+  propres à MKW Together traduits dans les 23 langues (traductions par IA, à faire relire ; conversions printf
+  vérifiées) ; (4) l'en-tête du log et l'info système disent « MKW Together » (logrow.py et classify.py lisent les
+  deux). Les autres « MKW Recomp » visibles (À propos, version sur l'écran d'accueil, nom Vulkan, schéma d'URL des
+  mods) restent : non demandés. CI verte sur `c96e08f`, build de test `test-c96e08f`. **Non vérifié en jeu.**
+
 - **24/12/2026 — v0.12 publiée par Kiro** (le mainteneur : « tu as tous les accès pour le faire »). Code de `main` =
   `test-c5e4b90` essayé par le mainteneur (seule la mémoire diffère). PR #15 (CHANGELOG `## 0.12`), tag `v0.12` sur
   `0647b5f`, run Release 51683180324, brouillon publié par l'API (`PATCH draft=false`, pas de deuxième release),
