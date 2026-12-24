@@ -64,6 +64,13 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
     Corrigé ensuite (`e037619`) : le log écrivait encore l'adresse du flux et le lien invité Steam (secrets) ; la ligne
     `frames/s` divisait les comptes des navigateurs par une seconde (484 reçues pour 50 encodées). Les touches tactiles
     ZL, ZR et le stick droit ajoutés (`87cb5f6`, demande du mainteneur sur smartphone).
+  - **Deuxième essai, `test-e037619` (mainteneur, 24/12/2026, `mkw.7z` du soir)** : « comme pour Orbitals, ça ne
+    marche pas très bien avec Firefox ». Le log : hôte à 58-60 images/s, aucune perdue, mais la file du décodeur d'un
+    navigateur monte à 204, 288 puis 320 images (5 s de retard) en 1080p60, et « drawn » reste sous « decoded ». Même
+    cause que dans Orbitals : le décodeur H.264 de Firefox ne suit pas le 1080p à 60. Corrigé (`42d3577`, repris
+    d'Orbitals 3e82f6c) : au-delà de 20 images en file, saut à l'image clé suivante ; après trois sauts, « slow », et le
+    flux passe à 30 images/s tant que ce navigateur est là (un seul encodeur pour tous). En 720p, Firefox suit le 60
+    dans Orbitals. Le débit a bien suivi la connexion (pics à 186-256 ms puis remontée), y compris à 12000 kb/s.
 
 - **24/12/2026 — Ménage : MKW Together projet autonome (Kiro, PR #12, accord du mainteneur)**. Retirés : Dependabot et
   son auto-merge (PR #4 fermée), les workflows de modération de l'amont (issues, discussions, labeler, archive) et
