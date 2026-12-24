@@ -54,7 +54,10 @@ def lines(tmp_path_factory: pytest.TempPathFactory) -> list[str]:
     (d / "driver.c").write_text(DRIVER, encoding="utf-8")
     exe = d / "annexb.exe"
     src = [str(d / "driver.c"), str(ROOT / "runtime/stream/h264_annexb.c")]
-    subprocess.run([cc, "-O1", "-Wall", "-Werror", f"-I{ROOT / 'runtime'}", *src, "-o", str(exe)], check=True)
+    subprocess.run(
+        [cc, "-O1", "-Wall", "-Werror", "-D_CRT_SECURE_NO_WARNINGS", f"-I{ROOT / 'runtime'}", *src, "-o", str(exe)],
+        check=True,
+    )
     return subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.splitlines()
 
 

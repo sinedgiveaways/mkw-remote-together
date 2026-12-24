@@ -1,6 +1,7 @@
 """runtime/stream/stream_rate.c, the browser stream's rate against the link: down when a browser's round trip grows well
 past its resting value or frames are dropped, back up after calm seconds, between a third of the chosen rate and the
-chosen rate; and the browsers' frames a second in the log.
+chosen rate; the browsers' frames a second in the log; and the capture cadence, 30 or 60 frames a second taken
+from the game's presents however they jitter.
 
 Why: the stream sent its chosen rate whatever the link; cloudflared buffers on the host, so a slow link showed only as
 a delay that grew (Orbitals Together, 1080p over 4G, 22/12/2026), and with several browsers the slowest one must set
@@ -8,6 +9,7 @@ the pace (stream_win.c adapt_rate).
 Usage: uv run pytest tests/runtime/stream/test_stream_rate.py
 """
 
+import random
 import shutil
 import subprocess
 from pathlib import Path
@@ -24,6 +26,16 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[1], "rest")) { printf("%d\n", stream_rtt_rest(atoi(argv[2]), atoi(argv[3]))); return 0; }
     if (!strcmp(argv[1], "late")) { printf("%d\n", stream_rtt_late(atoi(argv[2]), atoi(argv[3]))); return 0; }
     if (!strcmp(argv[1], "calm")) { printf("%d\n", stream_rtt_calm(atoi(argv[2]), atoi(argv[3]))); return 0; }
+    if (!strcmp(argv[1], "cadence")) {   /* cadence FPS FILE: a frame time in microseconds per line, how many taken */
+        uint64_t due = 0;
+        int taken = 0, fps = atoi(argv[2]);
+        FILE *f = fopen(argv[3], "r");
+        char line[64];
+        while (f && fgets(line, sizeof line, f)) taken += stream_cadence_take(&due, (uint64_t)strtoll(line, NULL, 10) * 1000, fps);
+        if (f) fclose(f);
+        printf("%d\n", taken);
+        return 0;
+    }
     if (!strcmp(argv[1], "per")) { printf("%d\n", (int)(stream_per_browser(atoi(argv[2]), atoi(argv[3])) + 0.5)); return 0; }
     /* steps CUR TARGET then per second "drops,late,calm": the rate after each */
     StreamRate st = {0};
@@ -49,7 +61,10 @@ def exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
     (d / "driver.c").write_text(DRIVER, encoding="utf-8")
     out = d / "rate.exe"
     src = [str(d / "driver.c"), str(ROOT / "runtime/stream/stream_rate.c")]
-    subprocess.run([cc, "-O1", "-Wall", "-Werror", f"-I{ROOT / 'runtime'}", *src, "-o", str(out)], check=True)
+    subprocess.run(
+        [cc, "-O1", "-Wall", "-Werror", "-D_CRT_SECURE_NO_WARNINGS", f"-I{ROOT / 'runtime'}", *src, "-o", str(out)],
+        check=True,
+    )
     return out
 
 
@@ -95,3 +110,32 @@ def test_frames_a_second_are_a_browsers_average(exe: Path) -> None:
     # two browsers over the same 10 s, 50 and 60 frames a second: 55 on average
     assert run(exe, "per", 1100, 20000) == [55]
     assert run(exe, "per", 300, 0) == [0]
+
+
+def cadence(exe: Path, tmp_path: Path, fps: int, times_us: list[int]) -> int:
+    f = tmp_path / "times.txt"
+    f.write_text("".join(f"{t}\n" for t in times_us), encoding="ascii")
+    return run(exe, "cadence", fps, f)[0]
+
+
+def presents(rate: float, secs: int, jitter_us: int, seed: int = 1) -> list[int]:
+    rnd, step = random.Random(seed), 1e6 / rate
+    return [int(1_000_000 + i * step + rnd.uniform(-jitter_us, jitter_us)) for i in range(int(secs * rate))]
+
+
+def test_a_game_at_60_with_jitter_gives_30_and_60(exe: Path, tmp_path: Path) -> None:
+    # presents up to 4 ms early or late: the rule before (0.9 / fps since the last capture) refused a frame presented
+    # soon after a late one, and took 51 a second for a game at 59 (24/12/2026)
+    times = presents(60, 10, 4000)
+    assert 297 <= cadence(exe, tmp_path, 30, times) <= 301
+    assert 597 <= cadence(exe, tmp_path, 60, times) <= 600
+
+
+def test_a_game_at_25_gives_every_frame_at_30(exe: Path, tmp_path: Path) -> None:
+    assert cadence(exe, tmp_path, 30, presents(25, 10, 3000)) == 250
+
+
+def test_no_burst_after_a_pause(exe: Path, tmp_path: Path) -> None:
+    # 60 a second, a 2 s pause (a load), then 60 a second again: 30 a second on both sides, none caught up after it
+    times = presents(60, 5, 1000) + [t + 7_000_000 for t in presents(60, 5, 1000)]
+    assert 296 <= cadence(exe, tmp_path, 30, times) <= 302

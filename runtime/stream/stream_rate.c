@@ -21,3 +21,11 @@ int stream_rate_next(StreamRate *st, int cur, int target, int drops, int late, i
 }
 
 double stream_per_browser(int frames, int window_ms) { return window_ms > 0 ? frames * 1000.0 / window_ms : 0.0; }
+
+int stream_cadence_take(uint64_t *due, uint64_t now, int fps) {
+    uint64_t period = 1000000000ull / (uint64_t)(fps > 0 ? fps : 30);
+    if (now + period / 4 < *due) return 0;
+    *due += period;
+    if (*due + period < now || *due > now + 4 * period) *due = now;
+    return 1;
+}
