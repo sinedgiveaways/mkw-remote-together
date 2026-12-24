@@ -39,6 +39,11 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — La voie de test marche (vérifié par le mainteneur)** : `test-1ce58e7` installé à la main, **Test
+  builds** activé, clé collée ; au démarrage suivant le lanceur a proposé `test-0b75870` (publié 14 min après), l'a
+  téléchargé, préparé et installé. Prochaine étape : la reprise des versions 0.1.24 à 0.1.27 d'adriadam10, envoyée en
+  build de test.
+
 - **24/12/2026 — Premier build de test publié** : secret `TEST_BUILDS_TOKEN` ajouté par le mainteneur ; run
   51618454626 sur `main` (`1ce58e7`) réussi, release `test-1ce58e7` (prerelease) de `mkw-analysis` avec les deux zips
   (`mkw-together-v0.10-1340-g1ce58e70-windows-x64.zip` et `-noavx2`). Version `0.10-1340-g1ce58e70` : `git describe`
