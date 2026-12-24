@@ -1,9 +1,11 @@
-"""The browser page of the stream (runtime/stream/stream_win.c k_page), run with Node: its script parses, and a
-gamepad the browser maps as non-standard gives ZL/ZR from its trigger axes and its right stick from the axes after them.
+"""The browser page of the stream (runtime/stream/stream_win.c k_page), run with Node: its script parses, a gamepad
+the browser maps as non-standard gives ZL/ZR from its trigger axes and its right stick from the axes after them, and
+the touch controls have ZL, ZR and a right stick.
 
 Why: on such a pad (Firefox, some DirectInput and Linux pads) the triggers come as axes resting at -1, not as buttons 6
 and 7: ZL/ZR did nothing and the right stick read a trigger stuck at -1 (Orbitals Together, 19/12/2026). The page is a
-C string: a quote or a brace lost in it breaks the whole page, and only a friend's browser would show it.
+C string: a quote or a brace lost in it breaks the whole page, and only a friend's browser would show it. The touch
+controls had neither ZL, ZR nor a right stick (the owner on a smartphone, 24/12/2026).
 Usage: uv run pytest tests/runtime/stream/test_stream_page.py
 """
 
@@ -18,11 +20,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def page_script() -> str:
+def page_html() -> str:
     src = (ROOT / "runtime/stream/stream_win.c").read_text(encoding="utf-8")
     body = src[src.index("static const char k_page[] =") : src.index('</html>";') + len('</html>";')]
     parts = re.findall(r'^"((?:[^"\\]|\\.)*)"', body, re.M)
-    html = "".join(parts).replace('\\"', '"').replace("\\\\", "\\")
+    return "".join(parts).replace('\\"', '"').replace("\\\\", "\\")
+
+
+def page_script() -> str:
+    html = page_html()
     return html[html.index("<script>") + len("<script>") : html.index("</script>")]
 
 
@@ -101,3 +107,14 @@ def test_non_standard_pad_triggers_are_zl_and_zr(node: str, tmp_path: Path) -> N
 def test_standard_pad_keeps_axes_two_and_three(node: str, tmp_path: Path) -> None:
     s = read_pad(node, tmp_path, "standard", [[0, 0, 0.5, -0.5]])
     assert s[0][0] == 0 and s[0][3] == int(0.5 * 32767) and s[0][4] == int(0.5 * 32767)
+
+
+def test_touch_controls_have_zl_zr_and_a_right_stick(node: str, tmp_path: Path) -> None:
+    html = page_html()
+    touch = html[html.index("<div id='touchUI'>") : html.index("<script>")]
+    assert "id='tbZL' class='tsys' data-bit='8'" in touch and "id='tbZR' class='tsys' data-bit='9'" in touch
+    assert "id='tStick' class='tstk'" in touch and "id='tStickR' class='tstk'" in touch
+    assert "#tbZL{" in html and "#tStickR{" in html  # placed, not stacked on L/R and the left stick
+    # the right touch stick reaches the right stick of the packet
+    read = statement(page_script(), "function readInput(")
+    assert read.startswith("function readInput(){let b=tBits|tTap,lx=tS[0][0],ly=tS[0][1],rx=tS[1][0],ry=tS[1][1];")

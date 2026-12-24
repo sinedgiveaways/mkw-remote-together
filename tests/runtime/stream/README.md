@@ -7,5 +7,5 @@ Tests of [`runtime/stream/`](../../../runtime/stream/), mirrored from the source
 | File | What it checks |
 |---|---|
 | `test_h264_annexb.py` | runtime/stream/h264_annexb.c: the NV12 picture the GPU's H.264 encoder takes (BT.601 limited range, as a browser shows H.264 without colour information) and WebCodecs' codec string from an access unit's SPS. |
-| `test_stream_page.py` | The browser page of the stream (runtime/stream/stream_win.c k_page), run with Node: its script parses, and a gamepad the browser maps as non-standard gives ZL/ZR from its trigger axes and its right stick from the axes after them. |
+| `test_stream_page.py` | The browser page of the stream (runtime/stream/stream_win.c k_page), run with Node: its script parses, a gamepad the browser maps as non-standard gives ZL/ZR from its trigger axes and its right stick from the axes after them, and the touch controls have ZL, ZR and a right stick. |
 | `test_stream_rate.py` | runtime/stream/stream_rate.c, the browser stream's rate against the link: down when a browser's round trip grows well past its resting value or frames are dropped, back up after calm seconds, between a third of the chosen rate and the chosen rate. |
