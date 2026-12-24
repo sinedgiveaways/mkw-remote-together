@@ -39,6 +39,20 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **24/12/2026 — MKW Together devient un projet autonome (décision du mainteneur)**. Le projet a été fait par le
+  mainteneur et Kiro ; adriadam10/mkw-recomp n'est plus que le point de départ, cité comme tel (crédit et licence MIT).
+  Ordre décidé : (1) les builds de test dans le lanceur (le code est sur `main` ; il manque le secret
+  `TEST_BUILDS_TOKEN` sur ce dépôt et un premier build installé à la main) ; (2) **une dernière reprise** des versions
+  d'adriadam10 (0.1.24 à 0.1.27), d'où l'historique gardé ; (3) puis le ménage de ce qui n'est qu'à lui (son README
+  développeur `docs/project/developers.md` et ses traductions `docs/i18n/`, ses workflows de modération, ses
+  formulaires, ses liens) et nos textes réécrits pour un projet autonome. Les noms techniques internes (`mkw-recomp`
+  dans les chemins, les noms de paquets) restent : les changer casserait les installations.
+- **24/12/2026 — Première CI ici (PR #5)** : `tools/docs/check.py` exige `updated` de `docs/project/roadmap.toml` à
+  moins de 7 jours du dernier commit de code ; les harnais C++ de `tests/launcher/test_update_check.py` coupent
+  `launcher_update.cpp` en morceaux compilés sans `windows.h` (le code Windows de la clé est donc hors de ces
+  morceaux) ; les stubs de `update.get` des tests prennent les arguments `token` et `accept`. CI verte sur `07b4024`.
+  Dependabot (`.github/dependabot.yml`, venu de l'amont) ouvre déjà des PR ici (#3, #4).
+
 - **24/12/2026 — Le code passe dans `mkw-remote-together` (Kiro, demandé par le mainteneur)**. But : ne plus utiliser
   `sinedgiveaways/mkw-recomp`, que le mainteneur veut supprimer. L'historique de `mkw-together` (avec la PR #2 du fork,
   les builds de test) est fusionné dans `main` (histoires sans lien commun, `--allow-unrelated-histories`). Le
