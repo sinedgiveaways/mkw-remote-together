@@ -23,7 +23,7 @@ jobs:
   # GitHub's own templates and the workflows of other events), so a new folder builds by default. The .po files
   # are compiled into the runtime, but `checks` generates and compiles their C in a second: a translation alone
   # runs `checks` and `setup-windows` (tests/tools/i18n/test_catalog_ui_text.py), not the three builds. A skipped job counts as passed
-  # for a required check and for dependabot-automerge.yml.
+  # for a required check.
   changes:
     runs-on: ubuntu-latest
     permissions:
@@ -47,12 +47,6 @@ jobs:
               - '!LICENSE'
               - '!Makefile'
               - '!.github/ISSUE_TEMPLATE/**'
-              - '!.github/labeler.yml'
-              - '!.github/dependabot.yml'
-              - '!.github/workflows/archive.yml'
-              - '!.github/workflows/issues.yml'
-              - '!.github/workflows/labeler.yml'
-              - '!.github/workflows/dependabot-automerge.yml'
               - '!tools/analisis/**'
               - '!tools/docs/**'
               - '!tools/imagen/**'
