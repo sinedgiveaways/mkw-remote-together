@@ -19,3 +19,5 @@ int stream_rate_next(StreamRate *st, int cur, int target, int drops, int late, i
     if (want > target) want = target;
     return want;
 }
+
+double stream_per_browser(int frames, int window_ms) { return window_ms > 0 ? frames * 1000.0 / window_ms : 0.0; }

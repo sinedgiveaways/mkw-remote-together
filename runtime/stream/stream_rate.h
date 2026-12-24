@@ -16,3 +16,7 @@ typedef struct { int clean; } StreamRate;   // the calm seconds in a row
 // takes): down a quarter after 2 frames dropped at the socket or with a late browser, up a tenth plus 50 kb/s after 5
 // calm seconds without a drop, never below a third of the target nor above it.
 int stream_rate_next(StreamRate *st, int cur, int target, int drops, int late, int calm);
+
+// Frames a second in one browser on average, from the browsers' counts and the lengths of their report windows, each
+// added up over all of them (the log's "stream: frames/s:" line; 0 without a window).
+double stream_per_browser(int frames, int window_ms);

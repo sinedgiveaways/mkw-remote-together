@@ -1,6 +1,6 @@
 """runtime/stream/stream_rate.c, the browser stream's rate against the link: down when a browser's round trip grows well
 past its resting value or frames are dropped, back up after calm seconds, between a third of the chosen rate and the
-chosen rate.
+chosen rate; and the browsers' frames a second in the log.
 
 Why: the stream sent its chosen rate whatever the link; cloudflared buffers on the host, so a slow link showed only as
 a delay that grew (Orbitals Together, 1080p over 4G, 22/12/2026), and with several browsers the slowest one must set
@@ -24,6 +24,7 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[1], "rest")) { printf("%d\n", stream_rtt_rest(atoi(argv[2]), atoi(argv[3]))); return 0; }
     if (!strcmp(argv[1], "late")) { printf("%d\n", stream_rtt_late(atoi(argv[2]), atoi(argv[3]))); return 0; }
     if (!strcmp(argv[1], "calm")) { printf("%d\n", stream_rtt_calm(atoi(argv[2]), atoi(argv[3]))); return 0; }
+    if (!strcmp(argv[1], "per")) { printf("%d\n", (int)(stream_per_browser(atoi(argv[2]), atoi(argv[3])) + 0.5)); return 0; }
     /* steps CUR TARGET then per second "drops,late,calm": the rate after each */
     StreamRate st = {0};
     int cur = atoi(argv[2]), target = atoi(argv[3]);
@@ -86,3 +87,11 @@ def test_it_goes_back_up_after_five_calm_seconds_never_past_the_target(exe: Path
 
 def test_a_second_that_is_not_calm_starts_the_count_again(exe: Path) -> None:
     assert run(exe, "steps", 3000, 4500, "0,0,1", "0,0,1", "0,0,1", "0,0,1", "0,0,0", *["0,0,1"] * 4) == [3000] * 9
+
+
+def test_frames_a_second_are_a_browsers_average(exe: Path) -> None:
+    # one browser, ten one-second reports of 50 frames: 50 a second, not the 484 the first test build printed
+    assert run(exe, "per", 500, 10000) == [50]
+    # two browsers over the same 10 s, 50 and 60 frames a second: 55 on average
+    assert run(exe, "per", 1100, 20000) == [55]
+    assert run(exe, "per", 300, 0) == [0]

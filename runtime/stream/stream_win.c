@@ -111,7 +111,7 @@ static volatile int g_drops, g_kbps_now;
 // received (rx), skipped while waiting for a key frame (kfwait), given to the decoder (dec), drawn (drawn), the
 // decoder's longest queue (queue) and the time their windows covered (ms).
 static volatile int s_cap, s_over, s_enc, s_enc_us;
-static volatile int s_rx, s_kfwait, s_dec, s_drawn, s_queue, s_ms, s_reports;
+static volatile int s_rx, s_kfwait, s_dec, s_drawn, s_queue, s_ms;
 static int take(volatile int *x) { return __atomic_exchange_n(x, 0, __ATOMIC_RELAXED); }
 static void add(volatile int *x, int v) { __atomic_fetch_add(x, v, __ATOMIC_RELAXED); }
 
@@ -467,7 +467,6 @@ static void link_report(Client *c, const uint8_t *buf, size_t len) {
         uint16_t v[6];
         memcpy(v, buf + 13, sizeof v);
         add(&s_rx, v[0]), add(&s_kfwait, v[1]), add(&s_dec, v[2]), add(&s_drawn, v[3]), add(&s_ms, v[5]);
-        add(&s_reports, 1);
         if (v[4] > s_queue) s_queue = v[4];
     }
     StreamQuality q = quality();
@@ -744,19 +743,17 @@ static int adapt_rate(int cur, int target) {
         since_ns = now;
         int cap = take(&s_cap), over = take(&s_over), enc = take(&s_enc), enc_us = take(&s_enc_us);
         int rx = take(&s_rx), kfw = take(&s_kfwait), dec = take(&s_dec), drawn = take(&s_drawn), q = take(&s_queue);
-        int reports = take(&s_reports);
-        double bsecs = take(&s_ms) / 1000.0;
+        int bms = take(&s_ms);
         if (secs <= 0) secs = 10;
-        if (reports > 1) bsecs /= reports;   // the browsers' windows overlap: a second each, added up
-        if (bsecs <= 0) bsecs = secs;
         rt_log("stream: link: slowest round trip %d ms (rest %d), %d fps in its browser, %d kb/s of %d, %d frames dropped "
                "in 10 s", worst, worst_rest, fps, want, target, tick_drops);
-        // a second each: captured -> encoded -> (dropped at a socket) -> received -> decoded -> drawn (the browsers'
-        // counts added up): where the ones that do not arrive go
+        // a second each: captured -> encoded -> (dropped at a socket) -> received -> decoded -> drawn (in a browser, on
+        // average: the first test, 24/12/2026, printed 484 received for 50 encoded): where the ones that do not arrive go
         rt_log("stream: frames/s: host %.1f captured (%.1f overwritten), %.1f encoded (%.1f ms each), %.1f dropped; "
-               "browsers %.1f received, %.1f waiting for a key frame, %.1f decoded, %.1f drawn, decoder queue up to %d",
-               cap / secs, over / secs, enc / secs, enc ? enc_us / 1000.0 / enc : 0.0, tick_drops / secs, rx / bsecs,
-               kfw / bsecs, dec / bsecs, drawn / bsecs, q);
+               "each browser %.1f received, %.1f waiting for a key frame, %.1f decoded, %.1f drawn, decoder queue up to %d",
+               cap / secs, over / secs, enc / secs, enc ? enc_us / 1000.0 / enc : 0.0, tick_drops / secs,
+               stream_per_browser(rx, bms), stream_per_browser(kfw, bms), stream_per_browser(dec, bms),
+               stream_per_browser(drawn, bms), q);
         tick = tick_drops = 0;
     }
     if (want != cur && logged++ < 40)
@@ -1058,7 +1055,9 @@ static void tunnel_reader(void *arg) {
             snprintf(link, sizeof link, "%s", g_link);
             plat_mutex_unlock(&g_lock);
             if (!first) continue;
-            rt_log("stream: link ready: %s", link);
+            // Not the address: it is the room's secret (whoever has it can take a free player), and the log is what
+            // players attach to public issues (Orbitals Together c5c5378). The notice and the clipboard have it.
+            rt_log("stream: link ready (the address is not logged: it is the room's secret)");
             if (announce) {
                 plat_clipboard_set(link);
                 notice_text(UI_NOTICE_STREAM_LINK, link, 20);
