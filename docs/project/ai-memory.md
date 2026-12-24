@@ -45,7 +45,10 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   qu'aucun navigateur n'est venu** (différence avec Orbitals, dont l'essai AMD a donné une fausse alerte avec l'ami
   déjà connecté) ; lignes ERR de cloudflared dans le log ; `-ldnsapi` ajouté à `build.py`. (2) Capture en cadence
   (`stream_cadence_take` dans `stream_rate.c`, testé) au lieu de « 0,9/fps depuis la dernière » (51 captures/s pour un
-  jeu à 59). CI verte sur `c5e4b90`, build de test `test-c5e4b90`. **Non vérifié en jeu.**
+  jeu à 59). CI verte sur `c5e4b90`, build de test `test-c5e4b90`. **Essayé en jeu (mainteneur, 24/12/2026)** : tunnel
+  enregistré à 4,4 s, lien donné alors, nom résolu 3 s après, aucune fausse alerte ; capture à 30,0 images/s sur tous
+  les relevés (29,2 à 29,9 avant). La cadence à 60 n'a pas pu être mesurée (Firefox en 1080p60 a de nouveau demandé
+  le 30). Fusionné à la demande du mainteneur, sans l'option « retenter le 60 après un changement de résolution ».
 
 - **24/12/2026 — Jeu en ligne par navigateur : reprise d'Orbitals (Kiro, PR #13, branche `feat/stream-orbitals`)**.
   Choix du mainteneur parmi les correctifs d'Orbitals absents de MKW : (3) débit qui suit la connexion, (4) manettes
