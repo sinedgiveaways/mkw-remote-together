@@ -25,6 +25,9 @@ void rt_logf(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 void rt_vlogf(const char *fmt, va_list ap);
 void rt_log_raw(const char *p, size_t n);
 const char *rt_log_path(void);                  // the log file, NULL when this run writes none
+// The log file's lines so far are on the disk: a GPU reset that takes the whole machine down right after (#1205, at
+// the game's end) otherwise leaves it empty, as the system had not written it out yet.
+void rt_log_sync(void);
 enum { RT_TRACE_SVC = 1, RT_TRACE_HOSTCALL = 2, RT_TRACE_FS = 8, RT_TRACE_GFX = 16, RT_TRACE_PERF = 32,
        RT_TRACE_SCHED = 64, RT_TRACE_AUDIO = 128, RT_TRACE_PRESENT = 256,
        RT_TRACE_DRAW = 512 };   // draw: the replay's per-op and per-draw clocks (a TSC read per stage of every draw)
@@ -33,9 +36,11 @@ extern unsigned rt_trace;                       // from MKW_TRACE=svc,host,fs,gf
 // PERF_TEX: texture uploads on the render thread (deswizzle, decode, staging), PERF_ASTC included
 enum { PERF_PACE, PERF_FENCE, PERF_DRAIN, PERF_PIPE, PERF_TEX, PERF_ASTC, PERF_N };
 void prof_start(void);
+void cpuload_start(void);   // the log's `cpu:` line, every minute from a thread of its own (cpuload.c)
 void prof_write(void);                          // idempotent; boot.c calls it before _exit
 uint64_t perf_begin(void);                      // start time of a wait; pair with perf_end
 void perf_end(int kind, uint64_t t0);           // counts render-thread time only
+uint64_t perf_fence_total(void);                // PERF_FENCE ns since the start (MKW_GPU_CLOCKS=adaptive)
 void perf_replay(uint64_t t0);                  // replay (NVN -> Vulkan recording) time on any thread, waits inside it included
 void perf_replay_thread(void);                  // the calling thread replays for the render thread: perf_end counts its waits
 void perf_main_thread(void);                    // the calling thread is the guest main thread (MKW_PROFILE_MAIN)
@@ -115,9 +120,14 @@ uint64_t hostfn_register(const char *name, GuestFn fn);    // synthetic address;
 GuestFn hostfn_override(const char *name);                 // NULL if none
 GuestFn hostfn_observer(const char *name);                 // NULL if none
 GuestFn hostfn_stock(const char *name);                    // the runtime's own handler (linked override/observer)
+uint64_t hostfn_override_original(const char *name, GuestFn fn, uint64_t guest);   // what override fn's original
+                                                           // runs: the runtime's own replacement under a plugin's,
+                                                           // else guest (the game's definition; 0: none)
 void hostfn_add_override(const char *name, GuestFn fn);    // an override outside the linker table (probes); before
                                                            // ldr_load
 const char *hostfn_name(uint64_t addr);                    // name registered at a synthetic address, NULL if none
+void hostfn_refused(uint64_t pc);                          // a better thread found this core's owner inside the call at pc
+void hostfn_refused_top(char *buf, size_t n);              // the calls most refused since the last time ("" if none)
 void hostfn_seal(void);                                    // build the dispatch table (rt_dispatch_init over every
                                                            // linked module); idempotent; registration ends here
 uint64_t hostfn_calls(void);                               // host-function calls so far, all threads
@@ -170,6 +180,12 @@ uint64_t mem_written_pages(uint64_t addr, uint64_t size, uint64_t *pages, uint64
                                                            // past max stays reported next time). The range must lie
                                                            // inside the stack/heap block or the alias region
                                                            // (write watch); otherwise returns UINT64_MAX
+void mem_mark(uint64_t addr, uint64_t n);                  // host code wrote [addr, addr+n) of the guest's memory:
+                                                           // its pages count as written (RT_MARK, memory_marks.c);
+                                                           // the lifted code's own stores mark themselves
+void mem_marks_covered(uint64_t addr, uint64_t n);         // a write the replay's generation table took: no mark
+                                                           // (check mode marks it, to count only the others)
+void mem_marks_log(void);                                  // check mode: the misses since the last call
 uint64_t mem_written_peek(uint64_t addr, uint64_t size, uint64_t *pages, uint64_t max);
                                                            // the same without the reset: the bits stay for the next
                                                            // mem_written_pages (verify checks only)
@@ -246,6 +262,15 @@ void mem_early_invalidate(uint64_t a, uint64_t n);                        // the
 int mem_early_sub_mode(void);                                             // MKW_EARLY_SUBMASK: 0 off, 1 on, 2 B blocks
 void mem_early_sub_wrote(const uint64_t *r, int n, uint64_t fence);      // MKW_EARLY_SUBMASK: all that fence writes,
                                                                           // n (addr, size) pairs known at its submit
+// MKW_EARLY_PART (memory_early_sub.c): an early read waits for the part of the submission with the page's last write
+int mem_early_part_on(void);
+void mem_early_set_part(int (*part_wait)(uint64_t value, uint64_t timeout_ns), int (*gpu_wait)(uint64_t, uint64_t));
+uint64_t mem_early_part_gpu(uint64_t page, uint64_t fence);   // the GPU reached fence (not yet its completion)
+int mem_early_part_pages(uint64_t *pages, int max, uint64_t fence);   // the pages early reads wait for, not yet
+                                                                      // published for fence
+void mem_early_part_pub(uint64_t page, uint64_t fence, uint64_t value);   // its part signals value
+int mem_early_part_wait(uint64_t page, uint64_t fence, uint64_t (*done)(void),
+                        int (*fwait)(uint64_t value, uint64_t timeout_ns));
 void mem_trap_stats(uint64_t *now, uint64_t *trapped_pages, uint64_t *access_fills, uint64_t *other_fills);
                                                            // pages trapped now; trapped and filled since the last call
 void mem_kernel_free(void *p, uint64_t size);              // TLR/TLS reuse after thread exit
@@ -263,6 +288,10 @@ void impcensus_init(void);                                 // MKW_IMPORT_CENSUS=
 void impcensus_hit(uint64_t addr, uint64_t lr);            // from fnprof_hit, while impcensus_on
 void impcensus_write(void);                                // the census file, at exit (prof_write)
 extern volatile int impcensus_on;
+void fncensus_init(void);                                  // MKW_FN_CENSUS=<list>: calls and frames of listed functions
+void fncensus_hit(uint64_t addr);                          // from fnprof_hit, while fncensus_on
+void fncensus_write(void);                                 // <list>.out, every 600 frames and at exit (prof_write)
+extern volatile int fncensus_on;
 void hostfn_time_report(uint64_t frame);                   // MKW_HOST_TIME=1: host functions by time, every 600 presents
 void hostfn_time_window(uint64_t frame);                   // the same since the last report, now (seqwatch.c MKW_SEQ_EXIT)
 void seqwatch_frame(uint64_t frame);                       // each present: phases whose update stopped have ended
@@ -307,6 +336,8 @@ static inline int kern_preempt_pending(const void *thread) { return __atomic_loa
 extern int kern_host_track;
 static inline int *kern_host_depth(void *thread) { return (int *)thread + 1; }
 void kern_host_left(void *thread);                         // back at depth 0 with a preempt request pending
+void kern_late_frame(uint32_t frame, uint64_t now, int interval);   // perf_present, every present; kern_late_exit: the
+void kern_late_exit(void);   // game ends (kernel_late.c: the functions the late frames were in)
 void kern_core_diag_frame(uint64_t frame, uint64_t interval_ns);   // perf_present, every present (also logs the
                                                            // asynchronous preemption counters)
 void kern_sched_report(uint64_t frame);                    // MKW_TRACE=sched: per-thread time split, on present
@@ -376,7 +407,7 @@ int frame_present_interval(void);   // the interval of the game's last present (
 #define FPS_AUTO_MAX 4
 #define FPS_AUTO_HIST 120
 typedef struct {
-    double hist[FPS_AUTO_HIST], real[8];
+    double hist[FPS_AUTO_HIST], real[FPS_AUTO_HIST];   // real: one period per frame, newest at n_real-1
     unsigned head, n, since, n_real, hold, hold_s;
     int iv, downed;
     double stall_ms;   // how long the frames have been slower than any interval holds (fps_auto.c)
@@ -452,6 +483,7 @@ int probe_texpre(void);                                    // texpre_probe.c: GP
 int probe_framegen(void);                                  // fg_probe.c: frame generation on two pictures
 int probe_oflow(void);                                     // oflow_probe.c: hardware flow with a known translation
 int probe_fsr_fg(void);                                    // fsr_fg_probe.c: analytical geometry/shading motion
+int probe_fsr4(void);                                      // fsr4_probe.c: FSR 4 upscaling on synthetic frames
 int probe_gpu_clocks(void);                                // clk_probe.c: the GPU clock after idle gaps (MKW_GPU_CLOCKS)
 
 int vk_texpre_encode(void);                                  // vk_texpre.c: --texpre (BC7 of the recorded ASTC textures)

@@ -33,7 +33,7 @@
 int g_ap = -1, g_ap_int;   // g_ap_int: interrupt owners (MKW_ASYNC_PREEMPT=2: inheritance and disable only)
 static int g_ap_log;              // redirects logged so far (AP_LOG_N)
 #define AP_LOG_N 40
-static uintptr_t g_gen_lo, g_gen_hi;   // host code of the lifted modules: first and last function start
+uintptr_t g_gen_lo, g_gen_hi;   // host code of the lifted modules: first and last function start
 uint64_t g_ap_sent, g_ap_taken, g_ap_host, g_ap_pc, g_ap_deferred, g_ap_fail, g_ap_spin_ok;
 void kern_ap_stub(void);
 
@@ -76,6 +76,7 @@ void ap_init(void) {
 // owner is read from the mutex word, so it follows hand-offs). Holding G.
 static int eff_prio(const RtThread *o) {
     int p = o->prio;
+    if (!g_wait_locks) return p;   // fast path: no thread is blocked on a guest mutex
     for (const RtThread *w = g_wait; w; w = w->next)
         if (w->wkind == W_LOCK && w->prio < p && w->waddr &&
             (__atomic_load_n((const uint32_t *)(uintptr_t)w->waddr, __ATOMIC_RELAXED) & ~WAITERS_BIT) == o->handle)
@@ -376,6 +377,7 @@ int ap_try(RtThread *w) {
     volatile uint16_t *tl = ap_tlr(o);
     if (__atomic_load_n(&o->host_depth, __ATOMIC_RELAXED) > 0) {
         g_ap_host++;
+        if (o->cur) hostfn_refused(__atomic_load_n(&o->cur->pc, __ATOMIC_RELAXED));
         return AP_RETRY;
     }
     if (tl[0]) {   // preemption disabled: SVC 0x36 switches

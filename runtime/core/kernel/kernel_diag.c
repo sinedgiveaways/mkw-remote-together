@@ -200,12 +200,14 @@ void kern_core_diag_frame(uint64_t frame, uint64_t interval_ns) {
         lock();
         uint64_t v[8] = {g_ap_sent, g_ap_taken, g_ap_host, g_ap_pc, g_ap_deferred, g_ap_fail, g_ap_spin_ok, g_sync36};
         unlock();
+        char top[512];   // since the last line; the counts are of the run
+        hostfn_refused_top(top, sizeof top);
         rt_log("kernel: frame %llu: asynchronous preemption: %llu interrupted, %llu cores given up there; refused: "
                "%llu in a host call, %llu outside game code, %llu preemption disabled, %llu failed; %llu waits ended "
-               "in the first spin; SVC 0x36 %llu",
+               "in the first spin; SVC 0x36 %llu%s%s",
                (unsigned long long)frame, (unsigned long long)v[0], (unsigned long long)v[1], (unsigned long long)v[2],
                (unsigned long long)v[3], (unsigned long long)v[4], (unsigned long long)v[5], (unsigned long long)v[6],
-               (unsigned long long)v[7]);
+               (unsigned long long)v[7], *top ? "; host calls most refused lately: " : "", top);
     }
     if (g_diag <= 0) return;
     DgWindow w;
@@ -322,7 +324,9 @@ static void crit_frame(RtThread *self, uint64_t frame) {
 // running ahead of the recording (MKW_FENCE_EARLY) the frame's critical path was one guest thread running (guest 0x105c
 // in a 24-kart Grand Prix, 9 ms of an 18 ms frame, fe-crit 27/11/2026) while the 7 chunk threads, the replay and the
 // driver's threads competed with it for 8 cores at the same priority. Applied at a present when the switch changes and
-// every 60 presents for threads made since. Called from perf_present.
+// every 60 presents for threads made since. Called from perf_present. Off: measured worse without the game running
+// ahead (w60gp 05/12/2026, GTX 1050 Ti on a 6-core i5-8400, 60 fps fixed, in-run A/B): frame +1.87 ±0.18 ms, all of it
+// the replay (+2.05 ±0.12), whose thread the raised guest threads now preempt; GPU unchanged.
 void kern_prio_frame(uint64_t frame) {
     static int mode = -1, applied = -1;
     static uint32_t n_applied;

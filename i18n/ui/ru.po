@@ -351,6 +351,23 @@ msgctxt "UI_MENU_FULLSCREEN_DESC"
 msgid "Fills the screen with the game; F11 toggles it."
 msgstr "Игра на весь экран; F11 переключает режим."
 
+msgctxt "UI_MENU_FULLSCREEN_MODE"
+msgid "Fullscreen mode"
+msgstr "Полноэкранный режим"
+
+msgctxt "UI_MENU_FULLSCREEN_MODE_DESC"
+msgid ""
+"Borderless keeps the desktop's resolution and refresh rate. A mode from the list is exclusive "
+"fullscreen: the display switches to it while the game is fullscreen and back when it leaves."
+msgstr ""
+"Без рамки сохраняет разрешение и частоту обновления рабочего стола. Режим из списка — "
+"эксклюзивный полноэкранный: экран переключается на него, пока игра во весь экран, и возвращается "
+"обратно при выходе."
+
+msgctxt "UI_MENU_FULLSCREEN_MODE_DESKTOP"
+msgid "Borderless"
+msgstr "Без рамки"
+
 msgctxt "UI_MENU_WINDOW_SIZE"
 msgid "Window size"
 msgstr "Размер окна"
@@ -428,6 +445,65 @@ msgstr "Область 16:9"
 msgctxt "UI_MENU_HUD_POSITION_EDGES"
 msgid "Screen edges"
 msgstr "Края экрана"
+
+msgctxt "UI_MENU_FPCAM"
+msgid "First-Person Camera"
+msgstr "Вид от первого лица"
+
+msgctxt "UI_MENU_FPCAM_DESC"
+msgid ""
+"In a race, see the course from the driver's seat instead of from behind the kart, for playing "
+"with a wheel. Not in the console's game. The First-Person Camera key (Controls tab, P by default) "
+"switches it in a race."
+msgstr ""
+"В гонке трасса видна с места водителя, а не из-за карта, для игры с рулём. Этого нет в игре на "
+"консоли. Клавиша «Вид от первого лица» (вкладка «Управление», по умолчанию P) переключает его в "
+"гонке."
+
+msgctxt "UI_MENU_FPCAM_SHAKE"
+msgid "First-Person Camera Shake"
+msgstr "Тряска камеры от первого лица"
+
+msgctxt "UI_MENU_FPCAM_SHAKE_DESC"
+msgid ""
+"Keep the game's camera shakes (bumps, landings, explosions) in the first-person camera. Off by "
+"default: from the driver's seat they shake the whole view."
+msgstr ""
+"Сохраняет тряску камеры игры (удары, приземления, взрывы) в виде от первого лица. По умолчанию "
+"выключено: с места водителя трясётся всё изображение."
+
+msgctxt "UI_MENU_FPCAM_HEIGHT"
+msgid "First-Person Camera Height"
+msgstr "Высота камеры от первого лица"
+
+msgctxt "UI_MENU_FPCAM_HEIGHT_DESC"
+msgid "How high above the kart the first-person camera sits. Changes at once, in a race too."
+msgstr ""
+"Насколько высоко над картом находится камера от первого лица. Меняется сразу, и в гонке тоже."
+
+msgctxt "UI_MENU_FPCAM_AHEAD"
+msgid "First-Person Camera Forward"
+msgstr "Сдвиг камеры от первого лица вперёд"
+
+msgctxt "UI_MENU_FPCAM_AHEAD_DESC"
+msgid ""
+"How far forward the first-person camera sits: further forward leaves the driver's head behind it, "
+"further back shows more of the kart. Changes at once, in a race too."
+msgstr ""
+"Насколько впереди находится камера от первого лица: дальше вперёд — голова водителя остаётся "
+"позади, дальше назад — виден больше карт. Меняется сразу, и в гонке тоже."
+
+msgctxt "UI_MENU_FPCAM_PITCH"
+msgid "First-Person Camera Tilt"
+msgstr "Наклон камеры от первого лица"
+
+msgctxt "UI_MENU_FPCAM_PITCH_DESC"
+msgid ""
+"How much the first-person camera looks down (negative) or up: looking down a little shows the "
+"steering wheel and the front of the kart. Changes at once, in a race too."
+msgstr ""
+"Насколько камера от первого лица смотрит вниз (отрицательно) или вверх: чуть вниз — видны руль и "
+"перед карта. Меняется сразу, и в гонке тоже."
 
 msgctxt "UI_MENU_PRESENT"
 msgid "Presentation"
@@ -635,6 +711,18 @@ msgctxt "UI_MENU_REFLEX_BOOST"
 msgid "On + Boost"
 msgstr "Вкл. + Boost"
 
+msgctxt "UI_MENU_ANTILAG"
+msgid "AMD Anti-Lag 2"
+msgstr "AMD Anti-Lag 2"
+
+msgctxt "UI_MENU_ANTILAG_DESC"
+msgid ""
+"Starts each frame as late as the GPU allows, so what you press reaches the screen sooner. AMD "
+"Radeon GPUs only."
+msgstr ""
+"Начинает каждый кадр так поздно, как позволяет GPU, чтобы нажатия быстрее доходили до экрана. "
+"Только GPU AMD Radeon."
+
 msgctxt "UI_MENU_TEMPORAL"
 msgid "AI upscaling"
 msgstr "ИИ-масштабирование"
@@ -642,6 +730,12 @@ msgstr "ИИ-масштабирование"
 msgctxt "UI_MENU_NOT_AVAILABLE"
 msgid "Not available on this PC: the game's own picture stays."
 msgstr "Недоступно на этом ПК: остаётся исходное изображение игры."
+
+msgctxt "UI_MENU_DOCKED_ONLY"
+msgid "Only works with Console mode set to Docked: in handheld mode the game has no upscale step."
+msgstr ""
+"Работает, только если «Режим консоли» — «В док-станции»: в портативном режиме у игры нет этапа "
+"масштабирования."
 
 msgctxt "UI_MENU_LIB_FETCHING"
 msgid "Downloading %s from its official source: %d %%"
@@ -655,15 +749,25 @@ msgctxt "UI_MENU_LIB_READY"
 msgid "%s downloaded: it works after a restart."
 msgstr "%s загружен: заработает после перезапуска."
 
+msgctxt "UI_MENU_FSR4_LINUX_LIBRARY"
+msgid ""
+"AMD publishes no FSR 4 for Linux. A Vulkan build of its library named "
+"amd_fidelityfx_upscaler_vk.so goes in the game folder and is used from the next start; until then "
+"FSR 3.1 runs in its place."
+msgstr ""
+"AMD не выпускает FSR 4 для Linux. Сборка её библиотеки для Vulkan с именем "
+"amd_fidelityfx_upscaler_vk.so кладётся в папку игры и используется со следующего запуска; до тех "
+"пор вместо неё работает FSR 3.1."
+
 msgctxt "UI_MENU_TEMPORAL_DESC"
 msgid ""
 "Renders the race at a lower resolution and rebuilds it from several frames: NVIDIA DLSS (RTX "
-"GPUs) or AMD FSR 3.1 (any GPU). Sharper and steadier edges than the game's own scaling; the HUD "
-"stays sharp."
+"GPUs), AMD FSR 3.1 (any GPU) or AMD FSR 4 (the Radeon GPUs its library supports). Sharper and "
+"steadier edges than the game's own scaling; the HUD stays sharp."
 msgstr ""
 "Отрисовывает гонку в меньшем разрешении и восстанавливает её из нескольких кадров: NVIDIA DLSS "
-"(GPU RTX) или AMD FSR 3.1 (любой GPU). Края чётче и стабильнее, чем при масштабировании самой "
-"игры; HUD остаётся чётким."
+"(GPU RTX), AMD FSR 3.1 (любой GPU) или AMD FSR 4 (GPU Radeon, которые поддерживает его "
+"библиотека). Края чётче и стабильнее, чем при масштабировании самой игры; HUD остаётся чётким."
 
 msgctxt "UI_MENU_TEMPORAL_QUALITY"
 msgid "Upscaling quality"
@@ -671,12 +775,11 @@ msgstr "Качество масштабирования"
 
 msgctxt "UI_MENU_TEMPORAL_QUALITY_DESC"
 msgid ""
-"The share of the screen's resolution the race renders at: Native (DLAA) 100 %, Quality 67 %, "
-"Balanced 58 %, Performance 50 %, Ultra performance 33 %. Applies at the next start."
+"The share of the screen's resolution the race renders at: Native 100 %, Quality 67 %, Balanced 58 "
+"%, Performance 50 %, Ultra performance 33 %. Applies at the next start."
 msgstr ""
-"Доля разрешения экрана, в которой отрисовывается гонка: Нативное (DLAA) 100 %, Качество 67 %, "
-"Баланс 58 %, Производительность 50 %, Ультрапроизводительность 33 %. Применяется при следующем "
-"запуске."
+"Доля разрешения экрана, в которой отрисовывается гонка: Нативное 100 %, Качество 67 %, Баланс 58 "
+"%, Производительность 50 %, Ультрапроизводительность 33 %. Применяется при следующем запуске."
 
 msgctxt "UI_MENU_TQ_NATIVE"
 msgid "Native (DLAA)"
@@ -697,6 +800,10 @@ msgstr "Производительность"
 msgctxt "UI_MENU_TQ_ULTRA"
 msgid "Ultra performance"
 msgstr "Ультрапроизводительность"
+
+msgctxt "UI_MENU_TQ_NATIVE_AA"
+msgid "Native AA"
+msgstr "Нативное сглаживание"
 
 msgctxt "UI_MENU_DLSS_PRESET"
 msgid "DLSS model"
@@ -971,6 +1078,30 @@ msgctxt "UI_MENU_VOLUME_DESC"
 msgid "Master volume of the game."
 msgstr "Общая громкость игры."
 
+msgctxt "UI_MENU_MUSIC_VOLUME"
+msgid "Music"
+msgstr "Музыка"
+
+msgctxt "UI_MENU_MUSIC_VOLUME_DESC"
+msgid "Volume of the music, on top of the master volume."
+msgstr "Громкость музыки относительно общей громкости."
+
+msgctxt "UI_MENU_EFFECTS_VOLUME"
+msgid "Sound effects"
+msgstr "Звуковые эффекты"
+
+msgctxt "UI_MENU_EFFECTS_VOLUME_DESC"
+msgid "Volume of the sound effects (engines, items, menus), on top of the master volume."
+msgstr "Громкость звуковых эффектов (двигатели, предметы, меню) относительно общей громкости."
+
+msgctxt "UI_MENU_VOICE_VOLUME"
+msgid "Voices"
+msgstr "Голоса"
+
+msgctxt "UI_MENU_VOICE_VOLUME_DESC"
+msgid "Volume of the characters' voices, on top of the master volume."
+msgstr "Громкость голосов персонажей относительно общей громкости."
+
 msgctxt "UI_MENU_SPEAKERS"
 msgid "Speakers"
 msgstr "Динамики"
@@ -982,6 +1113,28 @@ msgstr "Стерео"
 msgctxt "UI_MENU_SPEAKERS_51"
 msgid "5.1 surround"
 msgstr "Объёмный 5.1"
+
+msgctxt "UI_MENU_TITLE_MUSIC"
+msgid "Title screen music"
+msgstr "Музыка титульного экрана"
+
+msgctxt "UI_MENU_TITLE_MUSIC_DESC"
+msgid ""
+"Original plays the game's title theme. Random picks one of the menu themes (the title's, the one "
+"without its brass opening, course selection, watch and replay) at each start. Applies at the next "
+"start."
+msgstr ""
+"Оригинальная играет тему титульного экрана. Случайная при каждом запуске выбирает одну из тем "
+"меню (титульную, её же без вступления медных, выбор трассы, просмотр и повтор). Применяется при "
+"следующем запуске."
+
+msgctxt "UI_MENU_TITLE_MUSIC_ORIGINAL"
+msgid "Original"
+msgstr "Оригинальная"
+
+msgctxt "UI_MENU_TITLE_MUSIC_RANDOM"
+msgid "Random"
+msgstr "Случайная"
 
 msgctxt "UI_MENU_BACKGROUND_MUTE"
 msgid "Mute in background"
@@ -1099,6 +1252,29 @@ msgid ""
 msgstr ""
 "Выкл.: игра игнорирует клавиатуру и мышь (только геймпады), а курсор мыши остаётся свободным. Esc "
 "по-прежнему открывает это меню."
+
+msgctxt "UI_MENU_TOUCH"
+msgid "Touch screen"
+msgstr "Сенсорный экран"
+
+msgctxt "UI_MENU_TOUCH_DESC"
+msgid ""
+"A touch screen (Steam Deck, laptops) works as the console's: the game sees your fingers on its "
+"picture."
+msgstr ""
+"Сенсорный экран (Steam Deck, ноутбуки) работает как экран консоли: игра видит ваши пальцы на "
+"своём изображении."
+
+msgctxt "UI_MENU_MOUSE_TOUCH"
+msgid "Mouse as touch screen"
+msgstr "Мышь как сенсорный экран"
+
+msgctxt "UI_MENU_MOUSE_TOUCH_DESC"
+msgid ""
+"The left mouse button touches the screen where the cursor is. The mouse camera is off while this "
+"is on."
+msgstr ""
+"Левая кнопка мыши касается экрана там, где курсор. Пока это включено, камера мышью отключена."
 
 msgctxt "UI_MENU_MOUSE_SENS"
 msgid "Mouse camera sensitivity"
@@ -1245,6 +1421,18 @@ msgid ""
 msgstr ""
 "Вкл.: нажатие на сенсорную панель DualShock 4 или DualSense открывает или закрывает это меню. "
 "Выкл.: сенсорная панель ничего не делает."
+
+msgctxt "UI_MENU_MENU_ESC"
+msgid "Esc opens the menu"
+msgstr "Esc открывает меню"
+
+msgctxt "UI_MENU_MENU_ESC_DESC"
+msgid ""
+"On: Esc opens this menu, as F1 does. Off: only F1 opens it, for front ends such as LaunchBox that "
+"quit the game with Esc. With the menu open, Esc still goes back."
+msgstr ""
+"Вкл.: Esc открывает это меню, как F1. Выкл.: меню открывает только F1 — для оболочек вроде "
+"LaunchBox, которые закрывают игру по Esc. В открытом меню Esc по-прежнему возвращает назад."
 
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
@@ -1880,6 +2068,14 @@ msgctxt "UI_BIND_MUTE"
 msgid "Mute Toggle"
 msgstr "Вкл./выкл. звук"
 
+msgctxt "UI_BIND_FPCAM"
+msgid "First-Person Camera"
+msgstr "Вид от первого лица"
+
+msgctxt "UI_BIND_SHAKE"
+msgid "Shake Controller"
+msgstr "Встряхнуть контроллер"
+
 msgctxt "UI_BIND_DESC_A"
 msgid "Accelerate; confirm in menus."
 msgstr "Газ; подтвердить в меню."
@@ -1943,11 +2139,33 @@ msgstr "Поворачивает камеру, как правый стик. М�
 
 msgctxt "UI_BIND_DESC_MUTE"
 msgid ""
-"Turns the sound on and off at any time, as the Sound tab's Mute. Keys only: the mouse buttons and "
-"F2 to F5 cannot be used."
+"Turns the sound on and off at any time, as the Sound tab's Mute. A key or a controller button, "
+"which then no longer reaches the game; the mouse buttons and F2 to F5 cannot be used."
 msgstr ""
-"Включает и выключает звук в любой момент, как «Без звука» на вкладке «Звук». Только клавиши: "
-"кнопки мыши и F2–F5 использовать нельзя."
+"Включает и выключает звук в любой момент, как «Без звука» на вкладке «Звук». Клавиша или кнопка "
+"контроллера, которая тогда уже не попадает в игру; кнопки мыши и F2–F5 использовать нельзя."
+
+msgctxt "UI_BIND_DESC_FPCAM"
+msgid ""
+"Switches the race camera between behind the kart and the driver's seat, as the Screen tab's "
+"First-Person Camera. A key or a controller or wheel button, which then no longer reaches the "
+"game; the mouse buttons and F2 to F5 cannot be used."
+msgstr ""
+"Переключает камеру гонки между видом из-за карта и местом водителя, как «Вид от первого лица» на "
+"вкладке «Экран». Клавиша или кнопка контроллера или руля, которая тогда уже не попадает в игру; "
+"кнопки мыши и F2–F5 нельзя."
+
+msgctxt "UI_BIND_DESC_SHAKE"
+msgid ""
+"While held, the game reads your controller as being shaken, for controllers without motion "
+"sensors. Controllers with them (DualSense, DualShock 4, Switch controllers) can also just be "
+"shaken. A key, a mouse button or a controller button, which then no longer reaches the game; F2 "
+"to F5 cannot be used."
+msgstr ""
+"Пока кнопка удерживается, игра считает, что контроллер встряхивают, — для контроллеров без "
+"датчиков движения. Контроллеры с датчиками (DualSense, DualShock 4, контроллеры Switch) можно "
+"просто встряхнуть. Клавиша, кнопка мыши или кнопка контроллера, которая после этого не доходит до "
+"игры; F2–F5 использовать нельзя."
 
 msgctxt "UI_KEY_SPACE"
 msgid "Space"
@@ -3399,6 +3617,48 @@ msgctxt "UI_TOOLS_BACKUP_BUTTON"
 msgid "Back up"
 msgstr "Создать копию"
 
+#. Tools page row: a save made elsewhere (an emulator, a console backup tool) replaces the player's.
+msgctxt "UI_TOOLS_IMPORT"
+msgid "Import a save"
+msgstr "Импортировать сохранение"
+
+#. Under Import a save: %s is the player's name. "Play" is the name of a folder in the save: keep it as is.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_NOTE"
+msgid ""
+"Replaces %s's save with one from an emulator or a backup tool: choose the folder with Play "
+"inside. The current save is backed up first"
+msgstr ""
+"Заменяет сохранение %s сохранением из эмулятора или программы резервного копирования: выберите "
+"папку, внутри которой есть Play. Текущее сохранение сначала копируется"
+
+#. Button of Import a save: opens a folder picker.
+msgctxt "UI_TOOLS_IMPORT_BUTTON"
+msgid "Choose folder"
+msgstr "Выбрать папку"
+
+#. After an import: %s is the zip with the save it replaced.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_DONE"
+msgid "Imported. The previous save is in backups: %s"
+msgstr "Импортировано. Прежнее сохранение в копиях: %s"
+
+#. After an import when the player had no save yet.
+msgctxt "UI_TOOLS_IMPORT_DONE_FIRST"
+msgid "Imported"
+msgstr "Импортировано"
+
+#. An import whose folder holds no save: %s is the folder. "Play" is a folder name: keep it as is.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_NOSAVE"
+msgid "No save in %s: choose the folder that has the Play folder inside"
+msgstr "В %s нет сохранения: выберите папку, внутри которой есть папка Play"
+
+#. An import of the player's own save folder or one of its backups.
+msgctxt "UI_TOOLS_IMPORT_SAME"
+msgid "That folder is already this player's save"
+msgstr "Эта папка уже является сохранением этого игрока"
+
 #. Tools page row with the two folders' buttons.
 msgctxt "UI_TOOLS_SAVES_FOLDERS"
 msgid "Saves and backups"
@@ -3439,22 +3699,16 @@ msgctxt "UI_TOOLS_STEAM_DONE"
 msgid "Added to Steam"
 msgstr "Добавлено в Steam"
 
-#. After Add to Steam while Steam runs.
-msgctxt "UI_TOOLS_STEAM_RESTART"
-msgid "Added: restart Steam to see it"
-msgstr "Добавлено: перезапустите Steam, чтобы увидеть"
+#. Why Add to Steam did nothing: Steam writes its own list of games over the file while it runs.
+msgctxt "UI_TOOLS_STEAM_RUNNING"
+msgid "Steam is open: close it, then add the game again"
+msgstr "Steam открыт: закройте его и добавьте игру снова"
 
 #. After Add to Steam, when only some profiles could be updated.
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_TOOLS_STEAM_PARTIAL"
 msgid "Updated %d of %d Steam profiles"
 msgstr "Обновлено профилей Steam: %d из %d"
-
-#. After Add to Steam, when only some profiles could be updated and Steam is running.
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_TOOLS_STEAM_PARTIAL_RESTART"
-msgid "Updated %d of %d Steam profiles. Restart Steam to see the shortcut."
-msgstr "Обновлено профилей Steam: %d из %d. Перезапустите Steam, чтобы увидеть ярлык."
 
 #. Why Add to Steam failed.
 msgctxt "UI_TOOLS_STEAM_NONE"
@@ -4058,6 +4312,46 @@ msgctxt "UI_GB_FAILED"
 msgid "The mod was not installed"
 msgstr "Мод не установлен"
 
+#. The Get Mods page: the category that shows only GameBanana's sounds (music and voices), listed with its mods and heard before installing
+msgctxt "UI_GB_KIND_SOUNDS"
+msgid "Sounds"
+msgstr "Звуки"
+
+#. The Get Mods page: a sound's audio preview, the label of its line in the sound's page
+msgctxt "UI_GB_PREVIEW"
+msgid "Preview"
+msgstr "Предпрослушивание"
+
+#. The Get Mods page: the hint of the button that plays a sound's preview
+msgctxt "UI_GB_PREVIEW_PLAY"
+msgid "Play"
+msgstr "Воспроизвести"
+
+#. The Get Mods page: the hint of the button that pauses a sound's preview
+msgctxt "UI_GB_PREVIEW_PAUSE"
+msgid "Pause"
+msgstr "Пауза"
+
+#. The Get Mods page: a sound's preview is being heard (a card's pill)
+msgctxt "UI_GB_PREVIEW_PLAYING"
+msgid "Playing"
+msgstr "Воспроизводится"
+
+#. The Get Mods page: a sound's preview is paused (a card's pill)
+msgctxt "UI_GB_PREVIEW_PAUSED"
+msgid "Paused"
+msgstr "На паузе"
+
+#. The Get Mods page: a sound's preview is being downloaded (a card's pill)
+msgctxt "UI_GB_PREVIEW_LOADING"
+msgid "Loading..."
+msgstr "Загрузка..."
+
+#. The Get Mods page: a sound's preview could not be downloaded or read
+msgctxt "UI_GB_PREVIEW_FAILED"
+msgid "The preview could not be played"
+msgstr "Не удалось воспроизвести предпрослушивание"
+
 #. The in-game overlay: the first tab, with the game's picture, Continue and Quit game
 msgctxt "UI_OVERLAY_GAME"
 msgid "Game"
@@ -4395,6 +4689,23 @@ msgctxt "UI_MENU_CONTRAST_HIGHER"
 msgid "Higher"
 msgstr "Ещё выше"
 
+#. Settings, General: refresh rate of the new in-game menu independent of the game's frame rate
+msgctxt "UI_MENU_MENU_FPS"
+msgid "Menu frame rate"
+msgstr "Частота кадров меню"
+
+msgctxt "UI_MENU_MENU_FPS_DESC"
+msgid ""
+"Refresh rate of the new in-game menu while it is open, independent of the game's frame rate. "
+"\"Same as game\" draws the menu only when the game presents a frame."
+msgstr ""
+"Частота обновления нового внутриигрового меню, пока оно открыто, независимо от частоты кадров "
+"игры. «Как в игре» рисует меню только тогда, когда игра выводит кадр."
+
+msgctxt "UI_MENU_MENU_FPS_GAME"
+msgid "Same as game"
+msgstr "Как в игре"
+
 #. The classic start screen's card that offers the new interface
 msgctxt "UI_LAUNCH_NEWUI_TITLE"
 msgid "Try the new interface"
@@ -4704,3 +5015,30 @@ msgid ""
 msgstr ""
 "60 плавнее там, где игра идёт на 60, и требует примерно вдвое большего битрейта при той же "
 "чёткости."
+
+#. Boot prewarm progress screen in the game window (#1166)
+msgctxt "UI_PREWARM_TITLE"
+msgid "Preparing shaders"
+msgstr "Подготовка шейдеров"
+
+msgctxt "UI_PREWARM_LOADING"
+msgid "Loading shaders..."
+msgstr "Загрузка шейдеров..."
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_PREWARM_PAIRS"
+msgid "Building shader libraries (%u / %u)"
+msgstr "Сборка библиотек шейдеров (%u / %u)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_PREWARM_KEYS"
+msgid "Building pipelines (%u / %u)"
+msgstr "Сборка конвейеров (%u / %u)"
+
+msgctxt "UI_PREWARM_NOTE"
+msgid ""
+"The first start and the first start after a driver update build the graphics; later starts are "
+"faster. Closing the window is safe."
+msgstr ""
+"При первом запуске и после обновления драйвера собираются графические данные; следующие запуски "
+"быстрее. Закрывать окно безопасно."

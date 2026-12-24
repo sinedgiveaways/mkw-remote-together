@@ -323,6 +323,20 @@ msgctxt "UI_MENU_FULLSCREEN_DESC"
 msgid "Fills the screen with the game; F11 toggles it."
 msgstr "讓遊戲佔滿整個螢幕；F11 可切換。"
 
+msgctxt "UI_MENU_FULLSCREEN_MODE"
+msgid "Fullscreen mode"
+msgstr "全螢幕模式"
+
+msgctxt "UI_MENU_FULLSCREEN_MODE_DESC"
+msgid ""
+"Borderless keeps the desktop's resolution and refresh rate. A mode from the list is exclusive "
+"fullscreen: the display switches to it while the game is fullscreen and back when it leaves."
+msgstr "無邊框會保持桌面的解析度和更新率。清單中的模式為獨佔全螢幕：遊戲全螢幕時顯示器切換到該模式，離開全螢幕後恢復。"
+
+msgctxt "UI_MENU_FULLSCREEN_MODE_DESKTOP"
+msgid "Borderless"
+msgstr "無邊框"
+
 msgctxt "UI_MENU_WINDOW_SIZE"
 msgid "Window size"
 msgstr "視窗大小"
@@ -391,6 +405,55 @@ msgstr "16:9 區域"
 msgctxt "UI_MENU_HUD_POSITION_EDGES"
 msgid "Screen edges"
 msgstr "螢幕邊緣"
+
+msgctxt "UI_MENU_FPCAM"
+msgid "First-Person Camera"
+msgstr "第一人稱視角"
+
+msgctxt "UI_MENU_FPCAM_DESC"
+msgid ""
+"In a race, see the course from the driver's seat instead of from behind the kart, for playing "
+"with a wheel. Not in the console's game. The First-Person Camera key (Controls tab, P by default) "
+"switches it in a race."
+msgstr "比賽中從駕駛座而非賽車後方觀看賽道，適合用方向盤遊玩。主機版遊戲中沒有。第一人稱視角鍵（操作分頁，預設 P）可在比賽中切換。"
+
+msgctxt "UI_MENU_FPCAM_SHAKE"
+msgid "First-Person Camera Shake"
+msgstr "第一人稱視角鏡頭晃動"
+
+msgctxt "UI_MENU_FPCAM_SHAKE_DESC"
+msgid ""
+"Keep the game's camera shakes (bumps, landings, explosions) in the first-person camera. Off by "
+"default: from the driver's seat they shake the whole view."
+msgstr "在第一人稱視角中保留遊戲的鏡頭晃動（碰撞、落地、爆炸）。預設關閉：從駕駛座看整個畫面都會晃動。"
+
+msgctxt "UI_MENU_FPCAM_HEIGHT"
+msgid "First-Person Camera Height"
+msgstr "第一人稱視角高度"
+
+msgctxt "UI_MENU_FPCAM_HEIGHT_DESC"
+msgid "How high above the kart the first-person camera sits. Changes at once, in a race too."
+msgstr "第一人稱視角在賽車上方的高度。立即生效，比賽中也可以。"
+
+msgctxt "UI_MENU_FPCAM_AHEAD"
+msgid "First-Person Camera Forward"
+msgstr "第一人稱視角前後位置"
+
+msgctxt "UI_MENU_FPCAM_AHEAD_DESC"
+msgid ""
+"How far forward the first-person camera sits: further forward leaves the driver's head behind it, "
+"further back shows more of the kart. Changes at once, in a race too."
+msgstr "第一人稱視角向前的距離：越靠前，車手的頭越在鏡頭後方；越靠後，看到的賽車越多。立即生效，比賽中也可以。"
+
+msgctxt "UI_MENU_FPCAM_PITCH"
+msgid "First-Person Camera Tilt"
+msgstr "第一人稱視角傾斜"
+
+msgctxt "UI_MENU_FPCAM_PITCH_DESC"
+msgid ""
+"How much the first-person camera looks down (negative) or up: looking down a little shows the "
+"steering wheel and the front of the kart. Changes at once, in a race too."
+msgstr "第一人稱視角向下（負值）或向上看的程度：稍微向下可以看到方向盤和賽車前部。立即生效，比賽中也可以。"
 
 msgctxt "UI_MENU_PRESENT"
 msgid "Presentation"
@@ -574,6 +637,16 @@ msgctxt "UI_MENU_REFLEX_BOOST"
 msgid "On + Boost"
 msgstr "ON + Boost"
 
+msgctxt "UI_MENU_ANTILAG"
+msgid "AMD Anti-Lag 2"
+msgstr "AMD Anti-Lag 2"
+
+msgctxt "UI_MENU_ANTILAG_DESC"
+msgid ""
+"Starts each frame as late as the GPU allows, so what you press reaches the screen sooner. AMD "
+"Radeon GPUs only."
+msgstr "在 GPU 允許的範圍內盡量晚地開始每一幀，讓你的操作更快顯示到螢幕上。僅限 AMD Radeon GPU。"
+
 msgctxt "UI_MENU_TEMPORAL"
 msgid "AI upscaling"
 msgstr "AI 超解析度"
@@ -581,6 +654,10 @@ msgstr "AI 超解析度"
 msgctxt "UI_MENU_NOT_AVAILABLE"
 msgid "Not available on this PC: the game's own picture stays."
 msgstr "此電腦不支援：保持遊戲原有畫面。"
+
+msgctxt "UI_MENU_DOCKED_ONLY"
+msgid "Only works with Console mode set to Docked: in handheld mode the game has no upscale step."
+msgstr "僅在主機模式設為底座模式時有效：掌機模式下遊戲沒有放大步驟。"
 
 msgctxt "UI_MENU_LIB_FETCHING"
 msgid "Downloading %s from its official source: %d %%"
@@ -594,12 +671,23 @@ msgctxt "UI_MENU_LIB_READY"
 msgid "%s downloaded: it works after a restart."
 msgstr "%s 已下載：重新啟動後生效。"
 
+msgctxt "UI_MENU_FSR4_LINUX_LIBRARY"
+msgid ""
+"AMD publishes no FSR 4 for Linux. A Vulkan build of its library named "
+"amd_fidelityfx_upscaler_vk.so goes in the game folder and is used from the next start; until then "
+"FSR 3.1 runs in its place."
+msgstr ""
+"AMD 未發布 Linux 版 FSR 4。將其函式庫的 Vulkan 版本（檔名 amd_fidelityfx_upscaler_vk.so）放入遊戲資料夾，下次啟動時生效；在此之前由 FSR "
+"3.1 代替執行。"
+
 msgctxt "UI_MENU_TEMPORAL_DESC"
 msgid ""
 "Renders the race at a lower resolution and rebuilds it from several frames: NVIDIA DLSS (RTX "
-"GPUs) or AMD FSR 3.1 (any GPU). Sharper and steadier edges than the game's own scaling; the HUD "
-"stays sharp."
-msgstr "以較低解析度算繪比賽畫面，再用多個幀重建：NVIDIA DLSS（RTX GPU）或 AMD FSR 3.1（任何 GPU）。邊緣比遊戲內建的縮放更銳利、更穩定；HUD 保持清晰。"
+"GPUs), AMD FSR 3.1 (any GPU) or AMD FSR 4 (the Radeon GPUs its library supports). Sharper and "
+"steadier edges than the game's own scaling; the HUD stays sharp."
+msgstr ""
+"以較低解析度算繪比賽畫面，再用多個幀重建：NVIDIA DLSS（RTX GPU）、AMD FSR 3.1（任何 GPU）或 AMD FSR 4（其程式庫支援的 Radeon "
+"GPU）。邊緣比遊戲內建的縮放更銳利、更穩定；HUD 保持清晰。"
 
 msgctxt "UI_MENU_TEMPORAL_QUALITY"
 msgid "Upscaling quality"
@@ -607,9 +695,9 @@ msgstr "超解析度品質"
 
 msgctxt "UI_MENU_TEMPORAL_QUALITY_DESC"
 msgid ""
-"The share of the screen's resolution the race renders at: Native (DLAA) 100 %, Quality 67 %, "
-"Balanced 58 %, Performance 50 %, Ultra performance 33 %. Applies at the next start."
-msgstr "比賽畫面算繪解析度占螢幕解析度的比例：原生（DLAA） 100 %、品質 67 %、平衡 58 %、效能 50 %、超級效能 33 %。下次啟動時生效。"
+"The share of the screen's resolution the race renders at: Native 100 %, Quality 67 %, Balanced 58 "
+"%, Performance 50 %, Ultra performance 33 %. Applies at the next start."
+msgstr "比賽畫面算繪解析度占螢幕解析度的比例：原生 100 %、品質 67 %、平衡 58 %、效能 50 %、超級效能 33 %。下次啟動時生效。"
 
 msgctxt "UI_MENU_TQ_NATIVE"
 msgid "Native (DLAA)"
@@ -630,6 +718,10 @@ msgstr "效能"
 msgctxt "UI_MENU_TQ_ULTRA"
 msgid "Ultra performance"
 msgstr "超級效能"
+
+msgctxt "UI_MENU_TQ_NATIVE_AA"
+msgid "Native AA"
+msgstr "原生抗鋸齒"
 
 msgctxt "UI_MENU_DLSS_PRESET"
 msgid "DLSS model"
@@ -875,6 +967,30 @@ msgctxt "UI_MENU_VOLUME_DESC"
 msgid "Master volume of the game."
 msgstr "遊戲的總音量。"
 
+msgctxt "UI_MENU_MUSIC_VOLUME"
+msgid "Music"
+msgstr "音樂"
+
+msgctxt "UI_MENU_MUSIC_VOLUME_DESC"
+msgid "Volume of the music, on top of the master volume."
+msgstr "音樂音量，在總音量之上調整。"
+
+msgctxt "UI_MENU_EFFECTS_VOLUME"
+msgid "Sound effects"
+msgstr "音效"
+
+msgctxt "UI_MENU_EFFECTS_VOLUME_DESC"
+msgid "Volume of the sound effects (engines, items, menus), on top of the master volume."
+msgstr "音效（引擎、道具、選單）音量，在總音量之上調整。"
+
+msgctxt "UI_MENU_VOICE_VOLUME"
+msgid "Voices"
+msgstr "語音"
+
+msgctxt "UI_MENU_VOICE_VOLUME_DESC"
+msgid "Volume of the characters' voices, on top of the master volume."
+msgstr "角色語音音量，在總音量之上調整。"
+
 msgctxt "UI_MENU_SPEAKERS"
 msgid "Speakers"
 msgstr "喇叭"
@@ -886,6 +1002,25 @@ msgstr "立體聲"
 msgctxt "UI_MENU_SPEAKERS_51"
 msgid "5.1 surround"
 msgstr "5.1 環繞聲"
+
+msgctxt "UI_MENU_TITLE_MUSIC"
+msgid "Title screen music"
+msgstr "標題畫面音樂"
+
+msgctxt "UI_MENU_TITLE_MUSIC_DESC"
+msgid ""
+"Original plays the game's title theme. Random picks one of the menu themes (the title's, the one "
+"without its brass opening, course selection, watch and replay) at each start. Applies at the next "
+"start."
+msgstr "原版播放遊戲的標題曲。隨機會在每次啟動時從選單曲目中選一首(標題曲、去掉銅管前奏的標題曲、選擇賽道、觀戰和重播)。下次啟動時生效。"
+
+msgctxt "UI_MENU_TITLE_MUSIC_ORIGINAL"
+msgid "Original"
+msgstr "原版"
+
+msgctxt "UI_MENU_TITLE_MUSIC_RANDOM"
+msgid "Random"
+msgstr "隨機"
 
 msgctxt "UI_MENU_BACKGROUND_MUTE"
 msgid "Mute in background"
@@ -994,6 +1129,26 @@ msgid ""
 "Off: the game ignores the keyboard and the mouse (controllers only) and the mouse cursor stays "
 "free. Esc still opens this menu."
 msgstr "關閉：遊戲忽略鍵盤和滑鼠（僅手把），滑鼠游標保持自由。按 Esc 仍可開啟此選單。"
+
+msgctxt "UI_MENU_TOUCH"
+msgid "Touch screen"
+msgstr "觸控螢幕"
+
+msgctxt "UI_MENU_TOUCH_DESC"
+msgid ""
+"A touch screen (Steam Deck, laptops) works as the console's: the game sees your fingers on its "
+"picture."
+msgstr "觸控螢幕(Steam Deck、筆記型電腦)可像主機螢幕一樣使用:遊戲會辨識你在畫面上的手指。"
+
+msgctxt "UI_MENU_MOUSE_TOUCH"
+msgid "Mouse as touch screen"
+msgstr "滑鼠作為觸控螢幕"
+
+msgctxt "UI_MENU_MOUSE_TOUCH_DESC"
+msgid ""
+"The left mouse button touches the screen where the cursor is. The mouse camera is off while this "
+"is on."
+msgstr "滑鼠左鍵會在游標所在位置觸控螢幕。開啟時滑鼠鏡頭關閉。"
 
 msgctxt "UI_MENU_MOUSE_SENS"
 msgid "Mouse camera sensitivity"
@@ -1122,6 +1277,16 @@ msgid ""
 "On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
 "touchpad does nothing."
 msgstr "開：按下 DualShock 4 或 DualSense 的觸控板可開啟或關閉此選單。關：觸控板不起作用。"
+
+msgctxt "UI_MENU_MENU_ESC"
+msgid "Esc opens the menu"
+msgstr "Esc 開啟選單"
+
+msgctxt "UI_MENU_MENU_ESC_DESC"
+msgid ""
+"On: Esc opens this menu, as F1 does. Off: only F1 opens it, for front ends such as LaunchBox that "
+"quit the game with Esc. With the menu open, Esc still goes back."
+msgstr "開：Esc 與 F1 一樣開啟此選單。關：僅 F1 可開啟，適用於 LaunchBox 等以 Esc 結束遊戲的前端。選單開啟時，Esc 仍用於返回。"
 
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
@@ -1712,6 +1877,14 @@ msgctxt "UI_BIND_MUTE"
 msgid "Mute Toggle"
 msgstr "切換靜音"
 
+msgctxt "UI_BIND_FPCAM"
+msgid "First-Person Camera"
+msgstr "第一人稱視角"
+
+msgctxt "UI_BIND_SHAKE"
+msgid "Shake Controller"
+msgstr "搖晃手把"
+
 msgctxt "UI_BIND_DESC_A"
 msgid "Accelerate; confirm in menus."
 msgstr "加速；在選單中確定。"
@@ -1775,9 +1948,26 @@ msgstr "與右搖桿一樣轉動鏡頭。滑鼠和控制器的右搖桿也始終
 
 msgctxt "UI_BIND_DESC_MUTE"
 msgid ""
-"Turns the sound on and off at any time, as the Sound tab's Mute. Keys only: the mouse buttons and "
-"F2 to F5 cannot be used."
-msgstr "隨時開關聲音，與「聲音」分頁的靜音相同。僅限按鍵：不能使用滑鼠按鍵和 F2 至 F5。"
+"Turns the sound on and off at any time, as the Sound tab's Mute. A key or a controller button, "
+"which then no longer reaches the game; the mouse buttons and F2 to F5 cannot be used."
+msgstr "隨時開關聲音，與「聲音」分頁的靜音相同。可用按鍵或控制器按鍵，設定後該按鍵不再傳給遊戲；不能使用滑鼠按鍵和 F2 至 F5。"
+
+msgctxt "UI_BIND_DESC_FPCAM"
+msgid ""
+"Switches the race camera between behind the kart and the driver's seat, as the Screen tab's "
+"First-Person Camera. A key or a controller or wheel button, which then no longer reaches the "
+"game; the mouse buttons and F2 to F5 cannot be used."
+msgstr "在賽車後方與駕駛座之間切換比賽鏡頭，與螢幕分頁的第一人稱視角相同。可用按鍵、控制器或賽車方向盤按鍵，設定後該按鍵不再傳給遊戲；不能使用滑鼠按鈕和 F2 到 F5。"
+
+msgctxt "UI_BIND_DESC_SHAKE"
+msgid ""
+"While held, the game reads your controller as being shaken, for controllers without motion "
+"sensors. Controllers with them (DualSense, DualShock 4, Switch controllers) can also just be "
+"shaken. A key, a mouse button or a controller button, which then no longer reaches the game; F2 "
+"to F5 cannot be used."
+msgstr ""
+"按住時，遊戲會把手把當作正在搖晃，適用於沒有體感感應器的手把。有感應器的手把（DualSense、DualShock 4、Switch "
+"手把）也可以直接搖晃。可以是按鍵、滑鼠按鍵或手把按鍵，綁定後不再傳給遊戲；無法使用 F2 到 F5。"
 
 msgctxt "UI_KEY_SPACE"
 msgid "Space"
@@ -3197,6 +3387,46 @@ msgctxt "UI_TOOLS_BACKUP_BUTTON"
 msgid "Back up"
 msgstr "建立備份"
 
+#. Tools page row: a save made elsewhere (an emulator, a console backup tool) replaces the player's.
+msgctxt "UI_TOOLS_IMPORT"
+msgid "Import a save"
+msgstr "匯入存檔"
+
+#. Under Import a save: %s is the player's name. "Play" is the name of a folder in the save: keep it as is.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_NOTE"
+msgid ""
+"Replaces %s's save with one from an emulator or a backup tool: choose the folder with Play "
+"inside. The current save is backed up first"
+msgstr "用模擬器或備份工具的存檔取代 %s 的存檔：請選擇裡面有 Play 的資料夾。會先備份目前的存檔"
+
+#. Button of Import a save: opens a folder picker.
+msgctxt "UI_TOOLS_IMPORT_BUTTON"
+msgid "Choose folder"
+msgstr "選擇資料夾"
+
+#. After an import: %s is the zip with the save it replaced.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_DONE"
+msgid "Imported. The previous save is in backups: %s"
+msgstr "已匯入。之前的存檔在備份中：%s"
+
+#. After an import when the player had no save yet.
+msgctxt "UI_TOOLS_IMPORT_DONE_FIRST"
+msgid "Imported"
+msgstr "已匯入"
+
+#. An import whose folder holds no save: %s is the folder. "Play" is a folder name: keep it as is.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_IMPORT_NOSAVE"
+msgid "No save in %s: choose the folder that has the Play folder inside"
+msgstr "%s 中沒有存檔：請選擇裡面有 Play 資料夾的資料夾"
+
+#. An import of the player's own save folder or one of its backups.
+msgctxt "UI_TOOLS_IMPORT_SAME"
+msgid "That folder is already this player's save"
+msgstr "該資料夾已經是這位玩家的存檔"
+
 #. Tools page row with the two folders' buttons.
 msgctxt "UI_TOOLS_SAVES_FOLDERS"
 msgid "Saves and backups"
@@ -3237,22 +3467,16 @@ msgctxt "UI_TOOLS_STEAM_DONE"
 msgid "Added to Steam"
 msgstr "已加入 Steam"
 
-#. After Add to Steam while Steam runs.
-msgctxt "UI_TOOLS_STEAM_RESTART"
-msgid "Added: restart Steam to see it"
-msgstr "已加入：重新啟動 Steam 即可看到"
+#. Why Add to Steam did nothing: Steam writes its own list of games over the file while it runs.
+msgctxt "UI_TOOLS_STEAM_RUNNING"
+msgid "Steam is open: close it, then add the game again"
+msgstr "Steam 正在執行：請先關閉 Steam，再重新加入遊戲"
 
 #. After Add to Steam, when only some profiles could be updated.
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_TOOLS_STEAM_PARTIAL"
 msgid "Updated %d of %d Steam profiles"
 msgstr "已更新 %d/%d 個 Steam 使用者設定檔"
-
-#. After Add to Steam, when only some profiles could be updated and Steam is running.
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_TOOLS_STEAM_PARTIAL_RESTART"
-msgid "Updated %d of %d Steam profiles. Restart Steam to see the shortcut."
-msgstr "已更新 %d/%d 個 Steam 使用者設定檔。請重新啟動 Steam 以查看捷徑。"
 
 #. Why Add to Steam failed.
 msgctxt "UI_TOOLS_STEAM_NONE"
@@ -3829,6 +4053,46 @@ msgctxt "UI_GB_FAILED"
 msgid "The mod was not installed"
 msgstr "模組未安裝"
 
+#. The Get Mods page: the category that shows only GameBanana's sounds (music and voices), listed with its mods and heard before installing
+msgctxt "UI_GB_KIND_SOUNDS"
+msgid "Sounds"
+msgstr "聲音"
+
+#. The Get Mods page: a sound's audio preview, the label of its line in the sound's page
+msgctxt "UI_GB_PREVIEW"
+msgid "Preview"
+msgstr "試聽"
+
+#. The Get Mods page: the hint of the button that plays a sound's preview
+msgctxt "UI_GB_PREVIEW_PLAY"
+msgid "Play"
+msgstr "播放"
+
+#. The Get Mods page: the hint of the button that pauses a sound's preview
+msgctxt "UI_GB_PREVIEW_PAUSE"
+msgid "Pause"
+msgstr "暫停"
+
+#. The Get Mods page: a sound's preview is being heard (a card's pill)
+msgctxt "UI_GB_PREVIEW_PLAYING"
+msgid "Playing"
+msgstr "播放中"
+
+#. The Get Mods page: a sound's preview is paused (a card's pill)
+msgctxt "UI_GB_PREVIEW_PAUSED"
+msgid "Paused"
+msgstr "已暫停"
+
+#. The Get Mods page: a sound's preview is being downloaded (a card's pill)
+msgctxt "UI_GB_PREVIEW_LOADING"
+msgid "Loading..."
+msgstr "正在載入..."
+
+#. The Get Mods page: a sound's preview could not be downloaded or read
+msgctxt "UI_GB_PREVIEW_FAILED"
+msgid "The preview could not be played"
+msgstr "無法播放試聽"
+
 #. The in-game overlay: the first tab, with the game's picture, Continue and Quit game
 msgctxt "UI_OVERLAY_GAME"
 msgid "Game"
@@ -4159,6 +4423,21 @@ msgctxt "UI_MENU_CONTRAST_HIGHER"
 msgid "Higher"
 msgstr "更高"
 
+#. Settings, General: refresh rate of the new in-game menu independent of the game's frame rate
+msgctxt "UI_MENU_MENU_FPS"
+msgid "Menu frame rate"
+msgstr "選單影格率"
+
+msgctxt "UI_MENU_MENU_FPS_DESC"
+msgid ""
+"Refresh rate of the new in-game menu while it is open, independent of the game's frame rate. "
+"\"Same as game\" draws the menu only when the game presents a frame."
+msgstr "新遊戲內選單開啟時的更新率，與遊戲影格率無關。「與遊戲相同」僅在遊戲輸出一幀時繪製選單。"
+
+msgctxt "UI_MENU_MENU_FPS_GAME"
+msgid "Same as game"
+msgstr "與遊戲相同"
+
 #. The classic start screen's card that offers the new interface
 msgctxt "UI_LAUNCH_NEWUI_TITLE"
 msgid "Try the new interface"
@@ -4448,3 +4727,28 @@ msgid ""
 "60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
 "sharpness."
 msgstr "在遊戲以 60 影格執行時，60 更流暢；同樣清晰度約需兩倍位元率。"
+
+#. Boot prewarm progress screen in the game window (#1166)
+msgctxt "UI_PREWARM_TITLE"
+msgid "Preparing shaders"
+msgstr "正在準備著色器"
+
+msgctxt "UI_PREWARM_LOADING"
+msgid "Loading shaders..."
+msgstr "正在載入著色器..."
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_PREWARM_PAIRS"
+msgid "Building shader libraries (%u / %u)"
+msgstr "正在建置著色器函式庫 (%u / %u)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_PREWARM_KEYS"
+msgid "Building pipelines (%u / %u)"
+msgstr "正在建置管線 (%u / %u)"
+
+msgctxt "UI_PREWARM_NOTE"
+msgid ""
+"The first start and the first start after a driver update build the graphics; later starts are "
+"faster. Closing the window is safe."
+msgstr "首次啟動以及更新驅動程式後的首次啟動會建置圖形資料，之後啟動會更快。關閉視窗是安全的。"

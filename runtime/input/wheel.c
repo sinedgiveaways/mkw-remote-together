@@ -22,16 +22,57 @@
 
 enum { TRIED_MAX = 16 };
 
-// Wheels already handled: one whose mapping failed is not opened again at every rescan (once a second).
+// Joysticks already handled: a wheel whose mapping failed is not opened again at every rescan (once a second), and
+// another joystick is named in the log once.
 static SDL_JoystickID tried[TRIED_MAX];
 static int ntried;
 
+// The community's mappings the setup fetched (sdl-gamecontrollerdb.txt, tools/prepare/libs.tsv), "" without them.
+static char community[CFG_GAME_DIR_MAX + 32];
+
+// The player's own gamecontrollerdb.txt goes whole to SDL and wins over its mappings. Without it the community's file
+// only fills gaps (community_mapping): given to SDL as the player's is, it replaced the right mapping SDL has for a
+// known pad with one of another driver's axis order (#1322: Sunshine's Xbox pad, 045e:0b13, its camera stick read from
+// the left trigger, full left all race).
 void input_wheel_hint(void) {
     char path[CFG_GAME_DIR_MAX + 32];
+    community[0] = 0;
     snprintf(path, sizeof path, "%s/gamecontrollerdb.txt", cfg_game_dir());
+    if (plat_file_exists(path)) {
+        SDL_SetHint(SDL_HINT_GAMECONTROLLERCONFIG_FILE, path);
+        rt_log("input: gamepad mappings from %s", path);
+        return;
+    }
+    snprintf(path, sizeof path, "%s/sdl-gamecontrollerdb.txt", cfg_game_dir());
     if (!plat_file_exists(path)) return;
-    SDL_SetHint(SDL_HINT_GAMECONTROLLERCONFIG_FILE, path);
-    rt_log("input: gamepad mappings from %s", path);
+    snprintf(community, sizeof community, "%s", path);
+    rt_log("input: gamepad mappings for the controllers SDL does not know from %s", path);
+}
+
+// The community file's line for a joystick with this GUID (32 hex digits: bus, name CRC, vendor, product, version,
+// driver) on this platform, with the joystick's own GUID: the line of its version, else the first of another version,
+// as SDL matches them. 0 when there is none.
+static int community_mapping(const char *path, const char *guid, char *out, size_t cap) {
+    FILE *f = *path ? fopen(path, "rb") : NULL;
+    if (!f) return 0;
+    const char *os = SDL_GetPlatform();
+    char want[48], crc[16], line[1024];
+    snprintf(want, sizeof want, "platform:%s,", strcmp(os, "macOS") ? os : "Mac OS X");
+    snprintf(crc, sizeof crc, "crc:%.2s%.2s,", guid + 6, guid + 4);   // little-endian in the GUID
+    int found = 0;
+    while (found < 2 && fgets(line, sizeof line, f)) {
+        if (strlen(line) < 34 || line[32] != ',' || SDL_strncasecmp(line, guid, 4) || SDL_strncasecmp(line + 8, guid + 8, 16) ||
+            SDL_strncasecmp(line + 28, guid + 28, 4) || !strstr(line, want))
+            continue;
+        if (strstr(line, "crc:") && !SDL_strcasestr(line, crc)) continue;   // another device with the same ids
+        int same = !SDL_strncasecmp(line + 24, guid + 24, 4);
+        if (found && !same) continue;
+        line[strcspn(line, "\r\n")] = 0;
+        snprintf(out, cap, "%.4s0000%.24s%s", guid, guid + 8, line + 32);
+        found = same ? 2 : 1;
+    }
+    fclose(f);
+    return found != 0;
 }
 
 static int was_tried(SDL_JoystickID id) {
@@ -53,13 +94,34 @@ static int wheel_mapping(char *out, size_t cap, const char *guid, const char *na
     return 1;
 }
 
+// A joystick SDL sees that is neither a gamepad nor a wheel is never opened, so a controller that arrives as one (a
+// GameSir Nova Pro in its Switch mode, discussion #1187) left nothing in the log: it is named once, with its USB id,
+// so a gamecontrollerdb.txt line can be written for it.
+static void log_other_joystick(SDL_JoystickID id) {
+    const char *name = SDL_GetJoystickNameForID(id);
+    rt_log("input: joystick \"%s\" %04x:%04x (type %d) is not a gamepad: SDL has no mapping for it (a line for it in "
+           "gamecontrollerdb.txt in the game folder adds one)", name ? name : "?", SDL_GetJoystickVendorForID(id),
+           SDL_GetJoystickProductForID(id), (int)SDL_GetJoystickTypeForID(id));
+}
+
 void input_wheel_map(void) {
     int n = 0;
     SDL_JoystickID *ids = SDL_GetJoysticks(&n);
     for (int i = 0; ids && i < n; i++) {
         SDL_JoystickID id = ids[i];
-        if (SDL_GetJoystickTypeForID(id) != SDL_JOYSTICK_TYPE_WHEEL || SDL_IsGamepad(id) || was_tried(id)) continue;
+        if (SDL_IsGamepad(id) || was_tried(id)) continue;
         if (ntried < TRIED_MAX) tried[ntried++] = id;
+        char guid[64], mapping[1024];
+        SDL_GUIDToString(SDL_GetJoystickGUIDForID(id), guid, sizeof guid);
+        if (community_mapping(community, guid, mapping, sizeof mapping) && SDL_AddGamepadMapping(mapping) >= 0) {
+            const char *known = SDL_GetJoystickNameForID(id);
+            rt_log("input: joystick \"%s\" mapped as a gamepad by the community's mappings: %s", known ? known : "?", mapping);
+            continue;
+        }
+        if (SDL_GetJoystickTypeForID(id) != SDL_JOYSTICK_TYPE_WHEEL) {
+            log_other_joystick(id);
+            continue;
+        }
         SDL_Joystick *j = SDL_OpenJoystick(id);
         if (!j) {
             rt_log("input: wheel %d cannot be opened (%s)", (int)id, SDL_GetError());
@@ -67,8 +129,6 @@ void input_wheel_map(void) {
         }
         int axes = SDL_GetNumJoystickAxes(j), buttons = SDL_GetNumJoystickButtons(j), hats = SDL_GetNumJoystickHats(j);
         const char *name = SDL_GetJoystickName(j);
-        char guid[64], mapping[512];
-        SDL_GUIDToString(SDL_GetJoystickGUID(j), guid, sizeof guid);
         int ok = wheel_mapping(mapping, sizeof mapping, guid, name ? name : "Wheel", axes, buttons, hats) &&
                  SDL_AddGamepadMapping(mapping) >= 0;
         rt_log("input: wheel \"%s\" (%d axes, %d buttons, %d hats) %s%s", name ? name : "?", axes, buttons, hats,
@@ -271,6 +331,21 @@ void wheel_read(SDL_Gamepad *g, int player, uint64_t *buttons, int32_t sl[2]) {
     if (s.ffb && ffb_name[0]) SDL_strlcpy(s.name, ffb_name, sizeof s.name);   // the driver's name, not "44F B696"
     last = s, last_ns = now;
     last_drift = (b >> SW_R & 1 || b >> SW_ZR & 1) && s.steer * s.steer > 0.01f;
+    plat_mutex_unlock(&slock);
+}
+
+// The page went away with MKW_WHEEL=0, and with it the switch to turn the mode back on: a PXN VD6 owner with wheel = 0
+// in mkw.ini found no wheel page and no pedal calibration (#1225).
+void wheel_seen_off(SDL_Gamepad *g, int player) {
+    if (player < 0 || !g || SDL_GetJoystickTypeForID(SDL_GetGamepadID(g)) != SDL_JOYSTICK_TYPE_WHEEL) return;
+    settings();
+    if (W.on) return;
+    WheelState s = {.present = 1, .off = 1, .player = player, .throttle = -1, .brake = -1, .clutch = -1};
+    const char *name = SDL_GetGamepadName(g);
+    SDL_strlcpy(s.name, name ? name : "Wheel", sizeof s.name);
+    plat_mutex_lock(&slock);
+    last = s, last_ns = kern_now_ns();
+    last_drift = 0;
     plat_mutex_unlock(&slock);
 }
 

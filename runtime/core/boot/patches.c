@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "fpcam.h"
 #include "gamelib.h"
 #include "gfx.h"
 #include "hacks.h"
@@ -36,12 +37,18 @@
 #define UI_PROJ_HOST 0xf70       // patch page offset of host_ui_proj (set aspect)
 #define UI_ROWS_HOST 0xf60       // patch page offset of host_ui_rows (set aspect)
 #define CAMERA_EVENT_HOST 0xf50  // patch page offset of host_camera_event (set camera, 1.8.0)
+#define ROT_CURVE_HOST 0xcc0     // patch page offsets of curve_thin.c's (set curves, 1.8.0 and 1.9.0): host_rot_curve,
+#define VALUE_CURVE_HOST 0xcb0   // host_value_curve
+#define POINT_CURVE_HOST 0xca0   // and host_point_curve
+#define PATH_SCORE_HOST 0xcd0    // patch page offset of host_path_score (path_score.c, set paths, 1.8.0 and 1.9.0)
 #define UI_ROWS2_HOST 0xf40      // patch page offset of host_ui_rows2 (set aspect, 1.8.0)
 #define FX_VIEW_HOST 0xf20       // patch page offset of host_fx_view (set aspect)
 #define DISPLAY_SIZE_HOST 0xf10  // patch page offset of host_display_size (set display, 1.8.0)
 #define DISPLAY_SET_HOST 0xf00   // patch page offset of host_display_set (set display, 1.8.0)
+#define UI_SET_HOST 0xd00        // DrawInfo writer; 0xd10 is the motion-budget hook
 #define LOGIC_HZ_HOST 0xde0      // patch page offset of host_logic_step (set logichz)
 #define LOGIC_IV_HOST 0xdd0      // patch page offset of host_logic_copy (set logichz)
+#define LOGIC_DATA 0x000         // patch page offset of the step's values at N Hz the logichz sites load (LogicData)
 #define MOTION_BUDGET_HOST 0xd10 // below graphchk_edge.c's last host, at 0xd20 (1.8.0 motion bake)
 #define PANE_MATRIX_HOST 0xdf0   // patch page offset of host_pane_matrix (set aspect), below race_scene.c's
                                  // 0xe00-0xef0: race_scene.c, one per node (RT_RACE_HOST)
@@ -188,40 +195,82 @@ static void host_seed_tick(Cpu *c) {
     c->x[0] = seed_tick(lr);
 }
 
-// The logichz set where the frame's delegate copies NVN's present interval to the ModuleSystem (1.0.0 main+0x45e790
-// and main+0x261bb80, 1.8.0 main+0x8d388 and main+0x2977b94; str w8, [x19, #0x50c]: x19 the system, w8 the interval
-// in vsync ticks at N Hz, 1 or 2). Every writer of the step record copies [sys+0x50c] whole into it (the per-frame
-// one and the event virtual's three: lhz120tt, the time trial timer ran twice as fast when only the first was
-// corrected), and its consumers take it whole: counters add it, loops run it times, so at N Hz each would run N/60
-// fast. An accumulator hands out whole frames at the 60 Hz rate instead (120 Hz: 0, 1, 0, 1), as the game itself
-// does when it skips one; it already expects less than 1 (main+0x2720ea0 skips its update then). One of the two
-// copies runs per frame (the second is the delegate's body, the first its inlined copy in main+0x45e6c8).
-// N changes on entering or leaving time trial (game.c frame_logic_hz): the remainder restarts with it.
-static uint32_t logic_acc, logic_acc_hz;   // 60 Hz frames owed times N, < N: the game thread alone runs it
-static uint32_t logic_v = 1;               // the last present interval, for host_logic_step
-static void host_logic_copy(Cpu *c) {
-    uint32_t hz = (uint32_t)frame_logic_hz(), v = (uint32_t)c->x[8];
-    if (hz != logic_acc_hz) logic_acc_hz = hz, logic_acc = 0;
-    logic_v = v;
-    logic_acc += 60u * v;
-    *(uint32_t *)(uintptr_t)(c->x[19] + 0x50c) = logic_acc / hz;
+// The game at N Hz is the console's game with 60 replaced by N: a step of 1/N s, and NVN's present interval counting
+// vsyncs at N (1 at N fps, 2 when a frame takes two), repeated by the module loops as on the console. The interval
+// itself is never changed: main+0x1ca400 (1.9.0 main+0x7e7b0) packs it into the high half of a counter and finishes
+// when high - 1 == the substep, so a 0 never finishes (fps-libres: the 120 Hz hang of lhz120tt2-gc8, 13 runs of 13).
+// What counts the interval as 60 Hz frames (a timer compared with 61) loads LogicData.frames60 instead, and each
+// constant of a fixed 1/60 s step (t += 1/60, 60 steps a second) loads its N Hz value: the logichz sites of
+// recomp/patches-mkw*.txt.
+typedef struct {
+    float step;          // 1/N s, for 1/60
+    float rate;          // N, for 60.0
+    float step2;         // 2/N, for 1/30
+    float rate2;         // N/2, for 30.0
+    float half_step;     // 1/(2N), for 1/120
+    uint32_t frames60;   // 60 Hz frames this image: N/60 of the interval, the remainder carried (120 Hz: 0, 1, 0, 1)
+    float frames60f;     // the same unrounded, 60 * interval / N: for the sites that turn the interval into a float
+    float rate_below;    // N * 59.999996 / 60, for phive's grid rate 59.999996 (0x426fffff) next to its 1/60 step
+    float neg_step;      // -1/N, for -1/60
+} LogicData;
+_Static_assert(sizeof(LogicData) == 36, "recomp/patches-mkw*.txt load LogicData's fields at these offsets");
+static uint64_t logic_page;               // the patch page, from logic_hz_set
+static uint32_t logic_acc, logic_acc_hz;  // 60 Hz frames owed times N, below N: the game thread alone runs it
+static const RtPatchSlot *logic_slots;    // the game code's slot lines (recomp/patches.py), from logic_hz_set
+static int logic_nslots;
+
+// What the game does once per 1/60 s step without a time in it (x += (target - x) * k, v *= f, v -= 1.0 each step)
+// does the same per second at N when its constant is derived: k -> 1 - (1-k)^(60/N), f -> f^(60/N), 1.0 -> 60/N.
+// An acceleration added each step to a velocity that is itself per step (v += a; x += v) goes as (60/N)^2: x after a
+// second is a * N^2 / 2 (main+0x22f7200: its a is also the braking cap sqrt(2 d a), right per step with the same a).
+static void logic_slots_fill(uint32_t hz) {
+    float r = 60.0f / (float)hz;
+    for (int i = 0; i < logic_nslots; i++) {
+        const RtPatchSlot *s = &logic_slots[i];
+        float v;
+        memcpy(&v, &s->bits, sizeof v);
+        float out = s->rule == RT_SLOT_LERP     ? 1.0f - powf(1.0f - v, r)
+                    : s->rule == RT_SLOT_DECAY  ? powf(v, r)
+                    : s->rule == RT_SLOT_SCALE2 ? v * r * r
+                                                : v * r;
+        memcpy((void *)(uintptr_t)(logic_page + s->off), &out, sizeof out);
+    }
+}
+
+static void logic_data(LogicData *d, uint32_t hz, uint32_t interval) {
+    if (hz != logic_acc_hz) {   // N changes entering or leaving time trial
+        logic_acc_hz = hz, logic_acc = 0;
+        logic_slots_fill(hz);
+    }
+    logic_acc += 60u * interval;
+    *d = (LogicData){1.0f / (float)hz, (float)hz, 2.0f / (float)hz, (float)hz / 2.0f, 0.5f / (float)hz,
+                     logic_acc / hz, 60.0f * (float)interval / (float)hz, (float)hz * (59.999996f / 60.0f),
+                     -1.0f / (float)hz};
     logic_acc %= hz;
 }
 
+// The logichz set where the frame's delegate copies NVN's present interval to the ModuleSystem (1.0.0 main+0x45e790
+// and main+0x261bb80, 1.8.0 main+0x8d388 and main+0x2977b94; str w8, [x19, #0x50c]: x19 the system, w8 the
+// interval). The store is kept as it was; the copy runs once per image before the modules (one of the two: the
+// second is the delegate's body, the first its inlined copy in main+0x45e6c8), so it sets the image's LogicData.
+static void host_logic_copy(Cpu *c) {
+    uint32_t v = (uint32_t)c->x[8];
+    *(uint32_t *)(uintptr_t)(c->x[19] + 0x50c) = v;
+    logic_data((LogicData *)(uintptr_t)(logic_page + LOGIC_DATA), (uint32_t)frame_logic_hz(), v);
+}
+
 // The logichz set at each writer of the ModuleSystem's step record (1.0.0 main+0x45e7ec and the event virtual
-// main+0x159fe4; x8 the record, [system+0x500]): the step's {seconds, 60 Hz frames} instead of {1/60, 1.0}. They
-// follow the present interval (read by some 50 module functions), at most one 60 Hz frame as on the console: a PC
-// that only keeps up with 60 steps a second (interval 2 at 120 Hz) gets exactly the console's {1/60 s, 1.0, 1}, and
-// one slower than that slows down as the console does.
+// main+0x159fe4; x8 the record, [system+0x500]): {1/N s, 60/N frames} for each substep instead of {1/60, 1.0}.
 static void host_logic_step(Cpu *c) {
     float *rec = (float *)(uintptr_t)c->x[8];
-    uint32_t hz = (uint32_t)frame_logic_hz(), v = logic_v;
-    float frames = v * 60u >= hz ? 1.0f : (float)(v * 60u) / (float)hz;
-    rec[0] = frames / 60.0f;
-    rec[1] = frames;
+    float hz = (float)frame_logic_hz();
+    rec[0] = 1.0f / hz;
+    rec[1] = 60.0f / hz;
 }
 
 static void logic_hz_set(const RtGame *g) {
+    logic_page = g->patch_page;
+    logic_slots = g->patch_slots, logic_nslots = g->npatch_slots;
     for (int i = 0; i < g->npatch_sets; i++)
         if (!strcmp(g->patch_sets[i].name, "logichz")) {
             g->patch_on[i] = frame_logic_hz() != 60;
@@ -252,6 +301,7 @@ static void shadow_set(const RtGame *g) {
 // follows the output (host_aspect/output_size); the 2D layouts fit without stretching (host_ui_proj).
 static float aspect_out;     // the output's width / height; 0: 16:9, the set off
 static float aspect_scale;   // aspect_out / (16 / 9)
+static int ui_projection_early;   // regenerated 1.8.0 DrawInfo writers (set uiproj)
 
 static float aspect_of(void) {
     const char *a = cfg_value("MKW_ASPECT");
@@ -488,6 +538,56 @@ static void aspect_ui_fit(float *m, float scale) {
     else m[0] /= scale, m[3] /= scale;
 }
 
+// 1.8.0's UI renderer embeds DrawInfo at +0x20; its +0x410 points to the current rendering layer,
+// whose +0x18 is the render-info object. Its viewport at +0x30 is a min/max rectangle in the console's
+// 1280x720 coordinate space (#197, two-player 32:9 measurement): 0,0,640,720 and 640,0,1280,720 for two players,
+// 0,0,1280,720 for the shared minimap. The output widens each viewport by aspect_scale. At 32:9 the
+// two-player halves are already 16:9, so fitting them by the full screen's factor narrows them twice.
+// Only the verified renderer subclass has these trailing fields; ordinary SDK DrawInfos use the full canvas.
+static int ui_viewport_rect(uint64_t info, float rect[4]) {
+    rect[0] = rect[1] = 0, rect[2] = 1280, rect[3] = 720;
+    uint64_t vtable = rt_version()->ui_renderer_vtable;
+    if (!vtable || *(const uint64_t *)(uintptr_t)info != rt_main_addr(vtable) ||
+        !pane_readable(info + 0x3f0, 8)) return 0;
+    uint64_t layer = *(const uint64_t *)(uintptr_t)(info + 0x3f0);
+    if (!layer || !pane_readable(layer + 0x18, 8)) return 0;
+    uint64_t render = *(const uint64_t *)(uintptr_t)(layer + 0x18);
+    if (!render || !pane_readable(render + 0x30, 16)) return 0;
+    const float *r = (const float *)(uintptr_t)(render + 0x30);
+    float w = r[2] - r[0], h = r[3] - r[1];
+    if (!(w > 0 && h > 0) || !isfinite(w) || !isfinite(h) || !isfinite(r[0]) || !isfinite(r[1])) return 0;
+    memcpy(rect, r, 16);
+    return 1;
+}
+
+static float ui_viewport_scale(uint64_t info) {
+    float rect[4];
+    ui_viewport_rect(info, rect);
+    float w = rect[2] - rect[0], h = rect[3] - rect[1];
+    return aspect_scale * (w / h) / (16.0f / 9);
+}
+
+// All callers of 1.8.0's DrawInfo projection copy (main+0x2f47f0), before the minimap outline,
+// CPU-projected icons, text and material setups read it. Keep the source intact: the renderer uses it again.
+static void host_ui_set(Cpu *c) {
+    float m[16];
+    memcpy(m, (const void *)(uintptr_t)c->x[1], sizeof m);
+    float scale = 0;
+    if (is_16x9(m)) {
+        scale = ui_viewport_scale(c->x[0]);
+        if (scale > 0) aspect_ui_fit(m, scale);
+    }
+    if (seqwatch_probe()) {   // MKW_PROBE: each fit in its window, with the viewport it took (#561's split menus)
+        float r[4];
+        int renderer = ui_viewport_rect(c->x[0], r);
+        rt_log("patches: probe uiset frame %llu di %#llx renderer %d rect %g,%g,%g,%g x %g,%g -> %g,%g scale %g "
+               "lr main+%#llx", (unsigned long long)frame_step_ticks(), (unsigned long long)c->x[0], renderer, r[0], r[1],
+               r[2], r[3], ((const float *)(uintptr_t)c->x[1])[0], ((const float *)(uintptr_t)c->x[1])[5], m[0], m[5],
+               scale, (unsigned long long)(c->x[30] - (rt_main_addr(4) - 4)));
+    }
+    memcpy((void *)(uintptr_t)(c->x[0] + 0x10), m, sizeof m);
+}
+
 // CharaSelect_00 and MachineSelect_00 use 100-unit screen-capture masks at the list's
 // left/right edges (1.0.0 pane traces: height 1080 / 954.8). Their texture contains the
 // already fitted screen, including the footer. Fitting that capture again creates
@@ -547,6 +647,16 @@ static int ui_mask_mark(uint64_t pane, int add) {
     strncpy(set[at].name, name, 24);
     return 1;
 }
+
+// The pane calculation context points to DrawInfo's view matrix at +8.
+static void ui_context_rect(uint64_t context, float rect[4]) {
+    rect[0] = rect[1] = 0, rect[2] = 1280, rect[3] = 720;
+    if (ui_projection_early && context && pane_readable(context + 8, 8)) {
+        uint64_t view = *(const uint64_t *)(uintptr_t)(context + 8);
+        if (view >= 0x50 && pane_readable(view - 0x50, 8)) ui_viewport_rect(view - 0x50, rect);
+    }
+}
+
 
 // A mask's global x row and translation (3x4 row-major g, width w) for a wider output s: the outer side to the screen
 // edge while it rests there, then divided by s
@@ -1061,6 +1171,26 @@ static void hud_dock(uint64_t pane, float *g, int layout, int depth) {
     g[3] += dx, g[7] += dy;
 }
 
+// The two-player footer bands belong to the shared background; widen each about the shared origin so it
+// fills its player half. Sort prompts belong to the player layout and need only the added margin of its viewport.
+static void ui_split_menu_place(uint64_t pane, float *g, int layout, int depth, uint64_t context) {
+    if (layout < 0) return;
+    const char *name = pane_name(pane), *screen = hud_layouts[layout].name;
+    if (!strcmp(screen, "CharacterSelectBG_00") &&
+        (!strcmp(name, "P_Base_2P1_00") || !strcmp(name, "P_Base_2P2_00")) &&
+        pane_parent(pane) && !strcmp(pane_name(pane_parent(pane)), "N_Screen_00")) {
+        for (int i = 0; i < 4; i++) g[i] *= aspect_scale;
+    } else if ((!strcmp(screen, "CharaSelect_00") || !strcmp(screen, "MachineSelect_00")) &&
+               !strcmp(name, "A_alignment_00") && hud_anchor_of(pane, layout, depth)) {
+        float rect[4];
+        ui_context_rect(context, rect);
+        float fw = (rect[2] - rect[0]) / 1280, fh = (rect[3] - rect[1]) / 720;
+        float scale = aspect_scale * fw / fh;
+        g[3] += 960 * (fmaxf(scale, 1) - fw);
+        g[7] -= 540 * (fmaxf(1 / scale, 1) - fh);
+    }
+}
+
 // In place of the calls of nn::ui2d's pane global-matrix builder (pane, draw info; version.c pane_matrix_fn):
 // the builder itself, then a list mask, a prompt or (MKW_HUD_POSITION=edges) a race HUD piece placed for an output
 // that is not 16:9. Children built after it multiply by its matrix.
@@ -1074,23 +1204,41 @@ static void host_pane_matrix(Cpu *c) {
     int depth = 0, layout = hud_edges() || hud_probe_mode() ? hud_layout_of(pane, &depth) : -1;
     hud_probe(pane, g);
     uint64_t at = split_at;
-    if (at && frame_step_ticks() + 1 - at < 30) return;   // a split screen keeps its place
+    int split = at && frame_step_ticks() + 1 - at < 30;
     int side = aspect_scale > 1 ? ui_list_mask(pane) : 0, ax;
-    if (side) {
+    if (side && !split) {
         ui_mask_place(side, g, ((const float *)(uintptr_t)(pane + 0x50))[0], aspect_scale);
         ui_mask_mark(pane, 1);
-    } else if (ui_prompt(pane, &ax)) {
+        return;
+    }
+    if (split) {
+        if (ui_projection_early) {
+            if (layout < 0 && (!strncmp(pane_name(pane), "P_Base_2P", 9) ||
+                               !strcmp(pane_name(pane), "A_alignment_00")))
+                layout = hud_layout_of(pane, &depth);
+            ui_split_menu_place(pane, g, layout, depth, info);
+        }
+        return;   // race HUD and prompts keep their per-player place
+    }
+    if (ui_prompt(pane, &ax)) {
         ui_prompt_place(g, ax, aspect_scale);
     } else if (hud_edges()) {
         hud_dock(pane, g, layout, depth);
     }
 }
 
+static int ui_map_content(const Cpu *c) {
+    uint64_t pane = c->x[23] - 0x70;
+    if (c->x[23] < 0x70 || c->x[22] != c->x[23] - 0x20 || !pane_readable(pane, 0xe0)) return 0;
+    int depth, layout = hud_layout_of(pane, &depth);
+    return layout >= 0 && !strcmp(hud_layouts[layout].name, "Map_00");
+}
+
 static void host_ui_proj(Cpu *c) {
     float *s = (float *)(uintptr_t)(c->x[0] + 0x10);
     float *m = (float *)(uintptr_t)c->x[1];
     memcpy(m, s, 16 * sizeof *m);
-    int on = is_16x9(m);
+    int on = !ui_projection_early && is_16x9(m);
     // Narrowed in DrawInfo too, so its other readers see it: the labels drawn through a texture (the main menu's, the
     // cup select's) had their place stretched with their shape right (uw8-menu). Narrowed, it no longer passes
     // is_16x9: a second call leaves it.
@@ -1099,19 +1247,25 @@ static void host_ui_proj(Cpu *c) {
     // sides of a fade) is drawn wide again, to the edges of the picture; a movie's stays 16:9 (bars at the present)
     float tx;
     int full = aspect_out ? ui_full_screen(c, &tx) : -1;
+    // World-map layers are pannable content, not full-screen effects. Expanding just the large sea/ground
+    // panes makes them move twice as far as their location illustrations at 32:9 (#197).
+    if (full == 1 && ui_map_content(c)) full = 0;
     if ((full == 1 || ui_tall_backdrop(c)) && !ov_movie_playing()) {
-        if (aspect_scale < 1) m[5] /= aspect_scale, m[7] /= aspect_scale;
-        else m[0] *= aspect_scale, m[3] *= aspect_scale;
+        float scale = ui_projection_early ? ui_viewport_scale(c->x[0]) : aspect_scale;
+        if (scale < 1) m[5] /= scale, m[7] /= scale;
+        else m[0] *= scale, m[3] *= scale;
     } else if (full == 0 && aspect_scale > 1 && c->x[22] == c->x[23] - 0x20 && pane_readable(c->x[23] - 0x70, 0xe0) &&
                ui_mask_mark(c->x[23] - 0x70, 0)) {
-        m[0] *= aspect_scale, m[3] *= aspect_scale;   // a list mask placed by host_pane_matrix: drawn wide, where it was
+        m[0] *= aspect_scale, m[3] *= aspect_scale;   // existing single-player mask compensation
     }
+    // Legacy tables only: the early writer fits each viewport once and needs no per-pane shift.
     // A split screen (uw14-split): each player's HUD is on its half of the canvas (its quarter with three or four,
     // left or right all the same), now in the middle of the picture; moved to the middle of its half of the picture,
     // with its shape. In NDC, x' = x + d with d = +-0.5 *
     // (1 - 1 / aspect_scale), added as d times the w row
     uint64_t at = split_at;
-    int moved = aspect_scale > 1 && full == 0 && at && frame_step_ticks() + 1 - at < 30 && (tx > 1 || tx < -1);
+    int moved = !ui_projection_early && aspect_scale > 1 && full == 0 && at &&
+                frame_step_ticks() + 1 - at < 30 && (tx > 1 || tx < -1);
     if (moved) {
         float d = (tx > 0 ? 0.5f : -0.5f) * (1 - 1 / aspect_scale);
         for (int i = 0; i < 4; i++) m[i] += d * m[12 + i];
@@ -1128,7 +1282,7 @@ static void host_ui_proj(Cpu *c) {
 static void host_ui_rows(Cpu *c) {
     float m[16];
     memcpy(m, (const void *)(uintptr_t)(c->x[20] + 0x10), sizeof m);
-    int on = is_16x9(m);
+    int on = !ui_projection_early && is_16x9(m);
     if (on) aspect_ui_fit(m, aspect_scale);
     memcpy(&c->v[2], m, 16), memcpy(&c->v[3], m + 4, 16);
 }
@@ -1138,7 +1292,7 @@ static void host_ui_rows(Cpu *c) {
 static void host_ui_rows2(Cpu *c) {
     float m[16];
     memcpy(m, (const void *)(uintptr_t)(c->x[21] + 0x10), sizeof m);
-    if (is_16x9(m)) aspect_ui_fit(m, aspect_scale);
+    if (!ui_projection_early && is_16x9(m)) aspect_ui_fit(m, aspect_scale);
     memcpy(&c->v[0], m, 16), memcpy(&c->v[4], m + 4, 16);
 }
 
@@ -1209,11 +1363,13 @@ static void aspect_set(const RtGame *g) {
         rt_log("patches: MKW_ASPECT %s has no effect on game version %s (no aspect set)", cfg_value("MKW_ASPECT"),
                rt_version()->display);
     aspect_scale = aspect_out / (16.0f / 9);
+    ui_projection_early = aspect_out != 0 && has_set(g, "uiproj");
     gfx_aspect_set(aspect_out);
     for (int i = 0; i < g->npatch_sets; i++) {
         if (!strcmp(g->patch_sets[i].name, "aspect")) g->patch_on[i] = aspect_out != 0;
         if (!strcmp(g->patch_sets[i].name, "vertplus"))
             g->patch_on[i] = aspect_out > 0 && aspect_scale < 1;
+        if (!strcmp(g->patch_sets[i].name, "uiproj")) g->patch_on[i] = ui_projection_early;
         if (!strcmp(g->patch_sets[i].name, "display")) g->patch_on[i] = aspect_out != 0;   // 1.8.0's table only
     }
     if (aspect_out) rt_log("patches: camera aspect %.3f, x%.3f over 16:9 (MKW_ASPECT %s)", aspect_out, aspect_scale,
@@ -1354,6 +1510,10 @@ static void host_camera_event(Cpu *c) {
 
 void zstd_patch_hosts(uint64_t page);   // ov_zstd.c
 void graphchk_hosts(uint64_t page);     // diag/graphchk.c
+void host_path_score(Cpu *c);           // path_score.c
+void host_rot_curve(Cpu *c);            // curve_thin.c
+void host_value_curve(Cpu *c);
+void host_point_curve(Cpu *c);
 
 void rt_patch_hosts(void) {
     const RtGame *g = rt_game();
@@ -1361,9 +1521,16 @@ void rt_patch_hosts(void) {
     if (g->npatch_sets) rt_register_host(g->patch_page + SHADOW_HOST, host_shadow_rb);
     if (g->npatch_sets) rt_register_host(g->patch_page + SHADOW_POOL_HOST, host_shadow_pool);
     if (g->npatch_sets) rt_register_host(g->patch_page + SEED_HOST, host_seed_tick);
+    if (rt_version()->path_score) rt_register_host(g->patch_page + PATH_SCORE_HOST, host_path_score);
+    if (rt_version()->curves[0]) {
+        rt_register_host(g->patch_page + ROT_CURVE_HOST, host_rot_curve);
+        rt_register_host(g->patch_page + VALUE_CURVE_HOST, host_value_curve);
+        rt_register_host(g->patch_page + POINT_CURVE_HOST, host_point_curve);
+    }
     if (g->npatch_sets) rt_register_host(g->patch_page + ASPECT_HOST, host_aspect);
     if (g->npatch_sets) rt_register_host(g->patch_page + CAMERA_FOV_HOST, host_camera_fov);
     if (g->npatch_sets) rt_register_host(g->patch_page + UI_PROJ_HOST, host_ui_proj);
+    if (g->npatch_sets) rt_register_host(g->patch_page + UI_SET_HOST, host_ui_set);
     if (g->npatch_sets) rt_register_host(g->patch_page + UI_ROWS_HOST, host_ui_rows);
     if (g->npatch_sets) rt_register_host(g->patch_page + UI_ROWS2_HOST, host_ui_rows2);
     if (g->npatch_sets) rt_register_host(g->patch_page + FX_VIEW_HOST, host_fx_view);
@@ -1375,6 +1542,7 @@ void rt_patch_hosts(void) {
     if (g->npatch_sets) rt_register_host(g->patch_page + MOTION_BUDGET_HOST, host_motion_budget);
     if (g->npatch_sets) frame_rate_host(g->patch_page);
     if (g->npatch_sets) race_scene_host(g->patch_page);
+    if (g->npatch_sets) fpcam_host(g->patch_page);
     if (g->npatch_sets) graphchk_hosts(g->patch_page);
     if (g->npatch_sets) rt_register_host(g->patch_page + CAMERA_EVENT_HOST, host_camera_event);
     if (rt_version()->camera_service) {

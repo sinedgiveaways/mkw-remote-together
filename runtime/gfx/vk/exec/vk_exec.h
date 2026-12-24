@@ -14,6 +14,7 @@
 // Shader stages the game binds resources to: NVN's six and NVN2's 6 and 7 (run98: handle binds to both; by
 // hypothesis task and mesh).
 #define NVN_BIND_STAGES 8
+#define NVN_STAGE_CS 5
 
 // Dynamic state the next draw must record (VkExec.dirty). vk_exec_record sets them all at the start of each command
 // buffer; the state ops set theirs; vk_exec_cb.c record_fixed clears what it recorded.
@@ -87,7 +88,7 @@ typedef struct VkExec {
     NVNbufferRange vbuf[16];             // OP_BIND_VBUF
     p_bind_buf ubo[NVN_BIND_STAGES][18], ssbo[NVN_BIND_STAGES][16];   // OP_BIND_UBO / OP_BIND_SSBO per stage and index
     uint64_t tex[NVN_BIND_STAGES][128], samp[NVN_BIND_STAGES][128], img[NVN_BIND_STAGES][32];   // OP_BIND_TEX / OP_BIND_SAMP / OP_BIND_IMG handles per stage
-    uint8_t c24[NVN_BIND_STAGES][NVN_C24_BYTES];   // OP_PUSH_CONST: the driver's push-constant bank c24 per stage; never pushed reads zero
+    uint8_t c24[2][NVN_C24_BYTES];   // OP_PUSH_CONST: bank 0 graphics (shared by all graphics stages), bank 1 compute (NVN_STAGE_CS)
 
     // ---- vk_exec_xfer.c slots (render enable, conditional rendering): left empty by vk_exec.c
     int render_disabled;                 // OP_RENDER_ENABLE false or a failed OP_RENDER_COND: clears and draws skip
@@ -102,6 +103,9 @@ typedef struct VkExec {
     int clear_run_at;                    // recorded right after the last image clear (vk_exec_clear.c clear_barrier)
     int nclr;                            // image clears since the last barrier, in clr
     struct { VkImage img; uint32_t level, layer0, layers; } clr[8];
+    uint16_t pend_clr_mask;              // MKW_CLEAR_LOAD_OP: bits 0..7 color, bit 8 depth, bit 9 stencil
+    VkClearColorValue pend_clr_color[8];
+    VkClearDepthStencilValue pend_clr_ds;
 
     // Feedback loops (vk.h VkCtx.feedback, vk_exec_draw.c feedback_prepare). Learned targets are attached in
     // ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT; they stay in it across consecutive passes and go back to GENERAL at the next
@@ -110,11 +114,13 @@ typedef struct VkExec {
     VkImageAspectFlags fbl_aspect[9];
     int nfbl;
     uint32_t fbl_mask;                   // attachments of the open pass in that layout: bit i colour i, bit 8 depth
+    VkImage dopt_img;                    // the depth target in DEPTH_STENCIL_ATTACHMENT_OPTIMAL now (VkCtx.depth_layout)
+    VkImageAspectFlags dopt_aspect;
     uint32_t fb_dirty;                   // attachments of the open pass written by a draw or clear since the pass began
                                          // or the last in-pass barrier
     const void *fb_fs;                   // feedback_scan's memo: fragment shader, texture bind serial, pass serial
     uint32_t fb_serial, fb_pass, fb_sampled;
-    uint32_t tex_serial, pass_serial;    // bumped by every texture or image bind and pass begin
+    uint32_t tex_serial, fs_tex_serial, pass_serial;    // bumped by texture/image binds, FS texture binds, and pass begin
 } VkExec;
 
 // Begins dynamic rendering with the current targets unless a pass is open (a full memory barrier precedes it). Call
@@ -151,6 +157,8 @@ void vk_exec_targets_describe(VkExec *ex, char *buf, size_t cap);
 // MKW_TRACE=gfx: replay counters of the current frame, logged and reset at each present (vk_exec_frame_log).
 typedef struct {
     uint64_t passes, draws_seen, draws, clears, copies, dispatches, submits;
+    uint64_t dopt_passes, dopt_restarts;   // passes with their depth in the optimal layout; restarts out of it
+    uint64_t dopt_fbl, dopt_sampled;       // passes whose depth stayed out of it: in the feedback layout, sampled before
     uint64_t fb_draws, fb_barriers, fb_restarts, fb_layouts;   // feedback loops: draws sampling a written target of
                                                                // their pass, in-pass barriers, pass restarts, layout
                                                                // transitions
@@ -240,6 +248,12 @@ void vk_exec_drew(VkExec *ex);   // after a draw vk_exec_op recorded outside wal
 int vk_exec_state_op(VkExec *ex, uint32_t op, const void *a);
 // seen_depth: the depth images earlier chunks bound (nseen -1: unknown), which clear layer by layer (dc_layered)
 void vk_exec_chunk_begin(VkExec *ex, const VkImage *seen_depth, int nseen);
+// MKW_EARLY_PART (vk_exec_early.c): the walk of a submission lists its writes by position; a range is final once the
+// part holding its first ops ops is done (vk_exec_early_final, vk.h)
+void vk_exec_early_begin(uint64_t fence);
+void vk_exec_early_op(const op_hdr *h, uint64_t pos);
+void vk_exec_early_end(void);
+int vk_exec_early_wanted(void);   // MKW_EARLY_PART is on
 void vk_exec_op_pos_set(uint64_t pos);   // a chunk's thread: the position before its first op
 void vk_exec_chunk_end(VkExec *ex);
 // MKW_SEC_DRAWS (vk_exec_sec.c): a chunk's passes recorded in secondaries of N draws (a measurement)

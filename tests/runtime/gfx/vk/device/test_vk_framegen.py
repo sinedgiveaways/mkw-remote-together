@@ -1,0 +1,249 @@
+"""Compile the production frame-generation rate selector with display/game stubs, without Vulkan or game files.
+
+Why: a 120 fps output target must adapt between 60x2 and 30x4, respect display, swapchain and vendor-provider
+limits, retain the full native fallback, and preserve the existing automatic modes, movie bypass and refresh warning.
+Usage: uv run pytest tests/runtime/gfx/vk/device/test_vk_framegen.py (or uv run --with ziglang pytest tests/test_framegen.py without a C compiler).
+"""
+
+import importlib.util
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[5]
+SRC = ROOT / "runtime/gfx/vk/device/vk_framegen.c"
+
+STUBS = r"""
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define VK_FG_MAX 4
+enum { VK_TMP_OFF, VK_TMP_DLSS, VK_TMP_FSR3, VK_TMP_FSR4 };
+static const char *setting;
+static const char *engine;
+static int temporal, ffx_available, ngx_generated;
+static int iv, room, variable, movie, turbo;
+static double hz;
+#include "fg_fit.h"
+static struct {
+    uint64_t interval, asked, frames, made_total, fit_made;
+    int auto_m, fit_idle;
+    FgFit fit;
+    double gen_ms;
+} F;
+static void rt_log(const char *fmt, ...) { (void)fmt; }
+static int frame_present_interval(void) { return iv; }
+static double vk_present_refresh_hz(void) { return hz; }
+static int vk_present_ahead_max(void) { return room; }
+static int cfg_bool(const char *key) { (void)key; return variable; }
+static const char *cfg_value(const char *key) {
+    return !strcmp(key, "MKW_FG_ENGINE") ? engine : setting;
+}
+static int vk_tmp_engine(void) { return temporal; }
+static int vk_tmp_ffx_load(void) { return ffx_available; }
+static int vk_tmp_ngx_fg_max(void) { return ngx_generated; }
+static int turbo_speed(void) { return turbo; }
+static int ov_movie_playing(void) { return movie; }
+// the selector's measuring gates (MKW_FG_BENCH, MKW_FG_AB=ab), at their defaults: bench on, no A/B
+#define RT_KNOB_ON(mode) ((mode) == 2 ? rt_ab() : (mode))
+static int rt_ab(void) { return 0; }
+static int rt_knob(const char *name, const char *def) { (void)name; return atoi(def); }
+static const char *cfg_get(const char *key) { (void)key; return NULL; }
+static int frame_logic_hz(void) { return 60; }
+"""
+
+MAIN = r"""
+int main(int argc, char **argv) {
+    if (argc != 14) return 2;
+    int level = atoi(argv[12]), late = atoi(argv[13]);
+    setting = argv[1]; iv = atoi(argv[2]); hz = atof(argv[3]); room = atoi(argv[4]);
+    variable = atoi(argv[5]); movie = atoi(argv[6]); turbo = atoi(argv[7]);
+    engine = argv[8]; temporal = atoi(argv[9]); ffx_available = atoi(argv[10]); ngx_generated = atoi(argv[11]);
+    (void)vk_tmp_ffx_load();
+    F.frames = 1; F.asked = (uint64_t)(game_ticks() * (1e9 / 60.0)) + 1;
+    F.interval = late ? F.asked * 3 / 2 : F.asked;   // measured: a game slowed below the rate it asks for
+    fit_frame(0);
+    if (level < 0) {   // 60 game frames of 50 ms at 30 fps, the generation making its frames (-1) or none (-2)
+        F.fit.level = FG_FIT_FULL, F.gen_ms = level == -1 ? 8 : 0;
+        int off = 0;
+        for (int i = 0; i < 60; i++) {
+            fit_frame(50000000);
+            off |= F.fit.level == FG_FIT_OFF;
+            F.made_total += level == -1 && F.fit.level != FG_FIT_OFF;
+        }
+        printf("%d\n", off);
+        return 0;
+    }
+    F.fit.level = level;
+    int fallback;
+    int selected = mult_choice(&fallback);
+    printf("%d %d %d %d %d\n", selected, fallback, vk_fg_uneven(), provider_made(1, 3), provider_made(0, 3));
+    return 0;
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def selector(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    cc = shutil.which("clang") or shutil.which("cc") or shutil.which("gcc")
+    command = [cc] if cc else []
+    if not command:
+        zig = shutil.which("zig")
+        spec = importlib.util.find_spec("ziglang")
+        if not zig and spec and spec.origin:
+            zig = str(Path(spec.origin).parent / ("zig.exe" if os.name == "nt" else "zig"))
+        if not zig:
+            pytest.skip("no C compiler (use uv run --with ziglang pytest tests/test_framegen.py)")
+        command = [zig, "cc"]
+    src = SRC.read_text(encoding="utf-8")
+    first, last = "static int game_ticks(void)", "// MKW_FG_DUMP="
+    assert first in src and last in src, "frame-generation selector moved: update this harness"
+    d = tmp_path_factory.mktemp("framegen")
+    c = d / "selector.c"
+    c.write_text(STUBS + src[src.index(first) : src.index(last)] + MAIN, encoding="utf-8")
+    exe = d / "selector.exe"
+    libm = [] if os.name == "nt" else ["-lm"]
+    subprocess.run(
+        [
+            *command,
+            "-std=c11",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            str(c),
+            str(SRC.with_name("fg_fit.c")),
+            "-I",
+            str(SRC.parent),
+            "-o",
+            str(exe),
+            *libm,
+        ],
+        check=True,
+    )
+    return exe
+
+
+@pytest.mark.parametrize(
+    ("mode", "iv", "hz", "room", "vrr", "movie", "turbo", "engine", "temporal", "ffx", "ngx", "expected"),
+    [
+        ("120", 1, 120, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("120", 2, 120, 4, 0, 0, 1, "flow", 0, 0, 0, (4, 4, 0)),
+        ("120", 1, 240, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),  # target stays 120 faster
+        ("120", 2, 240, 4, 0, 0, 1, "flow", 0, 0, 0, (4, 4, 0)),
+        ("120", 1, 119.88, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("120", 2, 119.88, 4, 0, 0, 1, "flow", 0, 0, 0, (4, 4, 0)),
+        ("120", 1, 60, 4, 0, 0, 1, "flow", 0, 0, 0, (1, 1, 0)),  # a 60 Hz panel cannot show more
+        ("120", 2, 59.94, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("120", 1, 144, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 1)),
+        ("120", 1, 144, 4, 1, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("120", 2, 120, 2, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),  # two swapchain slots
+        ("120", 2, 120, 1, 0, 0, 1, "flow", 0, 0, 0, (1, 1, 0)),
+        ("120", 3, 120, 4, 0, 0, 1, "flow", 0, 0, 0, (4, 4, 1)),  # 4x: 20 -> 80
+        ("120", 4, 120, 4, 0, 0, 1, "flow", 0, 0, 0, (4, 4, 0)),  # 15 -> 60
+        ("120", 1, 0, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),  # unknown display rate
+        ("120", 0, 120, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("120", 1, 120, 4, 0, 1, 1, "flow", 0, 0, 0, (0, 0, 0)),
+        ("120", 1, 120, 4, 0, 0, 2, "flow", 0, 0, 0, (0, 0, 0)),
+        ("off", 1, 120, 4, 0, 0, 1, "flow", 0, 0, 0, (0, 0, 0)),
+        ("off", 1, 120, 4, 0, 0, 1, "fsr3", 1, 0, 0, (0, 0, 0)),
+        ("120", 1, 120, 4, 0, 1, 1, "fsr3", 1, 0, 0, (0, 0, 0)),
+        ("120", 1, 120, 4, 0, 0, 2, "dlss", 2, 0, 3, (0, 0, 0)),
+        ("auto", 1, 240, 4, 0, 0, 1, "flow", 0, 0, 0, (4, 4, 0)),
+        ("auto", 2, 60, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("auto", 1, 75, 4, 0, 0, 1, "flow", 0, 0, 0, (1, 1, 0)),
+        ("auto", 1, 144, 4, 1, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("2", 1, 120, 4, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("3", 2, 60, 4, 0, 0, 1, "flow", 0, 0, 0, (3, 3, 1)),
+        ("4", 2, 120, 2, 0, 0, 1, "flow", 0, 0, 0, (2, 2, 0)),
+        ("120", 2, 119.88, 4, 0, 0, 1, "fsr3", 2, 1, 0, (2, 4, 0)),  # one generated frame
+        ("120", 2, 119.88, 4, 0, 0, 1, "fsr3", 2, 0, 0, (2, 4, 0)),  # evaluate failure: native fallback
+        ("120", 2, 119.88, 4, 0, 0, 1, "fsr3", 0, 1, 0, (4, 4, 0)),  # no temporal inputs: native
+        ("120", 2, 119.88, 4, 0, 0, 1, "fsr3", 1, 0, 0, (2, 4, 0)),  # DLSS SR + FSR FG
+        ("auto", 2, 90, 4, 0, 0, 1, "fsr3", 2, 1, 0, (1, 3, 0)),  # capped 2x would judder
+        ("auto", 2, 90, 4, 0, 0, 1, "flow", 0, 0, 0, (3, 3, 0)),  # native 3x still fits
+        ("auto", 2, 90, 4, 1, 0, 1, "fsr3", 1, 0, 0, (2, 3, 0)),  # VRR cap
+        ("3", 2, 90, 4, 0, 0, 1, "fsr3", 2, 1, 0, (2, 3, 1)),
+        ("120", 2, 240, 4, 0, 0, 1, "dlss", 1, 0, 1, (2, 4, 0)),  # Ada one generated
+        ("120", 2, 240, 4, 0, 0, 1, "dlss", 1, 0, 2, (3, 4, 1)),
+        ("120", 2, 240, 4, 0, 0, 1, "dlss", 1, 0, 3, (4, 4, 0)),  # Blackwell three generated
+        ("120", 2, 240, 4, 0, 0, 1, "dlss", 1, 0, 9, (4, 4, 0)),  # capability clamp
+        ("120", 2, 240, 4, 0, 0, 1, "dlss", 2, 0, 1, (2, 4, 0)),  # FSR SR + DLSS FG
+        ("120", 2, 240, 4, 0, 0, 1, "dlss", 1, 0, 0, (4, 4, 0)),  # unavailable: native fallback
+        ("auto", 2, 90, 4, 0, 0, 1, "dlss", 1, 0, 1, (1, 3, 0)),  # capped 2x would judder
+        ("auto", 2, 120, 4, 0, 0, 1, "dlss", 1, 0, 2, (2, 4, 0)),  # choose within capped 3x
+        # the temporal engine at FSR 4 (3): each row of FSR 3.1 (2) above, the same result: fsr4 is "temporal on"
+        ("120", 1, 120, 4, 0, 0, 2, "dlss", 3, 0, 3, (0, 0, 0)),
+        ("120", 2, 119.88, 4, 0, 0, 1, "fsr3", 3, 1, 0, (2, 4, 0)),
+        ("120", 2, 119.88, 4, 0, 0, 1, "fsr3", 3, 0, 0, (2, 4, 0)),
+        ("auto", 2, 90, 4, 0, 0, 1, "fsr3", 3, 1, 0, (1, 3, 0)),
+        ("3", 2, 90, 4, 0, 0, 1, "fsr3", 3, 1, 0, (2, 3, 1)),
+        ("120", 2, 240, 4, 0, 0, 1, "dlss", 3, 0, 1, (2, 4, 0)),
+    ],
+)
+def test_output_rate(
+    selector: Path,
+    mode: str,
+    iv: int,
+    hz: float,
+    room: int,
+    vrr: int,
+    movie: int,
+    turbo: int,
+    engine: str,
+    temporal: int,
+    ffx: int,
+    ngx: int,
+    expected: tuple[int, int, int],
+) -> None:
+    args = [
+        str(selector),
+        mode,
+        str(iv),
+        str(hz),
+        str(room),
+        str(vrr),
+        str(movie),
+        str(turbo),
+        engine,
+        str(temporal),
+        str(ffx),
+        str(ngx),
+        "2",
+        "0",
+    ]
+    out = subprocess.run(args, capture_output=True, text=True, check=True)
+    assert tuple(map(int, out.stdout.split())) == (*expected, 1, 3)
+
+
+@pytest.mark.parametrize(("case", "expected"), [(-1, 1), (-2, 0)])
+def test_only_frames_that_were_made_are_blamed(selector: Path, case: int, expected: int) -> None:
+    # fgfit1: no memory for the generation's images, so a game late for other reasons is not tested without it
+    args = ["auto", 2, 60, 4, 0, 0, 1, "flow", 0, 0, 0, case, 0]
+    out = subprocess.run([str(selector), *map(str, args)], capture_output=True, text=True, check=True)
+    assert int(out.stdout) == expected
+
+
+@pytest.mark.parametrize(
+    ("mode", "iv", "hz", "vrr", "level", "late", "expected"),
+    [
+        ("auto", 1, 144, 1, 2, 1, 2),  # a game slowed to 40 fps does not get a third picture (it did: 3)
+        ("auto", 2, 60, 1, 2, 1, 2),
+        ("auto", 2, 60, 0, 0, 0, 1),  # no time on the GPU (fg_fit.c): no made frames
+        ("auto", 2, 60, 1, 0, 0, 1),
+        ("auto", 2, 120, 0, 1, 0, 2),  # time for one
+        ("auto", 2, 90, 0, 1, 0, 1),  # 2x would judder
+        ("2", 2, 60, 0, 0, 0, 2),  # a factor the player chose stays
+        ("120", 2, 120, 0, 0, 0, 4),
+    ],
+)
+def test_auto_gives_way_to_the_game(
+    selector: Path, mode: str, iv: int, hz: float, vrr: int, level: int, late: int, expected: int
+) -> None:
+    args = [mode, iv, hz, 4, vrr, 0, 1, "flow", 0, 0, 0, level, late]
+    out = subprocess.run([str(selector), *map(str, args)], capture_output=True, text=True, check=True)
+    assert int(out.stdout.split()[0]) == expected

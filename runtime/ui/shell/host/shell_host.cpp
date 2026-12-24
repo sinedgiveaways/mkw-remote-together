@@ -30,6 +30,7 @@
 #include "ui/launcher/launcher.h"
 #include "ui/launcher/launcher_browse.h"
 #include "ui/launcher/launcher_look.h"
+#include "ui/launcher/launcher_renderer.h"
 #include "ui/launcher/launcher_update.h"
 #include "ui/menu/option_rows.h"
 #include "ui/menu/settings_tabs.h"
@@ -129,13 +130,14 @@ bool OpenWindow() {
     H.win = SDL_CreateWindow("Mario Kart World", w, h, flags);
     if (H.win) app_icon_set(H.win);
     settings_hdr_window(H.win); // the Screen tab's HDR rows ask this window's display
-    H.ren = H.win ? SDL_CreateRenderer(H.win, nullptr) : nullptr;
+    H.ren = H.win ? launcher_create_renderer(H.win) : nullptr;
     if (!H.ren) {
         snprintf(H.no_window, sizeof H.no_window, "The start screen's window cannot open (%.200s), and the game files are "
                  "not set up or not where the setup left them", SDL_GetError());
         rt_log("launcher: no window: %s", SDL_GetError());
         return false;
     }
+    rt_log("launcher: SDL video %s, renderer %s", SDL_GetCurrentVideoDriver(), SDL_GetRendererName(H.ren));
     SDL_SetRenderVSync(H.ren, 1);
     // under 960 x 540 the tiles and the dock no longer fit (never above the size it opened with)
     SDL_SetWindowMinimumSize(H.win, SDL_min(static_cast<int>(960 * ds), w), SDL_min(static_cast<int>(540 * ds), h));
@@ -172,18 +174,18 @@ void ListGpus() {
 // ---- the look
 // The fonts at this scale for the menu language (shell_look.h AddMenuFonts) in the window's atlas. cjk false: without
 // the system font.
-bool BuildFonts(float scale, bool cjk) {
+bool BuildFonts(float scale, bool cjk, float max_bake_scale = 0) {
     ImGuiIO &io = ImGui::GetIO();
     io.Fonts->Clear();
     kit::FreeFonts(H.fonts);
-    H.fonts = AddMenuFonts(io.Fonts, scale, cjk, &H.menu_fonts);
+    H.fonts = AddMenuFonts(io.Fonts, scale, cjk, &H.menu_fonts, max_bake_scale);
     H.font_lang = H.menu_fonts.lang;
     const bool merged = H.menu_fonts.merged;
     if (!H.fonts || !io.Fonts->Build()) return false;
     const Sint64 limit = SDL_GetNumberProperty(SDL_GetRendererProperties(H.ren), SDL_PROP_RENDERER_MAX_TEXTURE_SIZE_NUMBER, 8192);
     if (io.Fonts->TexWidth > limit || io.Fonts->TexHeight > limit) return false;
     ImGui_ImplSDLRenderer3_DestroyFontsTexture();
-    ImGui_ImplSDLRenderer3_CreateFontsTexture();
+    if (!ImGui_ImplSDLRenderer3_CreateFontsTexture()) return false;
     ui_bidi_install(); // Arabic lines in visual order
     H.ui->SetFonts(H.fonts);
     H.font_scale = scale;
@@ -196,7 +198,7 @@ bool BuildFonts(float scale, bool cjk) {
     style.ScaleAllSizes(scale);
     ImGui::GetStyle() = style;
     rt_log("launcher: fonts at %.2f for menu language %s, atlas %d x %d%s", scale, H.font_lang, io.Fonts->TexWidth, io.Fonts->TexHeight,
-           merged ? ", with the system's font for its script" : "");
+           merged ? ", with system glyphs" : "");
     return true;
 }
 
@@ -208,8 +210,14 @@ void Fonts(float scale, uint64_t now) {
     const bool resized = SDL_fabsf(scale - H.font_scale) > 0.005f * H.font_scale && now - H.want_since >= 200;
     if (!first && !stale && !resized) return;
     if (BuildFonts(scale, true)) return;
-    rt_log("launcher: the font atlas with the system's font does not fit a texture: without it");
-    if (!BuildFonts(scale, false)) rt_log("launcher: the font atlas could not be built");
+    rt_log("launcher: trying smaller font bakes to fit the atlas");
+    if (BuildFonts(scale, true, kCompactBakeScale)) return;
+    if (H.menu_fonts.merged) {
+        rt_log("launcher: could not use the system's font in the atlas");
+        if (BuildFonts(scale, false, kCompactBakeScale)) return;
+    }
+    H.ui->SetFonts(nullptr);
+    rt_log("launcher: the font atlas could not be built");
 }
 
 void SaveShot() {
@@ -383,6 +391,7 @@ int shell_run(void) {
             ImGui_ImplSDL3_ProcessEvent(&e);
             if (!browsing) input.Event(e);
         }
+        input_sdl_screen_keep();
         int pw = 0, ph = 0;
         SDL_GetCurrentRenderOutputSize(H.ren, &pw, &ph);
         if (pw < 1 || ph < 1) pw = 1280, ph = 720; // minimised
@@ -436,6 +445,7 @@ int shell_run(void) {
     H.ui = nullptr, H.view = nullptr;
     kit::FreeFonts(H.fonts);
     H.fonts = nullptr;
+    ReleaseFontFiles(&H.menu_fonts); // on Linux Play goes on in this process: the game does not keep them
     TexturesFree();
     ImGui_ImplSDLRenderer3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
@@ -443,6 +453,7 @@ int shell_run(void) {
     SDL_DestroyRenderer(H.ren);
     settings_hdr_window(nullptr);
     input_sdl_menu_event(H.win, NULL); // nothing held from here reaches the game
+    gfx_note_start_display(H.win);     // the game opens on this window's display (MKW_DISPLAY=auto)
     SDL_DestroyWindow(H.win);
     H.ren = nullptr, H.win = nullptr;
     SDL_Quit();

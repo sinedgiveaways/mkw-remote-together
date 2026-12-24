@@ -52,6 +52,7 @@
 #include "ui/launcher/launcher_logo.h"
 #include "ui/launcher/launcher_look.h"
 #include "ui/launcher/launcher_players.h"
+#include "ui/launcher/launcher_renderer.h"
 #include "ui/launcher/launcher_setup.h"
 #include "ui/launcher/launcher_tools.h"
 #include "ui/launcher/launcher_browse.h"
@@ -729,6 +730,10 @@ static void same_line_if_fits(const char *label, float right) {
     if (x + need <= right) ImGui::SameLine(0, gap);
 }
 
+// Whether the card under the column that ends at y, h tall, clears the lines fixed at the window's bottom (top: the
+// highest one's). In the start screen's own window (1152x648) it did not: its last button lay on the game files' line.
+static bool card_fits(float y, float h, float top, float gap) { return y + h + gap <= top; }
+
 static void shortcut_card(float w) {
     card_begin(w);
     float right = ImGui::GetCursorScreenPos().x + w - 2 * card_pad();
@@ -995,9 +1000,15 @@ static void page_main(float w, float h) {
     v0 = dl->VtxBuffer.Size;
     // not offered when Steam started the start screen (Big Picture, Gaming Mode, a library entry): the game is in Steam
     // already, and a desktop shortcut means nothing in Gaming Mode
-    if (files && (!shortcut_asked() && !cfg_steam_started())) {
+    float uw = fminf(460 * s, w - left - cw - 2 * edge);   // the cards at the upper right
+    float status_y = h - 48 * s - lh, bottom = gpu_bad() ? status_y - lh - 10 * s : status_y;
+    bool offer = files && !shortcut_asked() && !cfg_steam_started();
+    // at its tallest in the column, not as last drawn: wider at the right it is shorter, and it would jump back and forth
+    float card_h = 2 * card_pad() + lh + 3 * ImGui::GetFrameHeightWithSpacing();
+    bool aside = offer && uw >= 360 * s && !card_fits(ImGui::GetCursorScreenPos().y, card_h, bottom, 8 * s);
+    if (offer && !aside) {
         shortcut_card(cw);
-    } else if (L.shortcut_note[0]) {
+    } else if (!offer && L.shortcut_note[0]) {
         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + cw);
         ImGui::TextColored(col4(LOOK_DIM), "%s", L.shortcut_note);
         ImGui::PopTextWrapPos();
@@ -1005,7 +1016,6 @@ static void page_main(float w, float h) {
     ImGui::EndGroup();
     // the update at the upper right, apart from the column it would push down; a card narrower than its own buttons
     // would wrap them, so on a window too narrow for both it is not drawn here (the files page shows it regardless)
-    float uw = fminf(460 * s, w - left - cw - 2 * edge);
     if (uw >= 360 * s) {
         ImGui::SetCursorScreenPos(ImVec2(w - edge - uw, 40 * s));
         update_card(uw);
@@ -1015,13 +1025,22 @@ static void page_main(float w, float h) {
             ImGui::SetCursorScreenPos(ImVec2(w - edge - uw, y > 40 * s + 1 ? y + 12 * s : y));
             newui_card(uw);
         }
+        if (aside) {   // the shortcut's offer, when the column has no room for it
+            float y = ImGui::GetCursorScreenPos().y;
+            if (y > 40 * s + 1) y += 12 * s;
+            // under two other cards it may reach the links at the lower right: offered once one of them is answered
+            if (card_fits(y, card_h, h - 102 * s - 2 * lh, 8 * s)) {
+                ImGui::SetCursorScreenPos(ImVec2(w - edge - uw, y));
+                shortcut_card(uw);
+            }
+        }
     }
-    ImGui::SetCursorScreenPos(ImVec2(left, h - 48 * s - lh));
+    ImGui::SetCursorScreenPos(ImVec2(left, status_y));
     char state[160];
     files_state_text(files, state, sizeof state);
     if (state_link("##status", state, files)) L.page = PAGE_FILES;
     if (gpu_bad()) {   // above it: the files page says why and what to install
-        ImGui::SetCursorScreenPos(ImVec2(left, h - 48 * s - lh * 2 - 10 * s));
+        ImGui::SetCursorScreenPos(ImVec2(left, bottom));
         if (state_link("##gpu", menu_text(UI_LAUNCH_GPU_NONE), false)) L.page = PAGE_FILES;
     }
     // MKW Together: no GitHub or Discord links on the main page (upstream had their marks here, above the version)
@@ -1631,11 +1650,14 @@ static void page_mods(float w, float h) {
     static int delete_cooldown = 0;
     if (delete_cooldown > 0) delete_cooldown--;   // no re-arm on the same double-click: rows shift up under a fast cursor
     mods_poll();
-    if (mods_count() == 0) {
+    int listed = 0;   // a theme of the new interface alone does nothing here (mods.cpp theme_only)
+    for (int i = 0; i < mods_count(); i++) listed += !mods_at(i)->theme_only;
+    if (listed == 0) {
         ImGui::TextDisabled("%s", menu_text(UI_LAUNCH_MODS_EMPTY));
     }
     for (int i = 0; i < mods_count(); i++) {
         const Mod *m = mods_at(i);
+        if (m->theme_only) continue;
         ImGui::PushID(i);   // same labels every row (checkbox title can repeat too): unique IDs per row
         bool on = m->enabled;
         if (ImGui::Checkbox(m->title, &on)) mods_toggle(m->name, on);
@@ -1890,6 +1912,14 @@ static void page_tools(float w, float h) {
             tool_start(L.exe_dir, JOB_BACKUP, "prepare/saves.py", args);
         }
         ImGui::EndDisabled();
+        bool bad = false;
+        save_import_note(job, launcher_player_name(), note, sizeof note, &bad);
+        tools_row(menu_text(UI_TOOLS_IMPORT), note, bad);
+        ImGui::BeginDisabled(busy || !player[0]);
+        if (ImGui::Button(menu_text(UI_TOOLS_IMPORT_BUTTON), ImVec2(0, act_h)))
+            save_import_pick(L.win, menu_text(UI_TOOLS_IMPORT));
+        ImGui::EndDisabled();
+        save_import_poll(L.exe_dir, player, backups, launcher_player_name());
         tools_row(menu_text(UI_TOOLS_SAVES_FOLDERS), nullptr);
         ImGui::BeginDisabled(!player[0]);
         if (ImGui::Button(menu_text(UI_TOOLS_OPEN_SAVES), ImVec2(0, act_h))) plat_open_folder(player);
@@ -1994,22 +2024,6 @@ static void steam_keyboard(void) {
     }
     SDL_SetHint(SDL_HINT_ENABLE_STEAM_SCREEN_KEYBOARD, "1");
     rt_log("launcher: Steam's on-screen keyboard for text fields (%s)", why);
-}
-
-static SDL_Renderer *launcher_create_renderer(SDL_Window *win) {
-    const char *requested = SDL_GetHint(SDL_HINT_RENDER_DRIVER);
-    if (requested && *requested) return SDL_CreateRenderer(win, nullptr);
-
-#ifdef _WIN32
-    return SDL_CreateRenderer(win, nullptr);   // Direct3D 11, as every release so far: the bug below is Linux's EGL
-#else
-    // The default OpenGL renderer can initialize but fail to present (EGL_BAD_SURFACE on GNOME Wayland, #989).
-    // Prefer Vulkan, but let SDL choose another renderer so the launcher can still show GPU diagnostics.
-    SDL_Renderer *ren = SDL_CreateRenderer(win, "vulkan");
-    if (ren) return ren;
-    rt_log("launcher: Vulkan renderer unavailable (%s); trying SDL default", SDL_GetError());
-    return SDL_CreateRenderer(win, nullptr);
-#endif
 }
 
 static bool open_window(void) {
@@ -2322,6 +2336,7 @@ extern "C" int launcher_run(void) {
             SDL_ConvertEventToRenderCoordinates(L.ren, &e);
             ImGui_ImplSDL3_ProcessEvent(&e);
         }
+        input_sdl_screen_keep();
         int pw, ph;
         SDL_GetCurrentRenderOutputSize(L.ren, &pw, &ph);
         restyle(menu_look_scale((uint32_t)ph));
@@ -2402,6 +2417,7 @@ extern "C" int launcher_run(void) {
     SDL_DestroyRenderer(L.ren);
     settings_hdr_window(nullptr);
     input_sdl_menu_event(L.win, NULL);   // nothing held from here reaches the game
+    gfx_note_start_display(L.win);       // the game opens on this window's display (MKW_DISPLAY=auto)
     SDL_DestroyWindow(L.win);
     // The Controls tab starts input.c, and with it the wheel's force feedback thread: SDL_Quit closes the wheel's
     // haptic device here while that thread could close it too, and SDL frees the same effect twice (#1004, a Moza R5

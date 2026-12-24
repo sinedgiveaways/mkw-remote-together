@@ -33,8 +33,9 @@
 #include "vk_tex_internal.h"
 #include "platform/platform.h"
 
-PlatRMutex tex_lock;   // before slots_lock and view_lock when those are held too
+PlatMutex tex_lock = PLAT_MUTEX_INIT;     // before slots_lock and view_lock when those are held too
 PlatMutex slots_lock = PLAT_MUTEX_INIT;   // after tex_lock, before view_lock
+_Thread_local int tex_excl_depth, tex_shared_depth;
 PlatOnce tex_once = PLAT_ONCE_INIT;
 nvn_hmap by_key = {.klen = sizeof(TexKey)};
 nvn_hmap by_addr = {.klen = 8};
@@ -42,6 +43,7 @@ TexSlot *tslots;   // under slots_lock
 int ntslots;
 SampSlot *sslots;   // under slots_lock
 int nsslots;
+nvn_hmap samplers_game = {.klen = sizeof(samp_par)};   // as samplers, those made without MKW_ANISO
 nvn_hmap samplers = {.klen = sizeof(samp_par)};   // under slots_lock (VkSampler cache; not Tex lifetime)
 int nreleased;
 uint64_t released_bytes;
@@ -120,10 +122,27 @@ void tex_init(void *p) {
 #define KEY_FREE_FLAGS (NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_ADAPTIVE_ZCULL | \
                         NVN_TEXTURE_FLAGS_ZCULL_SUPPORT_STENCIL)
 
+// Uncompressed 8-bit sRGB / UNORM twins hold the same bytes and block-linear layout: on Koopa Troopa Beach (#598,
+// 1.8.0, RTX 4050 Laptop, 12/12/2026) the 640x360 10-level Television target is created through RGBA8_SRGB (0x38) for
+// the white fade overlay, then rendered through RGBA8 (0x25) by MovieRenderer; separate images left the big screens
+// plain white, and one shared image plays the video. Folding sRGB onto its UNORM twin keeps both on one mutable UNORM
+// VkImage (vk_tex_image.c); sampling (vk_tex_slots.c), rendering (vk_exec_rt.c) and clears (vk_exec_clear.c) still use
+// the descriptor's own sRGB / UNORM format.
+static int key_format(int fmt) {
+    switch (fmt) {
+    case 0x38: return 0x25;   // RGBA8_SRGB -> RGBA8
+    case 0x37: return 0x6D;   // RGBX8_SRGB -> RGBX8 (both alpha_one)
+    case 0x9B: return 0x99;   // BGRX8_SRGB -> BGRX8
+    case 0x9C: return 0x9A;   // BGRA8_SRGB -> BGRA8
+    default: return fmt;
+    }
+}
+
 void make_key(const tex_t *t, TexKey *k) {
     memset(k, 0, sizeof *k);
     k->addr = (uintptr_t)t->mem;
     k->d = t->d;
+    k->d.format = key_format(k->d.format);
     k->d.flags &= ~KEY_FREE_FLAGS;
     k->has_layout = t->has_layout;
     memcpy(k->layout, t->layout, 8);
@@ -285,10 +304,13 @@ void vk_texture_shutdown(void) {
     free(list);
     for (uint32_t i = 0; i < samplers.cap; i++)
         if (samplers.vals[i] && c) vkDestroySampler(c->device, (VkSampler)samplers.vals[i], NULL);
+    for (uint32_t i = 0; i < samplers_game.cap; i++)
+        if (samplers_game.vals[i] && c) vkDestroySampler(c->device, (VkSampler)samplers_game.vals[i], NULL);
+    free(samplers_game.keys), free(samplers_game.vals);
     free(by_key.keys), free(by_key.vals), free(by_addr.keys), free(by_addr.vals), free(samplers.keys), free(samplers.vals);
     by_key = (nvn_hmap){.klen = sizeof(TexKey)};
     by_addr = (nvn_hmap){.klen = 8};
-    samplers = (nvn_hmap){.klen = sizeof(samp_par)};
+    samplers = samplers_game = (nvn_hmap){.klen = sizeof(samp_par)};
     free(tslots), free(sslots);
     tslots = NULL, sslots = NULL, ntslots = nsslots = 0, nreleased = 0, released_bytes = 0;
     rel_head = rel_tail = NULL;
@@ -314,6 +336,8 @@ void vk_tex_timing_frame(uint64_t frame) {
            (long long)ln[0], lb[0] / 1048576.0, (long long)ln[1], lb[1] / 1048576.0, (long long)ln[2], lb[2] / 1048576.0,
            (long long)ln[3], lb[3] / 1048576.0, (long long)ln[4], lb[4] / 1048576.0, (long long)ln[5], lb[5] / 1048576.0);
     rt_log("vk: tex timing frame %llu: create %.1f ms (alpha %.1f, image %.1f), upload %.1f ms (flush %.1f, staging %.1f, "
-           "deswizzle %.1f, astc %.1f)", (unsigned long long)frame, v[TT_CREATE] / 1e6, v[TT_ALPHA] / 1e6,
-           v[TT_IMAGE] / 1e6, v[TT_UPLOAD] / 1e6, v[TT_FLUSH] / 1e6, v[TT_STAGE] / 1e6, v[TT_DESW] / 1e6, v[TT_ASTC] / 1e6);
+           "deswizzle %.1f, astc %.1f: cpu %.1f, recording %.1f [in %.1f dec %.1f enc %.1f img %.1f], %lld regions in %lld calls, %lld slices, %.2f M texels)", (unsigned long long)frame,
+           v[TT_CREATE] / 1e6, v[TT_ALPHA] / 1e6, v[TT_IMAGE] / 1e6, v[TT_UPLOAD] / 1e6, v[TT_FLUSH] / 1e6,
+           v[TT_STAGE] / 1e6, v[TT_DESW] / 1e6, v[TT_ASTC] / 1e6, v[TT_ASTC_CPU] / 1e6, v[TT_ASTC_REC] / 1e6, v[TT_AX_IN] / 1e6, v[TT_AX_DEC] / 1e6, v[TT_AX_ENC] / 1e6, v[TT_AX_IMG] / 1e6,
+           (long long)v[TT_ASTC_REG], (long long)v[TT_ASTC_CALLS], (long long)v[TT_AX_SLICES], v[TT_AX_TEXELS] / 1e6);
 }

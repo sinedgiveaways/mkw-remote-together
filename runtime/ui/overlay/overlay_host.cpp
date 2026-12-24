@@ -58,7 +58,7 @@ using kit::Pad;
 // The kit's bakes are made at 1080 lines at most: a larger picture draws them scaled up. Every bake is in the menu's
 // atlas, a texture of the game's GPU for as long as the game runs; at 1.5 it would be four times the memory.
 constexpr float kMaxBake = 1.0f;
-constexpr int kMaxAtlas = 4096; // with a system font merged in: past this, without it
+constexpr int kMaxAtlas = 4096; // retry with smaller bakes to keep the glyphs within this size
 
 struct Host {
     std::atomic<int> native{-1};          // shell_native(), asked once (the window thread reads it)
@@ -76,6 +76,7 @@ struct Host {
     std::unique_ptr<shell::InputMap> input; // under input_lock
     uint32_t pad_held = 0;                // the controller's buttons at the last frame
     bool open_seen = false;               // the menu's state at the last frame
+    bool popup_opens = false;             // overlay_popup_opens opened the menu: its next Frame is for the popup
     bool showing = false;                 // the view drew something then
     size_t cards = 0;                     // toasts on screen then
     shell::ToastFeed feed;                // the registry's toasts as the toasts' cards
@@ -88,7 +89,10 @@ struct Host {
 
 bool Native() {
     int n = H.native.load(std::memory_order_relaxed);
-    if (n < 0) H.native.store(n = shell_native() ? 1 : 0);
+    if (n < 0) {
+        H.native.store(n = shell_native() ? 1 : 0);
+        ui_reg_popup_host(n); // the classic menu shows no mod's page: MkwUiApi.popup is refused with it
+    }
     return n == 1;
 }
 
@@ -247,6 +251,7 @@ int overlay_switch(void) {
     const int running = Native() ? 1 : 0;
     if (!shell_switch_wanted(running)) return 0;
     H.native.store(!running);
+    ui_reg_popup_host(!running);
     if (running) { // to the classic menu: the kit's fonts leave the atlas when the fonts are made again
         if (H.ui) H.ui->SetFonts(nullptr);
         if (H.toasts) H.toasts->SetFonts(nullptr);
@@ -267,7 +272,15 @@ void overlay_fonts(float scale) {
     H.fonts = shell::AddMenuFonts(atlas, scale, true, &H.keep, kMaxBake);
     // built here, to know its size (the back end takes the pixels of an atlas that is built as they are)
     bool built = H.fonts && atlas->Build();
-    if (built && H.keep.merged && (atlas->TexWidth > kMaxAtlas || atlas->TexHeight > kMaxAtlas)) {
+    const auto oversized = [atlas] { return atlas->TexWidth > kMaxAtlas || atlas->TexHeight > kMaxAtlas; };
+    if (!built || oversized()) {
+        rt_log("overlay: trying smaller font bakes to fit the atlas");
+        kit::FreeFonts(H.fonts);
+        menu_look_fonts(scale); // the atlas again, as the menu left it
+        H.fonts = shell::AddMenuFonts(atlas, scale, true, &H.keep, shell::kCompactBakeScale);
+        built = H.fonts && atlas->Build();
+    }
+    if (built && H.keep.merged && oversized()) {
         rt_log("overlay: the font atlas with the system's font is %d x %d: without it", atlas->TexWidth, atlas->TexHeight);
         kit::FreeFonts(H.fonts);
         menu_look_fonts(scale); // the atlas again, as the menu left it
@@ -285,6 +298,20 @@ void overlay_fonts(float scale) {
     text_entry_native(H.fonts != nullptr); // with them the game's request for text has a keyboard (sdk/swkbd/swkbd_sdl.c)
     if (H.fonts) rt_log("overlay: fonts at %.2f for menu language %s, the menu's atlas is %d x %d", H.fonts->bake_scale, H.keep.lang, atlas->TexWidth, atlas->TexHeight);
     else rt_log("overlay: its fonts could not be made: the classic menu instead");
+}
+
+void overlay_fonts_uploaded(void) { shell::ReleaseFontFiles(&H.keep); }
+
+int overlay_popup_opens(void) {
+    if (!Native() || !H.fonts || text_entry_up() || H.entry_showing) return 0; // (the game's keyboard is modal)
+    // the menu was closed since the view's last frame (F1 over a popup): the view sees that first and lets the popup
+    // go, else it would come straight back
+    if (H.open_seen) return 0;
+    uint32_t owner = 0, serial = 0;
+    char id[UI_ID_MAX];
+    if (!ui_reg_popup_get(&owner, id, &serial)) return 0;
+    H.popup_opens = true;
+    return 1;
 }
 
 int overlay_frame(const MenuTarget *t, int open_now) {
@@ -360,6 +387,8 @@ int overlay_frame(const MenuTarget *t, int open_now) {
                                      static_cast<float>(t->picture[1] + t->picture[3]) / s};
         else pic.on_stage = kit::Rect{0, 0, w / s, h / s};
         H.ui->BeginFrame(dl, w, h, in);
+        if (opened && H.popup_opens) H.view->OpenedForPopup();
+        if (opened) H.popup_opens = false;
         const int colours = PushWidgetColours(H.ui->theme.pal);
         showing = H.view->Frame(*H.ui, pic, open);
         if (open) H.questions.Frame(*H.ui, plat_clipboard_set); // a mod's question (MkwUiApi.ask), over the page
@@ -468,4 +497,18 @@ int overlay_picture_height(int picture_h) {
     if (tile <= 0) return 0;
     const int want = static_cast<int>(std::ceil(tile * H.scale));
     return want < picture_h ? want : picture_h;
+}
+
+int overlay_can_redraw(void) {
+    if (H.native.load(std::memory_order_relaxed) != 1 || !H.fonts || !H.view || !H.showing) return 0;
+    // Wait for one real game frame after an open/close toggle so picture_frame captures a fresh full-res picture.
+    if ((menu_is_open() != 0) != H.open_seen) return 0;
+    if (!H.view->OpaqueAt(SDL_GetTicks())) return 0;
+    if ((H.view->Moving() || H.view->Tile() > 0) && !plugins_overlay_picture_ready()) return 0;
+    return 1;
+}
+
+int overlay_active_for_menu_fps(void) {
+    if (H.native.load(std::memory_order_relaxed) != 1 || !H.fonts || !H.view) return 0;
+    return (H.showing || menu_is_open() != 0) ? 1 : 0;
 }

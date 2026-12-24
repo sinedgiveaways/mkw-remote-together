@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "audio_tags.h"
 #include "cfg.h"
 #include "gfx.h"
 #include "host.h"
@@ -29,12 +30,13 @@
 // ---------- shared helpers (nvn_api.h)
 // The call count goes to the shared counter 1024 at a time: the main thread and the job workers all record command
 // buffers, and one locked add per call kept the counter's cache line moving between their cores (0.8k samples a
-// fight). The count lags by at most 1023 calls per thread.
+// fight). The count lags by at most 1023 calls per thread. NVN_API increments nvn_tls_calls inline and calls here only
+// on the first call of an entry point or when the batch reaches 1024.
+_Thread_local uint32_t nvn_tls_calls;
 void nvn_called(uint8_t *seen, const char *name) {
-    static _Thread_local uint32_t calls;
-    if (++calls == 1024) {
-        __atomic_fetch_add(&gfx_counters.nvn_calls, calls, __ATOMIC_RELAXED);
-        calls = 0;
+    if (nvn_tls_calls >= 1024) {
+        __atomic_fetch_add(&gfx_counters.nvn_calls, nvn_tls_calls, __ATOMIC_RELAXED);
+        nvn_tls_calls = 0;
     }
     if (__atomic_load_n(seen, __ATOMIC_RELAXED) || __atomic_exchange_n(seen, 1, __ATOMIC_RELAXED)) return;
     uint64_t n = __atomic_add_fetch(&gfx_counters.nvn_distinct, 1, __ATOMIC_RELAXED);
@@ -64,6 +66,10 @@ static void ov_memcpy(Cpu *c) {
     uint64_t dst = arg_x(c, 0), src = arg_x(c, 1), n = arg_x(c, 2);
     if (n >= 1024) gfx_backend()->guest_read(src, n);
     memmove((void *)(uintptr_t)dst, (const void *)(uintptr_t)src, n);
+    mem_mark(dst, n);   // the lifted code's stores mark their pages; this copy runs on the host (memory_marks.c)
+    // sound samples copied keep their category (audio/audio_tags.c); Opus decodes copy 960-sample frames into
+    // 512-sample (1 KiB) PCM16 wave buffers in chunks down to 128 bytes, so do not skip copies below 1 KiB
+    audio_tag_copy(dst, src, n);
     ret_x(c, dst);
 }
 HOST_OVERRIDE("memcpy", ov_memcpy);
@@ -674,6 +680,33 @@ static uint64_t fence_ahead(uint64_t fence) {
     return best ? best : fence;   // before the first presents (the boot's loaders), as without it
 }
 
+// MKW_FENCE_LATE (a measurement, default 0; "ab"): the game's wait for the frame it presented last waits for the frame
+// before that instead, once the replay has recorded the asked value (so the copies it makes of the game's memory at
+// record time hold that frame's bytes). totk-pc-recomp's sync_ahead (MIT, nvn_api_core.c) and Savage Wind's
+// GPU_OVERLAP (MIT, exec.c). Why: on the GTX 1050 Ti with the low preset the game's threads wait 21.7 ms a frame for the
+// GPU (w60a). Unsound as it stands: right after the wait the game reads the shadow cascades the GPU wrote in that
+// frame (one copy, pantalla-partida 27/11/2026) and rewrites in place what the frame before still reads: it gives the
+// ceiling of the gain, not a picture to keep.
+static uint64_t fence_late(uint64_t fence) {
+    static int mode = -1;
+    static uint64_t n, moved;
+    if (mode < 0) {
+        mode = rt_knob("FENCE_LATE", "0");
+        if (mode) rt_log("nvn: a wait for the frame presented last waits for the frame before it%s (MKW_FENCE_LATE, a "
+                         "measurement: shadows a frame old)", mode == 2 ? " in the B blocks" : "");
+    }
+    if (!mode || !RT_KNOB_ON(mode)) return fence;
+    uint32_t at = __atomic_load_n(&present_at, __ATOMIC_RELAXED);
+    if (at < 2) return fence;
+    uint64_t last = __atomic_load_n(&present_fence[(at - 1) % 4], __ATOMIC_RELAXED);
+    uint64_t prev = __atomic_load_n(&present_fence[(at - 2) % 4], __ATOMIC_RELAXED);
+    uint64_t r = fence <= last && fence > prev ? prev : fence;
+    if (r != fence) moved++;
+    if (++n % 3000 == 0) rt_log("nvn: MKW_FENCE_LATE: %llu of the last 3000 waits moved to the frame before",
+                                (unsigned long long)moved), moved = 0;
+    return r;
+}
+
 NVN_API(nvnSyncWait) {
     const sync_t *s = arg_p(c, 0);
     uint64_t timeout = arg_x(c, 1);
@@ -700,6 +733,26 @@ NVN_API(nvnSyncWait) {
     }
     int poll = timeout < 1000000ull;
     if (poll) poll_note();
+    uint64_t late = poll || b->fence_done() >= s->fence ? s->fence : fence_late(s->fence);
+    if (late != s->fence && b->fence_done() < late) {
+        int ok;
+        {
+            NVN_BLOCKING();
+            ok = b->fence_wait_issued(s->fence, timeout) && b->fence_wait(late, timeout);
+        }
+        if (ok) b->cpu_synced(late);
+        ret_x(c, ok ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED);
+        return;
+    }
+    if (late != s->fence) {   // the frame before is done already: only the recording is waited for
+        int ok;
+        {
+            NVN_BLOCKING();
+            ok = b->fence_wait_issued(s->fence, timeout);
+        }
+        ret_x(c, ok ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED);
+        return;
+    }
     if (b->fence_done() >= s->fence) { b->cpu_synced(s->fence); ret_x(c, NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED); return; }
     if (poll && poll_wait(s->fence)) { b->cpu_synced(s->fence); ret_x(c, NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED); return; }
     int ok;
@@ -760,9 +813,14 @@ static void ev_note_submit(uint64_t f) {
 NVN_API(nvnEventGetValue) {
     const ev_t *e = arg_p(c, 0);
     static int wait = -1;
-    if (wait < 0) {
+    if (__builtin_expect(wait < 0, 0)) {
         wait = rt_knob("EVENT_WAIT", "0");
         if (wait) rt_log("nvn: EventGetValue waits for the submit that signals it (MKW_EVENT_WAIT, a measurement)");
+    }
+    // Fast path when MKW_EVENT_WAIT is off and gfx tracing is off: skip ev_lock, ev_fence lookup and fence_done.
+    if (__builtin_expect(!wait && !(rt_trace & RT_TRACE_GFX), 1)) {
+        ret_x(c, *e->val);
+        return;
     }
     plat_mutex_lock(&ev_lock);
     uint32_t k = ev_slot(e->val);
@@ -883,12 +941,14 @@ NVN_API(nvnQueueSubmitCommands) {
         if (!hs) rt_fatal("nvn: out of memory (submit of %d handles)", n);
         plat_mutex_lock(&submit_lock);
         nvn_submit_prepare_async(h, hs, n);
-        void *fe;
+        void *fe = NULL;
         held = gfx_backend()->submit_held && nvn_qorder_submit(q, hs, n, &fe);
-        if (held) {   // (work that waits for another queue's: nvn_qorder.c fills it in)
+        if (held && fe) {   // (work that waits for another queue's: nvn_qorder.c fills it in)
             void *slot;
             f = gfx_backend()->submit_held(&slot);
             nvn_qorder_attach(fe, slot);
+        } else if (held) {   // (closed the episode: ops went into the first held slot; keep its fence empty)
+            f = gfx_backend()->submit(NULL, 0);
         } else {
             f = gfx_backend()->submit(hs, n);
         }

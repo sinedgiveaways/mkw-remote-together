@@ -168,11 +168,30 @@ site aspect main 2f65c4 9454090b 94d3ea0b      # bl main+0x17f89f0 -> bl host_pa
 site aspect main 17ec8e8 94003042 94801142     # same
 site aspect main 17f9724 97fffcb3 947fddb3     # same
 
+# DrawInfo's projection copy, before any layout or minimap reader (main+0x2f47f0): all nine BL callers.
+set uiproj MKW_UI_PROJ_PATCH 0
+site uiproj main 9c3e0 94096104 94dd5248
+site uiproj main 2f446c 940000e1 94d3f225
+site uiproj main 2f4dc8 97fffe8a 94d3efce
+site uiproj main 2f5014 97fffdf7 94d3ef3b
+site uiproj main 2f8510 97fff0b8 94d3e1fc
+site uiproj main 17ec9cc 97ac1f89 948010cd
+site uiproj main 17eca48 97ac1f6a 948010ae
+site uiproj main 267ab88 9771e71a 9445d85e
+site uiproj main 2683eb8 9771c24e 9445b392
+
 # Race FOV for tall Window (host_camera_fov, patches.c): main+0x88f30 is 1.0.0's main+0x45f524 (the only caller of
 # main+0x8a5b0, 1.0.0's 460c10); the same block stores the FOV at [entry+0xa0] and its sinf/cosf/tanf at +0xa4..0xac,
 # with the entry in x20 and the half factor in s14 (version.c fov_entry_x, fov_half_v). Separate set, as in 1.0.0.
 set vertplus MKW_VERTPLUS_PATCH 0
 site vertplus main 894a4 1e2e0808 94dd9ea3   # fmul s8, s0, s14 -> bl host_camera_fov (patch page + 0xf30); 1.0.0's 45fba4
+
+# First-person race camera (MKW_FPCAM, core/boot/fpcam.c, #1133): the chase camera main+0x2eedf0's two calls to the
+# view setter main+0x2f11b0; see patches-mkw.txt
+set fpcam MKW_FPCAM_PATCH 1
+site fpcam main 2efc38 9400055e 94d4042e   # bl main+0x2f11b0 (mode 0) -> bl host_fpcam_view (patch page + 0xcf0); 1.0.0's 2e0a78
+site fpcam main 2efc54 94000557 94d40427   # same (mode 1); 1.0.0's 2e0a98
+site fpcam main 4ec4d0 94912c30 94cc1204   # bl main+0x2937590 (shakes) -> bl host_fpcam_shake (patch page + 0xce0); 1.0.0's 496c20
 
 # The picture's size: 1.8.0 sizes its render targets and the window crop from the display object's requested size at
 # +0x10 (version.c display_store), not from the output set's, so a taller or wider output alone keeps a 16:9 picture
@@ -241,3 +260,34 @@ set motionbatch MKW_MOTION_BATCH_PATCH 0
 site motionbatch main 7c2a04 1e270101 94c0b8c3   # fmov s1,w8 -> bl host_motion_budget (patch page + 0xd10)
 site motionbatch main 162e7c 1e270101 94da37a5   # batch count
 site motionbatch main 162f20 1e270121 94da377c   # poses per dispatch
+
+# The course's path scores on the host (runtime/core/boot/path_score.c). main+0x2155ef0 rates a stretch against every
+# path of the course, for one long frame before a cup's second and third races (#1326); this is its only call.
+# 1.0.0 has no such function.
+set paths MKW_PATH_NATIVE 1
+site paths main 2155800 940001bc 945a6d34   # bl main+0x2155ef0 -> host_path_score (patch page + 0xcd0)
+
+# Thinning recorded curves on the host (runtime/core/boot/curve_thin.c): every bl to main+0x303680, main+0x300b10 and main+0x3021b0.
+# Each one's bl to itself stays: only the game's code, run by MKW_CURVE_CHECK=1, reaches it. 1.0.0's are other code.
+set curves MKW_CURVE_NATIVE 1
+site curves main 3033e0 940000a8 94d3b638   # bl main+0x303680 -> host_rot_curve (patch page + 0xcc0)
+site curves main 3046b4 97fffbf3 94d3b183   # same
+site curves main 2fd9b0 94000c58 94d3ccc0   # bl main+0x300b10 -> host_value_curve (patch page + 0xcb0)
+site curves main 2ff5b4 94000557 94d3c5bf   # same
+site curves main 300414 940001bf 94d3c227   # same
+site curves main 3006a8 9400011a 94d3c182   # same
+site curves main 300868 940000aa 94d3c112   # same
+site curves main 301050 97fffeb0 94d3bf18   # same
+site curves main 301070 97fffea8 94d3bf10   # same
+site curves main 301130 97fffe78 94d3bee0   # same
+site curves main 301334 97fffdf7 94d3be5f   # same
+site curves main 301354 97fffdef 94d3be57   # same
+site curves main 3014f4 97fffd87 94d3bdef   # same
+site curves main 301514 97fffd7f 94d3bde7   # same
+site curves main 3015d8 97fffd4e 94d3bdb6   # same
+site curves main 30173c 97fffcf5 94d3bd5d   # same
+site curves main 30175c 97fffced 94d3bd55   # same
+site curves main 254187c 9776fca5 944abd0d   # same
+site curves main 29a9404 97655dc3 94391e2b   # same
+site curves main 29a953c 97655d75 94391ddd   # same
+site curves main 301e8c 940000c9 94d3bb85   # bl main+0x3021b0 -> host_point_curve (patch page + 0xca0)

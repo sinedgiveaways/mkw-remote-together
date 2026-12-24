@@ -132,6 +132,8 @@ int plat_append_write(PlatAppend *f, const void *data, size_t n) {
 
 void plat_append_close(PlatAppend *f) { close((int)(intptr_t)f - 1); }
 
+int plat_append_sync(PlatAppend *f) { return fdatasync((int)(intptr_t)f - 1) == 0; }
+
 // Flushes the directory holding path, so a rename into it survives a crash.
 static void sync_dir_of(const char *path) {
     char dir[PATH_MAX];
@@ -287,6 +289,12 @@ int plat_fs_kind(const char *path) {
     struct stat st;
     if (lstat(path, &st)) return PLAT_FS_MISSING;
     return S_ISLNK(st.st_mode) ? PLAT_FS_LINK : S_ISDIR(st.st_mode) ? PLAT_FS_DIR : PLAT_FS_FILE;
+}
+
+int plat_fs_real_path(const char *path, char *out, size_t cap) {
+    char buf[PATH_MAX];
+    if (!realpath(path, buf)) return 0;
+    return snprintf(out, cap, "%s", buf) < (int)cap;
 }
 
 int plat_fs_mkdir(const char *path) { return mkdir(path, 0755) ? fs_err(errno) : PLAT_FS_OK; }

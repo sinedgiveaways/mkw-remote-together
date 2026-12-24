@@ -26,10 +26,12 @@ Output: one event per line on stdout, as prepare.py's:
   any    "error <command> <message>"
 Exit codes: 0 done, 1 failed.
 
-Usage: python -I update.py check --version VER [--os linux|windows] [--channel test]   (the key on stdin)
-       python -I update.py fetch --tag TAG --dest DIR [--os linux|windows] [--channel test]
+Usage: python -I update.py check --version VER [--game DIR] [--os linux|windows] [--channel test]   (the key on stdin)
+       python -I update.py fetch --tag TAG --dest DIR [--game DIR] [--os linux|windows] [--channel test]
        python -I update.py clean --game DIR [--previous VERSION]
        python -I update.py releases --out FILE
+MKWRECOMP_GITHUB_TOKEN optionally authenticates release metadata requests to GitHub. --game lets the separate
+commands share GitHub's retry deadline in the installation's cache (for releases, beside --out in cache/).
 MKW_UPDATE_REPO=owner/name (default sinedgiveaways/mkw-remote-together, MKW Together's releases) and MKW_UPDATE_AS=<version> (compare as that version: a
 test) change what is asked; MKW_UPDATE_API=<url> asks <url>/releases/latest instead of GitHub's (a test: a local
 server offering a package not released).
@@ -45,11 +47,13 @@ import re
 import shutil
 import ssl
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
 import zipfile
 from contextlib import suppress
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 REPO = os.environ.get("MKW_UPDATE_REPO") or "sinedgiveaways/mkw-remote-together"
@@ -57,6 +61,7 @@ TEST_REPO = "sinedgiveaways/mkw-analysis"  # private: the key reads it (publish-
 TEST_PREFIX = "test-"
 CHECK_TIMEOUT = 5  # s: the start screen waits for nothing, but a hung request should not linger
 FETCH_TIMEOUT = 30
+MAX_WAIT = 24 * 60 * 60  # a corrupt timestamp must not block updates indefinitely (GitHub's core quota resets hourly)
 ASSET_SUFFIX = {  # tools/build/release.py's names
     "linux": "-x86_64.AppImage",
     "linux-aarch64": "-aarch64.AppImage",
@@ -81,7 +86,8 @@ def ca_file() -> str | None:
     ships no certifi; a minimal Linux running the AppImage may have no /etc/ssl, and NixOS keeps its bundle where this
     OpenSSL does not look, issue #102; a Windows certificate store with a certificate Python cannot read raises
     OSError "invalid ASN1 tag" when the context is made, issue #456, and counts as empty)."""
-    if os.environ.get("SSL_CERT_FILE"):
+    ca = os.environ.get("SSL_CERT_FILE")
+    if ca and Path(ca).is_file():
         return None
     try:
         if ssl.create_default_context().cert_store_stats().get("x509_ca"):
@@ -118,13 +124,93 @@ def ssl_context() -> ssl.SSLContext:
     return ctx
 
 
+class RateLimited(ValueError):
+    def __init__(self, deadline: int):
+        self.deadline = deadline
+        local = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(deadline))
+        super().__init__(f"GitHub rate limit reached. Try again after {local} local time.")
+
+
+def retry_at(error: urllib.error.HTTPError, now: int) -> int | None:
+    """GitHub's primary and secondary limits both use 403 or 429. A plain 403 can be a permissions error."""
+    if error.code not in (403, 429):
+        return None
+    retry = error.headers.get("Retry-After")
+    exhausted = error.headers.get("X-RateLimit-Remaining") == "0"
+    if error.code == 403 and not exhausted and not retry:
+        if "rate limit" not in error.reason.lower() and b"rate limit" not in error.read(4096).lower():
+            return None
+    if retry:
+        with suppress(ValueError, TypeError, OverflowError, OSError):
+            deadline = now + int(retry) if retry.isdecimal() else int(parsedate_to_datetime(retry).timestamp())
+            if now < deadline <= now + MAX_WAIT:
+                return deadline
+    if exhausted:
+        with suppress(ValueError):
+            reset = int(error.headers.get("X-RateLimit-Reset", ""))
+            if now < reset <= now + MAX_WAIT:
+                return reset
+    # GitHub's REST best practices say to wait at least one minute for a secondary limit without a retry time.
+    return now + 60
+
+
 def get(
-    url: str, timeout: int, token: str = "", accept: str = "application/vnd.github+json"
+    url: str, timeout: int, *, token: str = "", accept: str = "application/vnd.github+json"
 ) -> urllib.request.addinfourl:
     req = urllib.request.Request(url, headers={"User-Agent": "mkw-recomp-launcher", "Accept": accept})
     if token:  # not carried over a redirect: a private asset's download goes on to a signed address on another host
         req.add_unredirected_header("Authorization", f"Bearer {token}")
-    return urllib.request.urlopen(req, timeout=timeout, context=ssl_context())
+    try:
+        return urllib.request.urlopen(req, timeout=timeout, context=ssl_context())
+    except urllib.error.HTTPError as error:
+        with error:
+            if error.code == 401:  # the caller says whose key was refused (the test builds key: "testkey refused")
+                raise
+            deadline = retry_at(error, int(time.time()))
+            if deadline is None:
+                raise
+            raise RateLimited(deadline) from None
+
+
+def release_json(endpoint: str, game: Path | None):
+    api = os.environ.get("MKW_UPDATE_API")
+    if api:  # A test server gets neither the player's credentials nor GitHub's cooldown.
+        with get(f"{api}/{endpoint}", CHECK_TIMEOUT) as response:
+            return json.load(response)
+
+    # The runner records MKW_* in reports. Keep credentials outside that namespace and out of mkw.ini.
+    token = os.environ.get("MKWRECOMP_GITHUB_TOKEN", "").strip()
+    if token and not re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", token):
+        emit("warning", "Invalid MKWRECOMP_GITHUB_TOKEN. Checking anonymously.")
+        token = ""
+    # A check, the download and What's new run in separate processes. Store only an expiry time, and let
+    # a player who adds a token use the authenticated quota even while the IP's quota is exhausted.
+    name = "github-retry-auth" if token else "github-retry"
+    cache = game / "cache" / name if game else None
+    if cache:
+        deadline = 0
+        with suppress(OSError, ValueError):
+            deadline = int(cache.read_text(encoding="ascii"))
+        now = time.time()
+        if now < deadline <= now + MAX_WAIT:
+            raise RateLimited(deadline)
+
+    try:
+        with get(f"https://api.github.com/repos/{REPO}/{endpoint}", CHECK_TIMEOUT, token=token) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        if token and error.code == 401:
+            raise ValueError("GitHub rejected MKWRECOMP_GITHUB_TOKEN. Replace or unset it and restart.") from None
+        raise
+    except RateLimited as error:
+        if cache:
+            with suppress(OSError):
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=cache.parent) as work:
+                    tmp = Path(work) / name
+                    tmp.write_text(str(error.deadline), encoding="ascii")
+                    tmp.replace(cache)
+        raise
 
 
 def version_key(v: str) -> tuple[int, int, int] | None:
@@ -145,17 +231,15 @@ def package(rel: dict, os_name: str) -> dict | None:
     return None
 
 
-def latest_release() -> dict:
-    api = os.environ.get("MKW_UPDATE_API") or f"https://api.github.com/repos/{REPO}"
-    with get(f"{api}/releases/latest", CHECK_TIMEOUT) as r:
-        rel = json.load(r)
+def latest_release(game: Path | None = None) -> dict:
+    rel = release_json("releases/latest", game)
     if rel.get("draft") or rel.get("prerelease"):
         raise ValueError("the latest release is not a published one")
     return rel
 
 
-def latest_asset(os_name: str) -> tuple[str, dict]:
-    rel = latest_release()
+def latest_asset(os_name: str, game: Path | None = None) -> tuple[str, dict]:
+    rel = latest_release(game)
     a = package(rel, os_name)
     if not a:
         raise ValueError(f"release {rel['tag_name']} has no package for {os_name}")
@@ -183,7 +267,7 @@ def read_key() -> str:
 
 def test_releases(token: str, os_name: str) -> list[dict]:
     """The test builds with a package for this system, newest first. HTTPError 401/403/404: the key is refused."""
-    with get(f"https://api.github.com/repos/{TEST_REPO}/releases?per_page=30", CHECK_TIMEOUT, token) as r:
+    with get(f"https://api.github.com/repos/{TEST_REPO}/releases?per_page=30", CHECK_TIMEOUT, token=token) as r:
         rels = json.load(r)
     rels = [x for x in rels if x["tag_name"].startswith(TEST_PREFIX) and not x.get("draft") and package(x, os_name)]
     # published_at: a release's created_at is its tag's commit date (Orbitals Together, 22/12/2026)
@@ -225,7 +309,7 @@ def check(args: argparse.Namespace) -> None:
     version = os.environ.get("MKW_UPDATE_AS") or args.version
     if args.channel != "test":
         current = version_key(version)
-        rel = latest_release()
+        rel = latest_release(args.game)
         if not package(rel, args.os):
             raise ValueError(f"release {rel['tag_name']} has no package for {args.os}")
         latest = version_key(rel["tag_name"])
@@ -245,7 +329,7 @@ def check(args: argparse.Namespace) -> None:
             if e.code not in (401, 403, 404):
                 raise
             emit("testkey", "refused")
-    final = latest_release()
+    final = latest_release(args.game)
     if not package(final, args.os):
         final = None
     rel = pick(version, final, tests)
@@ -260,14 +344,14 @@ def fetch(args: argparse.Namespace) -> None:
     if args.tag.startswith(TEST_PREFIX):
         if not token:
             raise ValueError("a test build needs the test builds key")
-        with get(f"https://api.github.com/repos/{TEST_REPO}/releases/tags/{args.tag}", CHECK_TIMEOUT, token) as r:
+        with get(f"https://api.github.com/repos/{TEST_REPO}/releases/tags/{args.tag}", CHECK_TIMEOUT, token=token) as r:
             rel = json.load(r)
         tag, asset = rel["tag_name"], package(rel, args.os)
         if not asset:
             raise ValueError(f"test build {tag} has no package for {args.os}")
         url, accept = asset["url"], "application/octet-stream"  # the API's address: browser_download_url needs a login
     else:
-        tag, asset = latest_asset(args.os)
+        tag, asset = latest_asset(args.os, args.game)
         if tag != args.tag:
             raise ValueError(f"the latest release is now {tag}, not {args.tag}")
         url, accept, token = asset["browser_download_url"], "application/vnd.github+json", ""
@@ -278,7 +362,7 @@ def fetch(args: argparse.Namespace) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     part = dest / (asset["name"] + ".part")
     h, done, total, step = hashlib.sha256(), 0, int(asset["size"]), max(1, int(asset["size"]) // 200)
-    with get(url, FETCH_TIMEOUT, token, accept) as r:
+    with get(url, FETCH_TIMEOUT, token=token, accept=accept) as r:
         f = part.open("wb")
         try:
             with f:
@@ -363,9 +447,7 @@ def releases_text(releases: list[dict]) -> str:
 def releases(args: argparse.Namespace) -> None:
     """The newest releases with their notes into --out (written beside, then renamed over it: a reader never sees half
     a file). Prereleases are kept and marked: the page says which ones they are."""
-    api = os.environ.get("MKW_UPDATE_API") or f"https://api.github.com/repos/{REPO}"
-    with get(f"{api}/releases?per_page={RELEASES_KEPT}", CHECK_TIMEOUT) as r:
-        rels = json.load(r)
+    rels = release_json(f"releases?per_page={RELEASES_KEPT}", args.out.parent)
     if not isinstance(rels, list):
         raise ValueError("the releases list is not a list")
     rels = [rel for rel in rels[:RELEASES_KEPT] if isinstance(rel, dict)]
@@ -385,11 +467,13 @@ def main() -> None:
     host = "windows" if os.name == "nt" else "linux-aarch64" if platform.machine() in ("aarch64", "arm64") else "linux"
     c = sub.add_parser("check")
     c.add_argument("--version", required=True, help="this program's (rt_port_version)")
+    c.add_argument("--game", type=Path, help="installation whose cache records GitHub's retry time")
     c.add_argument("--os", choices=ASSET_SUFFIX, default=host)
     c.add_argument("--channel", choices=("final", "test"), default="final")
     f = sub.add_parser("fetch")
     f.add_argument("--tag", required=True)
     f.add_argument("--dest", type=Path, required=True, help="where the download goes (next to what it replaces)")
+    f.add_argument("--game", type=Path, help="installation whose cache records GitHub's retry time")
     f.add_argument("--os", choices=ASSET_SUFFIX, default=host)
     f.add_argument("--channel", choices=("final", "test"), default="final")
     k = sub.add_parser("clean")
