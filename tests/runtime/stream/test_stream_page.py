@@ -1,6 +1,7 @@
 """The browser page of the stream (runtime/stream/stream_win.c k_page), run with Node: its script parses, a gamepad
 the browser maps as non-standard gives ZL/ZR from its trigger axes and its right stick from the axes after them, and
-the touch controls have ZL, ZR and a right stick.
+the touch controls have ZL, ZR and a right stick, and a decoder that falls behind skips to a key frame, then asks for
+30 frames a second (Firefox at 1080p60, 24/12/2026: 320 frames late).
 
 Why: on such a pad (Firefox, some DirectInput and Linux pads) the triggers come as axes resting at -1, not as buttons 6
 and 7: ZL/ZR did nothing and the right stick read a trigger stuck at -1 (Orbitals Together, 19/12/2026). The page is a
@@ -118,3 +119,37 @@ def test_touch_controls_have_zl_zr_and_a_right_stick(node: str, tmp_path: Path) 
     # the right touch stick reaches the right stick of the packet
     read = statement(page_script(), "function readInput(")
     assert read.startswith("function readInput(){let b=tBits|tTap,lx=tS[0][0],ly=tS[0][1],rx=tS[1][0],ry=tS[1][1];")
+
+
+BACKLOG = """
+let needKf = false, lagN = 0, kfAsk = 0, cRx = 0, cKf = 0, cDec = 0, cQ = 0, vcodec = 'avc1.42C02A';
+const sent = [], decoded = [];
+let ws = {readyState: 1, send: m => sent.push(m)};
+let vdec = {state: 'configured', decodeQueueSize: 0, decode: c => decoded.push(c.type)};
+globalThis.EncodedVideoChunk = class { constructor(o) { this.type = o.type; } };
+globalThis.performance = {now: (() => { let t = 0; return () => (t += 1000); })()};
+%s
+function frame(kf, queue) {
+    vdec.decodeQueueSize = queue;
+    const b = new ArrayBuffer(12), u = new Uint8Array(b);
+    u[0] = 1; u[1] = kf ? 1 : 0;
+    onMedia(b);
+}
+const steps = [];
+for (let lag = 0; lag < 3; lag++) {
+    frame(false, 25);  // behind: skipped, a key frame asked for
+    frame(false, 0);   // still waiting for that key frame
+    frame(true, 0);    // the key frame: decoding again
+}
+console.log(JSON.stringify({sent, decoded, cKf}));
+"""
+
+
+def test_a_decoder_behind_skips_to_a_key_frame_then_asks_for_30(node: str, tmp_path: Path) -> None:
+    js = BACKLOG % statement(page_script(), "function onMedia(")
+    f = tmp_path / "backlog.js"
+    f.write_text(js, encoding="utf-8")
+    out = json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+    assert out["decoded"] == ["key", "key", "key"]  # only the key frames after each lag
+    assert out["cKf"] == 6
+    assert out["sent"] == ['{"type":"kf"}'] * 3 + ['{"type":"slow"}']

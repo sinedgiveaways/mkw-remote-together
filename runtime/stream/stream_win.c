@@ -92,7 +92,7 @@ enum { MAX_PADS = 3 };
 typedef struct {
     SOCKET sock;
     int used, active, player, wait_kf;
-    volatile int h264, rtt_ms, fps_rx;
+    volatile int h264, rtt_ms, fps_rx, slow;   // slow: its decoder falls behind at 60 a second (its "slow" message)
     int rtt_rest;
     uint64_t last_input_ns;
     int pad_player[MAX_PADS];
@@ -304,7 +304,7 @@ static const char k_page[] =
 "<div id='tbMin' class='tsys' data-bit='11'>-</div><div id='tbPlus' class='tsys' data-bit='10'>+</div></div></div>"
 "<script>"
 "const statEl=document.getElementById('stat'),cv=document.getElementById('cv'),ctx=cv.getContext('2d',{alpha:false,desynchronized:true});"
-"let ws=null,vdec=null,adec=null,actx=null,audioOn=false,nextPlay=0,needKf=true,hostLayout=0,pl={},vcodec='vp8';const keys={};"
+"let ws=null,vdec=null,adec=null,actx=null,audioOn=false,nextPlay=0,needKf=true,hostLayout=0,pl={},vcodec='vp8',lagN=0,kfAsk=0;const keys={};"
 "function showPl(){const v=Object.keys(pl).sort().map(k=>pl[k]+1);statEl.textContent=v.length>1?'Connected as players '+v.join(', '):'Connected as player '+v[0];}"
 "const XB=[0,1,2,3,10,11,4,5,6,7,9,8,14,12,15,13],NIN=[1,0,3,2,10,11,4,5,6,7,9,8,14,12,15,13];"
 "function padMap(gp){return hostLayout===1||(hostLayout===0&&/057e|nintendo|pro controller|joy-con/i.test(gp.id))?NIN:XB;}"
@@ -337,6 +337,12 @@ static const char k_page[] =
 "adec.configure({codec:'opus',sampleRate:48000,numberOfChannels:2});}}"
 "function onMedia(ab){const u=new Uint8Array(ab),dv=new DataView(ab),t=u[0];"
 "if(t===1){const kf=(u[1]&1)===1,ts=dv.getUint32(6,true)*1000;if(!vdec||vdec.state!=='configured')return;cRx++;"
+// a decoder behind by more than 20 frames (a third of a second at 60) skips to the next key frame, asked for at once;
+// the third time the host goes back to 30 a second ("slow"). Firefox's H.264 decoder does not keep up with 1080p at
+// 60: its queue grew to 320 frames, 5 s late (MKW Together, 24/12/2026; Orbitals Together, 278 frames)
+"if(!kf&&vdec.decodeQueueSize>20){if(!needKf){needKf=true;lagN++;const n=performance.now();"
+"if(n-kfAsk>500&&ws&&ws.readyState===1){kfAsk=n;ws.send('{\"type\":\"kf\"}');}"
+"if(lagN===3&&ws&&ws.readyState===1)ws.send('{\"type\":\"slow\"}');}cKf++;return;}"
 "if(needKf&&!kf){cKf++;return;}needKf=false;vdec.decode(new EncodedVideoChunk({type:kf?'key':'delta',timestamp:ts,data:u.subarray(10)}));"
 "cDec++;if(vdec.decodeQueueSize>cQ)cQ=vdec.decodeQueueSize;}"
 "else if(t===2&&adec&&adec.state==='configured'&&audioOn){adec.decode(new EncodedAudioChunk({type:'key',timestamp:dv.getUint32(4,true)*1000,data:u.subarray(8)}));}"
@@ -346,7 +352,7 @@ static const char k_page[] =
 "statsEl.textContent=lastRtt+' ms \u00b7 '+fpsRx+' fps \u00b7 '+(dv.getUint32(9,true)/1000).toFixed(1)+' Mb/s \u00b7 '+dv.getUint16(15,true)+'p \u00b7 '+(vcodec==='vp8'?'VP8':'H.264');}"
 "else if(t===8){makeVdec(new TextDecoder().decode(u.subarray(3,3+u[2])));}"
 "else if(t===4){statEl.textContent='The game has no free player: every player already has a controller, or three friends are in';}}"
-"function connect(){if(ws){ws.close();ws=null;}"
+"function connect(){if(ws){ws.close();ws=null;}lagN=0;"
 "if(!('VideoDecoder'in window)){statEl.textContent='This browser cannot decode the stream: use Chrome, Edge or Firefox';return;}"
 "initDecoders();const cur=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');"
 "ws=cur;ws.binaryType='arraybuffer';ws.onopen=()=>{statEl.textContent='Connected, waiting for the picture...';"
@@ -523,6 +529,12 @@ static void client_main(void *arg) {
         if (op == 0x9) { ws_send_to(c, 0xA, buf, (size_t)len); continue; }
         if (op == 0x1) {
             if (strstr((const char *)buf, "\"kf\"")) c->wait_kf = 1, g_force_kf = 1;
+            if (strstr((const char *)buf, "\"slow\"") && !c->slow) {
+                c->slow = 1;
+                add(&g_clients_gen, 1);
+                rt_log("stream: the browser of player %d falls behind at 60 frames a second: 30 while it is in",
+                       c->player + 1);
+            }
             if (strstr((const char *)buf, "\"caps\"")) {   // what the page's VideoDecoder takes
                 c->h264 = strstr((const char *)buf, "\"h264\":1") != NULL;
                 add(&g_clients_gen, 1);
@@ -625,7 +637,7 @@ static void handle_conn(SOCKET s) {
     }
     plat_mutex_lock(&g_send_lock);
     c->sock = s, c->active = 1, c->player = p, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
-    c->h264 = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0;
+    c->h264 = c->slow = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0;
     add(&g_clients_gen, 1);
     for (int k = 0; k < MAX_PADS; k++) c->pad_player[k] = -1, c->pad_seen_ns[k] = c->pad_refused_ns[k] = 0;
     g_force_kf = 1;
@@ -702,6 +714,15 @@ static void send_video(int kf, int w, int h, const uint8_t *data, size_t sz, int
     ws_send(0x2, msg, 10 + sz, kf ? 1 : 2);
     free(msg);
 }
+
+// 30 a second for every browser while one of them is in whose decoder fell behind at 60: one encoder serves them all,
+// and with no B-frames a browser cannot be sent every other frame.
+static int any_slow(void) {
+    for (int i = 0; i < MAX_CLIENTS; i++)
+        if (g_cl[i].active && g_cl[i].slow) return 1;
+    return 0;
+}
+static volatile int g_fps_now = 30;   // the frame rate the encoder runs at (webplay_push_video's cadence)
 
 // H.264 for every browser: each one that is in says it decodes it (its "caps" message), none says it does not.
 static int all_decode_h264(void) {
@@ -826,6 +847,7 @@ static void encoder_main(void *arg) {
         if (!ready || !any_active()) continue;
         StreamQuality q = quality();
         int want = !h264_off && all_decode_h264() ? 2 : 1;
+        if (q.fps == 60 && any_slow()) q.fps = 30;
         // a browser joined (its page starts on VP8 and must hear the codec) or said what it decodes, a new size or frame
         // rate, or a failed encoder: a new encoder, its first picture a key frame
         if (codec != want || vw != w || vh != h || vfps != q.fps || clients != g_clients_gen) {
@@ -862,6 +884,7 @@ static void encoder_main(void *arg) {
                 }
             }
             if (!codec) continue;
+            g_fps_now = q.fps;
             g_kbps_now = target;
             g_force_kf = 1;
         }
@@ -924,7 +947,7 @@ void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {
     uint64_t now = plat_now_ns();
     // a frame every 1/fps at most, with a tenth of slack: the game's presents come a little early or late (30 a second:
     // 30 ms, as before)
-    if (now - g_last_vid_ns < 900000000ull / (uint64_t)quality().fps) return;
+    if (now - g_last_vid_ns < 900000000ull / (uint64_t)(g_fps_now == 60 ? 60 : 30)) return;
     g_last_vid_ns = now;
     size_t need = (size_t)stride * h;
     plat_mutex_lock(&g_in_lock);

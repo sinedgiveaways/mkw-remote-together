@@ -39,6 +39,9 @@ How it flows:
   codec. Every 10 s `logs/mkw.log` has a `stream: link:` line (the slowest round trip, the rate) and a `stream: frames/s:`
   line: captured, overwritten before the encoder took them, encoded (and the time each took), dropped, then received,
   waiting for a key frame, decoded and drawn in the browsers: where the frames that do not arrive go.
+- A browser whose decoder falls behind (more than 20 frames queued) skips to the next key frame, which it asks for;
+  after three such skips it asks for 30 frames a second ("slow"), and the stream runs at 30 while it is in (one encoder
+  serves every browser). Firefox's H.264 decoder does not keep up with 1080p at 60 (24/12/2026: 320 frames, 5 s late).
 - A gamepad the browser maps as non-standard (Firefox, some DirectInput pads) gives its triggers as axes resting at -1:
   the page reads them as ZL and ZR and takes the sticks from the other axes.
 - A browser sends each of its gamepads (3 at most): the first one, with the keyboard and touch controls, is the
