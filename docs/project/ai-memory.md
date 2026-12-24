@@ -71,6 +71,12 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
     d'Orbitals 3e82f6c) : au-delà de 20 images en file, saut à l'image clé suivante ; après trois sauts, « slow », et le
     flux passe à 30 images/s tant que ce navigateur est là (un seul encodeur pour tous). En 720p, Firefox suit le 60
     dans Orbitals. Le débit a bien suivi la connexion (pics à 186-256 ms puis remontée), y compris à 12000 kb/s.
+  - **Troisième essai, `test-42d3577` (mainteneur, 24/12/2026) : validé, « tout me convient »**. En 1080p60 le
+    navigateur a pris du retard (file 21) puis « slow » : 30 images/s sans retard (file 0-2). Reconnecté en 720p60
+    puis passé en 1080p60 : 57-60 images/s, file ≤ 2. Jeu à 60 images/s, aucune image perdue. Un navigateur « slow »
+    reste à 30 jusqu'à sa reconnexion, même après un changement de résolution (amélioration possible, non demandée).
+    PR #13 fusionnée ensuite. Restent les points 1 (lien donné à l'enregistrement du tunnel, alerte DNS sans fausse
+    alerte une fois un navigateur connecté) et 2 (cadence de capture).
 
 - **24/12/2026 — Ménage : MKW Together projet autonome (Kiro, PR #12, accord du mainteneur)**. Retirés : Dependabot et
   son auto-merge (PR #4 fermée), les workflows de modération de l'amont (issues, discussions, labeler, archive) et
