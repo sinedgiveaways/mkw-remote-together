@@ -24,8 +24,7 @@
 
 This build comes from **https://github.com/adriadam10/mkw-recomp**, a static recompilation of Mario Kart World for
 Linux and Windows. It is based on its **0.1.23** release, plus Steam Remote Play Together support and the MKW Together
-look (the [`mkw-together`](https://github.com/sinedgiveaways/mkw-recomp/tree/mkw-together) branch of the
-sinedgiveaways/mkw-recomp fork). All credit for the recompilation goes to its author and contributors.
+look, whose code is in this repository (see [Repository contents](#repository-contents)). All credit for the recompilation goes to its author and contributors.
 
 > **Nothing of the game is included.** You need your own copy of Mario Kart World, dumped from your own console
 > (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0, 1.8.0 or 1.9.0.
@@ -201,8 +200,16 @@ The zips are the ones GitHub Actions built for the `v0.10` tag of the `mkw-toget
 `sinedgiveaways/mkw-recomp` fork, published unchanged. SHA-256:
 `927a357c788c1b4ec88d3e46544bedbe21b32300461b5a242b1c78b90d42220a` (`mkw-together-v0.10-windows-x64.zip`) and
 `6fe90f5f67f13945ed2b2481da11186d03a25ba899110c632ee60a0895b07fd4` (`-noavx2`). Check them with
-`certutil -hashfile <zip> SHA256`, and `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-recomp`. Detailed documentation:
-`docs/guides/remote-play.md` in the fork's `mkw-together` branch.
+`certutil -hashfile <zip> SHA256`, and for v0.10 `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-recomp`
+(later versions: `--repo sinedgiveaways/mkw-remote-together`). Detailed documentation:
+[`docs/guides/remote-play.md`](docs/guides/remote-play.md).
 
 0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, with `mkw.exe`) is still available in its
 [Release](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.7).
+
+## Repository contents
+
+This repository holds the players' page, the releases and all of MKW Together's code (since 24/12/2026; before, the
+code was in the fork `sinedgiveaways/mkw-recomp`). The folders are listed in the French [README](README.md#contenu-du-dépôt);
+developers start with [docs/project/developers.md](docs/project/developers.md). The code comes from
+[adriadam10/mkw-recomp](https://github.com/adriadam10/mkw-recomp), whose history is kept to take in its new versions.

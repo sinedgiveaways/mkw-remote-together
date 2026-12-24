@@ -24,8 +24,7 @@
 
 Ce build vient de **https://github.com/adriadam10/mkw-recomp** (recompilation statique de Mario Kart World pour
 Linux et Windows). Il est basé sur sa version **0.1.23**, avec en plus le support de Steam Remote Play Together
-et l'habillage MKW Together (branche [`mkw-together`](https://github.com/sinedgiveaways/mkw-recomp/tree/mkw-together)
-du fork sinedgiveaways/mkw-recomp).
+et l'habillage MKW Together, dont le code est dans ce dépôt (voir [Contenu du dépôt](#contenu-du-dépôt)).
 Tout le mérite de la recompilation revient à son auteur et à ses contributeurs.
 
 > **Rien du jeu n'est inclus.** Il faut votre propre copie de Mario Kart World, extraite de votre propre console
@@ -210,11 +209,32 @@ Les zips sont ceux que GitHub Actions a construits pour le tag `v0.10` de la bra
 `sinedgiveaways/mkw-recomp`, republiés tels quels. SHA-256 :
 `927a357c788c1b4ec88d3e46544bedbe21b32300461b5a242b1c78b90d42220a` (`mkw-together-v0.10-windows-x64.zip`) et
 `6fe90f5f67f13945ed2b2481da11186d03a25ba899110c632ee60a0895b07fd4` (`-noavx2`). Vérifiable avec
-`certutil -hashfile <zip> SHA256`, et `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-recomp`. Documentation détaillée :
-`docs/guides/remote-play.md` dans la branche `mkw-together` du fork.
+`certutil -hashfile <zip> SHA256`, et pour la v0.10 `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-recomp`
+(les versions suivantes : `--repo sinedgiveaways/mkw-remote-together`). Documentation détaillée :
+[`docs/guides/remote-play.md`](docs/guides/remote-play.md).
 
 La v0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, avec `mkw.exe`) reste disponible dans sa
 [Release](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.7).
+
+
+## Contenu du dépôt
+
+Ce dépôt contient à la fois la page des joueurs, les releases et tout le code de MKW Together (depuis le 24/12/2026 ;
+avant, le code était dans le fork `sinedgiveaways/mkw-recomp`).
+
+| Élément | Rôle |
+|---|---|
+| `README.md`, `README.en.md`, `logo.jpg`, `background.jpg` | Cette page, en français et en anglais, et ses images |
+| `dll/` | Les DLL du zip, à copier à la main si l'une manque |
+| `recomp/`, `runtime/`, `sm86/`, `third_party/` | Le code : la recompilation du jeu, le runtime qui remplace la console, la traduction des shaders, le code d'autres projets |
+| `tools/`, `tests/`, `i18n/`, `docs/` | Les outils (build, setup, mises à jour), les tests, les textes des menus traduits et la documentation (dont [docs/project/developers.md](docs/project/developers.md)) |
+| `.github/` | Les workflows : builds, releases, builds de test |
+| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.kiro/` | Les consignes des assistants IA |
+| `ARCHITECTURE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE` | L'architecture, les règles de contribution, les notes de version et la licence (MIT) |
+| `Makefile`, `pyproject.toml`, `uv.lock`, `.gitattributes`, `.gitignore` | La configuration du build et de Python |
+
+Le code vient de [adriadam10/mkw-recomp](https://github.com/adriadam10/mkw-recomp), dont l'historique est gardé pour
+reprendre ses nouvelles versions.
 
 ---
 

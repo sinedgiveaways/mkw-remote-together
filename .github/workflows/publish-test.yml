@@ -1,0 +1,126 @@
+# MKW Together: a test build. The Windows zips of a branch (normal and -noavx2), built as release.yml builds them,
+# published as the release test-<commit> of the private repository sinedgiveaways/mkw-analysis. The start screen's
+# Test builds option offers it as an update with the maintainer's key (tools/prepare/update.py, test channel): each test
+# no longer means fetching a CI artifact by hand, which needs a GitHub login. Ported from Orbitals Together's
+# publish-test.yml (22/12/2026). Only the 5 newest test builds are kept.
+# Needs the repository secret TEST_BUILDS_TOKEN: a fine-grained token with Contents read and write on mkw-analysis
+# only. Run it from the Actions tab (Run workflow, the branch) or with
+#   gh api -X POST repos/sinedgiveaways/mkw-remote-together/actions/workflows/publish-test.yml/dispatches -f ref=<branch>
+name: Publish test build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-test-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TEST_REPO: sinedgiveaways/mkw-analysis
+  KEEP: 5
+
+jobs:
+  windows:
+    if: github.repository == 'sinedgiveaways/mkw-remote-together'
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: The secret is set
+        env:
+          GH_TOKEN: ${{ secrets.TEST_BUILDS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::TEST_BUILDS_TOKEN is not set (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git ccache ninja cmake binutils uv python 7zip github-cli
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # git describe below needs the MKW Together tags
+      - name: Git trusts the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Version
+        id: ver
+        run: |
+          # the last MKW Together tag (two numbers: v0.10), the commits since and this commit: "0.10-42-gabcdef1", which
+          # update.py reads back (own_commit) to know which test build this is; the upstream tags (v0.1.23) do not match
+          v=$(git describe --tags --match 'v0.[0-9]' --match 'v0.[0-9][0-9]' --dirty | sed 's/^v//')
+          sha=$(git rev-parse --short=7 HEAD)
+          echo "package version $v, commit $sha"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=test-$sha" >> "$GITHUB_OUTPUT"
+          echo "MKW_PORT_VERSION=$v" >> "$GITHUB_ENV"
+      - name: ccache in the checkout, kept between runs (build.py compiles through it when installed)
+        run: echo "CCACHE_DIR=$PWD/.ccache" >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-windows-${{ github.sha }}
+          restore-keys: ccache-windows-
+      - uses: actions/cache@v6
+        with:
+          path: build/win
+          key: windeps-${{ hashFiles('tools/build/windeps.py') }}
+      - uses: actions/cache@v6
+        with:
+          path: build/dist/dl
+          key: dist-dl-windows-${{ hashFiles('tools/build/dist.py') }}
+          restore-keys: dist-dl-windows-
+      - name: llvm-mingw and the Windows libraries
+        run: uv run tools/build/windeps.py
+      - name: mkw-together.exe
+        run: uv run tools/build/build.py --target windows --dist --runtime-only
+      - name: mkw-together.exe for CPUs without AVX2 (x86-64-v2, #82)
+        run: uv run tools/build/build.py --target windows --dist --runtime-only --cpu noavx2
+      - name: Setup tools
+        run: uv run tools/build/dist.py --target windows
+      - name: Steam's steam_api64.dll for Remote Play Together (pinned sha256, docs/guides/remote-play.md)
+        run: uv run tools/build/steamlib.py --target windows
+      - name: Zips
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          uv run tools/build/release.py --target windows --version "$VERSION" & a=$!
+          uv run tools/build/release.py --target windows --cpu noavx2 --version "$VERSION" & b=$!
+          ra=0; rb=0
+          wait $a || ra=$?
+          wait $b || rb=$?
+          sha256sum build/release/*.zip
+          exit $((ra | rb))
+      - name: Publish to the test builds' repository
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.TEST_BUILDS_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # "Test build <version>, ...": update.py release_version reads the version from these first words
+          notes="Test build $VERSION, branch $BRANCH, commit $GITHUB_SHA, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # A release's created_at is the date of its tag's commit: each test build gets its own commit there first
+          # (test-builds/latest.txt, which names it), so their dates differ (Orbitals Together, 22/12/2026)
+          if ! gh release view "$TAG" -R "$TEST_REPO" >/dev/null 2>&1; then
+            path=test-builds/latest.txt
+            args=(-f message="test build $TAG" -f content="$(printf '%s\n' "$notes" | base64 -w0)")
+            old=$(gh api "repos/$TEST_REPO/contents/$path" --jq .sha 2>/dev/null || true)
+            if [[ "$old" =~ ^[0-9a-f]{40}$ ]]; then args+=(-f sha="$old"); fi
+            commit=$(gh api -X PUT "repos/$TEST_REPO/contents/$path" "${args[@]}" --jq .commit.sha)
+            gh release create "$TAG" -R "$TEST_REPO" --target "$commit" --prerelease \
+              --title "Test $VERSION ($BRANCH)" --notes "$notes"
+          fi
+          gh release upload "$TAG" build/release/*.zip -R "$TEST_REPO" --clobber
+          echo "published $TAG ($VERSION, $BRANCH)"
+      - name: Keep the newest test builds only
+        env:
+          GH_TOKEN: ${{ secrets.TEST_BUILDS_TOKEN }}
+        run: |
+          gh release list -R "$TEST_REPO" --limit 100 --json tagName,publishedAt \
+            --jq '[.[] | select(.tagName | startswith("test-"))] | sort_by(.publishedAt) | reverse | .[env.KEEP | tonumber:] | .[].tagName' |
+          while read -r old; do
+            echo "removing $old"
+            gh release delete "$old" -R "$TEST_REPO" --cleanup-tag -y
+          done

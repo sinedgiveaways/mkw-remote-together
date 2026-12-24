@@ -1,0 +1,229 @@
+name: Release
+
+# A tag v* drafts the release: the Linux AppImages (x86_64 and AArch64) and the Windows zip of the start screen and its setup tools,
+# nothing of the game (tools/build/release.py) nor NVIDIA's SM86 spec (the setup builds it: sm86/spec/spec.py).
+# A draft, not a release: it is published (gh release edit vX --draft=false) once the whole setup ran from these very
+# packages on Linux and Windows; v0.1.0 and v0.1.1 went out with a setup nobody had run (#1).
+# workflow_dispatch builds both and keeps them as run artifacts only.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    # MKW Together: a test build of the Windows zip alone, with this version (e.g. 0.8-test1) in the program and the
+    # zip's name; the Linux jobs and the release are left out. A tag (v0.8) takes its version from the tag.
+    inputs:
+      version:
+        description: "Version of the test build (e.g. 0.8-test1)"
+        required: true
+        default: "0.8-test1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # vk_mem_alloc.h 3.4.0 and its sha256 (tools/build/README.md)
+  VMA_URL: https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/v3.4.0/include/vk_mem_alloc.h
+  VMA_SHA256: 8487b7995ad3b263eb73bc5b9a77d71aa69b6bef5d58a715c02d2663afd81f1a
+
+jobs:
+  linux:
+    if: github.repository == 'adriadam10/mkw-recomp'   # MKW Together ships the Windows zip only
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git ccache clang lld llvm ninja make cmake pkgconf expat binutils uv python
+      - uses: actions/checkout@v7
+      - name: ccache in the checkout, kept between runs (build.py compiles through it when installed)
+        run: echo "CCACHE_DIR=$PWD/.ccache" >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-${{ github.job }}-${{ github.sha }}
+          restore-keys: ccache-${{ github.job }}-
+      - name: Git trusts the checkout (build.py's version comes from git describe)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: VMA header
+        run: |
+          mkdir -p scratchpad/vma
+          curl -sSfL -o scratchpad/vma/vk_mem_alloc.h "$VMA_URL"
+          echo "$VMA_SHA256  scratchpad/vma/vk_mem_alloc.h" | sha256sum -c -
+      - uses: actions/cache@v6
+        with:
+          path: build/sysroot
+          key: sysroot-${{ hashFiles('tools/build/sysroot.py') }}
+      - name: Steam Runtime sysroot (glibc 2.31)
+        run: uv run tools/build/sysroot.py
+      - name: Runtime and launcher
+        run: uv run tools/build/build.py --dist --runtime-only --sysroot build/sysroot
+      - name: mkw for CPUs without AVX2 (x86-64-v2, #82)
+        run: uv run tools/build/build.py --dist --runtime-only --sysroot build/sysroot --cpu noavx2
+      - name: The -noavx2 mkw holds no AVX2, BMI or FMA instruction
+        run: |
+          set -o pipefail   # a failing objdump must fail the gate, not pass it with no output
+          # libvpx and the sysroot's zstd (its HUF_/FSE_/ZSTD_ *_bmi2 and fast loops: ZSTD_cpuid) pick their code by CPU
+          objdump -d --no-show-raw-insn build/dist/linux-noavx2/mkw \
+            | awk '/^[0-9a-f]+ <.*>:/ {f=$2} f !~ /^<_?(vpx|vp8|vp9|HUF_|FSE_|ZSTD_)/ && $2 ~ /^(v[a-z0-9]+|andn|bextr|blsi|blsr|blsmsk|bzhi|mulx|pdep|pext|rorx|sarx|shlx|shrx)$/ {print f, $0; n++} END {if (n) {print n " forbidden instructions"; exit 1}}'
+      - uses: actions/cache@v6
+        with:
+          path: build/dist/dl/llvm-*
+          key: llvm-clang-${{ github.job }}-${{ hashFiles('tools/build/llvm_clang.py') }}
+      - name: Setup tools
+        run: uv run tools/build/dist.py --target linux
+      - name: AppImages
+        run: |
+          uv run tools/build/release.py --target linux --version "${GITHUB_REF_NAME#v}"
+          uv run tools/build/release.py --target linux --cpu noavx2 --version "${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: build/release/*.AppImage
+          retention-days: 7
+
+  linux-aarch64:
+    if: github.repository == 'adriadam10/mkw-recomp'
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git ccache clang lld llvm ninja make cmake pkgconf expat binutils uv python
+      - uses: actions/checkout@v7
+      - name: ccache in the checkout, kept between runs (build.py compiles through it when installed)
+        run: echo "CCACHE_DIR=$PWD/.ccache" >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-${{ github.job }}-${{ github.sha }}
+          restore-keys: ccache-${{ github.job }}-
+      - name: Git trusts the checkout (build.py's version comes from git describe)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: VMA header
+        run: |
+          mkdir -p scratchpad/vma
+          curl -sSfL -o scratchpad/vma/vk_mem_alloc.h "$VMA_URL"
+          echo "$VMA_SHA256  scratchpad/vma/vk_mem_alloc.h" | sha256sum -c -
+      - uses: actions/cache@v6
+        with:
+          path: build/sysroot-aarch64
+          key: sysroot-aarch64-${{ hashFiles('tools/build/sysroot.py') }}
+      - name: Debian 11 arm64 sysroot (glibc 2.31)
+        run: uv run tools/build/sysroot.py --arch aarch64
+      - name: Runtime and launcher
+        run: uv run tools/build/build.py --dist --runtime-only --arch aarch64 --sysroot build/sysroot-aarch64
+      - name: Setup tools
+        run: uv run tools/build/dist.py --target linux-aarch64
+      - name: AppImage
+        run: uv run tools/build/release.py --target linux-aarch64 --version "${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-aarch64
+          path: build/release/*.AppImage
+          retention-days: 7
+
+  windows:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      # build.py's version: the dispatch's input, else the tag (v0.8 gives 0.8; checkout's shallow clone has no tags
+      # for git describe), which tools/prepare/update.py compares with the latest release's tag
+      MKW_PORT_VERSION: ${{ inputs.version || github.ref_name }}
+      RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git ccache ninja cmake binutils uv python 7zip
+      - uses: actions/checkout@v7
+      - name: ccache in the checkout, kept between runs (build.py compiles through it when installed)
+        run: echo "CCACHE_DIR=$PWD/.ccache" >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-${{ github.job }}-${{ github.sha }}
+          restore-keys: ccache-${{ github.job }}-
+      - name: Git trusts the checkout (build.py's version comes from git describe)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/cache@v6
+        with:
+          path: build/win
+          key: windeps-${{ hashFiles('tools/build/windeps.py') }}
+      - uses: actions/cache@v6   # the setup's downloads (checked by sha256) and zig's build of the Windows C runtime
+        with:
+          path: build/dist/dl
+          key: dist-dl-windows-${{ hashFiles('tools/build/dist.py') }}
+          restore-keys: dist-dl-windows-   # a stale cache still has the downloads: each is checked by sha256 before use
+      - name: llvm-mingw and the Windows libraries
+        run: uv run tools/build/windeps.py
+      - name: mkw-together.exe
+        run: uv run tools/build/build.py --target windows --dist --runtime-only
+      - name: mkw-together.exe for CPUs without AVX2 (x86-64-v2, #82)
+        run: uv run tools/build/build.py --target windows --dist --runtime-only --cpu noavx2
+      - name: The -noavx2 mkw-together.exe holds no AVX2, BMI or FMA instruction
+        run: |
+          set -o pipefail   # a failing objdump must fail the gate, not pass it with no output
+          llvm=build/win/llvm-mingw/bin   # tools/build/windeps.py's; build/dist/dl never held it, so before #916 nothing was checked
+          test -x "$llvm/llvm-objdump" || llvm=
+          test -n "$llvm" || { echo "llvm-mingw not found: nothing was checked"; exit 1; }
+          "$llvm/llvm-objdump" -d --no-show-raw-insn build/dist/windows-noavx2/mkw-together.exe \
+            | awk '/^[0-9a-f]+ <.*>:/ {f=$2} f !~ /^<_?(vpx|vp8|vp9)/ && $2 ~ /^(v[a-z0-9]+|andn|bextr|blsi|blsr|blsmsk|bzhi|mulx|pdep|pext|rorx|sarx|shlx|shrx)$/ {print f, $0; n++} END {if (n) {print n " forbidden instructions (libvpx picks its AVX2 code by CPU, so it is skipped)"; exit 1}}'
+      - uses: actions/cache@v6
+        with:
+          path: build/dist/dl/llvm-*
+          key: llvm-clang-${{ github.job }}-${{ hashFiles('tools/build/llvm_clang.py') }}
+      - name: Setup tools
+        run: uv run tools/build/dist.py --target windows
+      - name: Steam's steam_api64.dll for Remote Play Together (pinned sha256, docs/guides/remote-play.md)
+        run: uv run tools/build/steamlib.py --target windows
+      - name: Zip
+        run: |
+          # the two zips are independent and deflate-bound: one process each (in series the step took 2x)
+          uv run tools/build/release.py --target windows --version "${RELEASE_VERSION#v}" & a=$!
+          uv run tools/build/release.py --target windows --cpu noavx2 --version "${RELEASE_VERSION#v}" & b=$!
+          ra=0; rb=0
+          wait $a || ra=$?
+          wait $b || rb=$?
+          exit $((ra | rb))
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: build/release/*.zip
+          retention-days: 7
+
+  # MKW Together: a tag vX.Y drafts the release of this repository (sinedgiveaways/mkw-remote-together, where the code
+  # lives since 24/12/2026 and the start screen updates from, tools/prepare/update.py) with the Windows zips; it is
+  # published by hand from its Releases page once checked (a draft is never offered as an update). github.token makes
+  # it: the code and the releases are in the same repository now, so no other token is needed.
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'sinedgiveaways/mkw-remote-together'
+    needs: [windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the draft release
+      id-token: write  # the provenance below
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - name: Notes (docs/project/release-template.md with the version's section of CHANGELOG.md)
+        run: uv run tools/build/notes.py --version "${GITHUB_REF_NAME#v}" --out notes.md
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      # an antivirus that flags the exe by its behaviour (#541: one engine of 70) cannot tell our build from another:
+      # with this, `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together` says it came from here
+      - name: mkw-together.exe out of the zip, attested on its own
+        run: unzip -j release/*-windows-x64.zip mkw-together/mkw-together.exe -d exe
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            release/*
+            exe/mkw-together.exe
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.zip --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "MKW Together $GITHUB_REF_NAME" --notes-file notes.md --draft
