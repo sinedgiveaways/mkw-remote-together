@@ -33,10 +33,15 @@ folder has a README that names each file: read it before opening the code. The o
 - **No keys, no decryption.** Setup reads only an already decrypted dump (folders, `.nup`, `.nx`). Formats that need
   console keys to read (NSP, XCI, NCA, NSZ, XCZ) are not accepted, nor code that asks for keys, a keyset or a tool that
   decrypts with them (NSTool, hactool). Such pull requests are closed.
-- **No online services here.** Nothing that talks to or stands in for Nintendo's online services (NPLN, Gamesync,
-  friends, matchmaking, leaderboards, Pia relays), redirects their hostnames or swaps the game's TLS roots, and no
-  internet servers, relays or room systems: those belong in a separate project (e.g. MKWMP). Such pull requests are
-  closed. Local play and the game's LAN mode (`MKW_LAN`, also over a VPN) stay, as do generic hooks for outside projects.
+- **No Nintendo online services here.** Nothing that talks to or stands in for Nintendo's online services (NPLN,
+  Gamesync, friends, matchmaking, leaderboards, Pia relays), redirects their hostnames or swaps the game's TLS roots:
+  those belong in a separate project (e.g. MKWMP). Such pull requests are closed. No game server, relay or room system
+  run by this project either.
+- **Playing with friends over the internet is ours.** MKW Together's own rule (the maintainer, 25/12/2026, replacing
+  mkw-recomp's "no internet" one): the game's LAN mode (`MKW_LAN`) may reach friends over the internet by a direct
+  connection between their PCs, set up by codes the players exchange themselves, with a public STUN server only to
+  learn each PC's address (no game data through it), as Orbitals Together's Internet LAN does; also over a VPN, Steam
+  Remote Play Together and the browser stream (Cloudflare's quick tunnel). Only the players' own games are reached.
 - **Licenses.** Copy code only from MIT-compatible projects, citing source and commit in the code and in
   [docs/project/research.md](docs/project/research.md#sources). From GPL projects (eden-nx2, oboromi, Eglantine) and unlicensed ones,
   ideas only.

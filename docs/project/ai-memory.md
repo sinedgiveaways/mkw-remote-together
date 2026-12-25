@@ -47,7 +47,10 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   avec Steam Remote Play Together et/ou le jeu par navigateur dans la même partie. Premier essai sous Windows (avant :
   Linux seulement). Pas de log demandé. Piste suivante discutée : le LAN par internet d'Orbitals (aide WebRTC,
   `internet/game-peer.cjs`), qui interroge un serveur STUN de Google (`stun.l.google.com`) : à confronter à la règle
-  « No online services here » d'AGENTS.md avant tout portage.
+  « No online services here » d'AGENTS.md avant tout portage. **Décision du mainteneur (25/12/2026)** : cette règle
+  venait de mkw-recomp, MKW Together fait les siennes ; AGENTS.md et CONTRIBUTING.md autorisent maintenant le jeu entre
+  amis par internet en connexion directe entre leurs PCs (codes échangés par les joueurs, STUN public seulement pour
+  l'adresse), toujours sans services Nintendo ni serveur de jeu, relais ou salles à nous.
 
 - **25/12/2026 — v0.14 publiée par Kiro** (demande du mainteneur, qui ne veut pas le retrait de Discord dans les
   notes). PR #26 (CHANGELOG `## 0.14`), tag `v0.14` sur `f2a8f11`, run Release 51720349936, brouillon publié par
