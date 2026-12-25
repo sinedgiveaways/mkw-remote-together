@@ -413,7 +413,9 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Parties publiques par Nostr (25/12/2026, branche `feat/inet-public-games`)
 
-- Statut : **corrigé à vérifier** (tests sans le jeu ni le vrai réseau Nostr).
+- Statut : **vérifié** par le mainteneur (build test-8633087, 25/12/2026) entre ses deux PC : Partie publique, la
+  partie vue dans Parties publiques, Rejoindre, 10.77.0.2 connecté sans code copié, puis course en LAN ; aucun code dans
+  les logs, `inet.log` vide. Les quatre relais (damus, nos.lol, primal, offchain.pub) essayés aussi un par un.
 - Choix du mainteneur : un annuaire sans inscription ; Nostr plutôt que Cloudflare (compte) ou MQTT/WebTorrent
   (fragiles). Règle changée (`AGENTS.md`, `CONTRIBUTING.md`) : la liste publique est permise, pas de serveur à nous.
 - `internet/lan_lobby.cjs` : annonce kind 30078 (tag `t` = `mkw-lan:<game id>`, expiration 150 s, renouvelée chaque
@@ -425,7 +427,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   « Rejoindre » → `pick <id>`, puis `join` interne (rien dans le presse-papiers).
 - Tests : `tests/internet/test_lan_lobby.py` (relais en mémoire), `test_lan_peer_public.py` (relais WebSocket local,
   hôte et joueur de bout en bout), `tests/runtime/sdk/ov/test_ov_inet.py` (la liste).
-- À vérifier : deux PC sur de vrais relais Nostr ; si un relais refuse les kinds 20078/30078, en changer.
+- Si un relais se met à refuser les kinds 20078/30078, en changer dans `RELAYS`.
 
 ## Transmettre une découverte
 
