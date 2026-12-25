@@ -27,11 +27,12 @@ msgctxt "UI_MENU_TITLE"
 msgid "Settings"
 msgstr "Paramètres"
 
+#. The settings tab with the window, the game's and the menu's language and the picture.
 msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "Écran"
 
-#. The settings tab with the game's and the menu's language, LAN play and the update check.
+#. The settings tab with LAN play, the update check, the start screen and the remote players.
 msgctxt "UI_MENU_TAB_GENERAL"
 msgid "General"
 msgstr "Général"

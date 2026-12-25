@@ -1,4 +1,4 @@
-"""The game language row, the presentation note and the upscaler row of the settings menu
+"""The game language row, the presentation note, the upscaler row and the language rows' tab of the settings menu
 (runtime/ui/menu/settings_tabs.cpp), cut from the real source (the language row with ui_text_lang,
 runtime/gfx/nvn/host/ui_text.c) and built as C++ without ImGui: the rows' values are what reaches MKW_LANG,
 MKW_TEMPORAL and the game.
@@ -13,6 +13,8 @@ MKW_TEMPORAL and the game.
   the library is the player's own; the note under the row (temporal_note): a download names the engine picked,
   "after restart" and "not available" as vk_tmp_menu_state says, and Linux's fsr4 without its library says where one
   goes instead.
+- the Screen and General tabs (tab_screen, tab_general): the game's and the menu's language rows are in Screen, after
+  the window's rows and before the Graphics heading, and no longer in General (the maintainer, 25/12/2026).
 
 Usage: uv run pytest tests/runtime/ui/menu/test_settings_tabs.py
 """
@@ -286,3 +288,96 @@ def test_the_library_is_looked_for_once_per_change_of_the_settings(upscaler_exe:
 )
 def test_the_native_entry_is_named_for_the_engine(upscaler_exe: Path, engine: str, label: str) -> None:
     assert lines(upscaler_exe, "native", engine) == [label]
+
+
+# The Screen and General tabs as written, each row's key printed in order (a heading as "group"): every other row and
+# helper is a stub that prints its key, so a row moved from one tab to the other moves in this list too
+TABS = r"""
+#include <stdio.h>
+#include <string.h>
+#include <algorithm>
+#include <string>
+#include <vector>
+
+enum UiTextId { UI_ANY };
+#define X(n) static const UiTextId n = UI_ANY;
+X(UI_MENU_FULLSCREEN) X(UI_MENU_FULLSCREEN_DESC) X(UI_MENU_PRESENT_MAILBOX) X(UI_MENU_PRESENT_VSYNC)
+X(UI_MENU_PRESENT_IMMEDIATE) X(UI_MENU_PRESENT) X(UI_MENU_PRESENT_DESC) X(UI_MENU_GRAPHICS) X(UI_MENU_PICTURE_FIT_KEEP)
+X(UI_MENU_PICTURE_FIT_STRETCH) X(UI_MENU_PICTURE_FIT) X(UI_MENU_PICTURE_FIT_DESC) X(UI_MENU_ASPECT_WINDOW)
+X(UI_MENU_ASPECT) X(UI_MENU_ASPECT_DESC) X(UI_MENU_HUD_POSITION_16X9) X(UI_MENU_HUD_POSITION_EDGES)
+X(UI_MENU_HUD_POSITION) X(UI_MENU_HUD_POSITION_DESC) X(UI_MENU_FPCAM) X(UI_MENU_FPCAM_DESC) X(UI_MENU_FPCAM_SHAKE)
+X(UI_MENU_FPCAM_SHAKE_DESC) X(UI_MENU_FPCAM_HEIGHT) X(UI_MENU_FPCAM_HEIGHT_DESC) X(UI_MENU_FPCAM_AHEAD)
+X(UI_MENU_FPCAM_AHEAD_DESC) X(UI_MENU_FPCAM_PITCH) X(UI_MENU_FPCAM_PITCH_DESC) X(UI_MENU_FPS_AUTO) X(UI_MENU_PERF_OFF)
+X(UI_MENU_HDR) X(UI_MENU_HDR_DESC) X(UI_MENU_MENU_LANG_AUTO) X(UI_MENU_LANGNAME_EN) X(UI_MENU_LANGNAME_JA)
+X(UI_MENU_LANGNAME_FR) X(UI_MENU_LANGNAME_DE) X(UI_MENU_LANGNAME_IT) X(UI_MENU_LANGNAME_ES) X(UI_MENU_LANGNAME_NL)
+X(UI_MENU_LANGNAME_PT) X(UI_MENU_LANGNAME_PT_BR) X(UI_MENU_LANGNAME_RU) X(UI_MENU_LANGNAME_ZH_HANS)
+X(UI_MENU_LANGNAME_ZH_HANT) X(UI_MENU_LANGNAME_KO) X(UI_MENU_LANGNAME_ES_419) X(UI_MENU_LANGNAME_CA)
+X(UI_MENU_LANGNAME_GL) X(UI_MENU_LANGNAME_EU) X(UI_MENU_LANGNAME_PL) X(UI_MENU_LANGNAME_TR) X(UI_MENU_LANGNAME_UK)
+X(UI_MENU_LANGNAME_TH) X(UI_MENU_LANGNAME_VI) X(UI_MENU_LANGNAME_ID) X(UI_MENU_LANGNAME_AR) X(UI_MENU_LANGNAME_HI)
+X(UI_MENU_MENU_LANG) X(UI_MENU_MENU_LANG_DESC) X(UI_MENU_LAN) X(UI_MENU_LAN_DESC) X(UI_MENU_UPDATE_CHECK)
+X(UI_MENU_UPDATE_CHECK_DESC) X(UI_MENU_AUTO) X(UI_MENU_START_ALWAYS) X(UI_MENU_START_SKIP) X(UI_MENU_START_SCREEN)
+X(UI_MENU_START_SCREEN_DESC) X(UI_MENU_SHELL_CLASSIC) X(UI_MENU_SHELL_NATIVE) X(UI_MENU_SHELL) X(UI_MENU_SHELL_DESC)
+X(UI_MENU_THEME_LIGHT) X(UI_MENU_THEME_DARK) X(UI_MENU_UI_THEME) X(UI_MENU_UI_THEME_DESC) X(UI_MENU_CONTRAST_LOW)
+X(UI_MENU_CONTRAST_NORMAL) X(UI_MENU_CONTRAST_HIGH) X(UI_MENU_CONTRAST_HIGHER) X(UI_MENU_UI_CONTRAST)
+X(UI_MENU_UI_CONTRAST_DESC) X(UI_MENU_MENU_FPS_GAME) X(UI_MENU_MENU_FPS) X(UI_MENU_MENU_FPS_DESC)
+#undef X
+
+static const char *menu_text(UiTextId) { return ""; }
+static const char *cfg_value(const char *) { return "classic"; }
+static const char *present_note(void) { return nullptr; }
+static void row(const char *k) { puts(k); }
+static void opt_begin(const char *id, float) { printf("begin %s\n", id); }
+static void opt_end(void) { puts("end"); }
+static void opt_group(UiTextId) { row("group"); }
+static void opt_toggle(const char *k, UiTextId, UiTextId) { row(k); }
+static void opt_choice(const char *k, UiTextId, const UiTextId *, int, UiTextId, const char * = nullptr) { row(k); }
+static void opt_choice_list(const char *k, UiTextId, const char *const *, const char *const *, int, UiTextId,
+                            int = 0) { row(k); }
+static void opt_slider(const char *k, UiTextId, float, float, UiTextId, float, const char *) { row(k); }
+static void row_fullscreen_mode(void) { row("MKW_FULLSCREEN_MODE"); }
+static void row_window_size(void) { row("MKW_WINDOW_SIZE"); }
+static void row_gpu(void) { row("MKW_GPU"); }
+static void row_game_lang(void) { row("MKW_LANG"); }
+static void hdr_rows(void) { row("hdr_rows"); }
+static void row_lan_network(void) { row("MKW_LAN_IP"); }
+static void rows_inet(void) { row("rows_inet"); }
+static void rows_test_builds(void) { row("rows_test_builds"); }
+static void rows_remote_play(void) { row("rows_remote_play"); }
+static void rows_stream(void) { row("rows_stream"); }
+namespace shell {
+struct ThemeChoice { std::string value, name; };
+static const std::vector<ThemeChoice> &ModThemes() { static std::vector<ThemeChoice> v; return v; }
+}
+
+#include "tabs.inc"
+
+int main() {
+    tab_screen(1.0f);
+    tab_general(1.0f);
+    return 0;
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def tabs(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[str]]:
+    names = ("static void rows_languages(", "static void tab_screen(", "static void tab_general(")
+    cuts = {"tabs.inc": "".join(srccut.function(SOURCE, n) for n in names)}
+    flags = ("-x", "c++", "-std=c++17", "-Wall", "-Werror", "-Wno-unused-function")
+    exe = srccut.build(tmp_path_factory.mktemp("settings_tab_rows"), TABS, cuts, flags=flags)
+    out, tab = {}, None
+    for line in lines(exe):
+        if line.startswith("begin "):
+            tab = out.setdefault(line.removeprefix("begin ##"), [])
+        elif line != "end":
+            tab.append(line)
+    return out
+
+
+def test_the_languages_are_in_the_screen_tab_with_the_window(tabs: dict[str, list[str]]) -> None:
+    screen, general = tabs["screen"], tabs["general"]
+    assert "MKW_LANG" not in general and "MKW_MENU_LANG" not in general  # the maintainer, 25/12/2026
+    # after the window's rows, before the Graphics heading: not under it
+    assert screen.index("MKW_VK_PRESENT") < screen.index("MKW_LANG") < screen.index("MKW_MENU_LANG")
+    assert screen.index("MKW_MENU_LANG") < screen.index("group")
+    assert general[0] == "MKW_LAN"
