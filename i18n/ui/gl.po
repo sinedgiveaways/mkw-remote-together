@@ -4483,6 +4483,67 @@ msgctxt "UI_NOTICE_INET_FULL"
 msgid "Internet LAN: 11 friends already, the game's LAN maximum."
 msgstr "LAN por internet: xa hai 11 amigos, o máximo do xogo en LAN."
 
+msgctxt "UI_MENU_INET_PUBLIC"
+msgid "Public game"
+msgstr "Partida pública"
+
+msgctxt "UI_MENU_INET_PUBLIC_DESC"
+msgid ""
+"Lists your game for players with the same MKW Together, game version and mods, on Nostr's public "
+"relays: they join it without codes to copy. The players who join see this PC's IP address."
+msgstr ""
+"Mostra a túa partida aos xogadores co mesmo MKW Together, a mesma versión do xogo e os mesmos "
+"mods, nos repetidores públicos de Nostr: únense sen códigos que copiar. Os xogadores que se unen "
+"ven o enderezo IP deste PC."
+
+msgctxt "UI_MENU_INET_BROWSE"
+msgid "Public games"
+msgstr "Partidas públicas"
+
+msgctxt "UI_MENU_INET_BROWSE_DESC"
+msgid ""
+"The public games of players with the same MKW Together, game version and mods. Joining one shows "
+"this PC's IP address to its host. Then enter LAN Play."
+msgstr ""
+"As partidas públicas dos xogadores co mesmo MKW Together, a mesma versión do xogo e os mesmos "
+"mods. Unirte a unha mostra o enderezo IP deste PC ao seu anfitrión. Despois entra en Xogo en LAN."
+
+msgctxt "UI_MENU_INET_SEARCHING"
+msgid "Looking for public games..."
+msgstr "Buscando partidas públicas..."
+
+#. %s: four letters that tell the game apart; %d: its PCs, the host included
+msgctxt "UI_MENU_INET_PUBLIC_GAME"
+msgid "Game %s: %d of 12 PCs"
+msgstr "Partida %s: %d de 12 PC"
+
+msgctxt "UI_MENU_INET_PICK"
+msgid "Join"
+msgstr "Unirse"
+
+msgctxt "UI_NOTICE_INET_PUBLIC_ON"
+msgid "Internet LAN: your game is public. Players with the same version can join it."
+msgstr "LAN por internet: a túa partida é pública. Os xogadores coa mesma versión poden unirse."
+
+msgctxt "UI_NOTICE_INET_PUBLIC_OFF"
+msgid "Internet LAN: your game is no longer public."
+msgstr "LAN por internet: a túa partida xa non é pública."
+
+#. %s: the player's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_PUBLIC_ASKED"
+msgid "Internet LAN: a player of the public list is joining: they will be %s."
+msgstr "LAN por internet: únese un xogador da lista pública: será %s."
+
+#. %s: the four letters of the game
+msgctxt "UI_NOTICE_INET_LOBBY_ASKED"
+msgid "Internet LAN: asked to join game %s..."
+msgstr "LAN por internet: solicitude enviada á partida %s..."
+
+#. %s: why, in English
+msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
+msgid "Internet LAN, public games: %s."
+msgstr "LAN por internet, partidas públicas: %s."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Xogo en liña nun navegador (Cloudflare)"

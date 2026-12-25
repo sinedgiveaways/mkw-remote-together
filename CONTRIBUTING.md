@@ -17,9 +17,9 @@ the issues labelled `good first issue` are the small ones.
   add them are closed.
 - **Nintendo's online play lives in its own project.** Code that talks to or stands in for Nintendo's online services
   (NPLN, Gamesync, friends, matchmaking, leaderboards, Pia relays), redirects their hostnames or replaces the game's TLS
-  roots, and game servers, relays or room systems, are not accepted here (playing with friends over the internet by a
-  direct connection between their PCs is, see AGENTS.md): they belong in a separate
-  repository, such as [MKWMP](https://github.com/anarqz/mkwmp). Pull requests that add them are closed. What stays
+  roots, and game servers or relays, are not accepted here (playing with friends over the internet by a direct
+  connection between their PCs is, and so is a public list of those games on Nostr's relays, see AGENTS.md): they belong
+  in a separate repository, such as [MKWMP](https://github.com/anarqz/mkwmp). Pull requests that add them are closed. What stays
   here is what the game already does offline: local play and its LAN mode (`MKW_LAN`, also over a VPN), and generic,
   documented hooks that such projects can build on: the native plugin API of
   [runtime/plugin/mkw_plugin.h](runtime/plugin/mkw_plugin.h), loaded from a mod the player enables.

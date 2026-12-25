@@ -75,10 +75,10 @@ jobs:
         run: uv run tools/git/cfg_rows.py
       - name: Tests without the game or a GPU
         run: uv run pytest tests -q
-      - name: The Internet LAN helper end to end, with node-datachannel (tests/internet/test_lan_peer.py)
+      - name: The Internet LAN helper end to end, with node-datachannel and @noble/curves (tests/internet)
         run: |
-          npm install --prefix "$RUNNER_TEMP/ndc" --no-save --ignore-scripts node-datachannel@0.33.7
-          NODE_PATH="$RUNNER_TEMP/ndc/node_modules" node -e "require('node-datachannel')"   # else the test would skip
+          npm install --prefix "$RUNNER_TEMP/ndc" --no-save --ignore-scripts node-datachannel@0.33.7 @noble/curves@1.9.7
+          NODE_PATH="$RUNNER_TEMP/ndc/node_modules" node -e "require('node-datachannel'); require('@noble/curves/secp256k1')"   # else the tests would skip
           MKW_TEST_NODE_PATH="$RUNNER_TEMP/ndc/node_modules" uv run pytest tests/internet -q -n 0 -rs
       - name: The lifter's newer instruction classes against Unicorn (tests/tools/cpu/test_lift_diff.py)
         run: uv run --with unicorn pytest tests/tools/cpu/test_lift_diff.py -q -n 0

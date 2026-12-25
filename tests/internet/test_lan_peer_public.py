@@ -1,0 +1,98 @@
+"""internet/lan_peer.cjs's public games end to end on this PC: a host helper makes its game public, a player helper of
+the same game browses, sees it and picks it, and the two connect with no code copied (the invitation and the response
+go by encrypted Nostr messages, lan_lobby.cjs), through a small Nostr relay on loopback (MKW_INET_RELAYS: no
+network). A player of another game sees nothing; a public game turned off leaves the list.
+
+Needs node-datachannel and @noble/curves (internet/README.md): skipped without them; MKW_TEST_NODE_PATH points Node
+at them.
+Usage: uv run pytest tests/internet/test_lan_peer_public.py
+"""
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+DRIVER = r"""
+'use strict';
+const {spawn}=require('node:child_process'),http=require('node:http'),crypto=require('node:crypto'),path=require('node:path');
+const PEER=path.join(process.argv[2],'internet/lan_peer.cjs');
+// ---- a Nostr relay on loopback: WebSocket text frames, REQ / EVENT, the filters kinds, #t, #p and since
+const stored=[],conns=new Set();
+const match=(f,e)=>(!f.kinds||f.kinds.includes(e.kind))&&(!f.since||e.created_at>=f.since)&&
+ Object.keys(f).filter(k=>k[0]==='#').every(k=>e.tags.some(t=>t[0]===k.slice(1)&&f[k].includes(t[1])));
+function frame(text){const b=Buffer.from(text),n=b.length;const h=n<126?Buffer.from([0x81,n]):n<65536?Buffer.from([0x81,126,n>>8,n&255]):
+ Buffer.concat([Buffer.from([0x81,127]),Buffer.alloc(4),Buffer.from([n>>>24,n>>16&255,n>>8&255,n&255])]);return Buffer.concat([h,b]);}
+const server=http.createServer();
+server.on('upgrade',(req,sock)=>{
+ const acc=crypto.createHash('sha1').update(req.headers['sec-websocket-key']+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+ sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+acc+'\r\n\r\n');
+ const c={sock,subs:new Map(),send:t=>{try{sock.write(frame(t));}catch{}}};conns.add(c);let buf=Buffer.alloc(0);
+ sock.on('data',d=>{buf=Buffer.concat([buf,d]);for(;;){if(buf.length<2)return;let n=buf[1]&127,o=2;if(n===126){if(buf.length<4)return;n=buf.readUInt16BE(2);o=4;}
+  else if(n===127){if(buf.length<10)return;n=Number(buf.readBigUInt64BE(2));o=10;}if(buf.length<o+4+n)return;const mask=buf.subarray(o,o+4),op=buf[0]&15;
+  const p=Buffer.from(buf.subarray(o+4,o+4+n));for(let i=0;i<n;i++)p[i]^=mask[i&3];buf=buf.subarray(o+4+n);
+  if(op===8){conns.delete(c);sock.end();return;}if(op===1)onText(c,p.toString());}});
+ sock.on('close',()=>conns.delete(c));sock.on('error',()=>{});});
+function onText(c,t){const m=JSON.parse(t);
+ if(m[0]==='REQ'){c.subs.set(m[1],m[2]);for(const e of stored)if(match(m[2],e))c.send(JSON.stringify(['EVENT',m[1],e]));}
+ if(m[0]==='EVENT'){const e=m[1];if(e.kind>=30000&&e.kind<40000){for(let i=stored.length-1;i>=0;i--)if(stored[i].pubkey===e.pubkey&&stored[i].kind===e.kind)stored.splice(i,1);stored.push(e);}
+  for(const x of conns)for(const[id,f]of x.subs)if(match(f,e))x.send(JSON.stringify(['EVENT',id,e]));c.send(JSON.stringify(['OK',e.id,true,'']));}}
+function helper(role,game,relay){
+ const p=spawn(process.execPath,[PEER,role],{env:{...process.env,MKW_INET_TEST_LOCAL:'1',MKW_INET_RELAYS:relay},stdio:['pipe','pipe','inherit']});
+ p.lines=[];p.waiters=[];let buf='';
+ p.stdout.on('data',d=>{buf+=d;let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);p.lines.push(l);p.waiters=p.waiters.filter(w=>!w(l));}});
+ p.wait=(what,ms=20000)=>new Promise((ok,bad)=>{const f=l=>{if(l.startsWith('MKI '+what)){ok(l.split(' '));return true;}return false;};
+  for(const l of p.lines)if(f(l))return;p.waiters.push(f);setTimeout(()=>bad(Error(role+': no '+what)),ms);});
+ p.cmd=s=>p.stdin.write(s+'\n');p.cmd('game '+game);return p;}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+server.listen(0,'127.0.0.1',async()=>{try{
+ const relay='ws://127.0.0.1:'+server.address().port,G='0.16/1.9.0/811c9dc5',out={};
+ const host=helper('host',G,relay),player=helper('guest',G,relay),other=helper('guest','0.16/1.8.0/811c9dc5',relay);
+ await host.wait('ready');host.cmd('public on');await host.wait('public on');
+ player.cmd('browse');other.cmd('browse');
+ const seen=await player.wait('lobby ');out.friends=seen[3];
+ player.cmd('pick '+seen[2]);await player.wait('lobby-asked');
+ out.asked=(await host.wait('public-asked'))[2];
+ await host.wait('peer-up 10.77.0.2');await player.wait('peer-up 10.77.0.1');out.connected=true;
+ out.no_copy=!player.lines.some(l=>l.startsWith('MKI response'))&&!host.lines.some(l=>l.startsWith('MKI invitation'));
+ await delay(500);out.other=other.lines.filter(l=>l.startsWith('MKI lobby ')).length;
+ host.cmd('public off');await host.wait('public off');
+ const watcher=helper('guest',G,relay);watcher.cmd('browse');await delay(1500);
+ out.after_off=watcher.lines.filter(l=>l.startsWith('MKI lobby ')).length;
+ console.log(JSON.stringify(out));[host,player,other,watcher].forEach(p=>p.stdin.end());setTimeout(()=>process.exit(0),500);
+}catch(e){console.error(e.stack);process.exit(1);}});
+"""
+
+
+@pytest.fixture(scope="module")
+def out(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("no Node.js")
+    env = {**os.environ}
+    if os.environ.get("MKW_TEST_NODE_PATH"):
+        env["NODE_PATH"] = os.environ["MKW_TEST_NODE_PATH"]
+    probe = subprocess.run(
+        [node, "-e", "require('node-datachannel'); require('@noble/curves/secp256k1')"],
+        env=env, capture_output=True, check=False,
+    )  # fmt: skip
+    if probe.returncode:
+        pytest.skip("node-datachannel or @noble/curves is not installed")
+    f = tmp_path_factory.mktemp("public") / "driver.cjs"
+    f.write_text(DRIVER, encoding="utf-8")
+    done = subprocess.run([node, str(f), str(ROOT)], env=env, capture_output=True, text=True, timeout=120, check=False)
+    assert done.returncode == 0, done.stderr[-2000:]
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+def test_a_player_sees_the_public_game_and_joins_with_no_code_copied(out: dict) -> None:
+    assert out["friends"] == "0" and out["asked"] == "10.77.0.2"
+    assert out["connected"] and out["no_copy"]
+
+
+def test_another_game_sees_nothing_and_a_game_turned_off_leaves(out: dict) -> None:
+    assert out["other"] == 0 and out["after_off"] == 0

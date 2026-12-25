@@ -145,6 +145,11 @@ server. LAN play must be on on each PC (step 1 above).
 3. The host copies the response and picks **Paste a friend's response**. A notice says when the friend is connected.
 4. Everyone enters **LAN Play** from the title menu.
 
+**Public games**: the host can turn on **Public game** (F1 > Multiplayer > LAN over the internet). Their game then
+shows in **Public games** for players with the same MKW Together, game version and mods: they pick **Join**, with no
+code to copy. The list goes through Nostr's public relays, with no sign-up; it holds no address, and the codes travel
+encrypted. Players who join each other see the other PC's IP address. The cheats work in solo only.
+
 Every PC needs the same MKW Together version, the same game version and the same mods on: otherwise the invitation or
 the response is refused, and the notice says what differs. Windows may ask to let `node.exe` (the helper in the
 `internet` folder) use the network: allow it. Each PC connects

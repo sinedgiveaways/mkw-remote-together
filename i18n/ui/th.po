@@ -4398,6 +4398,66 @@ msgctxt "UI_NOTICE_INET_FULL"
 msgid "Internet LAN: 11 friends already, the game's LAN maximum."
 msgstr "LAN ผ่านอินเทอร์เน็ต: มีเพื่อน 11 คนแล้ว ซึ่งเป็นจำนวนสูงสุดของการเล่นผ่าน LAN ในเกม"
 
+msgctxt "UI_MENU_INET_PUBLIC"
+msgid "Public game"
+msgstr "เกมสาธารณะ"
+
+msgctxt "UI_MENU_INET_PUBLIC_DESC"
+msgid ""
+"Lists your game for players with the same MKW Together, game version and mods, on Nostr's public "
+"relays: they join it without codes to copy. The players who join see this PC's IP address."
+msgstr ""
+"แสดงเกมของคุณให้ผู้เล่นที่ใช้ MKW Together เวอร์ชันเกม และม็อดเดียวกันเห็น บนรีเลย์สาธารณะของ "
+"Nostr: ผู้เล่นเข้าร่วมได้โดยไม่ต้องคัดลอกรหัส ผู้เล่นที่เข้าร่วมจะเห็นที่อยู่ IP ของพีซีเครื่องนี้"
+
+msgctxt "UI_MENU_INET_BROWSE"
+msgid "Public games"
+msgstr "รายการเกมสาธารณะ"
+
+msgctxt "UI_MENU_INET_BROWSE_DESC"
+msgid ""
+"The public games of players with the same MKW Together, game version and mods. Joining one shows "
+"this PC's IP address to its host. Then enter LAN Play."
+msgstr ""
+"เกมสาธารณะของผู้เล่นที่ใช้ MKW Together เวอร์ชันเกม และม็อดเดียวกัน การเข้าร่วมจะแสดงที่อยู่ IP "
+"ของพีซีเครื่องนี้ให้โฮสต์ของเกมนั้นเห็น จากนั้นเข้าเล่นผ่าน LAN"
+
+msgctxt "UI_MENU_INET_SEARCHING"
+msgid "Looking for public games..."
+msgstr "กำลังค้นหาเกมสาธารณะ..."
+
+#. %s: four letters that tell the game apart; %d: its PCs, the host included
+msgctxt "UI_MENU_INET_PUBLIC_GAME"
+msgid "Game %s: %d of 12 PCs"
+msgstr "เกม %s: พีซี %d จาก 12 เครื่อง"
+
+msgctxt "UI_MENU_INET_PICK"
+msgid "Join"
+msgstr "เข้าร่วม"
+
+msgctxt "UI_NOTICE_INET_PUBLIC_ON"
+msgid "Internet LAN: your game is public. Players with the same version can join it."
+msgstr "LAN ผ่านอินเทอร์เน็ต: เกมของคุณเป็นสาธารณะแล้ว ผู้เล่นที่ใช้เวอร์ชันเดียวกันเข้าร่วมได้"
+
+msgctxt "UI_NOTICE_INET_PUBLIC_OFF"
+msgid "Internet LAN: your game is no longer public."
+msgstr "LAN ผ่านอินเทอร์เน็ต: เกมของคุณไม่เป็นสาธารณะแล้ว"
+
+#. %s: the player's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_PUBLIC_ASKED"
+msgid "Internet LAN: a player of the public list is joining: they will be %s."
+msgstr "LAN ผ่านอินเทอร์เน็ต: ผู้เล่นจากรายการสาธารณะกำลังเข้าร่วม (ผู้เล่นจะเป็น %s)"
+
+#. %s: the four letters of the game
+msgctxt "UI_NOTICE_INET_LOBBY_ASKED"
+msgid "Internet LAN: asked to join game %s..."
+msgstr "LAN ผ่านอินเทอร์เน็ต: ส่งคำขอเข้าร่วมเกม %s แล้ว..."
+
+#. %s: why, in English
+msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
+msgid "Internet LAN, public games: %s."
+msgstr "LAN ผ่านอินเทอร์เน็ต เกมสาธารณะ: %s"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "เล่นออนไลน์ในเบราว์เซอร์ (Cloudflare)"

@@ -4267,6 +4267,66 @@ msgctxt "UI_NOTICE_INET_FULL"
 msgid "Internet LAN: 11 friends already, the game's LAN maximum."
 msgstr "인터넷 LAN: 이미 친구가 11명으로, 게임 LAN의 최대 인원입니다."
 
+msgctxt "UI_MENU_INET_PUBLIC"
+msgid "Public game"
+msgstr "공개 게임"
+
+msgctxt "UI_MENU_INET_PUBLIC_DESC"
+msgid ""
+"Lists your game for players with the same MKW Together, game version and mods, on Nostr's public "
+"relays: they join it without codes to copy. The players who join see this PC's IP address."
+msgstr ""
+"Nostr의 공개 릴레이에서 같은 MKW Together, 같은 게임 버전, 같은 모드를 쓰는 플레이어에게 게임을 표시합니다: 코드를 복사하지 않아도 참여할 수 있습니다. "
+"참여한 플레이어에게는 이 PC의 IP 주소가 보입니다."
+
+msgctxt "UI_MENU_INET_BROWSE"
+msgid "Public games"
+msgstr "공개 게임 목록"
+
+msgctxt "UI_MENU_INET_BROWSE_DESC"
+msgid ""
+"The public games of players with the same MKW Together, game version and mods. Joining one shows "
+"this PC's IP address to its host. Then enter LAN Play."
+msgstr ""
+"같은 MKW Together, 같은 게임 버전, 같은 모드를 쓰는 플레이어의 공개 게임입니다. 참여하면 이 PC의 IP 주소가 그 호스트에게 보입니다. 그런 다음 LAN "
+"플레이에 들어가세요."
+
+msgctxt "UI_MENU_INET_SEARCHING"
+msgid "Looking for public games..."
+msgstr "공개 게임을 찾는 중…"
+
+#. %s: four letters that tell the game apart; %d: its PCs, the host included
+msgctxt "UI_MENU_INET_PUBLIC_GAME"
+msgid "Game %s: %d of 12 PCs"
+msgstr "게임 %s: PC %d/12대"
+
+msgctxt "UI_MENU_INET_PICK"
+msgid "Join"
+msgstr "참여"
+
+msgctxt "UI_NOTICE_INET_PUBLIC_ON"
+msgid "Internet LAN: your game is public. Players with the same version can join it."
+msgstr "인터넷 LAN: 게임이 공개되었습니다. 같은 버전의 플레이어가 참여할 수 있습니다."
+
+msgctxt "UI_NOTICE_INET_PUBLIC_OFF"
+msgid "Internet LAN: your game is no longer public."
+msgstr "인터넷 LAN: 게임이 더 이상 공개되지 않습니다."
+
+#. %s: the player's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_PUBLIC_ASKED"
+msgid "Internet LAN: a player of the public list is joining: they will be %s."
+msgstr "인터넷 LAN: 공개 목록의 플레이어가 참여합니다: 주소는 %s입니다."
+
+#. %s: the four letters of the game
+msgctxt "UI_NOTICE_INET_LOBBY_ASKED"
+msgid "Internet LAN: asked to join game %s..."
+msgstr "인터넷 LAN: 게임 %s에 참여를 요청했습니다…"
+
+#. %s: why, in English
+msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
+msgid "Internet LAN, public games: %s."
+msgstr "인터넷 LAN, 공개 게임: %s."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "브라우저 온라인 플레이(Cloudflare)"

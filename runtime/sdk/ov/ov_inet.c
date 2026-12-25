@@ -21,6 +21,9 @@ static uint16_t bridge_port;   // network order
 static uint8_t bridge_token[16];
 static uint32_t address;   // network order
 static char reason[160];
+static int is_public, browsing;
+static struct { char id[17]; int pcs; } list[OV_INET_LIST];   // the public games seen (under lock)
+static int nlist;
 
 int ov_inet_state(void) { return state; }
 int ov_inet_peers(void) { return peers; }
@@ -51,6 +54,7 @@ static void notice(UiTextId id, const char *arg, int secs) {
 static void failed(const char *why) {
     plat_mutex_lock(&lock);
     state = OV_INET_FAILED, peers = 0, bridge_port = 0, address = 0;
+    is_public = browsing = nlist = 0;
     snprintf(reason, sizeof reason, "%s", why);
     plat_mutex_unlock(&lock);
     rt_log("inet: stopped: %s", why);
@@ -71,6 +75,36 @@ static void words(const char *in, char *out, size_t cap) {
     size_t i = 0;
     for (; in[i] && i + 1 < cap; i++) out[i] = in[i] == '-' ? ' ' : in[i];
     out[i] = 0;
+}
+
+// ---- the public games' list
+static void list_set(const char *id, int friends) {
+    if (strlen(id) != 16 || strspn(id, "0123456789abcdef") != 16 || friends < 0 || friends > 11) return;
+    plat_mutex_lock(&lock);
+    int i = 0;
+    while (i < nlist && strcmp(list[i].id, id)) i++;
+    if (i == nlist && nlist < OV_INET_LIST) memcpy(list[nlist++].id, id, 17);
+    if (i < nlist) list[i].pcs = friends + 1;
+    plat_mutex_unlock(&lock);
+}
+static void list_drop(const char *id) {
+    plat_mutex_lock(&lock);
+    for (int i = 0; i < nlist; i++)
+        if (!strcmp(list[i].id, id)) {
+            list[i] = list[--nlist];
+            break;
+        }
+    plat_mutex_unlock(&lock);
+}
+int ov_inet_is_public(void) { return is_public; }
+int ov_inet_browsing(void) { return browsing; }
+int ov_inet_public_count(void) { return nlist; }
+int ov_inet_public_game(int i, char id[17], int *pcs) {
+    plat_mutex_lock(&lock);
+    int ok = i >= 0 && i < nlist;
+    if (ok) memcpy(id, list[i].id, 17), *pcs = list[i].pcs;
+    plat_mutex_unlock(&lock);
+    return ok;
 }
 
 void ov_inet_line(const char *line) {
@@ -103,6 +137,7 @@ void ov_inet_line(const char *line) {
         uint16_t pn = (uint16_t)port;
         bridge_port = (uint16_t)((pn >> 8) | (pn << 8)), memcpy(bridge_token, t, 16), address = a;
         if (state == OV_INET_STARTING) state = host_role ? OV_INET_HOST : OV_INET_JOINING;
+        browsing = 0;   // a public game picked: the session is that game's now
         plat_mutex_unlock(&lock);
         rt_log("inet: %s, this PC is %s on the Internet LAN", host_role ? "hosting" : "joining", ip);   // no port, no token
     } else if (!strcmp(what, "invitation")) {
@@ -138,6 +173,28 @@ void ov_inet_line(const char *line) {
         words(arg, w, sizeof w);
         rt_log("inet: a code refused: %s", w);
         notice(UI_NOTICE_INET_BAD, w, 10);
+    } else if (!strcmp(what, "public")) {
+        is_public = !strcmp(arg, "on");
+        rt_log("inet: the game is %s", is_public ? "public" : "no longer public");
+        notice(is_public ? UI_NOTICE_INET_PUBLIC_ON : UI_NOTICE_INET_PUBLIC_OFF, NULL, 8);
+    } else if (!strcmp(what, "public-asked")) {
+        rt_log("inet: a player of the public list asked: %s", arg);
+        notice(UI_NOTICE_INET_PUBLIC_ASKED, arg, 10);
+    } else if (!strcmp(what, "lobby")) {
+        int friends = -1;
+        if (sscanf(rest, "%*16s %d", &friends) == 1) list_set(arg, friends);
+    } else if (!strcmp(what, "lobby-gone")) {
+        list_drop(arg);
+    } else if (!strcmp(what, "lobby-asked")) {
+        char shown[5];
+        snprintf(shown, sizeof shown, "%.4s", arg);
+        rt_log("inet: asked public game %s", shown);
+        notice(UI_NOTICE_INET_LOBBY_ASKED, shown, 10);
+    } else if (!strcmp(what, "lobby-error")) {
+        char w[64];
+        words(arg, w, sizeof w);
+        rt_log("inet: public games: %s", w);
+        notice(UI_NOTICE_INET_LOBBY_ERROR, w, 10);
     } else if (!strcmp(what, "no-direct")) {
         rt_log("inet: no direct connection with %s", arg);
         notice(UI_NOTICE_INET_NO_DIRECT, arg, 15);
@@ -200,6 +257,28 @@ static int start(int host) {
 
 int ov_inet_host(void) { return start(1); }
 
+int ov_inet_public(int on) {
+    if (state != OV_INET_HOST) return 0;
+    return ov_inet_proc_send(on ? "public on" : "public off") == 0;
+}
+
+int ov_inet_browse(void) {
+    if (browsing) return 1;
+    if (!(state == OV_INET_OFF || state == OV_INET_FAILED) || !start(0)) return 0;
+    plat_mutex_lock(&lock);
+    browsing = 1, nlist = 0;
+    plat_mutex_unlock(&lock);
+    return ov_inet_proc_send("browse") == 0;
+}
+
+int ov_inet_pick(int i) {
+    char id[17], line[32];
+    int pcs;
+    if (!browsing || state != OV_INET_STARTING || !ov_inet_public_game(i, id, &pcs)) return 0;
+    snprintf(line, sizeof line, "pick %s", id);
+    return ov_inet_proc_send(line) == 0;
+}
+
 int ov_inet_invite(void) {
     if (state != OV_INET_HOST) return 0;
     return ov_inet_proc_send("invite") == 0;
@@ -247,6 +326,7 @@ void ov_inet_stop(void) {
     ov_inet_proc_stop();
     plat_mutex_lock(&lock);
     state = OV_INET_OFF, peers = 0, bridge_port = 0, address = 0, reason[0] = 0;
+    is_public = browsing = nlist = 0;
     plat_mutex_unlock(&lock);
     rt_log("inet: stopped");
 }
