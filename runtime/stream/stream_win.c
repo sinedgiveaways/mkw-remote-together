@@ -45,6 +45,7 @@
 #include "stream/h264_mf_win.h"
 #include "stream/stream.h"
 #include "stream/stream_rate.h"
+#include "stream/stream_scale.h"
 #include "ui/menu/menu.h"
 #include "ui_text.h"
 
@@ -55,7 +56,6 @@
 // The picture's size, bit rate and frame rate: F1 > General's rows (MKW_STREAM_RES, MKW_STREAM_KBPS, MKW_STREAM_FPS,
 // cfg.c; defaults 720 lines, 4500 kb/s as MTF's "Balanced" preset, 30 a second), read again at each frame: a new size
 // or rate makes a new encoder (its first picture a key frame), a new bit rate is set on the running one.
-typedef struct { int w, h, kbps, fps; } StreamQuality;
 static StreamQuality quality(void) {
     int lines = cfg_int("MKW_STREAM_RES"), kbps = cfg_int_in("MKW_STREAM_KBPS", 500, 40000);
     StreamQuality q = {1280, 720, kbps, cfg_int("MKW_STREAM_FPS") == 60 ? 60 : 30};
@@ -91,33 +91,41 @@ enum { MAX_PADS = 3 };
 #define PAD_GONE_NS 2000000000ull
 // h264: the page said its VideoDecoder takes H.264 (its "caps" message). rtt_ms, rtt_rest, fps_rx: its last link report
 // (link_report) and the resting round trip stream_rtt_rest keeps for it.
+// Each browser has its own encoder on a thread of its own (video_main, 24/12/2026: one encoder for all made every
+// browser go to 30 a second when one could not keep up): wake, set by each capture; vthread, joined before the slot is
+// free again; gen, one more when its encoder must start again (it joined, said what it decodes or fell behind);
+// force_kf, its next picture a key frame; level, how far it stepped down (0: the F1 > General quality; then 30 a second
+// if that was 60, then one resolution lower at a time); w_now, h_now, fps_now, kbps_now: what its encoder makes now;
+// drops: its delta frames its socket could not take at once. The s_* counters are its own, read by its log line.
 typedef struct {
     SOCKET sock;
     int used, active, player, wait_kf;
-    volatile int h264, rtt_ms, fps_rx, slow;
+    volatile int h264, rtt_ms, fps_rx, gen, force_kf, level, drops;
+    volatile int w_now, h_now, fps_now, kbps_now;
+    volatile int s_enc, s_enc_us, s_skip, s_rx, s_kfwait, s_dec, s_drawn, s_queue, s_ms;
+    PlatEvent wake;
+    int wake_init;
+    PlatThread *vthread;
     // the game's rumble for this browser's gamepads (pad 0: also the phone's vibration), sent by the encoder thread
     // (stream_rumble only notes it: the game's thread must not wait on a socket); rum_dirty: a bit per pad to send
     uint16_t rum_low[MAX_PADS], rum_high[MAX_PADS], rum_ms[MAX_PADS];
-    volatile int rum_dirty;   // slow: its decoder falls behind at 60 a second (its "slow" message)
+    volatile int rum_dirty;
     int rtt_rest;
     uint64_t last_input_ns;
     int pad_player[MAX_PADS];
     uint64_t pad_seen_ns[MAX_PADS], pad_refused_ns[MAX_PADS];
+    uint8_t pad_told[MAX_PADS];   // the "no free player" notice given for that gamepad: once, not at every retry
 } Client;
 static Client g_cl[MAX_CLIENTS] = {[0 ... MAX_CLIENTS - 1] = {.sock = INVALID_SOCKET}};
-static volatile int g_force_kf;   // the encoder's next picture is a key frame
-static volatile int g_clients_gen;   // one more when a browser joins or says what it decodes: the encoder starts again
-
-// The link's state: delta frames ws_send dropped at a socket, the rate the encoder uses now.
-static volatile int g_drops, g_kbps_now;
-// Where frames go, counted at each step since the last "stream: frames/s" line (read and reset there): no frame dropped
-// at the socket does not mean none were lost (Orbitals Together, 22/12/2026: a capture overwrites one the encoder has
-// not taken). Host: captures handed over (cap), of them overwritten before the encoder took them (over), frames encoded
-// (enc) and the time conversion and encoding took (enc_us). Browsers (their link reports, added up): video messages
-// received (rx), skipped while waiting for a key frame (kfwait), given to the decoder (dec), drawn (drawn), the
-// decoder's longest queue (queue) and the time their windows covered (ms).
-static volatile int s_cap, s_over, s_enc, s_enc_us;
-static volatile int s_rx, s_kfwait, s_dec, s_drawn, s_queue, s_ms;
+static void video_main(void *arg);   // a browser's own encoder
+// Where frames go, counted at each step since the last log line (read and reset there): no frame dropped at the socket
+// does not mean none were lost (Orbitals Together, 22/12/2026). Host (the shared thread's "stream: captured" line):
+// captures handed over (cap), lost for want of a free buffer (over). Each browser (its own line, the Client's s_*):
+// frames encoded (enc) and the time scaling, conversion and encoding took (enc_us), captures it let go by (skip: its
+// frame rate, or a newer one came), and from its link reports the video messages received (rx), skipped waiting for a
+// key frame (kfwait), given to the decoder (dec), drawn (drawn), the decoder's longest queue (queue) and the time its
+// windows covered (ms).
+static volatile int s_cap, s_over;
 static int take(volatile int *x) { return __atomic_exchange_n(x, 0, __ATOMIC_RELAXED); }
 static void add(volatile int *x, int v) { __atomic_fetch_add(x, v, __ATOMIC_RELAXED); }
 
@@ -129,14 +137,18 @@ static int any_active(void) {
 
 static HANDLE g_cf_proc, g_cf_job, g_cf_pipe;
 
-// encoder input, handed over by the present and audio threads
+// encoder input, handed over by the present and audio threads. g_wake: the shared thread's (sound, rumble).
 static PlatEvent g_wake;
 static int g_wake_init;
 static PlatMutex g_in_lock = PLAT_MUTEX_INIT;
-static uint8_t *g_vin, *g_vwork;
-static size_t g_vcap;
-static int g_vin_ready, g_vin_w, g_vin_h, g_vin_stride, g_vin_rgba;
-static uint64_t g_vid_due_ns;   // when the next capture is due (stream_cadence_take)
+// The captured pictures, shared by the browsers' encoders: the newest (g_vf_new) and those an encoder still reads
+// (refs); the present writes into another (writing). One per browser and two more: a capture never waits.
+enum { VBUF = MAX_CLIENTS + 2 };
+typedef struct { uint8_t *px; size_t cap; int w, h, stride, rgba, refs, writing; uint64_t seq, at_ns; } VFrame;
+static VFrame g_vf[VBUF];   // g_in_lock
+static int g_vf_new = -1;   // g_in_lock
+static uint64_t g_vf_seq;   // g_in_lock
+static uint64_t g_vid_due_ns;   // when the next capture is due (stream_cadence_take), the present's thread
 static float g_aring[AUDIO_RING];
 static uint64_t g_awr, g_ard;
 
@@ -244,27 +256,13 @@ static void ws_send_to(Client *c, uint8_t opcode, const uint8_t *payload, size_t
     plat_mutex_unlock(&g_send_lock);
 }
 
-// A frame to every browser. video 1: a key frame, 2: a delta frame. A delta frame is dropped for a browser whose socket
-// cannot take it at once (a slow link): that browser then waits for the next key frame, which it asks for, so its
-// picture catches up instead of falling behind; the others go on.
-static void ws_send(uint8_t opcode, const uint8_t *payload, size_t len, int video) {
+// A frame to every browser: the sound (each browser's pictures go through send_video_to, its own encoder's).
+static void ws_send(uint8_t opcode, const uint8_t *payload, size_t len, int unused) {
+    (void)unused;
     uint8_t hdr[10];
     size_t hlen = ws_header(hdr, opcode, len);
     plat_mutex_lock(&g_send_lock);
-    for (int i = 0; i < MAX_CLIENTS; i++) {
-        Client *c = &g_cl[i];
-        if (!c->active || c->sock == INVALID_SOCKET) continue;
-        if (video == 2) {
-            if (c->wait_kf) continue;
-            fd_set w;
-            struct timeval tv = {0, 0};
-            FD_ZERO(&w);
-            FD_SET(c->sock, &w);
-            if (select(0, NULL, &w, NULL, &tv) <= 0) { c->wait_kf = 1, g_force_kf = 1, add(&g_drops, 1); continue; }
-        }
-        ws_send_locked(c, hdr, hlen, payload, len);
-        if (video == 1) c->wait_kf = 0;
-    }
+    for (int i = 0; i < MAX_CLIENTS; i++) ws_send_locked(&g_cl[i], hdr, hlen, payload, len);
     plat_mutex_unlock(&g_send_lock);
 }
 
@@ -487,8 +485,13 @@ static void apply_input(Client *c, const uint8_t *buf, size_t len) {
         if (p < 0 || p >= 4) {
             if (p >= 0) input_remote_detach(p);
             c->pad_refused_ns[pad] = now;
-            rt_log("stream: gamepad %d of the browser of player %d: no free player", pad + 1, c->player + 1);
-            notice_text(UI_NOTICE_STREAM_FULL, NULL, 6);
+            // tried again every PAD_GONE_NS while its buttons are pressed: said once (25/12/2026: a phone's second
+            // gamepad, four players in, put the notice on the host's screen every 2 s)
+            if (!c->pad_told[pad]) {
+                c->pad_told[pad] = 1;
+                rt_log("stream: gamepad %d of the browser of player %d: no free player", pad + 1, c->player + 1);
+                notice_text(UI_NOTICE_STREAM_FULL, NULL, 6);
+            }
             return;
         }
         c->pad_player[pad] = p;
@@ -512,13 +515,12 @@ static void link_report(Client *c, const uint8_t *buf, size_t len) {
     if (len >= 25) {
         uint16_t v[6];
         memcpy(v, buf + 13, sizeof v);
-        add(&s_rx, v[0]), add(&s_kfwait, v[1]), add(&s_dec, v[2]), add(&s_drawn, v[3]), add(&s_ms, v[5]);
-        if (v[4] > s_queue) s_queue = v[4];
+        add(&c->s_rx, v[0]), add(&c->s_kfwait, v[1]), add(&c->s_dec, v[2]), add(&c->s_drawn, v[3]), add(&c->s_ms, v[5]);
+        if (v[4] > c->s_queue) c->s_queue = v[4];
     }
-    StreamQuality q = quality();
     uint8_t out[17];
-    uint32_t kbps = (uint32_t)g_kbps_now;
-    uint16_t w = (uint16_t)q.w, h = (uint16_t)q.h;
+    uint32_t kbps = (uint32_t)c->kbps_now;
+    uint16_t w = (uint16_t)c->w_now, h = (uint16_t)c->h_now;
     out[0] = 7;
     memcpy(out + 1, buf + 1, 8), memcpy(out + 9, &kbps, 4), memcpy(out + 13, &w, 2), memcpy(out + 15, &h, 2);
     ws_send_to(c, 0x2, out, sizeof out);
@@ -568,12 +570,17 @@ static void client_main(void *arg) {
         if (op == 0x8) break;
         if (op == 0x9) { ws_send_to(c, 0xA, buf, (size_t)len); continue; }
         if (op == 0x1) {
-            if (strstr((const char *)buf, "\"kf\"")) c->wait_kf = 1, g_force_kf = 1;
-            if (strstr((const char *)buf, "\"slow\"") && !c->slow) {
-                c->slow = 1;
-                add(&g_clients_gen, 1);
-                rt_log("stream: the browser of player %d falls behind at 60 frames a second: 30 while it is in",
-                       c->player + 1);
+            if (strstr((const char *)buf, "\"kf\"")) c->wait_kf = 1, c->force_kf = 1;
+            // its decoder fell behind three times: this browser alone one level down (client_quality), the others not
+            if (strstr((const char *)buf, "\"slow\"")) {
+                StreamQuality top = quality(), was = stream_level(top, c->level), now = stream_level(top, c->level + 1);
+                if (now.w != was.w || now.fps != was.fps) {
+                    c->level++;
+                    add(&c->gen, 1);
+                    plat_event_set(&c->wake);
+                    rt_log("stream: the browser of player %d falls behind: %dx%d, %d a second for it (level %d)",
+                           c->player + 1, now.w, now.h, now.fps, c->level);
+                }
             }
             if (strstr((const char *)buf, "\"type\":\"rumble\"")) {   // the page's rumble report, every 10 s
                 char line[300];
@@ -586,7 +593,8 @@ static void client_main(void *arg) {
             }
             if (strstr((const char *)buf, "\"caps\"")) {   // what the page's VideoDecoder takes
                 c->h264 = strstr((const char *)buf, "\"h264\":1") != NULL;
-                add(&g_clients_gen, 1);
+                add(&c->gen, 1);
+                plat_event_set(&c->wake);
                 rt_log("stream: the browser of player %d %s H.264", c->player + 1, c->h264 ? "decodes" : "does not decode");
             }
             continue;
@@ -599,9 +607,14 @@ static void client_main(void *arg) {
     int player = c->player;
     input_remote_detach(player);
     plat_mutex_lock(&g_send_lock);
+    c->active = 0;
+    plat_mutex_unlock(&g_send_lock);
+    plat_event_set(&c->wake);   // its encoder sees it gone and ends
+    if (c->vthread) plat_thread_join(c->vthread), c->vthread = NULL;
+    plat_mutex_lock(&g_send_lock);
     closesocket(c->sock);
     c->sock = INVALID_SOCKET;
-    c->active = 0, c->used = 0;   // last: the slot may be taken again
+    c->used = 0;   // last: the slot may be taken again
     plat_mutex_unlock(&g_send_lock);
     rt_log("stream: the browser of player %d left", player + 1);
     notice_text(UI_NOTICE_STREAM_LEFT, NULL, 5);
@@ -685,16 +698,26 @@ static void handle_conn(SOCKET s) {
         return;
     }
     plat_mutex_lock(&g_send_lock);
+    // its encoder's wake-up before it counts as in: a capture wakes every browser that is in
+    if (!c->wake_init) plat_event_init(&c->wake, 0, 0), c->wake_init = 1;
     c->sock = s, c->active = 1, c->player = p, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
-    c->h264 = c->slow = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0, c->rum_dirty = 0;
-    add(&g_clients_gen, 1);
-    for (int k = 0; k < MAX_PADS; k++) c->pad_player[k] = -1, c->pad_seen_ns[k] = c->pad_refused_ns[k] = 0;
-    g_force_kf = 1;
+    c->h264 = c->level = c->drops = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0, c->rum_dirty = 0, c->force_kf = 1;
+    c->w_now = c->h_now = c->fps_now = c->kbps_now = 0;
+    c->s_enc = c->s_enc_us = c->s_skip = c->s_rx = c->s_kfwait = c->s_dec = c->s_drawn = c->s_queue = c->s_ms = 0;
+    add(&c->gen, 1);
+    for (int k = 0; k < MAX_PADS; k++) c->pad_player[k] = -1, c->pad_seen_ns[k] = c->pad_refused_ns[k] = 0, c->pad_told[k] = 0;
     plat_mutex_unlock(&g_send_lock);
     g_joined_gen = g_gen;
     rt_log("stream: a browser joined as player %d", p + 1);
     notice_text(UI_NOTICE_STREAM_JOINED, NULL, 6);
-    if (!plat_thread_spawn(client_main, c, "stream client", 0)) {
+    // its own encoder first (client_main joins it when the browser leaves), then the thread that reads the browser
+    c->vthread = plat_thread_new(video_main, c, "stream video");
+    if (!c->vthread || !plat_thread_spawn(client_main, c, "stream client", 0)) {
+        rt_log("stream: no thread for the browser of player %d", p + 1);
+        plat_mutex_lock(&g_send_lock);
+        c->active = 0;
+        plat_mutex_unlock(&g_send_lock);
+        if (c->vthread) plat_event_set(&c->wake), plat_thread_join(c->vthread), c->vthread = NULL;
         input_remote_detach(p);
         plat_mutex_lock(&g_send_lock);
         closesocket(s);
@@ -743,112 +766,244 @@ static void to_i420(const uint8_t *px, int stride, int w, int h, int rgba, vpx_i
     }
 }
 
-// Type 8: the codec the next pictures come in, as WebCodecs names it ("vp8", "avc1.42E01F"): the pages set their decoder
-// up again and wait for a key frame.
-static void send_codec(const char *codec) {
+// Type 8 to one browser: the codec its next pictures come in, as WebCodecs names it ("vp8", "avc1.42E01F"): its page
+// sets its decoder up again and waits for a key frame.
+static void send_codec_to(Client *c, const char *codec) {
     uint8_t msg[40];
     size_t n = strlen(codec);
     if (n > sizeof msg - 3) return;
     msg[0] = 8, msg[1] = (uint8_t)(codec[0] == 'a'), msg[2] = (uint8_t)n;
     memcpy(msg + 3, codec, n);
-    ws_send(0x2, msg, 3 + n, 0);
+    ws_send_to(c, 0x2, msg, 3 + n);
 }
 
-static void send_video(int kf, int w, int h, const uint8_t *data, size_t sz, int h264) {
+// A picture to one browser. A delta frame is dropped when its socket cannot take it at once (a slow link): that browser
+// then waits for its next key frame, which its encoder makes next, so its picture catches up instead of falling behind.
+static void send_video_to(Client *c, int kf, int w, int h, const uint8_t *data, size_t sz, int h264) {
     uint8_t *msg = malloc(10 + sz);
     if (!msg) return;
     uint16_t ww = (uint16_t)w, hh = (uint16_t)h;
     uint32_t ts = (uint32_t)(plat_now_ns() / 1000000ull);
     msg[0] = 1, msg[1] = (uint8_t)((kf ? 1 : 0) | (h264 ? 2 : 0));   // bit 1: H.264, else VP8
     memcpy(msg + 2, &ww, 2), memcpy(msg + 4, &hh, 2), memcpy(msg + 6, &ts, 4), memcpy(msg + 10, data, sz);
-    ws_send(0x2, msg, 10 + sz, kf ? 1 : 2);
+    uint8_t hdr[10];
+    size_t hlen = ws_header(hdr, 0x2, 10 + sz);
+    plat_mutex_lock(&g_send_lock);
+    if (c->active && c->sock != INVALID_SOCKET && !(!kf && c->wait_kf)) {
+        fd_set wr;
+        struct timeval tv = {0, 0};
+        FD_ZERO(&wr);
+        FD_SET(c->sock, &wr);
+        if (!kf && select(0, NULL, &wr, NULL, &tv) <= 0) c->wait_kf = 1, c->force_kf = 1, add(&c->drops, 1);
+        else {
+            ws_send_locked(c, hdr, hlen, msg, 10 + sz);
+            if (kf) c->wait_kf = 0;
+        }
+    }
+    plat_mutex_unlock(&g_send_lock);
     free(msg);
 }
 
-// 30 a second for every browser while one of them is in whose decoder fell behind at 60: one encoder serves them all,
-// and with no B-frames a browser cannot be sent every other frame.
-static int any_slow(void) {
-    for (int i = 0; i < MAX_CLIENTS; i++)
-        if (g_cl[i].active && g_cl[i].slow) return 1;
-    return 0;
-}
-static volatile int g_fps_now = 30;   // the frame rate the encoder runs at (webplay_push_video's cadence)
-
-// H.264 for every browser: each one that is in says it decodes it (its "caps" message), none says it does not.
-static int all_decode_h264(void) {
-    int n = 0;
-    for (int i = 0; i < MAX_CLIENTS; i++) {
-        if (!g_cl[i].active) continue;
-        if (!g_cl[i].h264) return 0;
-        n++;
-    }
-    return n > 0;
-}
-
-// Once a second: the rate the link takes (stream_rate.c), from the browsers' round trips: the slowest one sets the
-// pace (one late browser brings it down, all of them calm let it up). target: the rate chosen in F1 > General, the most
-// it goes to. Every 10 s the "stream: link:" and "stream: frames/s:" lines.
-static int adapt_rate(int cur, int target) {
-    static uint64_t next_ns, since_ns;
-    static int last_drops, tick, tick_drops, logged;
-    static StreamRate st;
-    uint64_t now = plat_now_ns();
-    if (now < next_ns) return cur;
-    next_ns = now + 1000000000ull;
-    int drops = g_drops - last_drops, late = 0, calm = 1, seen = 0, worst = 0, worst_rest = 0, fps = 0;
-    last_drops = g_drops;
-    for (int i = 0; i < MAX_CLIENTS; i++) {
-        Client *c = &g_cl[i];
-        int rtt = c->rtt_ms;
-        if (!c->active || rtt <= 0) continue;
-        c->rtt_rest = stream_rtt_rest(c->rtt_rest, rtt);
-        late |= stream_rtt_late(c->rtt_rest, rtt);
-        calm &= stream_rtt_calm(c->rtt_rest, rtt);
-        if (!seen++ || rtt > worst) worst = rtt, worst_rest = c->rtt_rest, fps = c->fps_rx;
-    }
-    if (!seen) calm = 0;   // no report yet: hold
-    int want = stream_rate_next(&st, cur, target, drops, late, calm);
-    tick_drops += drops;
-    if (++tick >= 10) {
-        double secs = since_ns ? (now - since_ns) / 1e9 : 10;
-        since_ns = now;
-        int cap = take(&s_cap), over = take(&s_over), enc = take(&s_enc), enc_us = take(&s_enc_us);
-        int rx = take(&s_rx), kfw = take(&s_kfwait), dec = take(&s_dec), drawn = take(&s_drawn), q = take(&s_queue);
-        int bms = take(&s_ms);
-        if (secs <= 0) secs = 10;
-        rt_log("stream: link: slowest round trip %d ms (rest %d), %d fps in its browser, %d kb/s of %d, %d frames dropped "
-               "in 10 s", worst, worst_rest, fps, want, target, tick_drops);
-        // a second each: captured -> encoded -> (dropped at a socket) -> received -> decoded -> drawn (in a browser, on
-        // average: the first test, 24/12/2026, printed 484 received for 50 encoded): where the ones that do not arrive go
-        rt_log("stream: frames/s: host %.1f captured (%.1f overwritten), %.1f encoded (%.1f ms each), %.1f dropped; "
-               "each browser %.1f received, %.1f waiting for a key frame, %.1f decoded, %.1f drawn, decoder queue up to %d",
-               cap / secs, over / secs, enc / secs, enc ? enc_us / 1000.0 / enc : 0.0, tick_drops / secs,
-               stream_per_browser(rx, bms), stream_per_browser(kfw, bms), stream_per_browser(dec, bms),
-               stream_per_browser(drawn, bms), q);
-        tick = tick_drops = 0;
-    }
-    if (want != cur && logged++ < 40)
-        rt_log("stream: rate %d -> %d kb/s (%d frames dropped, slowest round trip %d ms, rest %d)", cur, want, drops, worst,
-               worst_rest);
-    return want;
-}
-
 // H.264 access units from h264_encode: the codec line before the first key frame, nothing before it.
-typedef struct { int w, h, announce; } H264Send;
+typedef struct { Client *c; int w, h, announce; } H264Send;
 static void h264_send(void *user, int key, const uint8_t *data, size_t size) {
     H264Send *hs = user;
     if (hs->announce) {
         if (!key) return;
         char codec[16];
         if (!h264_codec_string(data, size, codec)) snprintf(codec, sizeof codec, "avc1.42E01F");
-        send_codec(codec);
-        rt_log("stream: H.264 to the browsers as %s", codec);
+        send_codec_to(hs->c, codec);
+        rt_log("stream: H.264 to the browser of player %d as %s", hs->c->player + 1, codec);
         hs->announce = 0;
     }
-    send_video(key, hs->w, hs->h, data, size, 1);
+    send_video_to(hs->c, key, hs->w, hs->h, data, size, 1);
 }
 
-// input_rumble's hook (input_remote_rumble_set): the player's browser and gamepad, the request noted for the encoder
+// The newest capture, held (refs) while an encoder reads it; -1 when there is none newer than seq.
+static int frame_take(uint64_t seq) {
+    plat_mutex_lock(&g_in_lock);
+    int i = g_vf_new;
+    if (i >= 0 && g_vf[i].seq > seq) g_vf[i].refs++;
+    else i = -1;
+    plat_mutex_unlock(&g_in_lock);
+    return i;
+}
+
+static void frame_release(int i) {
+    if (i < 0) return;
+    plat_mutex_lock(&g_in_lock);
+    g_vf[i].refs--;
+    plat_mutex_unlock(&g_in_lock);
+}
+
+// One browser's encoder (its own thread, while it is in): the newest capture at its own frame rate (a cadence on the
+// capture times), scaled to its own size, as H.264 when its page decodes it and the PC has a hardware encoder, VP8
+// otherwise, at a rate that follows its own round trip (stream_rate.c). Every 10 s its "stream: player N:" lines.
+static void video_main(void *arg) {
+    Client *c = arg;
+    vpx_codec_ctx_t vpx;
+    vpx_image_t img;
+    vpx_codec_enc_cfg_t cfg;
+    int vpx_ok = 0, codec = 0, w = 0, h = 0, fps = 0, target = 0, gen = -1, asked_w = 0, asked_h = 0;
+    int h264_off = !strcmp(cfg_value("MKW_STREAM_CODEC"), "vp8");
+    uint64_t pts = 0, seq = 0, due = 0, next_rate_ns = 0, since_ns = plat_now_ns();
+    H264Enc *h264 = NULL;
+    H264Send hs = {c, 0, 0, 0};
+    uint8_t *nv12 = NULL, *small = NULL;
+    size_t nv12_cap = 0, small_cap = 0;
+    StreamRate st = {0};
+    int last_drops = 0, tick = 0, tick_drops = 0, logged = 0;
+    while (g_running && c->active) {
+        plat_event_wait_ns(&c->wake, 100000000ull);
+        StreamQuality top = quality();
+        // a new size chosen in F1 > General: the browser starts again from it, 60 a second tried again (at 720p Firefox
+        // keeps up where it did not at 1080p; the owner's test of 24/12/2026 stayed at 30 after going down)
+        if (asked_w && (top.w != asked_w || top.h != asked_h) && c->level) {
+            c->level = 0;
+            rt_log("stream: %dx%d chosen: the browser of player %d starts again from it", top.w, top.h, c->player + 1);
+        }
+        asked_w = top.w, asked_h = top.h;
+        StreamQuality q = stream_level(top, c->level);
+        int fi = frame_take(seq);
+        if (fi < 0) continue;
+        VFrame f = g_vf[fi];   // its size and buffer stay while it is held
+        seq = f.seq;
+        if (!stream_cadence_take(&due, f.at_ns, q.fps)) { frame_release(fi), add(&c->s_skip, 1); continue; }
+        int want = !h264_off && c->h264 ? 2 : 1;
+        int ow = q.w <= f.w ? q.w : f.w, oh = q.h <= f.h ? q.h : f.h;   // never larger than the capture
+        ow &= ~1, oh &= ~1;
+        // it joined (its page starts on VP8 and must hear the codec), said what it decodes, fell behind, a new size,
+        // frame rate or rate chosen, or a failed encoder: a new encoder, its first picture a key frame
+        if (codec != want || w != ow || h != oh || fps != q.fps || gen != c->gen) {
+            gen = c->gen;
+            if (vpx_ok) vpx_codec_destroy(&vpx), vpx_img_free(&img), vpx_ok = 0;
+            h264_close(h264), h264 = NULL;
+            codec = 0, w = ow, h = oh, fps = q.fps, target = q.kbps;
+            if (want == 2) {
+                char name[128];
+                if ((h264 = h264_open(w, h, fps, target, name, sizeof name))) {
+                    codec = 2, hs = (H264Send){c, w, h, 1};
+                    rt_log("stream: player %d: H.264 %dx%d, %d a second, at %d kb/s, hardware encoder \"%s\"",
+                           c->player + 1, w, h, fps, target, name);
+                } else h264_off = 1;
+            }
+            if (!codec && vpx_codec_enc_config_default(vpx_codec_vp8_cx(), &cfg, 0) == VPX_CODEC_OK) {
+                cfg.g_w = (unsigned)w, cfg.g_h = (unsigned)h;
+                cfg.g_timebase.num = 1, cfg.g_timebase.den = fps;
+                cfg.rc_target_bitrate = (unsigned)target;
+                cfg.rc_min_quantizer = 4, cfg.rc_max_quantizer = 48;
+                cfg.rc_end_usage = VPX_CBR;
+                cfg.rc_buf_sz = 120, cfg.rc_buf_initial_sz = 60, cfg.rc_buf_optimal_sz = 60;
+                cfg.g_lag_in_frames = 0;
+                cfg.g_error_resilient = VPX_ERROR_RESILIENT_DEFAULT;
+                cfg.kf_mode = VPX_KF_AUTO, cfg.kf_max_dist = 60;
+                cfg.g_threads = 4;
+                if (vpx_codec_enc_init(&vpx, vpx_codec_vp8_cx(), &cfg, 0) == VPX_CODEC_OK) {
+                    if (vpx_img_alloc(&img, VPX_IMG_FMT_I420, (unsigned)w, (unsigned)h, 1)) {
+                        vpx_codec_control(&vpx, VP8E_SET_CPUUSED, -8);
+                        vpx_ok = 1, codec = 1, pts = 0;
+                        send_codec_to(c, "vp8");
+                        rt_log("stream: player %d: VP8 %dx%d, %d a second, at %d kb/s", c->player + 1, w, h, fps, target);
+                    } else vpx_codec_destroy(&vpx);
+                }
+            }
+            if (!codec) { frame_release(fi); continue; }
+            c->w_now = w, c->h_now = h, c->fps_now = fps, c->kbps_now = target, c->force_kf = 1;
+        }
+        // once a second: the rate for its link (a rate chosen in F1 > General applies at once), and every 10 s its lines
+        uint64_t now = plat_now_ns();
+        if (now >= next_rate_ns) {
+            next_rate_ns = now + 1000000000ull;
+            int cur = c->kbps_now, rate = cur, drops = c->drops - last_drops, rtt = c->rtt_ms;
+            last_drops = c->drops, tick_drops += drops;
+            if (q.kbps != target) rate = target = q.kbps;
+            else {
+                if (rtt > 0) c->rtt_rest = stream_rtt_rest(c->rtt_rest, rtt);
+                int late = stream_rtt_late(c->rtt_rest, rtt), calm = stream_rtt_calm(c->rtt_rest, rtt);
+                rate = stream_rate_next(&st, cur, target, drops, late, rtt > 0 && calm);
+            }
+            if (rate != cur) {
+                int ok;
+                if (codec == 2) ok = !h264_set_rate(h264, rate);
+                else {
+                    cfg.rc_target_bitrate = (unsigned)rate;
+                    ok = vpx_codec_enc_config_set(&vpx, &cfg) == VPX_CODEC_OK;
+                    if (!ok) cfg.rc_target_bitrate = (unsigned)cur;
+                }
+                if (ok) c->kbps_now = rate;
+                if (ok && logged++ < 40)
+                    rt_log("stream: player %d: rate %d -> %d kb/s (%d frames dropped, round trip %d ms, rest %d)",
+                           c->player + 1, cur, rate, drops, rtt, c->rtt_rest);
+            }
+            if (++tick >= 10) {
+                double secs = (now - since_ns) / 1e9;
+                since_ns = now;
+                if (secs <= 0) secs = 10;
+                int enc = take(&c->s_enc), enc_us = take(&c->s_enc_us), skip = take(&c->s_skip);
+                int rx = take(&c->s_rx), kfw = take(&c->s_kfwait), dec = take(&c->s_dec), drawn = take(&c->s_drawn);
+                int qmax = take(&c->s_queue), bms = take(&c->s_ms);
+                rt_log("stream: player %d: %dx%d, %d a second (level %d), %s at %d kb/s of %d, round trip %d ms (rest %d), "
+                       "%d fps in the browser, %d frames dropped in 10 s", c->player + 1, w, h, fps, c->level,
+                       codec == 2 ? "H.264" : "VP8", c->kbps_now, q.kbps, rtt, c->rtt_rest, c->fps_rx, tick_drops);
+                rt_log("stream: player %d: frames/s: %.1f encoded (%.1f ms each), %.1f let go, %.1f dropped; browser %.1f "
+                       "received, %.1f waiting for a key frame, %.1f decoded, %.1f drawn, decoder queue up to %d",
+                       c->player + 1, enc / secs, enc ? enc_us / 1000.0 / enc : 0.0, skip / secs, tick_drops / secs,
+                       stream_per_browser(rx, bms), stream_per_browser(kfw, bms), stream_per_browser(dec, bms),
+                       stream_per_browser(drawn, bms), qmax);
+                tick = tick_drops = 0;
+            }
+        }
+        // its picture: the capture itself, or scaled to its size
+        const uint8_t *px = f.px;
+        int stride = f.stride;
+        if (w != f.w || h != f.h) {
+            size_t need = (size_t)w * h * 4;
+            if (small_cap < need) {
+                uint8_t *nb = realloc(small, need);
+                if (!nb) { frame_release(fi); continue; }
+                small = nb, small_cap = need;
+            }
+            stream_scale(f.px, f.stride, f.w, f.h, small, w, h);
+            px = small, stride = w * 4;
+        }
+        uint64_t t0 = plat_now_ns();
+        int kf = __atomic_exchange_n(&c->force_kf, 0, __ATOMIC_ACQ_REL);
+        if (codec == 2) {
+            size_t need = (size_t)w * h * 3 / 2;
+            if (nv12_cap < need) {
+                uint8_t *nb = realloc(nv12, need);
+                if (!nb) { frame_release(fi); continue; }
+                nv12 = nb, nv12_cap = need;
+            }
+            h264_nv12(px, stride, w, h, f.rgba, nv12);
+            frame_release(fi);
+            if (h264_encode(h264, nv12, kf, h264_send, &hs) < 0) {
+                rt_log("stream: player %d: the H.264 encoder failed: VP8 for the rest of this stream", c->player + 1);
+                h264_off = 1, codec = 0;   // the next picture opens VP8
+                continue;
+            }
+            add(&c->s_enc, 1), add(&c->s_enc_us, (int)((plat_now_ns() - t0) / 1000));
+            continue;
+        }
+        to_i420(px, stride, w, h, f.rgba, &img);
+        frame_release(fi);
+        if (vpx_codec_encode(&vpx, &img, (vpx_codec_pts_t)pts++, 1, kf ? VPX_EFLAG_FORCE_KF : 0, VPX_DL_REALTIME) !=
+            VPX_CODEC_OK)
+            continue;
+        add(&c->s_enc, 1), add(&c->s_enc_us, (int)((plat_now_ns() - t0) / 1000));
+        vpx_codec_iter_t it = NULL;
+        const vpx_codec_cx_pkt_t *pkt;
+        while ((pkt = vpx_codec_get_cx_data(&vpx, &it)))
+            if (pkt->kind == VPX_CODEC_CX_FRAME_PKT)
+                send_video_to(c, !!(pkt->data.frame.flags & VPX_FRAME_IS_KEY), w, h, pkt->data.frame.buf,
+                              pkt->data.frame.sz, 0);
+    }
+    if (vpx_ok) vpx_codec_destroy(&vpx), vpx_img_free(&img);
+    h264_close(h264);
+    free(nv12), free(small);
+}
+
+// input_rumble's hook (input_remote_rumble_set): the player's browser and gamepad, the request noted for the shared
 // thread. 0 when no browser has that player (a Remote Play guest's keyboard).
 static int stream_rumble(int player, uint16_t low, uint16_t high, uint32_t ms) {
     for (int i = 0; i < MAX_CLIENTS; i++) {
@@ -879,28 +1034,18 @@ static void send_rumbles(void) {
     }
 }
 
+// The shared thread: the sound as 20 ms Opus frames to every browser, the rumbles, and every 10 s the captures' line.
 static void encoder_main(void *arg) {
     (void)arg;
-    vpx_codec_ctx_t vpx;
-    vpx_image_t img;
-    vpx_codec_enc_cfg_t cfg;
-    int vpx_ok = 0, vw = 0, vh = 0, vfps = 0, target = 0;
-    uint64_t pts = 0;
-    // the codec in use (1 VP8, 2 H.264, 0 none yet); H.264 off for the rest of the stream after a failure
-    int codec = 0, h264_off = !strcmp(cfg_value("MKW_STREAM_CODEC"), "vp8"), clients = -1;
-    H264Enc *h264 = NULL;
-    H264Send hs = {0, 0, 0};
-    uint8_t *nv12 = NULL;
-    size_t nv12_cap = 0;
     int err = 0;
     OpusEncoder *opus = opus_encoder_create(48000, 2, OPUS_APPLICATION_RESTRICTED_LOWDELAY, &err);
     if (err != OPUS_OK) opus = NULL, rt_log("stream: no Opus encoder (%d): the stream has no sound", err);
     float frame[OPUS_FRAME * 2];
+    uint64_t next_log = plat_now_ns() + 10000000000ull;
     while (g_running) {
         plat_event_wait_ns(&g_wake, 10000000ull);
         send_rumbles();
-        // sound: every whole 20 ms the ring holds
-        for (;;) {
+        for (;;) {   // every whole 20 ms the ring holds
             plat_mutex_lock(&g_in_lock);
             int have = g_awr - g_ard >= OPUS_FRAME * 2;
             if (have)
@@ -918,111 +1063,13 @@ static void encoder_main(void *arg) {
             memcpy(out + 1, &r100, 2), memcpy(out + 4, &ts, 4);
             ws_send(0x2, out, (size_t)n + 8, 0);
         }
-        // picture: the newest one handed over
-        plat_mutex_lock(&g_in_lock);
-        int ready = g_vin_ready, w = g_vin_w, h = g_vin_h, stride = g_vin_stride, rgba = g_vin_rgba;
-        if (ready) {
-            uint8_t *t = g_vin;
-            g_vin = g_vwork, g_vwork = t, g_vin_ready = 0;
+        uint64_t now = plat_now_ns();
+        if (now >= next_log) {
+            next_log = now + 10000000000ull;
+            int cap = take(&s_cap), over = take(&s_over);
+            if (any_active()) rt_log("stream: captured %.1f frames/s (%.1f lost for want of a free buffer)", cap / 10.0, over / 10.0);
         }
-        plat_mutex_unlock(&g_in_lock);
-        if (!ready || !any_active()) continue;
-        StreamQuality q = quality();
-        int want = !h264_off && all_decode_h264() ? 2 : 1;
-        // a new size chosen in F1 > General: 60 a second is tried again for the browsers that fell behind (at 720p
-        // Firefox keeps up where it did not at 1080p; the owner's test of 24/12/2026 stayed at 30 after going down)
-        static int asked_w, asked_h;
-        if (asked_w && (q.w != asked_w || q.h != asked_h)) {
-            int had = 0;
-            for (int i = 0; i < MAX_CLIENTS; i++) had |= g_cl[i].slow, g_cl[i].slow = 0;
-            if (had && q.fps == 60) rt_log("stream: %dx%d chosen: 60 frames a second tried again", q.w, q.h);
-        }
-        asked_w = q.w, asked_h = q.h;
-        if (q.fps == 60 && any_slow()) q.fps = 30;
-        // a browser joined (its page starts on VP8 and must hear the codec) or said what it decodes, a new size or frame
-        // rate, or a failed encoder: a new encoder, its first picture a key frame
-        if (codec != want || vw != w || vh != h || vfps != q.fps || clients != g_clients_gen) {
-            clients = g_clients_gen;
-            if (vpx_ok) vpx_codec_destroy(&vpx), vpx_img_free(&img), vpx_ok = 0;
-            h264_close(h264), h264 = NULL;
-            codec = 0, vw = w, vh = h, vfps = q.fps, target = q.kbps;
-            if (want == 2) {
-                char name[128];
-                if ((h264 = h264_open(w, h, q.fps, target, name, sizeof name))) {
-                    codec = 2, hs = (H264Send){w, h, 1};
-                    rt_log("stream: H.264 %dx%d, %d a second, at %d kb/s, hardware encoder \"%s\"", w, h, q.fps, target,
-                           name);
-                } else h264_off = 1;
-            }
-            if (!codec && vpx_codec_enc_config_default(vpx_codec_vp8_cx(), &cfg, 0) == VPX_CODEC_OK) {
-                cfg.g_w = (unsigned)w, cfg.g_h = (unsigned)h;
-                cfg.g_timebase.num = 1, cfg.g_timebase.den = q.fps;
-                cfg.rc_target_bitrate = (unsigned)target;
-                cfg.rc_min_quantizer = 4, cfg.rc_max_quantizer = 48;
-                cfg.rc_end_usage = VPX_CBR;
-                cfg.rc_buf_sz = 120, cfg.rc_buf_initial_sz = 60, cfg.rc_buf_optimal_sz = 60;
-                cfg.g_lag_in_frames = 0;
-                cfg.g_error_resilient = VPX_ERROR_RESILIENT_DEFAULT;
-                cfg.kf_mode = VPX_KF_AUTO, cfg.kf_max_dist = 60;
-                cfg.g_threads = 4;
-                if (vpx_codec_enc_init(&vpx, vpx_codec_vp8_cx(), &cfg, 0) == VPX_CODEC_OK) {
-                    if (vpx_img_alloc(&img, VPX_IMG_FMT_I420, (unsigned)w, (unsigned)h, 1)) {
-                        vpx_codec_control(&vpx, VP8E_SET_CPUUSED, -8);
-                        vpx_ok = 1, codec = 1, pts = 0;
-                        send_codec("vp8");
-                        rt_log("stream: VP8 %dx%d, %d a second, at %d kb/s", w, h, q.fps, target);
-                    } else vpx_codec_destroy(&vpx);
-                }
-            }
-            if (!codec) continue;
-            g_fps_now = q.fps;
-            g_kbps_now = target;
-            g_force_kf = 1;
-        }
-        // the rate chosen in F1 > General changed: the encoder takes it at once, the link's adjustment starts from it
-        int cur = g_kbps_now, rate = q.kbps != target ? (target = q.kbps) : adapt_rate(cur, target);
-        if (rate != cur) {
-            int ok;
-            if (codec == 2) ok = !h264_set_rate(h264, rate);
-            else {
-                cfg.rc_target_bitrate = (unsigned)rate;
-                ok = vpx_codec_enc_config_set(&vpx, &cfg) == VPX_CODEC_OK;
-                if (!ok) cfg.rc_target_bitrate = (unsigned)cur;
-            }
-            if (ok) g_kbps_now = rate;
-        }
-        uint64_t t0 = plat_now_ns();
-        int kf = g_force_kf;
-        g_force_kf = 0;
-        if (codec == 2) {
-            size_t need = (size_t)w * h * 3 / 2;
-            if (nv12_cap < need) {
-                uint8_t *nb = realloc(nv12, need);
-                if (!nb) continue;
-                nv12 = nb, nv12_cap = need;
-            }
-            h264_nv12(g_vwork, stride, w, h, rgba, nv12);
-            if (h264_encode(h264, nv12, kf, h264_send, &hs) < 0) {
-                rt_log("stream: the H.264 encoder failed: VP8 for the rest of this stream");
-                h264_off = 1, codec = 0;   // the next picture opens VP8
-                continue;
-            }
-            add(&s_enc, 1), add(&s_enc_us, (int)((plat_now_ns() - t0) / 1000));
-            continue;
-        }
-        to_i420(g_vwork, stride, w, h, rgba, &img);
-        int flags = kf ? VPX_EFLAG_FORCE_KF : 0;
-        if (vpx_codec_encode(&vpx, &img, (vpx_codec_pts_t)pts++, 1, flags, VPX_DL_REALTIME) != VPX_CODEC_OK) continue;
-        add(&s_enc, 1), add(&s_enc_us, (int)((plat_now_ns() - t0) / 1000));
-        vpx_codec_iter_t it = NULL;
-        const vpx_codec_cx_pkt_t *pkt;
-        while ((pkt = vpx_codec_get_cx_data(&vpx, &it)))
-            if (pkt->kind == VPX_CODEC_CX_FRAME_PKT)
-                send_video(!!(pkt->data.frame.flags & VPX_FRAME_IS_KEY), w, h, pkt->data.frame.buf, pkt->data.frame.sz, 0);
     }
-    if (vpx_ok) vpx_codec_destroy(&vpx), vpx_img_free(&img);
-    h264_close(h264);
-    free(nv12);
     if (opus) opus_encoder_destroy(opus);
 }
 
@@ -1033,27 +1080,36 @@ int webplay_video_wanted(int *w, int *h) {
     return 1;
 }
 
+// A present's picture for the browsers: kept at the F1 > General frame rate (a cadence: the rule before, at least
+// 0.9 / fps since the last capture, refused a frame presented soon after a late one; Orbitals Together b68d334), copied
+// into a buffer no encoder reads, made the newest, and each browser's encoder woken (each takes it at its own rate).
 void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {
     if (!g_running || !any_active() || !px || w <= 0 || h <= 0) return;
-    // 30 or 60 a second, kept as a cadence (stream_cadence_take): the rule before, at least 0.9 / fps since the last
-    // capture, refused a frame presented soon after a late one (Orbitals Together b68d334, 22/12/2026: 22.4 captures a
-    // second for 24.7 frames; here 51 captured for a game at 59)
-    if (!stream_cadence_take(&g_vid_due_ns, plat_now_ns(), g_fps_now == 60 ? 60 : 30)) return;
+    uint64_t now = plat_now_ns();
+    if (!stream_cadence_take(&g_vid_due_ns, now, quality().fps == 60 ? 60 : 30)) return;
     size_t need = (size_t)stride * h;
     plat_mutex_lock(&g_in_lock);
-    if (g_vcap < need) {
-        uint8_t *a = realloc(g_vin, need), *b = a ? realloc(g_vwork, need) : NULL;
-        if (a) g_vin = a;
-        if (b) g_vwork = b, g_vcap = need;
-    }
-    if (g_vcap >= need) {
-        add(&s_cap, 1);
-        if (g_vin_ready) add(&s_over, 1);   // the encoder had not taken the last one: it is lost
-        memcpy(g_vin, px, need);
-        g_vin_ready = 1, g_vin_w = w, g_vin_h = h, g_vin_stride = stride, g_vin_rgba = rgba;
-    }
+    int slot = -1;
+    for (int i = 0; i < VBUF && slot < 0; i++)
+        if (i != g_vf_new && !g_vf[i].refs && !g_vf[i].writing) slot = i;
+    if (slot >= 0) g_vf[slot].writing = 1;
     plat_mutex_unlock(&g_in_lock);
-    plat_event_set(&g_wake);
+    add(&s_cap, 1);
+    if (slot < 0) { add(&s_over, 1); return; }   // every buffer read by an encoder: this one is lost
+    VFrame *f = &g_vf[slot];
+    if (f->cap < need) {
+        uint8_t *nb = realloc(f->px, need);
+        if (nb) f->px = nb, f->cap = need;
+    }
+    int ok = f->cap >= need;
+    if (ok) memcpy(f->px, px, need), f->w = w, f->h = h, f->stride = stride, f->rgba = rgba, f->at_ns = now;
+    plat_mutex_lock(&g_in_lock);
+    f->writing = 0;
+    if (ok) f->seq = ++g_vf_seq, g_vf_new = slot;
+    plat_mutex_unlock(&g_in_lock);
+    if (!ok) { add(&s_over, 1); return; }
+    for (int i = 0; i < MAX_CLIENTS; i++)
+        if (g_cl[i].active) plat_event_set(&g_cl[i].wake);
 }
 
 int webplay_audio_wanted(void) { return g_running && any_active(); }
