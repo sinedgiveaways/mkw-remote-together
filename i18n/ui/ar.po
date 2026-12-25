@@ -4397,6 +4397,66 @@ msgctxt "UI_NOTICE_INET_FULL"
 msgid "Internet LAN: 11 friends already, the game's LAN maximum."
 msgstr "LAN عبر الإنترنت: 11 صديقا بالفعل، وهو الحد الأقصى للعب LAN في اللعبة."
 
+msgctxt "UI_MENU_INET_PUBLIC"
+msgid "Public game"
+msgstr "لعبة عامة"
+
+msgctxt "UI_MENU_INET_PUBLIC_DESC"
+msgid ""
+"Lists your game for players with the same MKW Together, game version and mods, on Nostr's public "
+"relays: they join it without codes to copy. The players who join see this PC's IP address."
+msgstr ""
+"يعرض لعبتك للاعبين الذين لديهم نفس MKW Together ونفس إصدار اللعبة ونفس التعديلات، على مرحّلات "
+"Nostr العامة: ينضمون إليها دون رموز لنسخها. يرى اللاعبون الذين ينضمون عنوان IP لهذا الكمبيوتر."
+
+msgctxt "UI_MENU_INET_BROWSE"
+msgid "Public games"
+msgstr "الألعاب العامة"
+
+msgctxt "UI_MENU_INET_BROWSE_DESC"
+msgid ""
+"The public games of players with the same MKW Together, game version and mods. Joining one shows "
+"this PC's IP address to its host. Then enter LAN Play."
+msgstr ""
+"الألعاب العامة للاعبين الذين لديهم نفس MKW Together ونفس إصدار اللعبة ونفس التعديلات. الانضمام "
+"إلى إحداها يُظهر عنوان IP لهذا الكمبيوتر لمضيفها. ثم ادخل إلى «لعب LAN»."
+
+msgctxt "UI_MENU_INET_SEARCHING"
+msgid "Looking for public games..."
+msgstr "جار البحث عن ألعاب عامة..."
+
+#. %s: four letters that tell the game apart; %d: its PCs, the host included
+msgctxt "UI_MENU_INET_PUBLIC_GAME"
+msgid "Game %s: %d of 12 PCs"
+msgstr "اللعبة %s: %d من 12 جهاز كمبيوتر"
+
+msgctxt "UI_MENU_INET_PICK"
+msgid "Join"
+msgstr "انضمام"
+
+msgctxt "UI_NOTICE_INET_PUBLIC_ON"
+msgid "Internet LAN: your game is public. Players with the same version can join it."
+msgstr "LAN عبر الإنترنت: لعبتك عامة. يمكن للاعبين الذين لديهم الإصدار نفسه الانضمام إليها."
+
+msgctxt "UI_NOTICE_INET_PUBLIC_OFF"
+msgid "Internet LAN: your game is no longer public."
+msgstr "LAN عبر الإنترنت: لم تعد لعبتك عامة."
+
+#. %s: the player's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_PUBLIC_ASKED"
+msgid "Internet LAN: a player of the public list is joining: they will be %s."
+msgstr "LAN عبر الإنترنت: لاعب من القائمة العامة ينضم: سيكون %s."
+
+#. %s: the four letters of the game
+msgctxt "UI_NOTICE_INET_LOBBY_ASKED"
+msgid "Internet LAN: asked to join game %s..."
+msgstr "LAN عبر الإنترنت: أُرسل طلب الانضمام إلى اللعبة %s..."
+
+#. %s: why, in English
+msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
+msgid "Internet LAN, public games: %s."
+msgstr "LAN عبر الإنترنت، الألعاب العامة: %s."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "اللعب عبر الإنترنت في المتصفح (Cloudflare)"

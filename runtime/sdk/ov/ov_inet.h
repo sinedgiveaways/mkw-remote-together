@@ -57,6 +57,16 @@ int ov_inet_invite(void);              // host: an invitation for the next frien
 int ov_inet_answer(const char *code);  // host: a friend's response
 int ov_inet_join(const char *code);    // a friend: the host's invitation; the response is copied
 void ov_inet_stop(void);
+// ---- the public games (internet/lan_lobby.cjs, over Nostr's public relays): a host lists its game; a player of the same
+// game (version, game version, mods) sees the list and joins one, with no code to copy.
+int ov_inet_public(int on);         // host: the game in the public list (1) or out of it (0)
+int ov_inet_is_public(void);
+int ov_inet_browse(void);           // a player: the helper starts and lists the public games
+int ov_inet_browsing(void);
+int ov_inet_public_count(void);     // the public games seen, at most OV_INET_LIST
+#define OV_INET_LIST 16
+int ov_inet_public_game(int i, char id[17], int *pcs);   // 1 with the game's id and its PCs (the host and its friends)
+int ov_inet_pick(int i);            // a player: ask that game to join
 
 // For the platform's side (ov_inet_win.c, linux_inet.c) and the tests: one line the helper printed, and its end.
 void ov_inet_line(const char *line);

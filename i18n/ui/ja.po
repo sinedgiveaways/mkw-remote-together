@@ -4239,6 +4239,65 @@ msgctxt "UI_NOTICE_INET_FULL"
 msgid "Internet LAN: 11 friends already, the game's LAN maximum."
 msgstr "インターネットLAN：フレンドがすでに11人います。ゲームのLANの上限です。"
 
+msgctxt "UI_MENU_INET_PUBLIC"
+msgid "Public game"
+msgstr "公開ゲーム"
+
+msgctxt "UI_MENU_INET_PUBLIC_DESC"
+msgid ""
+"Lists your game for players with the same MKW Together, game version and mods, on Nostr's public "
+"relays: they join it without codes to copy. The players who join see this PC's IP address."
+msgstr ""
+"Nostrの公開リレーで、同じMKW "
+"Together、同じゲームのバージョン、同じModを使うプレイヤーにあなたのゲームを表示します：コードをコピーしなくても参加できます。参加したプレイヤーにはこのPCのIPアドレスが見えます。"
+
+msgctxt "UI_MENU_INET_BROWSE"
+msgid "Public games"
+msgstr "公開ゲーム一覧"
+
+msgctxt "UI_MENU_INET_BROWSE_DESC"
+msgid ""
+"The public games of players with the same MKW Together, game version and mods. Joining one shows "
+"this PC's IP address to its host. Then enter LAN Play."
+msgstr ""
+"同じMKW Together、同じゲームのバージョン、同じModを使うプレイヤーの公開ゲームです。参加すると、このPCのIPアドレスがそのホストに見えます。そのあとLANプレイに入ってください。"
+
+msgctxt "UI_MENU_INET_SEARCHING"
+msgid "Looking for public games..."
+msgstr "公開ゲームを探しています…"
+
+#. %s: four letters that tell the game apart; %d: its PCs, the host included
+msgctxt "UI_MENU_INET_PUBLIC_GAME"
+msgid "Game %s: %d of 12 PCs"
+msgstr "ゲーム%s：PC %d/12台"
+
+msgctxt "UI_MENU_INET_PICK"
+msgid "Join"
+msgstr "参加"
+
+msgctxt "UI_NOTICE_INET_PUBLIC_ON"
+msgid "Internet LAN: your game is public. Players with the same version can join it."
+msgstr "インターネットLAN：あなたのゲームは公開中です。同じバージョンのプレイヤーが参加できます。"
+
+msgctxt "UI_NOTICE_INET_PUBLIC_OFF"
+msgid "Internet LAN: your game is no longer public."
+msgstr "インターネットLAN：あなたのゲームは公開されなくなりました。"
+
+#. %s: the player's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_PUBLIC_ASKED"
+msgid "Internet LAN: a player of the public list is joining: they will be %s."
+msgstr "インターネットLAN：公開リストのプレイヤーが参加します：アドレスは%sになります。"
+
+#. %s: the four letters of the game
+msgctxt "UI_NOTICE_INET_LOBBY_ASKED"
+msgid "Internet LAN: asked to join game %s..."
+msgstr "インターネットLAN：ゲーム%sに参加をリクエストしました…"
+
+#. %s: why, in English
+msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
+msgid "Internet LAN, public games: %s."
+msgstr "インターネットLAN、公開ゲーム：%s。"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "ブラウザでのオンラインプレイ（Cloudflare）"

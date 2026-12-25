@@ -146,6 +146,12 @@ ni serveur. Le Jeu en LAN doit être activé sur chaque PC (étape 1 ci-dessus).
 3. L'hôte copie la réponse et choisit **Coller la réponse d'un ami**. Un message dit quand l'ami est connecté.
 4. Tout le monde entre dans **Jeu en LAN** depuis le menu titre.
 
+**Parties publiques** : l'hôte peut activer **Partie publique** (F1 > Multiplayer > LAN par internet). Sa partie
+apparaît alors dans **Parties publiques** chez les joueurs qui ont la même version de MKW Together, du jeu et les mêmes
+mods : ils choisissent **Rejoindre**, sans code à copier. La liste passe par les relais publics de Nostr, sans
+inscription ; elle ne contient aucune adresse, et les codes s'échangent chiffrés. Les joueurs qui se rejoignent voient
+l'adresse IP de l'autre PC. Les cheats ne marchent qu'en solo.
+
 Tous les PC doivent avoir la même version de MKW Together, la même version du jeu et les mêmes mods activés : sinon
 l'invitation ou la réponse est refusée, et le message dit ce qui diffère. Windows peut demander d'autoriser `node.exe`
 (l'aide du dossier `internet`) à utiliser le réseau : acceptez. Chaque

@@ -1,7 +1,8 @@
 """runtime/sdk/ov/ov_inet.c and ov_inet.h, cut from the real source against stubs: the helper's lines read (ready
 gives the bridge and this PC's address, the codes go to the clipboard and never to the log, friends counted up and
 down), the helper's first line says which game this PC runs (MKW Together's version, the game's, the mods' hash: the
-codes carry it, internet/lan_peer.cjs refuses another game's), a damaged ready line stops the session, a code from the clipboard is checked before it goes to the helper, and
+codes carry it, internet/lan_peer.cjs refuses another game's), a player's public games listed from the helper's lines
+(updated, gone, damaged ones left out) and picked, a damaged ready line stops the session, a code from the clipboard is checked before it goes to the helper, and
 ov_inet_frame writes the same 29 bytes as internet/lan_route.cjs's local().
 
 Why: the game's sockets go through the helper on loopback; one byte off in the frame and no datagram reaches the
@@ -34,7 +35,8 @@ static void plat_mutex_unlock(PlatMutex *m) { (void)m; }
 typedef int UiTextId;
 enum { UI_NOTICE_INET_FAILED, UI_NOTICE_INET_INVITE, UI_NOTICE_INET_RESPONSE, UI_NOTICE_INET_ANSWERED, UI_NOTICE_INET_UP,
        UI_NOTICE_INET_DOWN, UI_NOTICE_INET_BAD, UI_NOTICE_INET_NO_DIRECT, UI_NOTICE_INET_FULL, UI_NOTICE_INET_NO_CODE,
-       UI_MENU_INET_NEED_LAN };
+       UI_MENU_INET_NEED_LAN, UI_NOTICE_INET_PUBLIC_ON, UI_NOTICE_INET_PUBLIC_OFF, UI_NOTICE_INET_PUBLIC_ASKED,
+       UI_NOTICE_INET_LOBBY_ASKED, UI_NOTICE_INET_LOBBY_ERROR };
 static const char *menu_text(UiTextId id) { static char t[16]; snprintf(t, sizeof t, "N%d:%%s", (int)id); return t; }
 static void menu_notice(const char *text, int secs) { (void)secs; printf("notice %s\n", text); }
 static int plat_clipboard_set(const char *t) { printf("clip %s\n", t); return 1; }
@@ -86,6 +88,21 @@ int main(void) {
     ov_inet_answer("  not a code!  ");
     ov_inet_answer(code);
     ov_inet_line("MKI error full");
+    ov_inet_stop();
+    // a player's public games: the list from the helper's lines, a game gone, a damaged line, and a pick
+    ov_inet_browse();
+    ov_inet_line("MKI lobby 0123456789abcdef 2");
+    ov_inet_line("MKI lobby fedcba9876543210 0");
+    ov_inet_line("MKI lobby fedcba9876543210 1");
+    ov_inet_line("MKI lobby NOTHEX0123456789 1");
+    ov_inet_line("MKI lobby 0011223344556677 99");
+    ov_inet_line("MKI lobby-gone 0123456789abcdef");
+    char gid[17];
+    int pcs = 0;
+    printf("browsing %d games %d", ov_inet_browsing(), ov_inet_public_count());
+    for (int i = 0; ov_inet_public_game(i, gid, &pcs); i++) printf(" %s:%d", gid, pcs);
+    printf("\n");
+    ov_inet_pick(0);
     ov_inet_stop();
     ov_inet_join(code);
     ov_inet_line("MKI ready 40001 zz 10.77.0.5");
@@ -165,3 +182,8 @@ def test_the_frame_is_lan_route_cjs_s(out: list[str]) -> None:
     js = subprocess.run([node, "-e", JS, str(ROOT / "internet/lan_route.cjs")], capture_output=True, text=True, check=True)
     assert out[-2] == "frame " + js.stdout.strip()
     assert out[-1] == "unframe 1 0"
+
+
+def test_the_public_games_are_listed_and_picked(out: list[str]) -> None:
+    assert "browsing 1 games 1 fedcba9876543210:2" in out  # the host and one friend; the others gone or damaged
+    assert "send pick fedcba9876543210 21" in out

@@ -4532,6 +4532,67 @@ msgctxt "UI_NOTICE_INET_FULL"
 msgid "Internet LAN: 11 friends already, the game's LAN maximum."
 msgstr "Interneteko LANa: dagoeneko 11 lagun, jokoaren LAN gehienekoa."
 
+msgctxt "UI_MENU_INET_PUBLIC"
+msgid "Public game"
+msgstr "Partida publikoa"
+
+msgctxt "UI_MENU_INET_PUBLIC_DESC"
+msgid ""
+"Lists your game for players with the same MKW Together, game version and mods, on Nostr's public "
+"relays: they join it without codes to copy. The players who join see this PC's IP address."
+msgstr ""
+"Zure partida erakusten die MKW Together, jokoaren bertsio eta mod berberak dituzten jokalariei, "
+"Nostr-en errele publikoetan: koderik kopiatu gabe batzen dira. Batzen diren jokalariek PC honen "
+"IP helbidea ikusten dute."
+
+msgctxt "UI_MENU_INET_BROWSE"
+msgid "Public games"
+msgstr "Partida publikoak"
+
+msgctxt "UI_MENU_INET_BROWSE_DESC"
+msgid ""
+"The public games of players with the same MKW Together, game version and mods. Joining one shows "
+"this PC's IP address to its host. Then enter LAN Play."
+msgstr ""
+"MKW Together, jokoaren bertsio eta mod berberak dituzten jokalarien partida publikoak. Bati "
+"batzean, haren ostalariak PC honen IP helbidea ikusten du. Gero, sartu LAN jokoan."
+
+msgctxt "UI_MENU_INET_SEARCHING"
+msgid "Looking for public games..."
+msgstr "Partida publikoak bilatzen..."
+
+#. %s: four letters that tell the game apart; %d: its PCs, the host included
+msgctxt "UI_MENU_INET_PUBLIC_GAME"
+msgid "Game %s: %d of 12 PCs"
+msgstr "%s partida: %d PC 12tik"
+
+msgctxt "UI_MENU_INET_PICK"
+msgid "Join"
+msgstr "Batu"
+
+msgctxt "UI_NOTICE_INET_PUBLIC_ON"
+msgid "Internet LAN: your game is public. Players with the same version can join it."
+msgstr "Interneteko LANa: zure partida publikoa da. Bertsio bera duten jokalariak batu daitezke."
+
+msgctxt "UI_NOTICE_INET_PUBLIC_OFF"
+msgid "Internet LAN: your game is no longer public."
+msgstr "Interneteko LANa: zure partida ez da publikoa jada."
+
+#. %s: the player's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_PUBLIC_ASKED"
+msgid "Internet LAN: a player of the public list is joining: they will be %s."
+msgstr "Interneteko LANa: zerrenda publikoko jokalari bat batzen ari da: %s izango da."
+
+#. %s: the four letters of the game
+msgctxt "UI_NOTICE_INET_LOBBY_ASKED"
+msgid "Internet LAN: asked to join game %s..."
+msgstr "Interneteko LANa: %s partidara batzeko eskatu da..."
+
+#. %s: why, in English
+msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
+msgid "Internet LAN, public games: %s."
+msgstr "Interneteko LANa, partida publikoak: %s."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Lineako jokoa nabigatzailean (Cloudflare)"

@@ -872,16 +872,34 @@ static void rows_inet(void) {
                                                        : st == OV_INET_JOINING ? UI_MENU_INET_WAITING
                                                                                : UI_MENU_INET_OFF));
     // only the rows that apply now: Host and Join while off, a host's Invite and Paste, a friend's Join until connected
-    bool idle = st == OV_INET_OFF || st == OV_INET_FAILED, hosting = st == OV_INET_HOST;
-    if (idle || hosting || st == OV_INET_STARTING) {
+    bool idle = st == OV_INET_OFF || st == OV_INET_FAILED, hosting = st == OV_INET_HOST, browsing = ov_inet_browsing();
+    if (idle || hosting || (st == OV_INET_STARTING && !browsing)) {
         if (opt_button("##inet_host", UI_MENU_INET_HOST, UI_MENU_INET_HOST_DESC, status) && idle) ov_inet_host();
     }
     if (hosting) {
+        // the public list (internet/lan_lobby.cjs): players of the same game join without codes
+        if (opt_button("##inet_public", UI_MENU_INET_PUBLIC, UI_MENU_INET_PUBLIC_DESC,
+                       menu_text(ov_inet_is_public() ? UI_MENU_ON : UI_MENU_OFF)))
+            ov_inet_public(!ov_inet_is_public());
         if (opt_button("##inet_invite", UI_MENU_INET_INVITE, UI_MENU_INET_INVITE_DESC)) ov_inet_invite();
         if (opt_button("##inet_answer", UI_MENU_INET_ANSWER, UI_MENU_INET_ANSWER_DESC)) {
             char *clip = SDL_GetClipboardText();
             ov_inet_answer(clip);
             if (clip) SDL_free(clip);
+        }
+    }
+    if (idle && opt_button("##inet_browse", UI_MENU_INET_BROWSE, UI_MENU_INET_BROWSE_DESC)) ov_inet_browse();
+    if (browsing && st == OV_INET_STARTING) {   // the public games of this game, each with its Join
+        int n = ov_inet_public_count();
+        if (!n) opt_text(UI_MENU_INET_SEARCHING, false);
+        for (int i = 0; i < n; i++) {
+            char id[17], label[96], key[24];
+            int pcs = 0;
+            if (!ov_inet_public_game(i, id, &pcs)) continue;
+            id[4] = 0;   // the first four of its key: enough to tell games apart on screen
+            snprintf(label, sizeof label, menu_text(UI_MENU_INET_PUBLIC_GAME), id, pcs);
+            snprintf(key, sizeof key, "##inet_pick%d", i);
+            if (opt_button_text(key, label, UI_MENU_INET_BROWSE_DESC, menu_text(UI_MENU_INET_PICK))) ov_inet_pick(i);
         }
     }
     if (idle || st == OV_INET_JOINING || st == OV_INET_GUEST) {
