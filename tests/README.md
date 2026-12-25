@@ -14,7 +14,7 @@ the files a commit changes, by the pre-commit hook. The back end's regression te
 | Folder | the source's folder under `tests/` | `runtime/sdk/fs/nup.c` → `tests/runtime/sdk/fs/` |
 | Test | `test_<stem>.py`, or `test_<stem>_<aspect>.py` for one side of it; `test_<folder>[_aspect].py` for a whole folder | `test_nup.py`, `test_patches_hud.py`, `test_kit.py` |
 | Program a test builds | the name of its `test_*.py` (or that name and a suffix), `.c`/`.cpp`/`.h` | `test_nup.c`, `test_renhdrum_host_win_dll.c` |
-| Images compared with | `golden/` beside the test | `tests/runtime/ui/kit/golden/` |
+| Images compared with | `golden/` beside the test | `tests/_lib/ui/golden/` |
 | Shared helpers | [_lib/](_lib/README.md), importable by name from any test | `srccut`, `probe_build` |
 | Fixtures of one folder | `conftest.py` in it | `tests/tools/runner/conftest.py` |
 
@@ -40,7 +40,7 @@ The README of every mirror folder is generated from the tests' docstrings (`uv r
 | [_lib/](_lib/README.md) | Helpers the tests share, and their own tests |
 | [internet/](internet/README.md) | The Internet LAN helper: its routing, and a host and two friends end to end |
 | [recomp/](recomp/README.md) | The recompiler's code patches |
-| [runtime/](runtime/README.md) | Pieces of `runtime/` built alone: audio, memory, Vulkan tables, controllers, settings, the native UI |
+| [runtime/](runtime/README.md) | Pieces of `runtime/` built alone: audio, memory, Vulkan tables, controllers, settings, the menu |
 | [sm86/](sm86/README.md) | The shader translator and the SM86 spec |
 | [tools/](tools/README.md) | The tools: setup, mods, runs, the GitHub bot, the hooks |
 

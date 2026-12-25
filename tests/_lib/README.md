@@ -14,4 +14,4 @@ Helpers the tests share. `pyproject.toml` puts this folder and `ui/` on pytest's
 | `nupkit.py` | `layered_nup`: a `.nup` of several titles written as `runtime/sdk/fs/nup.c` reads it |
 | `sass_insn.py` | `ins("IABS", Rd=1, Rb=2)`: SM86 instructions built by hand with the decoder's fields, for the translator's tests (no SASS assembler in the repo) |
 | `fake_mkw.py` | A fake `mkw` that writes a scripted run log and `frames.tsv`, for the run layer's tests (`tests/tools/runner`) |
-| [ui/](ui/README.md) | The native UI's golden-image harness: a CPU rasteriser of ImGui draw data and the PNG comparison |
+| [ui/](ui/README.md) | A golden-image harness for ImGui drawings: a CPU rasteriser of ImGui draw data and the PNG comparison |

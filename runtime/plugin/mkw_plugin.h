@@ -150,7 +150,7 @@ typedef void (*MkwPadFn)(MkwPad *pad, void *user);
 typedef void (*MkwFrameFn)(const uint8_t *rgba, int width, int height, int row_bytes, void *user);
 
 // ---- version 6: the in-game menu's settings, for a plugin's own page
-// The runtime's settings tabs (Screen, Graphics, Sound, Controls, General, Advanced, Hacks; not the mods' tabs),
+// The runtime's settings tabs (Screen, Graphics, Sound, Controls, Multiplayer (General before), Advanced, Cheat (Hacks before); not the mods' tabs),
 // replayed row by row by the same code as its menu: labels in the menu language, lists built from the machine (graphics
 // cards, window sizes, networks, languages), rows greyed out by the same rules, in the menu's order. A plugin draws
 // them its own way and changes them with settings_set, which does what the menu's row does.
@@ -361,7 +361,7 @@ typedef struct MkwPluginApi {
 
     // ---- version 6: the in-game menu's settings, for a plugin's own page (MkwSettingRow above)
     // The core tabs' localised names into names[0..max-1]; returns how many there are (7), always in this order:
-    // 0 Screen, 1 Graphics, 2 Sound, 3 Controls, 4 General, 5 Advanced, 6 Hacks (a later version only appends). The
+    // 0 Screen, 1 Graphics, 2 Sound, 3 Controls, 4 Multiplayer (General), 5 Advanced, 6 Cheat (Hacks) (a later version only appends). The
     // strings are the runtime's. Any thread.
     int (*settings_tabs)(const char **names, int max);
     // Replays tab (0..count-1) row by row into cb(row, user): the strings and lists of a row hold during its cb only.
@@ -409,8 +409,8 @@ typedef struct MkwPluginApi {
 
     // ---- named extensions (no version of their own in MKW_PLUGIN_API_VERSION: there when size reaches it)
     // The table of the extension name at version or newer (an extension only grows, as this table), NULL when this
-    // runtime has none: "ui" is mkw_ui.h's MkwUiApi (pages, tabs, home items and toasts drawn by the runtime). The
-    // table is this plugin's and stays valid until the process ends. Any thread, from mkw_plugin_init on.
+    // runtime has none. MKW Together has none: the "ui" extension (mkw-recomp's mkw_ui.h, drawn by its native
+    // interface) is not here, so a plugin that asks for it gets NULL. Any thread, from mkw_plugin_init on.
     const void *(*extension)(const char *name, uint32_t version);
 
     // ---- version 7 (check size before use: a version 6 runtime ends at extension)

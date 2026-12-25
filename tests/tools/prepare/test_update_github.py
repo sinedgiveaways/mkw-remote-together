@@ -66,7 +66,7 @@ def test_token_only_on_github_metadata(tmp_path, monkeypatch, capsys):
     assert not seen.pop().has_header("Authorization")
     monkeypatch.setenv("MKWRECOMP_GITHUB_TOKEN", TOKEN)
     run(monkeypatch, "check", "--version", "0.1.0", "--os", "linux")
-    run(monkeypatch, "releases", "--out", tmp_path / "notes")
+    run(monkeypatch, "check", "--version", "0.1.0", "--os", "linux")
     run(monkeypatch, "fetch", "--tag", "v1.0.0", "--os", "linux", "--dest", tmp_path)
     assert len(seen) == 4
     assert not seen.pop().has_header("Authorization")
@@ -105,26 +105,25 @@ def test_limit_shared_across_commands_until_reset(tmp_path, monkeypatch, capsys)
         calls.append(req.full_url)
         if len(calls) == 1:
             raise failure(403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": str(NOW + 90)})
-        return io.BytesIO(b"[]")
+        asset = {"name": "mkw-x86_64.AppImage", "size": 1, "digest": "sha256:" + "0" * 64,
+                 "browser_download_url": "https://downloads.example.invalid/package"}
+        return io.BytesIO(json.dumps({"tag_name": "v0.0.1", "assets": [asset]}).encode())
 
     monkeypatch.setattr(urllib.request, "urlopen", open_request)
-    notes = tmp_path / "notes"
-    notes.write_bytes(b"old")
     local = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(NOW + 90))
     for args in (("check", "--version", "0.1.0", "--game", tmp_path),
-                 ("fetch", "--tag", "v1.0.0", "--dest", tmp_path / "update", "--game", tmp_path),
-                 ("releases", "--out", notes)):
+                 ("fetch", "--tag", "v1.0.0", "--dest", tmp_path / "update", "--game", tmp_path)):
         with pytest.raises(SystemExit) as stopped:
             run(monkeypatch, *args)
         assert stopped.value.code == 1
         out = capsys.readouterr().out
         assert out.startswith(f"error {args[0]} GitHub rate limit") and local in out
-    assert len(calls) == 1 and notes.read_bytes() == b"old"
+    assert len(calls) == 1
     monkeypatch.setenv("MKWRECOMP_GITHUB_TOKEN", TOKEN)
-    run(monkeypatch, "releases", "--out", notes)
+    run(monkeypatch, "check", "--version", "0.1.0", "--os", "linux", "--game", tmp_path)
     monkeypatch.delenv("MKWRECOMP_GITHUB_TOKEN")
     monkeypatch.setattr(update.time, "time", lambda: NOW + 90)
-    run(monkeypatch, "releases", "--out", notes)
+    run(monkeypatch, "check", "--version", "0.1.0", "--os", "linux", "--game", tmp_path)
     assert len(calls) == 3
 
 

@@ -1,6 +1,6 @@
 # runtime/stream
 
-Online play in a browser (MKW Together): F1 > General > **Online play in a browser** streams the picture and the sound
+Online play in a browser (MKW Together): F1 > Multiplayer > **Online play in a browser** streams the picture and the sound
 to friends' browsers through a Cloudflare quick tunnel, and each friend's gamepad, keyboard or touch controls drive the
 first player without a controller: up to three browsers, players 2 to 4 with one local controller. The friend needs only a recent browser
 (Chrome, Edge or Firefox: WebCodecs); the host needs nothing set up: the first start downloads `cloudflared` next to
@@ -19,7 +19,7 @@ Together (sinedgiveaways/Orbitals-Together @ 9294b3b), which adapted it from MTF
 
 How it flows:
 
-- Start (F1 > General) starts the stream, and so does **Friend in a browser (copy a link)** in the question local
+- Start (F1 > Multiplayer) starts the stream, and so does **Friend in a browser (copy a link)** in the question local
   multiplayer asks (with too few controllers, and in MKW Together with one for every player too) (`steam/steam_rpt.c` `steam_rpt_multiplayer`, Steam or not). Once Cloudflare has registered the tunnel (20 s at most
   after `cloudflared` prints its address), the link goes to the clipboard and a notice shows it; then its name is
   asked of the DNS server once a second for a minute, and a notice says when it never resolves and no browser came
@@ -27,7 +27,7 @@ How it flows:
 - The friend opens the link: the page connects back over a WebSocket; `input_remote_attach` gives them the first free
   player, or the notice says every player already has a controller. The host then picks local multiplayer: the
   friend counts as a connected controller (`input_player_mask`).
-- While the browser is connected, each present blits the swapchain image to the stream's size (F1 > General: 480p, 720p by default, 900p or 1080p) and reads it back
+- While the browser is connected, each present blits the swapchain image to the stream's size (F1 > Multiplayer: 480p, 720p by default, 900p or 1080p) and reads it back
   (`gfx_present.c`; a new size waits for the GPU once and makes its buffers again); `webplay_push_video` copies the newest one into a buffer no encoder reads and wakes each browser's encoder, 30 or 60 a second (the Frames per second row) kept as a cadence: a frame up to a quarter period before its due time is taken, and the next is due one period after that time, so a present that comes early after a late one is not lost. The
   mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. **Each browser has its own encoder**, on
   a thread of its own (`video_main`): it takes the newest capture at its own frame rate, scaled to its own size
@@ -47,7 +47,7 @@ How it flows:
 - A browser whose decoder falls behind (more than 20 frames queued) skips to the next key frame, which it asks for;
   after three such skips it says "slow" and **that browser alone** goes one level down (`stream_level`): 30 a second when
   it was 60, then one resolution lower at a time down to 480 lines; three more skips, one more level. The others keep
-  their quality. A new size chosen in F1 > General starts every browser again from it.
+  their quality. A new size chosen in F1 > Multiplayer starts every browser again from it.
 - The page turns its sound on at the friend's first click, touch (when the finger lifts) or key that the browser counts
   as a gesture, trying again at each one until the sound plays; a gamepad button never counts, so until then a notice
   in the picture asks for a click or a touch. The Sound button still turns it off and on. Firefox's H.264 decoder does not keep up with 1080p at 60 (24/12/2026: 320 frames, 5 s late).

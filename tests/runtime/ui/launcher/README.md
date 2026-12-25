@@ -13,7 +13,7 @@ Tests of [`runtime/ui/launcher/`](../../../../runtime/ui/launcher/), mirrored fr
 | `test_launcher_players.py` | Profile removal changes the selected player only if the folder move succeeds. |
 | `test_launcher_proc.py` | Every child process of runtime/ goes through ui/launcher/launcher_proc.cpp. |
 | `test_launcher_setup.py` | runtime/ui/launcher/launcher_setup.cpp's check that the package's setup/ came with this program, cut from the real source and run against a fake recomplauncher.json. |
+| `test_launcher_start.py` | The start screen under RecompLauncher (runtime/ui/launcher/launcher.cpp launcher_start), cut from the source over stubs: RecompLauncher (RECOMPLAUNCHER=1) is the player's start screen, so ours is skipped, as the manifest's MKW_START_SCREEN=skip did before that setting went with mkw-recomp's native interface (the maintainer, 25/12/2026). |
 | `test_launcher_update_appimage_undo.py` | Exercise the launcher's AppImage Undo with real renames and injected I/O failures, without a packaged game. |
 | `test_launcher_update_check.py` | Check the launcher updater's handling of manual and automatic release checks without a live server. |
-| `test_mods.py` | The classic Mods page leaves out a mod that is only a theme of the new interface (runtime/ui/launcher/mods.cpp, theme_only), cut from the source and run on real folders: |
 | `test_mods_original_choice.py` | Check Original conflict choices against real synthetic SARC data and the launcher's conflict reader. |

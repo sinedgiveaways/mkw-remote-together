@@ -27,7 +27,7 @@ def test_failed_allocation_skips_the_frame(tmp_path: Path) -> None:
     if not cxx or not inc:
         pytest.skip("needs a C++ compiler and the Vulkan headers")
     # ImGui's core from the harness's objects (the same files and flags); the back end and the fake Vulkan here
-    base, _ = uibuild.compile_all(cxx, uibuild.CXXFLAGS, uibuild.harness()[:4], uibuild.kit_includes())
+    base, _ = uibuild.compile_all(cxx, uibuild.CXXFLAGS, uibuild.harness()[:4], uibuild.includes())
     srcs = [uibuild.IMGUI / "backends/imgui_impl_vulkan.cpp", Path(__file__).with_name("test_imgui_impl_vulkan_alloc.cpp")]
     mine, _ = uibuild.compile_all(cxx, [*uibuild.CXXFLAGS, "-DIMGUI_IMPL_VULKAN_NO_PROTOTYPES"], srcs,
                                   [uibuild.IMGUI, inc])  # fmt: skip

@@ -370,6 +370,26 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Prochain test : plus de deux PC (ami à ami par l'hôte), Linux non fait.
   Sans connexion directe possible (4G des deux côtés, box restrictive), le jeu le dit : pas de relais prévu.
 
+## Menu F1 réorganisé, nouvelle interface retirée (25/12/2026, branche `feat/menu-languages-in-display`)
+
+- Statut : **vérifié** par le mainteneur (build test-0a33d9a, 25/12/2026), avec la suite : titre « LAN » en tête de
+  l'onglet Général renommé « Multiplayer », « Rechercher les mises à jour » en tête d'Avancé > Dev, onglet « Astuces »
+  renommé « Cheat » ; « Cheat », « Multiplayer » et « Dev » identiques dans toutes les langues
+  (`tests/tools/i18n/test_catalog_ui_text.py` SAME).
+- Demandes du mainteneur : « Langue du jeu » et « Langue du menu » dans Écran sous un titre « Langue » ; « Builds de
+  test », sa clé et « Oublier la clé » à la fin d'Avancé sous un titre « Dev » ; « Écran de démarrage » et « Interface »
+  retirés, avec tout ce qui ne servait qu'à la nouvelle interface de mkw-recomp (« cela nous est totalement inutile »).
+- Retiré : `runtime/ui/shell`, `pages`, `overlay`, `kit` et leurs tests, l'extension de plugins `ui` (`mkw_ui.h`,
+  `ui_ext.c`, `mod_text.c` : `MkwPluginApi.extension` répond NULL, l'ABI reste), les thèmes de mods (`docs/themes`,
+  `theme_only`, `import.py`), « Fermer le jeu » (retour à l'écran d'accueil, seulement dans l'overlay natif), les
+  images/s du menu (`MKW_MENU_FPS`, boucle de `vk_backend.c`), le clavier texte natif (une demande de texte prend le
+  texte de départ, comme avant en classique), `update.py releases` (page Nouveautés), `plat_volumes`, Nunito,
+  `stb_vorbis.h`, `dr_mp3.h`, 122 textes. Réglages retirés de `cfg.c` : `START_SCREEN`, `SHELL`, `UI_THEME`,
+  `UI_CONTRAST`, `MENU_FPS`, `NEWUI_ASKED` (un ancien `mkw.ini` qui les a donne une ligne « not one of the settings'
+  keys » dans le log, sans effet).
+- Gardé : sous RecompLauncher (`RECOMPLAUNCHER=1`), l'écran d'accueil est toujours sauté comme avec l'ancien
+  `MKW_START_SCREEN=skip` du manifeste (`launcher_start`), sauf configuration à faire, erreur ou View / Select tenu.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

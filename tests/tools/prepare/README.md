@@ -24,5 +24,4 @@ Tests of [`tools/prepare/`](../../../tools/prepare/), mirrored from the source t
 | `test_update_channel.py` | tools/prepare/update.py's test channel: which release a build is offered (pick), the version a test build's program reports (release_version), and that the key never shows. |
 | `test_update_clean.py` | tools/prepare/update.py clean --previous keeps the replaced files even when update-previous is still there. |
 | `test_update_github.py` | The launcher's optional GitHub authentication and the retry time shared by update checks, downloads and release notes. |
-| `test_update_releases.py` | tools/prepare/update.py releases: the What's new page's cache of the newest releases' notes (runtime/ui/pages whats_new_notes.cpp ParseReleaseCache reads it, tests/runtime/ui/pages test_pages_misc.cpp checks that reading). |
 | `test_update_utf8.py` | tools/prepare/update.py writes its event lines in UTF-8 whatever the Windows code page. |

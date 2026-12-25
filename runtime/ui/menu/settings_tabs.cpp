@@ -6,8 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <algorithm>
-
 #include <SDL3/SDL.h>
 
 #include "imgui.h"
@@ -16,7 +14,6 @@
 #include "ui/glyphs/glyphs.h"
 #include "ui/menu/settings_tabs.h"
 #include "ui/menu/wheel_page.h"
-#include "ui/shell/host/shell_themes.h"
 #include "ui/launcher/libs_fetch.h"
 #include "ui/launcher/launcher_update.h"
 #include "plugin/plugin.h"
@@ -39,7 +36,7 @@ extern "C" {
 void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 }
 
-// ---- the lists the Screen and General tabs build
+// ---- the lists the Screen and Multiplayer tabs build
 enum { MAX_GPUS = 8 };
 static char g_gpu_names[MAX_GPUS][VK_MAX_PHYSICAL_DEVICE_NAME_SIZE];
 static int g_gpu_n = -1;   // -1: not listed yet
@@ -207,7 +204,24 @@ static void locked_next(void) {
     if (hacks_locked()) opt_disable_next(UI_MENU_HACKS_LOCKED);
 }
 
-// The window and the picture's shape on it.
+// The game's and the menu's languages, in the Screen tab since 25/12/2026 (the maintainer: what the screen shows, not
+// General's network and start-up rows).
+static void rows_languages(void) {
+    opt_group(UI_MENU_GROUP_LANGUAGE);   // its own heading, as Picture's below (the maintainer, 25/12/2026)
+    row_game_lang();
+    // the order of cfg.c's MENU_LANG values, after Automatic
+    static const UiTextId langs[] = {
+        UI_MENU_MENU_LANG_AUTO, UI_MENU_LANGNAME_EN, UI_MENU_LANGNAME_JA, UI_MENU_LANGNAME_FR,
+        UI_MENU_LANGNAME_DE, UI_MENU_LANGNAME_IT, UI_MENU_LANGNAME_ES, UI_MENU_LANGNAME_NL,
+        UI_MENU_LANGNAME_PT, UI_MENU_LANGNAME_PT_BR, UI_MENU_LANGNAME_RU, UI_MENU_LANGNAME_ZH_HANS,
+        UI_MENU_LANGNAME_ZH_HANT, UI_MENU_LANGNAME_KO, UI_MENU_LANGNAME_ES_419, UI_MENU_LANGNAME_CA,
+        UI_MENU_LANGNAME_GL, UI_MENU_LANGNAME_EU, UI_MENU_LANGNAME_PL, UI_MENU_LANGNAME_TR, UI_MENU_LANGNAME_UK,
+        UI_MENU_LANGNAME_TH, UI_MENU_LANGNAME_VI, UI_MENU_LANGNAME_ID, UI_MENU_LANGNAME_AR, UI_MENU_LANGNAME_HI,
+    };
+    opt_choice("MKW_MENU_LANG", UI_MENU_MENU_LANG, langs, sizeof langs / sizeof *langs, UI_MENU_MENU_LANG_DESC);
+}
+
+// The window, the languages it shows and the picture's shape on it.
 static void tab_screen(float scale) {
     opt_begin("##screen", scale);
     opt_toggle("MKW_FULLSCREEN", UI_MENU_FULLSCREEN, UI_MENU_FULLSCREEN_DESC);
@@ -216,6 +230,7 @@ static void tab_screen(float scale) {
     row_gpu();
     static const UiTextId present[] = {UI_MENU_PRESENT_MAILBOX, UI_MENU_PRESENT_VSYNC, UI_MENU_PRESENT_IMMEDIATE};
     opt_choice("MKW_VK_PRESENT", UI_MENU_PRESENT, present, 3, UI_MENU_PRESENT_DESC, present_note());
+    rows_languages();   // after the window's rows, under a Language heading of their own
     opt_group(UI_MENU_GRAPHICS);
     static const UiTextId fit[] = {UI_MENU_PICTURE_FIT_KEEP, UI_MENU_PICTURE_FIT_STRETCH};
     opt_choice("MKW_PICTURE_FIT", UI_MENU_PICTURE_FIT, fit, 2, UI_MENU_PICTURE_FIT_DESC);
@@ -873,11 +888,16 @@ static void rows_inet(void) {
     if (!idle && opt_button("##inet_stop", UI_MENU_INET_STOP, UI_MENU_INET_STOP_DESC)) ov_inet_stop();
 }
 
-// The test channel (ui/launcher/launcher_update.h): Windows only, not under RecompLauncher. The key is taken from the
-// clipboard, which is emptied then: no text field, and the key is never shown (from Orbitals Together, 22/12/2026).
-static void rows_test_builds(void) {
-#ifdef _WIN32
+// Advanced's Dev rows: the update check, then the test channel (ui/launcher/launcher_update.h), Windows only. Not under
+// RecompLauncher. The key is taken from the clipboard, which is emptied then: no text field, and the key is never
+// shown (from Orbitals Together, 22/12/2026).
+static void rows_updates(void) {
+    // RecompLauncher updates the game itself (launcher_update.cpp): neither row nor the heading there
     if (updates_managed_externally()) return;
+    opt_group(UI_MENU_GROUP_DEV);
+    // the update check, from General (the maintainer, 25/12/2026); ui/launcher/launcher_update.cpp
+    opt_toggle("MKW_UPDATE_CHECK", UI_MENU_UPDATE_CHECK, UI_MENU_UPDATE_CHECK_DESC);
+#ifdef _WIN32
     opt_toggle("MKW_UPDATE_TEST", UI_MENU_UPDATE_TEST, UI_MENU_UPDATE_TEST_DESC);
     if (!cfg_bool("MKW_UPDATE_TEST")) return;
     static UiTextId said;   // what the last paste did, shown 3 s
@@ -901,46 +921,14 @@ static void rows_test_builds(void) {
 #endif
 }
 
-// The languages, LAN play and the update check: the Game and Menu tabs of before, two rows each.
+// LAN play and the remote players (the languages went to Screen, the update check and the test builds to Advanced, and
+// the start screen and interface choices went with the native interface, 25/12/2026).
 static void tab_general(float scale) {
     opt_begin("##general", scale);
-    row_game_lang();
-    // the order of cfg.c's MENU_LANG values, after Automatic
-    static const UiTextId langs[] = {
-        UI_MENU_MENU_LANG_AUTO, UI_MENU_LANGNAME_EN, UI_MENU_LANGNAME_JA, UI_MENU_LANGNAME_FR,
-        UI_MENU_LANGNAME_DE, UI_MENU_LANGNAME_IT, UI_MENU_LANGNAME_ES, UI_MENU_LANGNAME_NL,
-        UI_MENU_LANGNAME_PT, UI_MENU_LANGNAME_PT_BR, UI_MENU_LANGNAME_RU, UI_MENU_LANGNAME_ZH_HANS,
-        UI_MENU_LANGNAME_ZH_HANT, UI_MENU_LANGNAME_KO, UI_MENU_LANGNAME_ES_419, UI_MENU_LANGNAME_CA,
-        UI_MENU_LANGNAME_GL, UI_MENU_LANGNAME_EU, UI_MENU_LANGNAME_PL, UI_MENU_LANGNAME_TR, UI_MENU_LANGNAME_UK,
-        UI_MENU_LANGNAME_TH, UI_MENU_LANGNAME_VI, UI_MENU_LANGNAME_ID, UI_MENU_LANGNAME_AR, UI_MENU_LANGNAME_HI,
-    };
-    opt_choice("MKW_MENU_LANG", UI_MENU_MENU_LANG, langs, sizeof langs / sizeof *langs, UI_MENU_MENU_LANG_DESC);
+    opt_group(UI_MENU_GROUP_LAN);   // its own heading, as LAN over the internet's below (the maintainer, 25/12/2026)
     opt_toggle("MKW_LAN", UI_MENU_LAN, UI_MENU_LAN_DESC);   // sdk/ov/ov_socket.c, the lan set of recomp/patches-mkw.txt
     row_lan_network();   // sdk/ov/ov_lanaddr.c
     rows_inet();         // sdk/ov/ov_inet.c
-    opt_toggle("MKW_UPDATE_CHECK", UI_MENU_UPDATE_CHECK, UI_MENU_UPDATE_CHECK_DESC);   // ui/launcher/launcher_update.cpp
-    rows_test_builds();
-    static const UiTextId start[] = {UI_MENU_AUTO, UI_MENU_START_ALWAYS, UI_MENU_START_SKIP};
-    opt_choice("MKW_START_SCREEN", UI_MENU_START_SCREEN, start, 3, UI_MENU_START_SCREEN_DESC);   // launcher.cpp console_start
-    // the start screen and menu (cfg.c [ui] shell: classic|native; shell.h shell_switch_wanted: a start screen starts
-    // again on the other at once, the in-game menu is the other from the next frame), and the new one's look
-    // (ui/shell/host/shell_look.cpp, live), shown while the new one is chosen
-    static const UiTextId shell[] = {UI_MENU_SHELL_CLASSIC, UI_MENU_SHELL_NATIVE};
-    opt_choice("MKW_SHELL", UI_MENU_SHELL, shell, 2, UI_MENU_SHELL_DESC);
-    if (!strcmp(cfg_value("MKW_SHELL"), "native")) {
-        // the built-in two, then every mod with a theme of its own (mods/<folder>/theme.ini or theme.yaml)
-        const std::vector<shell::ThemeChoice> &mods = shell::ModThemes();
-        const int n = static_cast<int>(std::min<size_t>(mods.size(), 62)) + 2;
-        const char *vals[64] = {"light", "dark"}, *names[64] = {menu_text(UI_MENU_THEME_LIGHT), menu_text(UI_MENU_THEME_DARK)};
-        for (int i = 2; i < n; i++) vals[i] = mods[i - 2].value.c_str(), names[i] = mods[i - 2].name.c_str();
-        opt_choice_list("MKW_UI_THEME", UI_MENU_UI_THEME, vals, names, n, UI_MENU_UI_THEME_DESC, -1);
-        static const UiTextId contrast[] = {UI_MENU_CONTRAST_LOW, UI_MENU_CONTRAST_NORMAL, UI_MENU_CONTRAST_HIGH,
-                                            UI_MENU_CONTRAST_HIGHER};
-        opt_choice("MKW_UI_CONTRAST", UI_MENU_UI_CONTRAST, contrast, 4, UI_MENU_UI_CONTRAST_DESC);
-        static const char *const mfps_vals[] = {"game", "30", "60"};
-        const char *mfps_names[3] = {menu_text(UI_MENU_MENU_FPS_GAME), "30 fps", "60 fps"};
-        opt_choice_list("MKW_MENU_FPS", UI_MENU_MENU_FPS, mfps_vals, mfps_names, 3, UI_MENU_MENU_FPS_DESC, -1);
-    }
     rows_remote_play();   // its own group: last, so no row of the tab falls under its heading
     rows_stream();        // and the browser stream's, after it
     opt_end();
@@ -1066,6 +1054,9 @@ static void tab_advanced(float scale) {
         action_done(copy_note, sysinfo_text(text, sizeof text) > 0 && plat_clipboard_set(text));
     }
     bool ask = opt_button("##reset", UI_MENU_RESET, UI_MENU_RESET_DESC);
+    // the update check and the test builds' rows, last under a Dev heading of their own (from General: the maintainer,
+    // 25/12/2026), after Reset so that button stays under Diagnostics
+    rows_updates();
     opt_end();
     if (opt_sinking()) {   // a plugin's page asks the player itself, then settings_confirm_reset
         if (ask) opt_sink_refuse();

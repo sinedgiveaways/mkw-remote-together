@@ -9,8 +9,8 @@ window or a GPU:
 - pick_present_mode: mailbox becomes FIFO with frame generation (MKW_FG_MAILBOX=1 keeps it), and relaxed FIFO stands
   in for a mailbox the surface lacks; whatever is missing falls back to FIFO.
 - gfx_window_focus_hold / gfx_window_pause: a plugin's hold and the pause key add up.
-- window_end: the log is on the disk after the last step that logs and before the process ends, restarts or goes back
-  to the start screen; a GPU reset at that end that took the machine down left mkw.log empty (#1205).
+- window_end: the log is on the disk after the last step that logs and before the process ends or restarts; a GPU
+  reset at that end that took the machine down left mkw.log empty (#1205).
 - the swapchain's format is picked from the surface's whole list: NVIDIA's runs past 64 entries with HDR10's last
   (#1240), and a cut at 64 left the display in SDR.
 
@@ -88,7 +88,6 @@ static void vk_pipeline_prewarm_abandon(void) { step("vk_pipeline_prewarm_abando
 static void vk_pipeline_save(void) { step("vk_pipeline_save"); }
 static void prof_write(void) { step("prof_write"); }
 static void rt_log_sync(void) { step("rt_log_sync"); }
-static void rt_back_to_start(void) { step("rt_back_to_start"); exit(0); }
 static void rt_restart_game(void) { step("rt_restart_game"); exit(0); }
 static _Noreturn void plat_exit(int code) { step("plat_exit"); exit(code); }
 
@@ -131,9 +130,8 @@ int main(int argc, char **argv) {
         PW.vb = 1000000000ull, PW.vb_n = atoi(argv[3]);
         printf("%llu\n", (unsigned long long)vk_present_flip_time(strtoull(argv[4], 0, 10)));
     }
-    if (!strcmp(argv[1], "end")) {   // how the window closed: 0 exit, 1 to the start screen, 2 restart
+    if (!strcmp(argv[1], "end")) {   // how the window closed: 0 exit, 2 restart
         int how = atoi(argv[2]);
-        if (how == 1) gfx_window_closed_to_start();
         if (how == 2) gfx_window_closed_restart();
         gfx_window_closed();
     }
@@ -217,7 +215,7 @@ def test_focus_holds_add_up(exe: Path) -> None:
     assert run(exe, "hold") == ["ok"]
 
 
-@pytest.mark.parametrize(("how", "last"), [("0", "plat_exit"), ("1", "rt_back_to_start"), ("2", "rt_restart_game")])
+@pytest.mark.parametrize(("how", "last"), [("0", "plat_exit"), ("2", "rt_restart_game")])
 def test_log_on_disk_before_the_end(exe: Path, how: str, last: str) -> None:
     steps = [
         "plugins_exit",

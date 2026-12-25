@@ -18,7 +18,6 @@ extern "C" {
 #include "plugin/plugin.h"
 #include "ui/menu/menu.h"
 #include "ui/menu/text_entry.h"
-#include "ui/overlay/overlay.h"   // ui/overlay: the native overlay's own input
 }
 
 static bool takes_input(void) { return menu_is_open() || text_entry_up(); }
@@ -133,7 +132,6 @@ static bool toggles_menu(SDL_Scancode sc, bool repeat, bool menu_has_keys, bool 
 extern "C" void menu_sdl_event(const SDL_Event *e) {
     float d = (float)gfx_window_sdl_density();
     if (plugin_event(e, d)) return;
-    overlay_sdl_event(e, d);   // ui/overlay: the native overlay sees what the menu gets (it takes nothing away)
     switch (e->type) {
     case SDL_EVENT_KEY_DOWN:
         if (toggles_menu(e->key.scancode, e->key.repeat, takes_input(), strcmp(cfg_value("MKW_MENU_ESC"), "0") != 0)) {

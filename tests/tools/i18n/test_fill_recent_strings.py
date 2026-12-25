@@ -1,6 +1,6 @@
 """tools/i18n/fill_recent_strings.py's texts against the catalog (i18n/ui/mkw.pot and the <lang>.po files):
 
-- the 17 recent menu, launcher and setup strings are filled in every catalog language (9c05bb9e: left empty in 17),
+- the 13 recent menu, launcher and setup strings are filled in every catalog language (9c05bb9e: left empty in 17),
   each language the tool lists is a catalog's, and each list names every id once, in order.
 - each text keeps the printf placeholders of its English msgid (a %s lost or added prints the wrong thing or reads
   past the arguments), and none is empty.
@@ -55,7 +55,7 @@ def test_every_catalog_language_has_them(tool: ModuleType) -> None:
     for lang, po in pos.items():
         have = entries(po, "msgstr")
         assert [ctx for ctx in tool.IDS if not have.get(ctx)] == [], lang  # 9c05bb9e
-    assert len(set(tool.IDS)) == len(tool.IDS) == 17
+    assert len(set(tool.IDS)) == len(tool.IDS) == 13  # 17, less the 4 of Start screen (removed 25/12/2026)
     assert all(len(texts) == len(tool.IDS) for texts in tool.L.values())
 
 

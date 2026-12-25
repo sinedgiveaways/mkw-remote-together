@@ -4,7 +4,7 @@
 # opens on the real desktop whatever DISPLAY says (#1099: the first try ran the game on the desktop for 60 s).
 # Steps: Xvfb on a free display, mkw --launcher on it (x11 forced), then RESIZE window sizes 0.3 s apart (each
 # settles long enough for a font rebuild) and the xdotool KEYS, and it says how the launcher ended: still running, its
-# exit code, the assert or FATAL line. MKW_* in the environment pass through (MKW_SHELL=native for the new screen).
+# exit code, the assert or FATAL line. MKW_* in the environment pass through.
 # Usage: tools/test/launcher_xvfb.sh [--mkw PATH] [--resize N] [--keys "Tab Return"] [--secs S] [--out LOG]
 set -euo pipefail
 cd "$(dirname "$0")/../.."

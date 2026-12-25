@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Opens a runtime build (a pull request's, main's) on the desktop for a person to use with their own eyes and hands:
-# the start screen with the game files ready, the new interface, and a window that takes the keyboard.
+# the start screen with the game files ready and a window that takes the keyboard.
 #
-# Why: the 07/12/2026 look at #1115 took three wrong windows. A `--runtime-only` build carries another RT_GAME_ID than
-# build/dist/linux's mkwgame.so, so the start screen asked to set the game up; without MKW_SHELL=native it was the
-# classic start screen, which has no Get Mods page; and an agent's environment carries MKW_BACKGROUND_WINDOW and
-# MKW_ASSUME_FOCUS, with which the window never takes the keyboard. This script puts it together once: a folder
+# Why: the 07/12/2026 look at #1115 took wrong windows. A `--runtime-only` build carries another RT_GAME_ID than
+# build/dist/linux's mkwgame.so, so the start screen asked to set the game up; and an agent's environment carries
+# MKW_BACKGROUND_WINDOW and MKW_ASSUME_FOCUS, with which the window never takes the keyboard. This script puts it together once: a folder
 # (default scratchpad/demo) with build/dist/linux's game code and caches linked, game/'s exefs and romfs, the build's
 # own mkw and mkwgame.id, the setup's Python with the build's tools/ copied (the pages run tools/mod/*.py from there),
 # and the libraries the binary lacks from build/sysroot. It first opens the start screen on its own Xvfb display
@@ -74,14 +73,14 @@ xp=$!
 trap 'kill "$xp" 2>/dev/null || true' EXIT
 log=$dir/check.log
 (cd "$dir" && env -u WAYLAND_DISPLAY -u MKW_BACKGROUND_WINDOW -u MKW_ASSUME_FOCUS DISPLAY=":$n" SDL_VIDEO_DRIVER=x11 \
-  MKW_SHELL=native timeout 20 ./mkw --launcher >"$log" 2>&1) &
+  timeout 20 ./mkw --launcher >"$log" 2>&1) &
 p=$!
 for _ in $(seq 100); do grep -q 'start screen' "$log" 2>/dev/null && break; sleep 0.1; done
 sleep 3
 DISPLAY=":$n" import -window root "$root/scratchpad/tmp/demo-check.png" || true
 kill "$p" 2>/dev/null || true
 wait "$p" 2>/dev/null || true
-if ! grep -q 'start screen (native), game files ready' "$log"; then
+if ! grep -q 'start screen, game files ready' "$log"; then
   echo "${0##*/}: the start screen is not ready on Xvfb; its log: $log" >&2
   grep -m3 'start screen\|FATAL\|error' "$log" >&2 || true
   exit 1
@@ -91,5 +90,5 @@ echo "checked on Xvfb: $(grep -m1 'start screen' "$log" | sed 's/^\[host\] //');
 
 # the desktop: a window that takes the keyboard, outliving this script
 cd "$dir"
-env -u MKW_BACKGROUND_WINDOW -u MKW_ASSUME_FOCUS MKW_SHELL=native nohup ./mkw --launcher >"$dir/demo.log" 2>&1 </dev/null &
+env -u MKW_BACKGROUND_WINDOW -u MKW_ASSUME_FOCUS nohup ./mkw --launcher >"$dir/demo.log" 2>&1 </dev/null &
 echo "opened on the desktop: pid $!, log $dir/demo.log"
