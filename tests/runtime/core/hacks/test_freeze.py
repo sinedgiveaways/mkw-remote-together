@@ -5,6 +5,8 @@ real source with the keys scripted per poll:
 - F4 lets one more frame through while frozen (and nothing while running); ctl's step N lets N frames through and
   then holds.
 - a plugin's lock (hacks_locked) lets a frozen game go and keeps the keys from freezing it.
+- not solo (a second player, LAN, a remote player: hacks_solo) lets the F3 freeze go and keeps F3 from freezing, but
+  a hold (the pause key, a plugin's, ctl) keeps the game suspended: the pause is no cheat (25/12/2026).
 
 Usage: uv run pytest tests/runtime/core/hacks/test_freeze.py
 """
@@ -28,13 +30,15 @@ HARNESS = r"""
 #include <string.h>
 
 enum { HACK_KEY_FREEZE, HACK_KEY_STEP };
-static const char *script;   // per poll: '3' F3 held, '4' F4 held, 'L' locked, '.' nothing
+static const char *script;   // per poll: '3' F3 held, '4' F4 held, 'L' locked, 'M' not solo, 'X' F3 held not solo, '.' nothing
 static int tick, sleeps;
 static char now(void) { return script[tick] ? script[tick] : '.'; }
 static void pause_poll(void) {}
 static int cfg_bool(const char *k) { (void)k; return 1; }
 static int hacks_locked(void) { return now() == 'L'; }
-static int input_hack_key(int k) { return now() == (k == HACK_KEY_FREEZE ? '3' : '4'); }
+static int hacks_solo(void) { return now() != 'M' && now() != 'X'; }
+static int hacks_off(void) { return hacks_locked() || !hacks_solo(); }
+static int input_hack_key(int k) { return k == HACK_KEY_FREEZE ? now() == '3' || now() == 'X' : now() == '4'; }
 static void plat_sleep_ms(int ms) { (void)ms; sleeps++; if (script[tick]) tick++; else { printf("stuck\n"); exit(0); } }
 static void rt_log(const char *f, ...) { (void)f; }
 
@@ -60,7 +64,8 @@ int main(int argc, char **argv) {
 def exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
     cut = srccut.between(SOURCE, "static _Atomic int frozen;", "void freeze_set(")
     cut += "".join(
-        srccut.function(SOURCE, h) for h in ("void freeze_set(", "static void keys(", "void freeze_present(")
+        srccut.function(SOURCE, h)
+        for h in ("void freeze_set(", "static int let_go(", "static void keys(", "void freeze_present(")
     )
     return srccut.build(tmp_path_factory.mktemp("freeze"), HARNESS, {"freeze.inc": cut})
 
@@ -86,3 +91,10 @@ def test_ctl_step_and_the_lock(exe: Path) -> None:
     out = run(exe, "......", "2")
     assert out.startswith("0:0 1:0 ") and out.endswith("stuck")  # two frames through, then held
     assert run(exe, ".3..L......") == "0:0 1:3 5:0 6:0 7:0 8:0"  # the lock lets it go
+
+
+def test_not_solo_lets_the_f3_freeze_go_but_not_a_hold(exe: Path) -> None:
+    assert run(exe, ".3..M......") == "0:0 1:3 5:0 6:0 7:0 8:0"  # F3's freeze, then a second player: it goes on
+    assert run(exe, "..X........") == "0:0 1:0 2:0 3:0 4:0 5:0"  # F3 while not solo does nothing
+    out = run(exe, "MMMMMM", "0")  # frozen by a hold (the pause key): stays suspended with a second player
+    assert out.endswith("stuck")

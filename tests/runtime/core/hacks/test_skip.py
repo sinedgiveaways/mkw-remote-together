@@ -31,6 +31,7 @@ enum { B_A = 0 };
 static int skip_on, cfg_reads;
 static uint64_t now_ns, ticks;
 static int cfg_bool(const char *k) { cfg_reads++; return !strcmp(k, "MKW_SKIP_MOVIES") && skip_on; }
+static int hacks_off(void) { return 0; }   // solo (core/hacks/lock.c)
 static uint64_t kern_now_ns(void) { return now_ns; }
 static uint64_t frame_step_ticks(void) { return ticks; }
 static void rt_log(const char *fmt, ...) { (void)fmt; }

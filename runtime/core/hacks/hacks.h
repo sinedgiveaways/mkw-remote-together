@@ -45,4 +45,11 @@ void classic_poll(void);                   // menu.cpp, each frame: a setting ch
 // takes back (the seed, the logic rate, mods' code changes built into the game's code).
 int hacks_locked(void);
 int hacks_lock(int on);
+// Solo only (lock.c): 1 with one player and nobody else (no LAN play, no Internet LAN session, no Remote Play guest,
+// no browser, no second controller). hacks_off: a plugin's lock or not solo, where the live cheats are read (turbo,
+// freeze, the controller shortcuts, skip movies, Classic GP / VS); hacks_solo_at_start for those that act once at start
+// (the seed, unlock everything, the quick race, the cups' archive): LAN play and the Internet LAN only.
+int hacks_solo(void);
+int hacks_solo_at_start(void);
+int hacks_off(void);
 int seed_used(void);        // seed.c: a seed came from MKW_SEED this run

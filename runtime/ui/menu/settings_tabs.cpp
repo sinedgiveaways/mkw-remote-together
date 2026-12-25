@@ -199,9 +199,16 @@ static const char *present_note(void) {
 // ---- the tabs
 static void hdr_rows(void);   // after the HDR row, below
 
-// Turbo, its speed, Same randomness and Freeze greyed out while a plugin locks the hacks (core/hacks/lock.c)
+// The cheats greyed out: Turbo, its speed, Same randomness, Freeze and its controller keys while a plugin locks the
+// hacks; every one of them when not solo (core/hacks/lock.c: a second player, LAN play, the Internet LAN, a Remote
+// Play guest or a browser; the maintainer, 25/12/2026).
 static void locked_next(void) {
     if (hacks_locked()) opt_disable_next(UI_MENU_HACKS_LOCKED);
+    else if (!hacks_solo()) opt_disable_next(UI_MENU_HACKS_SOLO);
+}
+
+static void solo_next(void) {
+    if (!hacks_solo()) opt_disable_next(UI_MENU_HACKS_SOLO);
 }
 
 // The game's and the menu's languages, in the Screen tab since 25/12/2026 (the maintainer: what the screen shows, not
@@ -1103,11 +1110,14 @@ static void tab_hacks(float scale) {
     opt_choice("MKW_TURBO", UI_MENU_TURBO, turbo, 4, UI_MENU_TURBO_DESC);
     locked_next();
     opt_slider("MKW_TURBO_SPEED", UI_MENU_TURBO_SPEED, 2, 8, UI_MENU_TURBO_SPEED_DESC, 1, "x%.0f");
+    solo_next();
     opt_toggle("MKW_SKIP_MOVIES", UI_MENU_SKIP_MOVIES, UI_MENU_SKIP_MOVIES_DESC);
     locked_next();
     row_set_or_not("MKW_SEED", UI_MENU_SEED, UI_MENU_SEED_DESC, "1");
+    solo_next();
     opt_toggle("MKW_UNLOCK_ALL", UI_MENU_UNLOCK_ALL, UI_MENU_UNLOCK_ALL_DESC);
     static const UiTextId quick[] = {UI_MENU_OFF, UI_MENU_QUICK_RACE_TT, UI_MENU_QUICK_RACE_GP, UI_MENU_QUICK_RACE_FREE};
+    solo_next();
     opt_choice("MKW_QUICK_RACE", UI_MENU_QUICK_RACE, quick, 4, UI_MENU_QUICK_RACE_DESC);
     locked_next();
     opt_toggle("MKW_FREEZE_KEYS", UI_MENU_FREEZE_KEYS, UI_MENU_FREEZE_KEYS_DESC);
@@ -1115,7 +1125,9 @@ static void tab_hacks(float scale) {
     static const UiTextId pad[] = {UI_MENU_OFF, UI_MENU_HACK_PAD_MINUS, UI_MENU_HACK_PAD_LSTICK};
     locked_next();
     opt_choice("MKW_HACK_PAD", UI_MENU_HACK_PAD, pad, 3, UI_MENU_HACK_PAD_DESC);
+    solo_next();
     opt_toggle("MKW_CLASSIC_GP", UI_MENU_CLASSIC_GP, UI_MENU_CLASSIC_GP_DESC);
+    solo_next();
     opt_toggle("MKW_CLASSIC_VS", UI_MENU_CLASSIC_VS, UI_MENU_CLASSIC_VS_DESC);
     opt_end();
 }

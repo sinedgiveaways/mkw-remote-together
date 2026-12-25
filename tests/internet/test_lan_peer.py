@@ -1,7 +1,10 @@
 """internet/lan_peer.cjs end to end on this PC: a host and two friends' helpers (MKW_INET_TEST_LOCAL=1, WebRTC on
 loopback, no STUN), the codes exchanged as players do, then a fake game on each PC: a friend's broadcast reaches the
 host and the other friend, a datagram between two friends goes through the host, the host's broadcast reaches both,
-a friend leaving is seen by the host; a second invitation, a wrong code and a used code are refused.
+a friend leaving is seen by the host; a second invitation, a wrong code and a used code are refused. Each code
+carries the game of its PC (the game line: MKW Together's version, the game's, the mods' hash): a friend refuses the
+invitation of another MKW Together, game version or mods, the host a response without it (an older MKW Together),
+and a helper that got no game line takes no command.
 
 Why: the game's LAN mode finds the others by broadcast and talks to each PC directly; over the internet the helper
 must carry both for up to 12 PCs (the game's LAN maximum, 24 players), through the host since friends only reach it.
@@ -21,16 +24,17 @@ ROOT = Path(__file__).resolve().parents[2]
 DRIVER = r"""
 'use strict';
 // driven by test_lan_peer.py: a host and two friends' helpers on this PC (MKW_INET_TEST_LOCAL=1), each with a fake game
-const {spawn}=require('node:child_process'),dgram=require('node:dgram'),path=require('node:path');
+const {spawn}=require('node:child_process'),dgram=require('node:dgram'),path=require('node:path'),zlib=require('node:zlib');
+const GAME='0.15/1.9.0/811c9dc5';
 const R=require(path.join(process.argv[2],'internet/lan_route.cjs'));
 const PEER=path.join(process.argv[2],'internet/lan_peer.cjs');
-function helper(role){
+function helper(role,game=GAME){
  const p=spawn(process.execPath,[PEER,role],{env:{...process.env,MKW_INET_TEST_LOCAL:'1'},stdio:['pipe','pipe','inherit']});
  p.lines=[];p.waiters=[];let buf='';
  p.stdout.on('data',d=>{buf+=d;let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);p.lines.push(l);p.waiters=p.waiters.filter(w=>!w(l));}});
  p.wait=(what,ms=20000)=>new Promise((ok,bad)=>{const f=l=>{if(l.startsWith('MKI '+what)){ok(l.split(' '));return true;}return false;};
   for(const l of p.lines)if(f(l))return;p.waiters.push(f);setTimeout(()=>bad(Error(role+': no '+what)),ms);});
- p.cmd=s=>p.stdin.write(s+'\n');return p;}
+ p.cmd=s=>p.stdin.write(s+'\n');if(game)p.cmd('game '+game);return p;}
 function game(ready){const port=+ready[2],token=Buffer.from(ready[3],'hex'),me=ready[4];const s=dgram.createSocket('udp4');const got=[];
  s.on('message',b=>{const f=R.unlocal(b,token);if(f&&f.type===R.DATA)got.push({from:R.ipText(f.rip),sport:f.rport,lport:f.lport,text:f.data.toString()});});
  return new Promise(ok=>s.bind(0,'127.0.0.1',()=>{s.send(R.local(token,R.REGISTER,49152,0,0),port,'127.0.0.1');
@@ -44,6 +48,14 @@ const ip=t=>t.split('.').reduce((a,x)=>(a*256+ +x)>>>0,0),delay=ms=>new Promise(
   await host.wait('peer-up '+inv[2]);await g.wait('peer-up 10.77.0.1');}
  g1.cmd('join '+'x');out.rejoin=(await g1.wait('bad-code'))[2];
  host.cmd('answer AAAA');out.badcode=(await host.wait('bad-code'))[2];
+ const other=async g=>{host.lines=host.lines.filter(l=>!/^MKI (invitation|bad-code)/.test(l));host.cmd('invite');const inv=await host.wait('invitation');
+  const x=helper('guest',g);x.cmd('join '+inv[3]);const why=(await x.wait('bad-code'))[2];x.stdin.end();return [why,inv[3]];};
+ out.version=(await other('0.14/1.9.0/811c9dc5'))[0];out.gamever=(await other('0.15/1.8.0/811c9dc5'))[0];
+ const [mods,inv]=await other('0.15/1.9.0/0badc0de');out.mods=mods;
+ const o=JSON.parse(zlib.inflateRawSync(Buffer.from(inv,'base64url')).toString());
+ const old=zlib.deflateRawSync(Buffer.from(JSON.stringify({v:1,app:'mkw-lan',type:'answer',sdp:'v=0\r\n',id:o.id,until:o.until}))).toString('base64url');
+ host.lines=host.lines.filter(l=>!l.startsWith('MKI bad-code'));host.cmd('answer '+old);out.older=(await host.wait('bad-code'))[2];
+ const bare=helper('host','');await bare.wait('ready');bare.cmd('invite');out.nogame=(await bare.wait('error'))[2];bare.stdin.end();
  const H=await game(hr),G1=await game(await g1.wait('ready')),G2=await game(await g2.wait('ready'));
  await delay(300);
  G1.send(0xffffffff,'bcast-from-g1');G2.send(ip('10.77.0.1'),'g2-to-host');G1.send(ip(G2.me),'g1-to-g2');H.send(ip(G1.me),'host-to-g1');
@@ -93,6 +105,14 @@ def test_datagrams_reach_their_pc_only(out: dict) -> None:
 
 def test_wrong_and_repeated_codes_are_refused(out: dict) -> None:
     assert out["rejoin"] == "already-joined" and out["badcode"] == "not-a-code"
+
+
+def test_a_code_of_another_game_is_refused(out: dict) -> None:
+    assert out["version"] == "the-host-runs-MKW-Together-0.15,-this-PC-0.14:-use-the-same-version"
+    assert out["gamever"] == "the-host-runs-the-game-1.9.0,-this-PC-1.8.0:-use-the-same-version"
+    assert out["mods"] == "the-host-has-other-mods-on:-turn-on-the-same-mods"
+    assert out["older"] == "made-by-an-older-MKW-Together:-the-friend-should-update-it"
+    assert out["nogame"] == "no-game-line"  # the game says which game before any code
 
 
 def test_a_friend_leaving_is_seen_and_no_code_is_printed_elsewhere(out: dict) -> None:

@@ -13,7 +13,7 @@ broadcasts. The game starts the helper (`runtime/sdk/ov/ov_inet_win.c`) and its 
 
 | File | What it is |
 |---|---|
-| `lan_peer.cjs` | The helper: `node lan_peer.cjs host\|guest`, commands on stdin (`invite`, `answer <code>`, `join <code>`), `MKI ...` lines on stdout for the game; the codes and their checks (one use, 15 minutes), WebRTC through node-datachannel. From Orbitals Together's `internet/game-peer.cjs` @ b667029 (the maintainer's, MIT here, [research.md](../docs/project/research.md)) |
+| `lan_peer.cjs` | The helper: `node lan_peer.cjs host\|guest`, commands on stdin (first `game <id>`: this PC's MKW Together version, game version and mods' hash, carried by each code, so a friend refuses another game's invitation and the host another game's response; then `invite`, `answer <code>`, `join <code>`), `MKI ...` lines on stdout for the game; the codes and their checks (one use, 15 minutes), WebRTC through node-datachannel. From Orbitals Together's `internet/game-peer.cjs` @ b667029 (the maintainer's, MIT here, [research.md](../docs/project/research.md)) |
 | `lan_route.cjs` | The virtual LAN 10.77.0.0/24 (host 10.77.0.1, friends 10.77.0.2 to 10.77.0.12), the host's routing and both frame layouts (data channel; game to helper, the same as `ov_inet.h`), apart from WebRTC so plain Node tests it |
 
 In the Windows zip (`tools/build/dist.py`'s `internet_helper()`), this folder also holds `runtime/node.exe` (Node.js,

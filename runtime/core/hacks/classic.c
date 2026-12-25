@@ -33,6 +33,7 @@
 
 #include "cfg.h"
 #include "fs.h"
+#include "hacks.h"
 #include "host.h"
 #include "platform/platform.h"
 
@@ -416,7 +417,8 @@ void classic_seen(void *p, size_t n) {
     size_t len;
     if (n < 0x20 || memcmp(s, "SARC", 4) || g_live.nslot) return;
     if (!sarc_find(s, n, "Gyml/GrandprixSettingGParam/Grandprix.game__GrandprixSettingGParam.bgyml", &len)) return;
-    int on[2] = {cfg_bool(kKey[0]), cfg_bool(kKey[1])};
+    const int solo = hacks_solo_at_start();   // solo only (lock.c)
+    int on[2] = {cfg_bool(kKey[0]) && solo, cfg_bool(kKey[1]) && solo};
     int k = classic_patch(s, n, g_live.slot, on);
     g_live.on[0] = on[0], g_live.on[1] = on[1];
     __atomic_store_n(&g_live.nslot, k, __ATOMIC_RELEASE);
@@ -427,11 +429,14 @@ void classic_seen(void *p, size_t n) {
 
 void classic_poll(void) {
     static unsigned seen;
+    static int seen_solo = -1;
     unsigned v = cfg_version();
-    if (v == seen || !__atomic_load_n(&g_live.nslot, __ATOMIC_ACQUIRE) || __atomic_load_n(&g_live.busy, __ATOMIC_ACQUIRE))
+    const int solo = hacks_solo();   // solo only (lock.c): a second player turns them off, alone again on
+    if ((v == seen && solo == seen_solo) || !__atomic_load_n(&g_live.nslot, __ATOMIC_ACQUIRE) ||
+        __atomic_load_n(&g_live.busy, __ATOMIC_ACQUIRE))
         return;   // a change during a scan: on the frame after it
-    seen = v;
-    int on[2] = {cfg_bool(kKey[0]), cfg_bool(kKey[1])};
+    seen = v, seen_solo = solo;
+    int on[2] = {cfg_bool(kKey[0]) && solo, cfg_bool(kKey[1]) && solo};
     if (on[0] == g_live.on[0] && on[1] == g_live.on[1]) return;
     int was[2] = {g_live.on[0], g_live.on[1]};
     g_live.on[0] = g_live.want[0] = on[0], g_live.on[1] = g_live.want[1] = on[1];

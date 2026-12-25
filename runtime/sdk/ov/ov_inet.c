@@ -12,6 +12,7 @@
 #include "platform/platform.h"
 #include "ui/menu/menu.h"
 #include "ui_text.h"
+#include "version.h"
 
 static PlatMutex lock = PLAT_MUTEX_INIT;
 static volatile int state = OV_INET_OFF;
@@ -155,6 +156,23 @@ void ov_inet_ended(void) {
     if (state != OV_INET_OFF && state != OV_INET_FAILED) failed("the Internet LAN helper ended");
 }
 
+// The helper's first line: which game this PC runs, "game <MKW Together>/<game version>/<enabled mods' hash>". Each
+// code carries it and the other side refuses one of another game (internet/lan_peer.cjs otherGame): two versions' or
+// two sets of mods' LAN races do not match. The mods as MKW_MODS lists them (the Mods page's, in load order), hashed
+// (FNV-1a): their names stay on this PC.
+static void game_line(char *out, size_t cap) {
+    const char *mods = cfg_get("MKW_MODS");
+    uint32_t h = 2166136261u;
+    for (const char *c = mods ? mods : ""; *c; c++) h = (h ^ (uint8_t)*c) * 16777619u;
+    char port[41];
+    size_t n = 0;
+    for (const char *c = rt_port_version; *c && n + 1 < sizeof port; c++)   // the helper's GAME_ID characters only
+        port[n++] = (*c >= 'A' && *c <= 'Z') || (*c >= 'a' && *c <= 'z') || (*c >= '0' && *c <= '9') ||
+                            *c == '.' || *c == '_' || *c == '+' || *c == '-' ? *c : '_';
+    port[n] = 0;
+    snprintf(out, cap, "game %s/%s/%08x", n ? port : "unknown", rt_version()->display, h);
+}
+
 static int start(int host) {
     if (!ov_lan()) {
         notice(UI_MENU_INET_NEED_LAN, NULL, 8);
@@ -170,6 +188,13 @@ static int start(int host) {
         failed(why);
         return 0;
     }
+    char game[96];
+    game_line(game, sizeof game);
+    if (ov_inet_proc_send(game) < 0) {
+        failed("the helper did not take its first line");
+        return 0;
+    }
+    rt_log("inet: %s", game);
     return 1;
 }
 

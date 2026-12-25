@@ -284,7 +284,7 @@ static void logic_hz_set(const RtGame *g) {
 
 static void seed_set(const RtGame *g) {
     for (int i = 0; i < g->npatch_sets; i++)
-        if (!strcmp(g->patch_sets[i].name, "seed")) g->patch_on[i] = *cfg_value("MKW_SEED") != 0;
+        if (!strcmp(g->patch_sets[i].name, "seed")) g->patch_on[i] = *cfg_value("MKW_SEED") != 0 && hacks_solo_at_start();   // solo only
 }
 
 static void shadow_set(const RtGame *g) {

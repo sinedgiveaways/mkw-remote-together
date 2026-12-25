@@ -993,7 +993,7 @@ static int64_t host_read_at(PlatFile *f, void *buf, uint32_t n, uint64_t off) {
 static void unlock_on_open(const char *host_path, int kind) {
     static int done;
     size_t n = strlen(host_path);
-    if (done || n < 16 || strcmp(host_path + n - 16, "Play/account.sav") || !cfg_bool("MKW_UNLOCK_ALL")) return;
+    if (done || n < 16 || strcmp(host_path + n - 16, "Play/account.sav") || !cfg_bool("MKW_UNLOCK_ALL") || !hacks_solo_at_start()) return;
     done = 1;
     if (kind != M_SAVE) {
         rt_log("unlock: account.sav opened from a read-only mount: not edited");

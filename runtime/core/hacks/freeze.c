@@ -14,19 +14,29 @@
 
 static _Atomic int frozen;
 static _Atomic int64_t steps;   // frames still to let through while frozen
+static _Atomic int by_key;      // frozen by the freeze hack's own keys (F3 / F4): a cheat, solo only (lock.c)
 static int f3_was, f4_was;
 
 void freeze_set(int on, int64_t n) {
+    atomic_store(&by_key, 0);   // a hold (the pause key, a plugin's) or ctl.sh: not the hack's keys
     atomic_store(&steps, n);
     atomic_store(&frozen, on);
     rt_log("freeze: %s%s", on ? "frozen" : "running", on && n ? " after the next frames" : "");
 }
 
+// The freeze stops: a plugin's lock stops any (as before), not being solo only the hack's own (lock.c hacks_solo):
+// the pause key and a plugin's hold suspend the game through here too, and they are no cheat.
+static int let_go(void) { return hacks_locked() || (atomic_load(&by_key) && !hacks_solo()); }
+
 static void keys(void) {
     pause_poll();
-    if (!cfg_bool("MKW_FREEZE_KEYS") || hacks_locked()) return;
+    if (!cfg_bool("MKW_FREEZE_KEYS") || hacks_off()) return;
     int f3 = input_hack_key(HACK_KEY_FREEZE), f4 = input_hack_key(HACK_KEY_STEP);
-    if (f3 && !f3_was) freeze_set(!atomic_load(&frozen), 0);
+    if (f3 && !f3_was) {
+        int on = !atomic_load(&frozen);
+        freeze_set(on, 0);
+        atomic_store(&by_key, on);
+    }
     if (f4 && !f4_was && atomic_load(&frozen)) atomic_fetch_add(&steps, 1);
     f3_was = f3, f4_was = f4;
 }
@@ -34,7 +44,7 @@ static void keys(void) {
 void freeze_present(void) {
     keys();
     if (!atomic_load(&frozen)) return;
-    if (hacks_locked()) {   // a plugin's lock (lock.c): no freezing while it holds, and a frozen game goes on
+    if (let_go()) {   // a plugin's lock, or the hack's freeze once not solo: the game goes on
         freeze_set(0, 0);
         return;
     }
@@ -42,10 +52,10 @@ void freeze_present(void) {
         atomic_fetch_sub(&steps, 1);
         return;
     }
-    while (atomic_load(&frozen) && atomic_load(&steps) <= 0 && !hacks_locked()) {
+    while (atomic_load(&frozen) && atomic_load(&steps) <= 0 && !let_go()) {
         plat_sleep_ms(10);
         keys();
     }
-    if (hacks_locked()) atomic_store(&frozen, 0);
+    if (let_go()) atomic_store(&frozen, 0);
     if (atomic_load(&steps) > 0) atomic_fetch_sub(&steps, 1);
 }
