@@ -4,6 +4,47 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 0.15
+
+MKW Together 0.15: **LAN play over the internet**, straight from PC to PC with friends anywhere: the host sends each
+friend an invitation, the friend sends back a response, and the game's LAN mode runs between up to 12 PCs (24
+players), with no server in between. The F1 menu is reorganised. 0.14 offers the update on its start screen.
+
+### Changes
+
+- **LAN over the internet** (F1 > Multiplayer > LAN over the internet): Host, then Invite a friend copies an
+  invitation for each friend (one use, 15 minutes); the friend uses Join with an invitation and sends the response
+  back; the host pastes it with Paste a friend's response; then everyone enters LAN Play. Each friend's PC talks to
+  the host's directly (WebRTC; a public STUN server only tells each PC its own address, no game data goes through it);
+  the host's PC passes on what friends send each other. Up to 12 PCs: the host and 11 friends. It mixes with Steam
+  Remote Play Together and online play in a browser on the same PCs. The codes are never written to the log. Windows
+  only for now.
+- **The F1 menu reorganised**:
+  - the General tab is now **Multiplayer**, with a **LAN** heading over LAN play and its network row;
+  - **Game language** and **Menu language** are in **Screen**, under a **Language** heading;
+  - **Check for updates**, **Test builds**, its key and **Forget the key** are at the end of **Advanced**, under a
+    **Dev** heading;
+  - the Hacks tab is now **Cheat**. Multiplayer, Cheat and Dev keep those names in every language.
+
+### Tested
+
+- Played by the owner on Windows (25/12/2026), test build `test-14f3915`: two PCs on different networks over the
+  internet, the host with an Xbox controller and a friend in Chrome on a phone (online play in a browser), the other PC
+  with a PlayStation and an Xbox controller in split screen; invitation, response, connection and races in LAN play.
+- The menu checked by the owner in test build `test-0a33d9a`.
+- Checked by tests: the Internet LAN helper end to end with a host and two friends on one machine, its routing between
+  12 addresses, and where each menu row is.
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- LAN over the internet needs one of the two networks to let the other in: with a restrictive router or 4G on both
+  sides there is no direct connection (the game says so); let the other player host, or try another network. There
+  is no relay.
+- More than two PCs over the internet (friends reaching each other through the host) is checked by tests only, not
+  played yet.
+- Windows asks once whether `node.exe` (the Internet LAN helper, in `internet/`) may use the network: allow it.
+
 ## 0.14
 
 MKW Together 0.14: in online play in a browser **each friend's browser gets its own quality**: one that cannot keep up
