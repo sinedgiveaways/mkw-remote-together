@@ -45,7 +45,11 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   « MKW Together 0.12-5-gc96e08fe » ; Firefox 1080p60 décroche puis 30 ; en passant à 900p, « 60 frames a second tried
   again », puis 720p60 tenu (file ≤ 2) ; revenu en 1080p60, décroche à nouveau et repasse à 30, comme prévu. Lien
   prêt en 5,8 s, nom résolu 1 s après. Le son automatique et les traductions ne se voient pas dans le log (jeu en
-  français) : à confirmer par le mainteneur.
+  français) : confirmé ensuite par le mainteneur, **traductions bonnes, son automatique non**. Cause : le geste écouté
+  était `pointerdown`, qu'un navigateur ne compte pas pour un toucher (seulement quand le doigt se lève), et un bouton
+  de manette ne compte jamais. Corrigé (`5608ab8`) : `pointerup`, `click`, `touchend`, `keydown`, réessayé à chaque
+  geste jusqu'à ce que le son tourne vraiment, et une notice dans l'image (« Click or touch the picture to turn the
+  sound on ») tant qu'il est coupé. Build de test `test-5608ab8`.
 
 - **24/12/2026 — Première vraie session Steam Remote Play Together relevée dans un log (mainteneur, v0.12, RTX 4080 ;
   `mkw-analysis`, `mkw.7z` de 23:28)** : App ID 1118310 ; le multijoueur local a ouvert la liste d'invitation, un
