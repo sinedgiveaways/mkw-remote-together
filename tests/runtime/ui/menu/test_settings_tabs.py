@@ -14,7 +14,8 @@ MKW_TEMPORAL and the game.
   "after restart" and "not available" as vk_tmp_menu_state says, and Linux's fsr4 without its library says where one
   goes instead.
 - the Screen and General tabs (tab_screen, tab_general): the game's and the menu's language rows are in Screen, after
-  the window's rows and before the Graphics heading, and no longer in General (the maintainer, 25/12/2026).
+  the window's rows under a Language heading of their own (before Picture's), and no longer in General (the
+  maintainer, 25/12/2026).
 
 Usage: uv run pytest tests/runtime/ui/menu/test_settings_tabs.py
 """
@@ -299,10 +300,10 @@ TABS = r"""
 #include <string>
 #include <vector>
 
-enum UiTextId { UI_ANY };
+enum UiTextId { UI_ANY, UI_MENU_GROUP_LANGUAGE, UI_MENU_GRAPHICS };
 #define X(n) static const UiTextId n = UI_ANY;
 X(UI_MENU_FULLSCREEN) X(UI_MENU_FULLSCREEN_DESC) X(UI_MENU_PRESENT_MAILBOX) X(UI_MENU_PRESENT_VSYNC)
-X(UI_MENU_PRESENT_IMMEDIATE) X(UI_MENU_PRESENT) X(UI_MENU_PRESENT_DESC) X(UI_MENU_GRAPHICS) X(UI_MENU_PICTURE_FIT_KEEP)
+X(UI_MENU_PRESENT_IMMEDIATE) X(UI_MENU_PRESENT) X(UI_MENU_PRESENT_DESC) X(UI_MENU_PICTURE_FIT_KEEP)
 X(UI_MENU_PICTURE_FIT_STRETCH) X(UI_MENU_PICTURE_FIT) X(UI_MENU_PICTURE_FIT_DESC) X(UI_MENU_ASPECT_WINDOW)
 X(UI_MENU_ASPECT) X(UI_MENU_ASPECT_DESC) X(UI_MENU_HUD_POSITION_16X9) X(UI_MENU_HUD_POSITION_EDGES)
 X(UI_MENU_HUD_POSITION) X(UI_MENU_HUD_POSITION_DESC) X(UI_MENU_FPCAM) X(UI_MENU_FPCAM_DESC) X(UI_MENU_FPCAM_SHAKE)
@@ -328,7 +329,9 @@ static const char *present_note(void) { return nullptr; }
 static void row(const char *k) { puts(k); }
 static void opt_begin(const char *id, float) { printf("begin %s\n", id); }
 static void opt_end(void) { puts("end"); }
-static void opt_group(UiTextId) { row("group"); }
+static void opt_group(UiTextId id) {
+    row(id == UI_MENU_GROUP_LANGUAGE ? "group language" : id == UI_MENU_GRAPHICS ? "group picture" : "group");
+}
 static void opt_toggle(const char *k, UiTextId, UiTextId) { row(k); }
 static void opt_choice(const char *k, UiTextId, const UiTextId *, int, UiTextId, const char * = nullptr) { row(k); }
 static void opt_choice_list(const char *k, UiTextId, const char *const *, const char *const *, int, UiTextId,
@@ -377,7 +380,8 @@ def tabs(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[str]]:
 def test_the_languages_are_in_the_screen_tab_with_the_window(tabs: dict[str, list[str]]) -> None:
     screen, general = tabs["screen"], tabs["general"]
     assert "MKW_LANG" not in general and "MKW_MENU_LANG" not in general  # the maintainer, 25/12/2026
-    # after the window's rows, before the Graphics heading: not under it
-    assert screen.index("MKW_VK_PRESENT") < screen.index("MKW_LANG") < screen.index("MKW_MENU_LANG")
-    assert screen.index("MKW_MENU_LANG") < screen.index("group")
+    # after the window's rows, under a Language heading of their own, then the Picture heading
+    at = screen.index("group language")
+    assert screen.index("MKW_VK_PRESENT") < at
+    assert screen[at + 1 : at + 4] == ["MKW_LANG", "MKW_MENU_LANG", "group picture"]
     assert general[0] == "MKW_LAN"

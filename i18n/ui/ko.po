@@ -791,6 +791,11 @@ msgctxt "UI_MENU_GRAPHICS"
 msgid "Picture"
 msgstr "화질"
 
+#. Settings, Screen: the heading over the game's and the menu's language rows
+msgctxt "UI_MENU_GROUP_LANGUAGE"
+msgid "Language"
+msgstr "언어"
+
 msgctxt "UI_MENU_UPSCALER"
 msgid "Scaling to the window"
 msgstr "창 크기에 맞춘 확대"

@@ -64,6 +64,7 @@ typedef enum {
     UI_MENU_CAS, UI_MENU_CAS_DESC,               // values: off, on
     UI_MENU_CAS_SHARPNESS, UI_MENU_CAS_SHARPNESS_DESC,
     UI_MENU_GRAPHICS,         // group heading over the picture rows
+    UI_MENU_GROUP_LANGUAGE,   // group heading over the Screen tab's game and menu language rows
     UI_MENU_UPSCALER, UI_MENU_UPSCALER_DESC, UI_MENU_UPSCALER_FSR, UI_MENU_UPSCALER_BILINEAR,
     UI_MENU_PICTURE_FIT, UI_MENU_PICTURE_FIT_DESC, UI_MENU_PICTURE_FIT_KEEP, UI_MENU_PICTURE_FIT_STRETCH,
     UI_MENU_HDR, UI_MENU_HDR_DESC,   // values: UI_MENU_FPS_AUTO, UI_MENU_PERF_OFF

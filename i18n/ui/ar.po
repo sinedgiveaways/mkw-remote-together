@@ -832,6 +832,11 @@ msgctxt "UI_MENU_GRAPHICS"
 msgid "Picture"
 msgstr "الصورة"
 
+#. Settings, Screen: the heading over the game's and the menu's language rows
+msgctxt "UI_MENU_GROUP_LANGUAGE"
+msgid "Language"
+msgstr "اللغة"
+
 msgctxt "UI_MENU_UPSCALER"
 msgid "Scaling to the window"
 msgstr "التكبير إلى النافذة"

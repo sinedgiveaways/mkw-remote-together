@@ -839,6 +839,11 @@ msgctxt "UI_MENU_GRAPHICS"
 msgid "Picture"
 msgstr "तस्वीर"
 
+#. Settings, Screen: the heading over the game's and the menu's language rows
+msgctxt "UI_MENU_GROUP_LANGUAGE"
+msgid "Language"
+msgstr "भाषा"
+
 msgctxt "UI_MENU_UPSCALER"
 msgid "Scaling to the window"
 msgstr "विंडो में स्केलिंग"

@@ -210,6 +210,7 @@ static void locked_next(void) {
 // The game's and the menu's languages, in the Screen tab since 25/12/2026 (the maintainer: what the screen shows, not
 // General's network and start-up rows).
 static void rows_languages(void) {
+    opt_group(UI_MENU_GROUP_LANGUAGE);   // its own heading, as Picture's below (the maintainer, 25/12/2026)
     row_game_lang();
     // the order of cfg.c's MENU_LANG values, after Automatic
     static const UiTextId langs[] = {
@@ -232,7 +233,7 @@ static void tab_screen(float scale) {
     row_gpu();
     static const UiTextId present[] = {UI_MENU_PRESENT_MAILBOX, UI_MENU_PRESENT_VSYNC, UI_MENU_PRESENT_IMMEDIATE};
     opt_choice("MKW_VK_PRESENT", UI_MENU_PRESENT, present, 3, UI_MENU_PRESENT_DESC, present_note());
-    rows_languages();   // before the Graphics heading, with the window's rows
+    rows_languages();   // after the window's rows, under a Language heading of their own
     opt_group(UI_MENU_GRAPHICS);
     static const UiTextId fit[] = {UI_MENU_PICTURE_FIT_KEEP, UI_MENU_PICTURE_FIT_STRETCH};
     opt_choice("MKW_PICTURE_FIT", UI_MENU_PICTURE_FIT, fit, 2, UI_MENU_PICTURE_FIT_DESC);
