@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" font-family="Noto Sans, Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="910" viewBox="0 0 1800 910" font-family="Noto Sans, Segoe UI, Helvetica, Arial, sans-serif">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a99a8"/></marker></defs>
-<rect width="1800" height="900" fill="#ffffff"/>
+<rect width="1800" height="910" fill="#ffffff"/>
 <text x="900.0" y="62" font-size="38" font-weight="800" fill="#1f2d3d" text-anchor="middle">Les façons de jouer à MKW Together</text>
 <rect x="20" y="100" width="300" height="700" rx="18" fill="#f4f7fa"/>
 <rect x="330" y="100" width="470" height="700" rx="18" fill="#f4f7fa"/>
@@ -20,7 +20,11 @@
 <circle cx="170" cy="430" r="15.0" fill="#2f7fd8"/>
 <path d="M 146.0 472.0 Q 146.0 449.0 170 449.0 Q 194.0 449.0 194.0 472.0 Z" fill="#2f7fd8"/>
 <text x="170" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
-<text x="170" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette</text>
+<rect x="159.0" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="162.52" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="164.39" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="174.62" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="176.82" cy="518.88" r="1.21" fill="#fff"/>
 <text x="170" y="640" font-size="15" font-weight="400" fill="#1f2d3d" text-anchor="middle">1 PC, 1 joueur</text>
 <rect x="505.0" y="230" width="92.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2d3d" stroke-width="3"/>
 <rect x="512.0" y="237" width="78.0" height="46.0" rx="3" fill="#dcebfa"/>
@@ -34,28 +38,74 @@
 <circle cx="400" cy="430" r="15.0" fill="#2f7fd8"/>
 <path d="M 376.0 472.0 Q 376.0 449.0 400 449.0 Q 424.0 449.0 424.0 472.0 Z" fill="#2f7fd8"/>
 <text x="400" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
-<text x="400" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette</text>
+<rect x="389.0" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="392.52" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="394.39" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="404.62" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="406.82" cy="518.88" r="1.21" fill="#fff"/>
 <line x1="510" y1="352" x2="510" y2="400" stroke="#8a99a8" stroke-width="2.5" marker-end="url(#arrow)"/>
 <circle cx="510" cy="430" r="15.0" fill="#2fae7f"/>
 <path d="M 486.0 472.0 Q 486.0 449.0 510 449.0 Q 534.0 449.0 534.0 472.0 Z" fill="#2fae7f"/>
 <text x="510" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
-<text x="510" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette,</text>
-<text x="510" y="532" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Steam ou</text>
-<text x="510" y="550" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">navigateur</text>
+<rect x="485.8" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="489.32" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="491.19" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="501.42" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="503.62" cy="518.88" r="1.21" fill="#fff"/>
+<circle cx="523.2" cy="518.0" r="11.0" fill="#1b2838"/>
+<line x1="518.25" y1="521.85" x2="526.2800000000001" y2="515.58" stroke="#fff" stroke-width="1.98"/>
+<circle cx="526.5" cy="515.25" r="3.52" fill="none" stroke="#fff" stroke-width="1.54"/>
+<circle cx="518.25" cy="521.85" r="2.2" fill="#fff"/>
+<path d="M 496.8 544.4 L 487.27 538.90 A 11.0 11.0 0 0 1 506.33 538.90 Z" fill="#db4437"/>
+<path d="M 496.8 544.4 L 506.33 538.90 A 11.0 11.0 0 0 1 496.80 555.40 Z" fill="#f4b400"/>
+<path d="M 496.8 544.4 L 496.80 555.40 A 11.0 11.0 0 0 1 487.27 538.90 Z" fill="#0f9d58"/>
+<circle cx="496.8" cy="544.4" r="5.0600000000000005" fill="#fff"/>
+<circle cx="496.8" cy="544.4" r="3.74" fill="#4285f4"/>
+<circle cx="523.2" cy="544.4" r="11.0" fill="#ff7139"/>
+<circle cx="524.5200000000001" cy="544.9499999999999" r="6.6" fill="#9059ff"/>
+<path d="M 512.2 544.4 A 11.0 11.0 0 0 1 522.1 533.4 Q 515.5 540.0 517.7 546.6 Z" fill="#ffbd4f"/>
 <line x1="620" y1="352" x2="620" y2="400" stroke="#8a99a8" stroke-width="2.5" marker-end="url(#arrow)"/>
 <circle cx="620" cy="430" r="15.0" fill="#2fae7f"/>
 <path d="M 596.0 472.0 Q 596.0 449.0 620 449.0 Q 644.0 449.0 644.0 472.0 Z" fill="#2fae7f"/>
 <text x="620" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 3</text>
-<text x="620" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette,</text>
-<text x="620" y="532" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Steam ou</text>
-<text x="620" y="550" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">navigateur</text>
+<rect x="595.8" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="599.3199999999999" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="601.1899999999999" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="611.42" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="613.62" cy="518.88" r="1.21" fill="#fff"/>
+<circle cx="633.1999999999999" cy="518.0" r="11.0" fill="#1b2838"/>
+<line x1="628.2499999999999" y1="521.85" x2="636.28" y2="515.58" stroke="#fff" stroke-width="1.98"/>
+<circle cx="636.4999999999999" cy="515.25" r="3.52" fill="none" stroke="#fff" stroke-width="1.54"/>
+<circle cx="628.2499999999999" cy="521.85" r="2.2" fill="#fff"/>
+<path d="M 606.8 544.4 L 597.27 538.90 A 11.0 11.0 0 0 1 616.33 538.90 Z" fill="#db4437"/>
+<path d="M 606.8 544.4 L 616.33 538.90 A 11.0 11.0 0 0 1 606.80 555.40 Z" fill="#f4b400"/>
+<path d="M 606.8 544.4 L 606.80 555.40 A 11.0 11.0 0 0 1 597.27 538.90 Z" fill="#0f9d58"/>
+<circle cx="606.8" cy="544.4" r="5.0600000000000005" fill="#fff"/>
+<circle cx="606.8" cy="544.4" r="3.74" fill="#4285f4"/>
+<circle cx="633.1999999999999" cy="544.4" r="11.0" fill="#ff7139"/>
+<circle cx="634.52" cy="544.9499999999999" r="6.6" fill="#9059ff"/>
+<path d="M 622.1999999999999 544.4 A 11.0 11.0 0 0 1 632.0999999999999 533.4 Q 625.4999999999999 540.0 627.6999999999999 546.6 Z" fill="#ffbd4f"/>
 <line x1="730" y1="352" x2="730" y2="400" stroke="#8a99a8" stroke-width="2.5" marker-end="url(#arrow)"/>
 <circle cx="730" cy="430" r="15.0" fill="#2fae7f"/>
 <path d="M 706.0 472.0 Q 706.0 449.0 730 449.0 Q 754.0 449.0 754.0 472.0 Z" fill="#2fae7f"/>
 <text x="730" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 4</text>
-<text x="730" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette,</text>
-<text x="730" y="532" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Steam ou</text>
-<text x="730" y="550" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">navigateur</text>
+<rect x="705.8" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="709.3199999999999" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="711.1899999999999" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="721.42" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="723.62" cy="518.88" r="1.21" fill="#fff"/>
+<circle cx="743.1999999999999" cy="518.0" r="11.0" fill="#1b2838"/>
+<line x1="738.2499999999999" y1="521.85" x2="746.28" y2="515.58" stroke="#fff" stroke-width="1.98"/>
+<circle cx="746.4999999999999" cy="515.25" r="3.52" fill="none" stroke="#fff" stroke-width="1.54"/>
+<circle cx="738.2499999999999" cy="521.85" r="2.2" fill="#fff"/>
+<path d="M 716.8 544.4 L 707.27 538.90 A 11.0 11.0 0 0 1 726.33 538.90 Z" fill="#db4437"/>
+<path d="M 716.8 544.4 L 726.33 538.90 A 11.0 11.0 0 0 1 716.80 555.40 Z" fill="#f4b400"/>
+<path d="M 716.8 544.4 L 716.80 555.40 A 11.0 11.0 0 0 1 707.27 538.90 Z" fill="#0f9d58"/>
+<circle cx="716.8" cy="544.4" r="5.0600000000000005" fill="#fff"/>
+<circle cx="716.8" cy="544.4" r="3.74" fill="#4285f4"/>
+<circle cx="743.1999999999999" cy="544.4" r="11.0" fill="#ff7139"/>
+<circle cx="744.52" cy="544.9499999999999" r="6.6" fill="#9059ff"/>
+<path d="M 732.1999999999999 544.4 A 11.0 11.0 0 0 1 742.0999999999999 533.4 Q 735.4999999999999 540.0 737.6999999999999 546.6 Z" fill="#ffbd4f"/>
 <text x="565" y="640" font-size="15" font-weight="400" fill="#1f2d3d" text-anchor="middle">Jusqu'à 4 joueurs sur un PC.</text>
 <text x="565" y="661" font-size="15" font-weight="400" fill="#1f2d3d" text-anchor="middle">Joueurs 2 à 4 : une manette sur le PC,</text>
 <text x="565" y="682" font-size="15" font-weight="400" fill="#1f2d3d" text-anchor="middle">Steam Remote Play Together,</text>
@@ -79,13 +129,31 @@
 <circle cx="855" cy="430" r="15.0" fill="#2f7fd8"/>
 <path d="M 831.0 472.0 Q 831.0 449.0 855 449.0 Q 879.0 449.0 879.0 472.0 Z" fill="#2f7fd8"/>
 <text x="855" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
-<text x="855" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette</text>
+<rect x="844.0" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="847.52" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="849.39" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="859.62" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="861.82" cy="518.88" r="1.21" fill="#fff"/>
 <circle cx="955" cy="430" r="15.0" fill="#2fae7f"/>
 <path d="M 931.0 472.0 Q 931.0 449.0 955 449.0 Q 979.0 449.0 979.0 472.0 Z" fill="#2fae7f"/>
 <text x="955" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
-<text x="955" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette,</text>
-<text x="955" y="532" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Steam ou</text>
-<text x="955" y="550" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">navigateur</text>
+<rect x="930.8" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="934.3199999999999" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="936.1899999999999" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="946.42" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="948.62" cy="518.88" r="1.21" fill="#fff"/>
+<circle cx="968.1999999999999" cy="518.0" r="11.0" fill="#1b2838"/>
+<line x1="963.2499999999999" y1="521.85" x2="971.28" y2="515.58" stroke="#fff" stroke-width="1.98"/>
+<circle cx="971.4999999999999" cy="515.25" r="3.52" fill="none" stroke="#fff" stroke-width="1.54"/>
+<circle cx="963.2499999999999" cy="521.85" r="2.2" fill="#fff"/>
+<path d="M 941.8 544.4 L 932.27 538.90 A 11.0 11.0 0 0 1 951.33 538.90 Z" fill="#db4437"/>
+<path d="M 941.8 544.4 L 951.33 538.90 A 11.0 11.0 0 0 1 941.80 555.40 Z" fill="#f4b400"/>
+<path d="M 941.8 544.4 L 941.80 555.40 A 11.0 11.0 0 0 1 932.27 538.90 Z" fill="#0f9d58"/>
+<circle cx="941.8" cy="544.4" r="5.0600000000000005" fill="#fff"/>
+<circle cx="941.8" cy="544.4" r="3.74" fill="#4285f4"/>
+<circle cx="968.1999999999999" cy="544.4" r="11.0" fill="#ff7139"/>
+<circle cx="969.52" cy="544.9499999999999" r="6.6" fill="#9059ff"/>
+<path d="M 957.1999999999999 544.4 A 11.0 11.0 0 0 1 967.0999999999999 533.4 Q 960.4999999999999 540.0 962.6999999999999 546.6 Z" fill="#ffbd4f"/>
 <line x1="855" y1="352" x2="855" y2="400" stroke="#8a99a8" stroke-width="2.5" marker-end="url(#arrow)"/>
 <line x1="955" y1="352" x2="955" y2="400" stroke="#8a99a8" stroke-width="2.5" marker-end="url(#arrow)"/>
 <rect x="1095.0" y="230" width="92.0" height="60.0" rx="6" fill="#ffffff" stroke="#1f2d3d" stroke-width="3"/>
@@ -100,13 +168,31 @@
 <circle cx="1105" cy="430" r="15.0" fill="#2f7fd8"/>
 <path d="M 1081.0 472.0 Q 1081.0 449.0 1105 449.0 Q 1129.0 449.0 1129.0 472.0 Z" fill="#2f7fd8"/>
 <text x="1105" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
-<text x="1105" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette</text>
+<rect x="1094.0" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="1097.52" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="1099.39" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="1109.62" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="1111.82" cy="518.88" r="1.21" fill="#fff"/>
 <circle cx="1205" cy="430" r="15.0" fill="#2fae7f"/>
 <path d="M 1181.0 472.0 Q 1181.0 449.0 1205 449.0 Q 1229.0 449.0 1229.0 472.0 Z" fill="#2fae7f"/>
 <text x="1205" y="494.0" font-size="16" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
-<text x="1205" y="514" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette,</text>
-<text x="1205" y="532" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Steam ou</text>
-<text x="1205" y="550" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">navigateur</text>
+<rect x="1180.8" y="511.95" width="22.0" height="12.100000000000001" rx="5.5" fill="#1f2d3d"/>
+<rect x="1184.32" y="517.12" width="5.5" height="1.76" fill="#fff"/>
+<rect x="1186.19" y="515.25" width="1.76" height="5.5" fill="#fff"/>
+<circle cx="1196.4199999999998" cy="516.35" r="1.21" fill="#fff"/>
+<circle cx="1198.62" cy="518.88" r="1.21" fill="#fff"/>
+<circle cx="1218.2" cy="518.0" r="11.0" fill="#1b2838"/>
+<line x1="1213.25" y1="521.85" x2="1221.28" y2="515.58" stroke="#fff" stroke-width="1.98"/>
+<circle cx="1221.5" cy="515.25" r="3.52" fill="none" stroke="#fff" stroke-width="1.54"/>
+<circle cx="1213.25" cy="521.85" r="2.2" fill="#fff"/>
+<path d="M 1191.8 544.4 L 1182.27 538.90 A 11.0 11.0 0 0 1 1201.33 538.90 Z" fill="#db4437"/>
+<path d="M 1191.8 544.4 L 1201.33 538.90 A 11.0 11.0 0 0 1 1191.80 555.40 Z" fill="#f4b400"/>
+<path d="M 1191.8 544.4 L 1191.80 555.40 A 11.0 11.0 0 0 1 1182.27 538.90 Z" fill="#0f9d58"/>
+<circle cx="1191.8" cy="544.4" r="5.0600000000000005" fill="#fff"/>
+<circle cx="1191.8" cy="544.4" r="3.74" fill="#4285f4"/>
+<circle cx="1218.2" cy="544.4" r="11.0" fill="#ff7139"/>
+<circle cx="1219.52" cy="544.9499999999999" r="6.6" fill="#9059ff"/>
+<path d="M 1207.2 544.4 A 11.0 11.0 0 0 1 1217.1000000000001 533.4 Q 1210.5 540.0 1212.7 546.6 Z" fill="#ffbd4f"/>
 <line x1="1105" y1="352" x2="1105" y2="400" stroke="#8a99a8" stroke-width="2.5" marker-end="url(#arrow)"/>
 <line x1="1205" y1="352" x2="1205" y2="400" stroke="#8a99a8" stroke-width="2.5" marker-end="url(#arrow)"/>
 <text x="1030" y="345" font-size="14" font-weight="700" fill="#5b6b7c" text-anchor="middle">…  jusqu'au PC 12</text>
@@ -123,13 +209,31 @@
 <circle cx="1325" cy="223" r="14.0625" fill="#2f7fd8"/>
 <path d="M 1302.5 262.375 Q 1302.5 240.8125 1325 240.8125 Q 1347.5 240.8125 1347.5 262.375 Z" fill="#2f7fd8"/>
 <text x="1325" y="284.375" font-size="15" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
-<text x="1325" y="307" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette</text>
+<rect x="1314.6875" y="302.703125" width="20.625" height="11.343750000000002" rx="5.15625" fill="#1f2d3d"/>
+<rect x="1317.9875" y="307.55" width="5.15625" height="1.6500000000000001" fill="#fff"/>
+<rect x="1319.740625" y="305.796875" width="1.6500000000000001" height="5.15625" fill="#fff"/>
+<circle cx="1329.33125" cy="306.828125" r="1.134375" fill="#fff"/>
+<circle cx="1331.39375" cy="309.2" r="1.134375" fill="#fff"/>
 <circle cx="1410" cy="223" r="14.0625" fill="#2fae7f"/>
 <path d="M 1387.5 262.375 Q 1387.5 240.8125 1410 240.8125 Q 1432.5 240.8125 1432.5 262.375 Z" fill="#2fae7f"/>
 <text x="1410" y="284.375" font-size="15" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
-<text x="1410" y="307" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Manette,</text>
-<text x="1410" y="325" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Steam ou</text>
-<text x="1410" y="343" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">navigateur</text>
+<rect x="1387.3125" y="302.703125" width="20.625" height="11.343750000000002" rx="5.15625" fill="#1f2d3d"/>
+<rect x="1390.6125" y="307.55" width="5.15625" height="1.6500000000000001" fill="#fff"/>
+<rect x="1392.365625" y="305.796875" width="1.6500000000000001" height="5.15625" fill="#fff"/>
+<circle cx="1401.95625" cy="306.828125" r="1.134375" fill="#fff"/>
+<circle cx="1404.01875" cy="309.2" r="1.134375" fill="#fff"/>
+<circle cx="1422.375" cy="308.375" r="10.3125" fill="#1b2838"/>
+<line x1="1417.734375" y1="311.984375" x2="1425.2625" y2="306.10625" stroke="#fff" stroke-width="1.85625"/>
+<circle cx="1425.46875" cy="305.796875" r="3.3000000000000003" fill="none" stroke="#fff" stroke-width="1.44375"/>
+<circle cx="1417.734375" cy="311.984375" r="2.0625" fill="#fff"/>
+<path d="M 1397.625 333.125 L 1388.69 327.97 A 10.3125 10.3125 0 0 1 1406.56 327.97 Z" fill="#db4437"/>
+<path d="M 1397.625 333.125 L 1406.56 327.97 A 10.3125 10.3125 0 0 1 1397.62 343.44 Z" fill="#f4b400"/>
+<path d="M 1397.625 333.125 L 1397.62 343.44 A 10.3125 10.3125 0 0 1 1388.69 327.97 Z" fill="#0f9d58"/>
+<circle cx="1397.625" cy="333.125" r="4.74375" fill="#fff"/>
+<circle cx="1397.625" cy="333.125" r="3.50625" fill="#4285f4"/>
+<circle cx="1422.375" cy="333.125" r="10.3125" fill="#ff7139"/>
+<circle cx="1423.6125" cy="333.640625" r="6.1875" fill="#9059ff"/>
+<path d="M 1412.0625 333.125 A 10.3125 10.3125 0 0 1 1421.34375 322.8125 Q 1415.15625 329.0 1417.21875 335.1875 Z" fill="#ffbd4f"/>
 <path d="M 1495 352 q -10 -22 12 -28 q 6 -24 34 -18 q 16 -16 38 0 q 26 -4 30 20 q 22 6 10 26 z" fill="#ffffff" stroke="#e8893a" stroke-width="2.5"/>
 <line x1="1554" y1="300" x2="1554" y2="312" stroke="#e8893a" stroke-width="3"/>
 <text x="1560" y="380" font-size="13" font-weight="400" fill="#5b6b7c" text-anchor="middle">Internet : lien direct avec l'hôte</text>
@@ -140,12 +244,34 @@
 <rect x="1320.0" y="530.5" width="39.0" height="5" rx="2" fill="#1f2d3d"/>
 <rect x="1380.0" y="474" width="19.5" height="59.25" rx="4" fill="#ffffff" stroke="#1f2d3d" stroke-width="3"/>
 <text x="1350" y="464" font-size="18" font-weight="700" fill="#1f2d3d" text-anchor="middle">PC 2</text>
-<circle cx="1310" cy="560" r="13.125" fill="#2f7fd8"/>
-<path d="M 1289.0 596.75 Q 1289.0 576.625 1310 576.625 Q 1331.0 576.625 1331.0 596.75 Z" fill="#2f7fd8"/>
-<text x="1310" y="618.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
-<circle cx="1390" cy="560" r="13.125" fill="#2fae7f"/>
-<path d="M 1369.0 596.75 Q 1369.0 576.625 1390 576.625 Q 1411.0 576.625 1411.0 596.75 Z" fill="#2fae7f"/>
-<text x="1390" y="618.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
+<circle cx="1310" cy="552" r="13.125" fill="#2f7fd8"/>
+<path d="M 1289.0 588.75 Q 1289.0 568.625 1310 568.625 Q 1331.0 568.625 1331.0 588.75 Z" fill="#2f7fd8"/>
+<text x="1310" y="610.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
+<rect x="1300.375" y="629.45625" width="19.25" height="10.5875" rx="4.8125" fill="#1f2d3d"/>
+<rect x="1303.455" y="633.98" width="4.8125" height="1.54" fill="#fff"/>
+<rect x="1305.09125" y="632.34375" width="1.54" height="4.8125" fill="#fff"/>
+<circle cx="1314.0425" cy="633.30625" r="1.05875" fill="#fff"/>
+<circle cx="1315.9675" cy="635.52" r="1.05875" fill="#fff"/>
+<circle cx="1390" cy="552" r="13.125" fill="#2fae7f"/>
+<path d="M 1369.0 588.75 Q 1369.0 568.625 1390 568.625 Q 1411.0 568.625 1411.0 588.75 Z" fill="#2fae7f"/>
+<text x="1390" y="610.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
+<rect x="1368.825" y="629.45625" width="19.25" height="10.5875" rx="4.8125" fill="#1f2d3d"/>
+<rect x="1371.905" y="633.98" width="4.8125" height="1.54" fill="#fff"/>
+<rect x="1373.54125" y="632.34375" width="1.54" height="4.8125" fill="#fff"/>
+<circle cx="1382.4925" cy="633.30625" r="1.05875" fill="#fff"/>
+<circle cx="1384.4175" cy="635.52" r="1.05875" fill="#fff"/>
+<circle cx="1401.55" cy="634.75" r="9.625" fill="#1b2838"/>
+<line x1="1397.21875" y1="638.11875" x2="1404.245" y2="632.6325" stroke="#fff" stroke-width="1.7325"/>
+<circle cx="1404.4375" cy="632.34375" r="3.08" fill="none" stroke="#fff" stroke-width="1.3475000000000001"/>
+<circle cx="1397.21875" cy="638.11875" r="1.925" fill="#fff"/>
+<path d="M 1378.45 657.85 L 1370.11 653.04 A 9.625 9.625 0 0 1 1386.79 653.04 Z" fill="#db4437"/>
+<path d="M 1378.45 657.85 L 1386.79 653.04 A 9.625 9.625 0 0 1 1378.45 667.48 Z" fill="#f4b400"/>
+<path d="M 1378.45 657.85 L 1378.45 667.48 A 9.625 9.625 0 0 1 1370.11 653.04 Z" fill="#0f9d58"/>
+<circle cx="1378.45" cy="657.85" r="4.4275" fill="#fff"/>
+<circle cx="1378.45" cy="657.85" r="3.2725000000000004" fill="#4285f4"/>
+<circle cx="1401.55" cy="657.85" r="9.625" fill="#ff7139"/>
+<circle cx="1402.705" cy="658.3312500000001" r="5.7749999999999995" fill="#9059ff"/>
+<path d="M 1391.925 657.85 A 9.625 9.625 0 0 1 1400.5874999999999 648.225 Q 1394.8125 654.0 1396.7375 659.775 Z" fill="#ffbd4f"/>
 <line x1="1554" y1="392" x2="1514" y2="448" stroke="#e8893a" stroke-width="3" stroke-dasharray="7 6"/>
 <rect x="1475.0" y="478" width="69.0" height="45.0" rx="6" fill="#ffffff" stroke="#1f2d3d" stroke-width="3"/>
 <rect x="1482.0" y="485" width="55.0" height="31.0" rx="3" fill="#dcebfa"/>
@@ -153,12 +279,34 @@
 <rect x="1490.0" y="530.5" width="39.0" height="5" rx="2" fill="#1f2d3d"/>
 <rect x="1550.0" y="474" width="19.5" height="59.25" rx="4" fill="#ffffff" stroke="#1f2d3d" stroke-width="3"/>
 <text x="1520" y="464" font-size="18" font-weight="700" fill="#1f2d3d" text-anchor="middle">PC 3</text>
-<circle cx="1480" cy="560" r="13.125" fill="#2f7fd8"/>
-<path d="M 1459.0 596.75 Q 1459.0 576.625 1480 576.625 Q 1501.0 576.625 1501.0 596.75 Z" fill="#2f7fd8"/>
-<text x="1480" y="618.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
-<circle cx="1560" cy="560" r="13.125" fill="#2fae7f"/>
-<path d="M 1539.0 596.75 Q 1539.0 576.625 1560 576.625 Q 1581.0 576.625 1581.0 596.75 Z" fill="#2fae7f"/>
-<text x="1560" y="618.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
+<circle cx="1480" cy="552" r="13.125" fill="#2f7fd8"/>
+<path d="M 1459.0 588.75 Q 1459.0 568.625 1480 568.625 Q 1501.0 568.625 1501.0 588.75 Z" fill="#2f7fd8"/>
+<text x="1480" y="610.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
+<rect x="1470.375" y="629.45625" width="19.25" height="10.5875" rx="4.8125" fill="#1f2d3d"/>
+<rect x="1473.455" y="633.98" width="4.8125" height="1.54" fill="#fff"/>
+<rect x="1475.09125" y="632.34375" width="1.54" height="4.8125" fill="#fff"/>
+<circle cx="1484.0425" cy="633.30625" r="1.05875" fill="#fff"/>
+<circle cx="1485.9675" cy="635.52" r="1.05875" fill="#fff"/>
+<circle cx="1560" cy="552" r="13.125" fill="#2fae7f"/>
+<path d="M 1539.0 588.75 Q 1539.0 568.625 1560 568.625 Q 1581.0 568.625 1581.0 588.75 Z" fill="#2fae7f"/>
+<text x="1560" y="610.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
+<rect x="1538.825" y="629.45625" width="19.25" height="10.5875" rx="4.8125" fill="#1f2d3d"/>
+<rect x="1541.905" y="633.98" width="4.8125" height="1.54" fill="#fff"/>
+<rect x="1543.54125" y="632.34375" width="1.54" height="4.8125" fill="#fff"/>
+<circle cx="1552.4925" cy="633.30625" r="1.05875" fill="#fff"/>
+<circle cx="1554.4175" cy="635.52" r="1.05875" fill="#fff"/>
+<circle cx="1571.55" cy="634.75" r="9.625" fill="#1b2838"/>
+<line x1="1567.21875" y1="638.11875" x2="1574.245" y2="632.6325" stroke="#fff" stroke-width="1.7325"/>
+<circle cx="1574.4375" cy="632.34375" r="3.08" fill="none" stroke="#fff" stroke-width="1.3475000000000001"/>
+<circle cx="1567.21875" cy="638.11875" r="1.925" fill="#fff"/>
+<path d="M 1548.45 657.85 L 1540.11 653.04 A 9.625 9.625 0 0 1 1556.79 653.04 Z" fill="#db4437"/>
+<path d="M 1548.45 657.85 L 1556.79 653.04 A 9.625 9.625 0 0 1 1548.45 667.48 Z" fill="#f4b400"/>
+<path d="M 1548.45 657.85 L 1548.45 667.48 A 9.625 9.625 0 0 1 1540.11 653.04 Z" fill="#0f9d58"/>
+<circle cx="1548.45" cy="657.85" r="4.4275" fill="#fff"/>
+<circle cx="1548.45" cy="657.85" r="3.2725000000000004" fill="#4285f4"/>
+<circle cx="1571.55" cy="657.85" r="9.625" fill="#ff7139"/>
+<circle cx="1572.705" cy="658.3312500000001" r="5.7749999999999995" fill="#9059ff"/>
+<path d="M 1561.925 657.85 A 9.625 9.625 0 0 1 1570.5874999999999 648.225 Q 1564.8125 654.0 1566.7375 659.775 Z" fill="#ffbd4f"/>
 <line x1="1554" y1="392" x2="1684" y2="448" stroke="#e8893a" stroke-width="3" stroke-dasharray="7 6"/>
 <rect x="1645.0" y="478" width="69.0" height="45.0" rx="6" fill="#ffffff" stroke="#1f2d3d" stroke-width="3"/>
 <rect x="1652.0" y="485" width="55.0" height="31.0" rx="3" fill="#dcebfa"/>
@@ -166,17 +314,59 @@
 <rect x="1660.0" y="530.5" width="39.0" height="5" rx="2" fill="#1f2d3d"/>
 <rect x="1720.0" y="474" width="19.5" height="59.25" rx="4" fill="#ffffff" stroke="#1f2d3d" stroke-width="3"/>
 <text x="1690" y="464" font-size="18" font-weight="700" fill="#1f2d3d" text-anchor="middle">PC 12</text>
-<circle cx="1650" cy="560" r="13.125" fill="#2f7fd8"/>
-<path d="M 1629.0 596.75 Q 1629.0 576.625 1650 576.625 Q 1671.0 576.625 1671.0 596.75 Z" fill="#2f7fd8"/>
-<text x="1650" y="618.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
-<circle cx="1730" cy="560" r="13.125" fill="#2fae7f"/>
-<path d="M 1709.0 596.75 Q 1709.0 576.625 1730 576.625 Q 1751.0 576.625 1751.0 596.75 Z" fill="#2fae7f"/>
-<text x="1730" y="618.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
+<circle cx="1650" cy="552" r="13.125" fill="#2f7fd8"/>
+<path d="M 1629.0 588.75 Q 1629.0 568.625 1650 568.625 Q 1671.0 568.625 1671.0 588.75 Z" fill="#2f7fd8"/>
+<text x="1650" y="610.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 1</text>
+<rect x="1640.375" y="629.45625" width="19.25" height="10.5875" rx="4.8125" fill="#1f2d3d"/>
+<rect x="1643.455" y="633.98" width="4.8125" height="1.54" fill="#fff"/>
+<rect x="1645.09125" y="632.34375" width="1.54" height="4.8125" fill="#fff"/>
+<circle cx="1654.0425" cy="633.30625" r="1.05875" fill="#fff"/>
+<circle cx="1655.9675" cy="635.52" r="1.05875" fill="#fff"/>
+<circle cx="1730" cy="552" r="13.125" fill="#2fae7f"/>
+<path d="M 1709.0 588.75 Q 1709.0 568.625 1730 568.625 Q 1751.0 568.625 1751.0 588.75 Z" fill="#2fae7f"/>
+<text x="1730" y="610.75" font-size="14" font-weight="700" fill="#1f2d3d" text-anchor="middle">Joueur 2</text>
+<rect x="1708.825" y="629.45625" width="19.25" height="10.5875" rx="4.8125" fill="#1f2d3d"/>
+<rect x="1711.905" y="633.98" width="4.8125" height="1.54" fill="#fff"/>
+<rect x="1713.54125" y="632.34375" width="1.54" height="4.8125" fill="#fff"/>
+<circle cx="1722.4925" cy="633.30625" r="1.05875" fill="#fff"/>
+<circle cx="1724.4175" cy="635.52" r="1.05875" fill="#fff"/>
+<circle cx="1741.55" cy="634.75" r="9.625" fill="#1b2838"/>
+<line x1="1737.21875" y1="638.11875" x2="1744.245" y2="632.6325" stroke="#fff" stroke-width="1.7325"/>
+<circle cx="1744.4375" cy="632.34375" r="3.08" fill="none" stroke="#fff" stroke-width="1.3475000000000001"/>
+<circle cx="1737.21875" cy="638.11875" r="1.925" fill="#fff"/>
+<path d="M 1718.45 657.85 L 1710.11 653.04 A 9.625 9.625 0 0 1 1726.79 653.04 Z" fill="#db4437"/>
+<path d="M 1718.45 657.85 L 1726.79 653.04 A 9.625 9.625 0 0 1 1718.45 667.48 Z" fill="#f4b400"/>
+<path d="M 1718.45 657.85 L 1718.45 667.48 A 9.625 9.625 0 0 1 1710.11 653.04 Z" fill="#0f9d58"/>
+<circle cx="1718.45" cy="657.85" r="4.4275" fill="#fff"/>
+<circle cx="1718.45" cy="657.85" r="3.2725000000000004" fill="#4285f4"/>
+<circle cx="1741.55" cy="657.85" r="9.625" fill="#ff7139"/>
+<circle cx="1742.705" cy="658.3312500000001" r="5.7749999999999995" fill="#9059ff"/>
+<path d="M 1731.925 657.85 A 9.625 9.625 0 0 1 1740.5874999999999 648.225 Q 1734.8125 654.0 1736.7375 659.775 Z" fill="#ffbd4f"/>
 <text x="1605" y="520" font-size="26" font-weight="800" fill="#5b6b7c" text-anchor="middle">…</text>
-<text x="1520" y="690" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">Jusqu'à 12 PC (l'hôte et 11 amis),</text>
-<text x="1520" y="711" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">2 joueurs chacun : 24 joueurs.</text>
-<text x="1520" y="732" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">Codes d'invitation et de réponse, sans VPN</text>
-<text x="1520" y="753" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">ni serveur : chaque ami se relie à l'hôte,</text>
-<text x="1520" y="774" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">qui transmet ce qu'ils s'envoient.</text>
-<text x="900.0" y="852" font-size="17" font-weight="700" fill="#1f2d3d" text-anchor="middle">Deux PC chez soi et un ami à distance : les trois rejoignent la session internet de l'hôte (un PC est soit en LAN, soit en LAN par internet, pas les deux).</text>
+<text x="1520" y="696" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">Jusqu'à 12 PC (l'hôte et 11 amis),</text>
+<text x="1520" y="717" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">2 joueurs chacun : 24 joueurs.</text>
+<text x="1520" y="738" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">Codes d'invitation et de réponse, sans VPN</text>
+<text x="1520" y="759" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">ni serveur : chaque ami se relie à l'hôte,</text>
+<text x="1520" y="780" font-size="14" font-weight="400" fill="#1f2d3d" text-anchor="middle">qui transmet ce qu'ils s'envoient.</text>
+<rect x="370.0" y="820.5" width="20" height="11.0" rx="5.0" fill="#1f2d3d"/>
+<rect x="373.2" y="825.2" width="5.0" height="1.6" fill="#fff"/>
+<rect x="374.9" y="823.5" width="1.6" height="5.0" fill="#fff"/>
+<circle cx="384.2" cy="824.5" r="1.1" fill="#fff"/>
+<circle cx="386.2" cy="826.8" r="1.1" fill="#fff"/>
+<text x="398.0" y="832" font-size="16" font-weight="400" fill="#1f2d3d" text-anchor="start">Manette</text>
+<circle cx="480.2" cy="826" r="10" fill="#1b2838"/>
+<line x1="475.7" y1="829.5" x2="483.0" y2="823.8" stroke="#fff" stroke-width="1.7999999999999998"/>
+<circle cx="483.2" cy="823.5" r="3.2" fill="none" stroke="#fff" stroke-width="1.4000000000000001"/>
+<circle cx="475.7" cy="829.5" r="2.0" fill="#fff"/>
+<text x="498.2" y="832" font-size="16" font-weight="400" fill="#1f2d3d" text-anchor="start">Steam Remote Play Together</text>
+<path d="M 743.8 826 L 735.14 821.00 A 10 10 0 0 1 752.46 821.00 Z" fill="#db4437"/>
+<path d="M 743.8 826 L 752.46 821.00 A 10 10 0 0 1 743.80 836.00 Z" fill="#f4b400"/>
+<path d="M 743.8 826 L 743.80 836.00 A 10 10 0 0 1 735.14 821.00 Z" fill="#0f9d58"/>
+<circle cx="743.8" cy="826" r="4.6000000000000005" fill="#fff"/>
+<circle cx="743.8" cy="826" r="3.4000000000000004" fill="#4285f4"/>
+<circle cx="769.8" cy="826" r="10" fill="#ff7139"/>
+<circle cx="771.0" cy="826.5" r="6.0" fill="#9059ff"/>
+<path d="M 759.8 826 A 10 10 0 0 1 768.8 816 Q 762.8 822.0 764.8 828.0 Z" fill="#ffbd4f"/>
+<text x="787.8" y="832" font-size="16" font-weight="400" fill="#1f2d3d" text-anchor="start">Navigateur : Chrome, Edge, Firefox (aussi sur téléphone)</text>
+<text x="900.0" y="876" font-size="17" font-weight="700" fill="#1f2d3d" text-anchor="middle">Deux PC chez soi et un ami à distance : les trois rejoignent la session internet de l'hôte (un PC est soit en LAN, soit en LAN par internet, pas les deux).</text>
 </svg>

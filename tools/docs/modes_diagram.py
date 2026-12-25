@@ -17,7 +17,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs/images"
 
-W, H = 1800, 900
+W, H = 1800, 910
 INK, DIM, LINE, PANEL = "#1f2d3d", "#5b6b7c", "#8a99a8", "#f4f7fa"
 BLUE, GREEN, ORANGE = "#2f7fd8", "#2fae7f", "#e8893a"
 
@@ -31,8 +31,6 @@ TEXT = {
         "player": "Player",
         "pc": "PC",
         "host": "PC 1 (host)",
-        "controller": "Controller",
-        "remote": ["Controller,", "Steam or", "browser"],
         "switch": "Same local network",
         "cloud": "Internet: direct link to the host",
         "solo_note": ["1 PC, 1 player"],
@@ -58,6 +56,9 @@ TEXT = {
         "foot": "Two PCs at home and a friend far away: all three join the host's internet session "
         "(a PC is either in LAN or in LAN over the internet, not both).",
         "dots": "up to PC 12",
+        "legend_pad": "Controller",
+        "legend_steam": "Steam Remote Play Together",
+        "legend_web": "Browser: Chrome, Edge, Firefox (also on a phone)",
     },
     "fr": {
         "title": "Les façons de jouer à MKW Together",
@@ -68,8 +69,6 @@ TEXT = {
         "player": "Joueur",
         "pc": "PC",
         "host": "PC 1 (hôte)",
-        "controller": "Manette",
-        "remote": ["Manette,", "Steam ou", "navigateur"],
         "switch": "Même réseau local",
         "cloud": "Internet : lien direct avec l'hôte",
         "solo_note": ["1 PC, 1 joueur"],
@@ -95,6 +94,9 @@ TEXT = {
         "foot": "Deux PC chez soi et un ami à distance : les trois rejoignent la session internet de l'hôte "
         "(un PC est soit en LAN, soit en LAN par internet, pas les deux).",
         "dots": "jusqu'au PC 12",
+        "legend_pad": "Manette",
+        "legend_steam": "Steam Remote Play Together",
+        "legend_web": "Navigateur : Chrome, Edge, Firefox (aussi sur téléphone)",
     },
 }
 
@@ -140,7 +142,7 @@ class Svg:
         if label:
             self.text(x, y - 14, label, 18, 700)
 
-    def player(self, x, y, label, color, kind, size=16) -> None:
+    def player(self, x, y, label, color, kind, size=16, cols=2) -> None:
         """A person (head and shoulders) at x, y (the head's centre), the label and how they play under it."""
         k = size / 16
         self.add(f'<circle cx="{x}" cy="{y}" r="{15 * k}" fill="{color}"/>')
@@ -149,8 +151,61 @@ class Svg:
             f'{y + 19 * k} {x + 24 * k} {y + 42 * k} Z" fill="{color}"/>'
         )
         self.text(x, y + 42 * k + 22, label, size, 700)
-        for i, k in enumerate(kind):
-            self.text(x, y + 84 + 18 * i, k, 13, 400, DIM)
+        if kind:
+            self.ways(x, y + 42 * k + 46, kind, 11 * k, cols)
+
+    # ---- icons, drawn here (simplified, to say how a player plays: no logo file is copied)
+    def pad(self, x, y, r) -> None:
+        """A controller, centred on x, y, about 2r wide."""
+        self.add(
+            f'<rect x="{x - r}" y="{y - 0.55 * r}" width="{2 * r}" height="{1.1 * r}" rx="{0.5 * r}" fill="{INK}"/>'
+        )
+        self.add(f'<rect x="{x - 0.68 * r}" y="{y - 0.08 * r}" width="{0.5 * r}" height="{0.16 * r}" fill="#fff"/>')
+        self.add(f'<rect x="{x - 0.51 * r}" y="{y - 0.25 * r}" width="{0.16 * r}" height="{0.5 * r}" fill="#fff"/>')
+        self.add(f'<circle cx="{x + 0.42 * r}" cy="{y - 0.15 * r}" r="{0.11 * r}" fill="#fff"/>')
+        self.add(f'<circle cx="{x + 0.62 * r}" cy="{y + 0.08 * r}" r="{0.11 * r}" fill="#fff"/>')
+
+    def steam(self, x, y, r) -> None:
+        """Steam: a dark disc with its piston (two joined wheels)."""
+        self.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#1b2838"/>')
+        self.add(
+            f'<line x1="{x - 0.45 * r}" y1="{y + 0.35 * r}" x2="{x + 0.28 * r}" y2="{y - 0.22 * r}" '
+            f'stroke="#fff" stroke-width="{0.18 * r}"/>'
+        )
+        self.add(
+            f'<circle cx="{x + 0.3 * r}" cy="{y - 0.25 * r}" r="{0.32 * r}" fill="none" stroke="#fff" '
+            f'stroke-width="{0.14 * r}"/>'
+        )
+        self.add(f'<circle cx="{x - 0.45 * r}" cy="{y + 0.35 * r}" r="{0.2 * r}" fill="#fff"/>')
+
+    def chrome(self, x, y, r) -> None:
+        """Chrome: three coloured thirds round a blue centre."""
+        import math
+
+        for i, c in enumerate(("#db4437", "#f4b400", "#0f9d58")):
+            a0, a1 = math.radians(-150 + 120 * i), math.radians(-30 + 120 * i)
+            x0, y0, x1, y1 = x + r * math.cos(a0), y + r * math.sin(a0), x + r * math.cos(a1), y + r * math.sin(a1)
+            self.add(f'<path d="M {x} {y} L {x0:.2f} {y0:.2f} A {r} {r} 0 0 1 {x1:.2f} {y1:.2f} Z" fill="{c}"/>')
+        self.add(f'<circle cx="{x}" cy="{y}" r="{0.46 * r}" fill="#fff"/>')
+        self.add(f'<circle cx="{x}" cy="{y}" r="{0.34 * r}" fill="#4285f4"/>')
+
+    def firefox(self, x, y, r) -> None:
+        """Firefox: an orange disc round a purple globe."""
+        self.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff7139"/>')
+        self.add(f'<circle cx="{x + 0.12 * r}" cy="{y + 0.05 * r}" r="{0.6 * r}" fill="#9059ff"/>')
+        self.add(
+            f'<path d="M {x - r} {y} A {r} {r} 0 0 1 {x - 0.1 * r} {y - r} Q {x - 0.7 * r} {y - 0.4 * r} '
+            f'{x - 0.5 * r} {y + 0.2 * r} Z" fill="#ffbd4f"/>'
+        )
+
+    def ways(self, x, y, kinds, r=11, cols=4) -> None:
+        """The icons of how a player plays, centred on x from y down, cols to a row."""
+        gap = 2.4 * r
+        for row in range(0, len(kinds), cols):
+            line = kinds[row : row + cols]
+            x0 = x - gap * (len(line) - 1) / 2
+            for i, k in enumerate(line):
+                getattr(self, k)(x0 + i * gap, y + gap * (row // cols), r)
 
     def note(self, x, y, lines, size=15) -> None:
         for i, s in enumerate(lines):
@@ -175,7 +230,7 @@ def draw(lang: str) -> str:
         s.add(f'<rect x="{x}" y="100" width="{w}" height="700" rx="18" fill="{PANEL}"/>')
     for (x, w), key in zip(panels, ("solo", "multi", "lan", "inet")):
         s.text(x + w / 2, 145, t[key], 24, 800)
-    ctrl, remote, p = [t["controller"]], t["remote"], t["player"]
+    ctrl, remote, p = ["pad"], ["pad", "steam", "chrome", "firefox"], t["player"]
 
     # SOLO
     cx = 170
@@ -216,7 +271,7 @@ def draw(lang: str) -> str:
     hx, hy = 1560, 205
     s.pc(hx, hy, t["host"], ORANGE)
     s.player(1325, hy + 18, f"{p} 1", BLUE, ctrl, 15)
-    s.player(1410, hy + 18, f"{p} 2", GREEN, remote, 15)
+    s.player(1410, hy + 18, f"{p} 2", GREEN, remote, 15, cols=2)
     s.add(
         f'<path d="M 1495 352 q -10 -22 12 -28 q 6 -24 34 -18 q 16 -16 38 0 q 26 -4 30 20 q 22 6 10 26 z" '
         f'fill="#ffffff" stroke="{ORANGE}" stroke-width="2.5"/>'
@@ -227,12 +282,22 @@ def draw(lang: str) -> str:
     for fx, name in friends:
         s.line(hx - 6, 392, fx - 6, 448, ORANGE, 3, "7 6")
         s.pc(fx, 478, name, INK, 0.75)
-        s.player(fx - 40, 560, f"{p} 1", BLUE, [], 14)
-        s.player(fx + 40, 560, f"{p} 2", GREEN, [], 14)
+        s.player(fx - 40, 552, f"{p} 1", BLUE, ctrl, 14)
+        s.player(fx + 40, 552, f"{p} 2", GREEN, remote, 14, cols=2)
     s.text(1605, 520, "…", 26, 800, DIM)
-    s.note(1520, 690, t["inet_note"], 14)
+    s.note(1520, 696, t["inet_note"], 14)
 
-    s.text(W / 2, 852, t["foot"], 17, 700, INK)
+    lx = W / 2 - 520
+    for icon, label in (("pad", t["legend_pad"]), ("steam", t["legend_steam"]), (None, t["legend_web"])):
+        if icon:
+            getattr(s, icon)(lx, 826, 10)
+            s.text(lx + 18, 832, label, 16, 400, INK, "start")
+            lx += 40 + len(label) * 8.6
+        else:
+            s.chrome(lx, 826, 10)
+            s.firefox(lx + 26, 826, 10)
+            s.text(lx + 44, 832, label, 16, 400, INK, "start")
+    s.text(W / 2, 876, t["foot"], 17, 700, INK)
     s.add("</svg>")
     return "\n".join(s.parts) + "\n"
 
