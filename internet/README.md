@@ -13,9 +13,16 @@ broadcasts. The game starts the helper (`runtime/sdk/ov/ov_inet_win.c`) and its 
 
 | File | What it is |
 |---|---|
-| `lan_peer.cjs` | The helper: `node lan_peer.cjs host\|guest`, commands on stdin (first `game <id>`: this PC's MKW Together version, game version and mods' hash, carried by each code, so a friend refuses another game's invitation and the host another game's response; then `invite`, `answer <code>`, `join <code>`), `MKI ...` lines on stdout for the game; the codes and their checks (one use, 15 minutes), WebRTC through node-datachannel. From Orbitals Together's `internet/game-peer.cjs` @ b667029 (the maintainer's, MIT here, [research.md](../docs/project/research.md)) |
+| `lan_peer.cjs` | The helper: `node lan_peer.cjs host\|guest`, commands on stdin (first `game <id>`: this PC's MKW Together version, game version and mods' hash, carried by each code, so a friend refuses another game's invitation and the host another game's response; then `invite`, `answer <code>`, `join <code>`; `identity <key>`, this player's own key; a host's `kick`, `block`, `blocked`, `unblock`), `MKI ...` lines on stdout for the game; the codes and their checks (one use, 15 minutes), WebRTC through node-datachannel. From Orbitals Together's `internet/game-peer.cjs` @ b667029 (the maintainer's, MIT here, [research.md](../docs/project/research.md)) |
 | `lan_lobby.cjs` | The public games over Nostr's public relays (no sign-up, no server of ours): a host's signed announcement (its game, its free places, a key made for the session; no address), refreshed every minute and expiring, with a proof of work; a player's list of its own game's announcements; the join request and the codes as encrypted messages (ECDH, AES-256-GCM), every event checked (signature, work, time, size). `@noble/curves` (MIT) signs |
 | `lan_route.cjs` | The virtual LAN 10.77.0.0/24 (host 10.77.0.1, friends 10.77.0.2 to 10.77.0.12), the host's routing and both frame layouts (data channel; game to helper, the same as `ov_inet.h`), apart from WebRTC so plain Node tests it |
+
+A public player is known to the host by its own key: 32 random bytes made once and kept encrypted next to the
+program (`inet-identity.key`, DPAPI, `runtime/sdk/ov/ov_inet_win.c`; F1's **New player key** erases it). It travels
+only inside the encrypted join request, with a Schnorr proof over both session keys, so no relay and no other player
+sees it, and a request whose proof is not its key's is ignored. The host can **Kick** a friend (it may ask again) or
+**Block** it: its key goes to `inet-blocked.txt` in the game folder (one `<key> <YYYY-MM-DD>` a line, read again each
+session; deleting the file unblocks everyone), and its next requests get a refusal. **Unblock** takes it out.
 
 In the Windows zip (`tools/build/dist.py`'s `internet_helper()`), this folder also holds `runtime/node.exe` (Node.js,
 MIT) and `node_modules/` (node-datachannel, MPL-2.0, and its Windows addon; `@noble/curves` and `@noble/hashes`, MIT,

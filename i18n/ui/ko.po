@@ -4327,6 +4327,88 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "인터넷 LAN, 공개 게임: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "내 게임의 플레이어"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, 플레이어 %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"내보내기: 이 PC가 게임에서 나가며, 다시 참여를 요청할 수 있습니다. 차단: 내보낸 뒤, 이 플레이어가 공개 목록에서 보내는 이후 요청을 거부합니다. 이후 세션에서도 "
+"마찬가지입니다."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "%s을(를) 게임에서 내보낼까요?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "내보내기"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "차단"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "차단한 플레이어"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "플레이어 %s, %s에 차단됨"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "차단 해제"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "이 플레이어가 내 공개 게임에 다시 참여를 요청할 수 있습니다."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "새 플레이어 키"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"이 PC가 공개 게임의 호스트에게 보여 주는 키를 지웁니다. 이 키는 프로그램 옆에 암호화되어 저장되어 있습니다. 다음 세션에서 새 키가 만들어지며, 호스트는 더 이상 나를 "
+"알아보지 못합니다."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "인터넷 LAN: %s을(를) 게임에서 내보냈습니다."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "인터넷 LAN: %s을(를) 내보내고 차단했습니다."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "인터넷 LAN: 플레이어 %s의 차단을 해제했습니다."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "인터넷 LAN: 호스트가 이 PC를 게임에서 내보냈습니다."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "인터넷 LAN: 플레이어 키를 지웠습니다. 다음 세션에서 새 키가 만들어집니다."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "브라우저 온라인 플레이(Cloudflare)"

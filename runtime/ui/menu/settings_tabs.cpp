@@ -851,6 +851,48 @@ static void row_lan_network(void) {
     opt_choice_list("MKW_LAN_IP", UI_MENU_LAN_NET, vals, names, n + 1, UI_MENU_LAN_NET_DESC);
 }
 
+// A host's players, each a row that asks Kick or Block (Block for a player of the public list only: a friend by codes
+// has no key to refuse), then the players blocked, each with Unblock (the maintainer, 26/12/2026). After the session's
+// rows: their headings start groups of their own.
+static char g_kick_addr[16];   // the friend the question is about
+static void kick_done(int choice, void *can_block) {
+    if (choice == 0) ov_inet_kick(g_kick_addr, 0);
+    else if (choice == 1 && can_block) ov_inet_kick(g_kick_addr, 1);
+}
+static void rows_inet_friends(void) {
+    int n = ov_inet_friend_count();
+    if (n) opt_group(UI_MENU_GROUP_INET_FRIENDS);
+    for (int i = 0; i < n; i++) {
+        char addr[16], tag[5], label[96], key[24];
+        if (!ov_inet_friend(i, addr, tag)) continue;
+        if (tag[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_FRIEND), addr, tag);
+        else snprintf(label, sizeof label, "%s", addr);
+        snprintf(key, sizeof key, "##inet_friend%d", i);
+        if (!opt_button_text(key, label, UI_MENU_INET_FRIEND_DESC, menu_text(UI_MENU_INET_KICK))) continue;
+        static char title[160];
+        snprintf(g_kick_addr, sizeof g_kick_addr, "%s", addr);
+        snprintf(title, sizeof title, menu_text(UI_MENU_INET_FRIEND_ASK), addr);
+        const char *with_block[] = {menu_text(UI_MENU_INET_KICK), menu_text(UI_MENU_INET_BLOCK), menu_text(UI_MENU_RESET_NO)};
+        const char *kick_only[] = {menu_text(UI_MENU_INET_KICK), menu_text(UI_MENU_RESET_NO)};
+        if (tag[0]) menu_choice(title, with_block, 3, kick_done, (void *)1);
+        else menu_choice(title, kick_only, 2, kick_done, NULL);
+    }
+}
+static void rows_inet_blocked(void) {
+    int n = ov_inet_blocked_count();
+    if (n > 0) opt_group(UI_MENU_GROUP_INET_BLOCKED);
+    for (int i = 0; i < n; i++) {
+        char tag[5], date[11], label[96], key[24];
+        if (!ov_inet_blocked(i, tag, date)) continue;
+        snprintf(label, sizeof label, menu_text(UI_MENU_INET_BLOCKED_ROW), tag, date);
+        snprintf(key, sizeof key, "##inet_unblock%d", i);
+        if (opt_button_text(key, label, UI_MENU_INET_UNBLOCK_DESC, menu_text(UI_MENU_INET_UNBLOCK))) {
+            ov_inet_unblock(i);
+            break;   // the list moved up
+        }
+    }
+}
+
 // The Internet LAN (sdk/ov/ov_inet.h), under LAN play: the host's Host, Invite a friend and Paste a friend's response,
 // a friend's Join with an invitation, and Stop. The codes go through the clipboard both ways (the helper copies its own,
 // these rows read the one copied), never on screen. Only while LAN play is on: a session uses its sockets.
@@ -911,6 +953,11 @@ static void rows_inet(void) {
         }
     }
     if (!idle && opt_button("##inet_stop", UI_MENU_INET_STOP, UI_MENU_INET_STOP_DESC)) ov_inet_stop();
+#ifdef _WIN32   // the key is kept on Windows only (ov_inet_win.c)
+    if (idle && opt_button("##inet_forget", UI_MENU_INET_FORGET, UI_MENU_INET_FORGET_DESC)) ov_inet_new_identity();
+#endif
+    if (hosting) rows_inet_friends();
+    rows_inet_blocked();
 }
 
 // Advanced's Dev rows: the update check, then the test channel (ui/launcher/launcher_update.h), Windows only. Not under

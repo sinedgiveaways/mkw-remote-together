@@ -4539,6 +4539,89 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "LAN через интернет, публичные игры: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Игроки в вашей игре"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, игрок %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"Выгнать: этот ПК покидает вашу игру и может снова попроситься войти. Заблокировать: он покидает "
+"игру, а следующие запросы этого игрока из публичного списка отклоняются, в том числе в ваших "
+"следующих сессиях."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "Удалить %s из вашей игры?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "Выгнать"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Заблокировать"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Заблокированные игроки"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "Игрок %s, заблокирован %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Разблокировать"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Этот игрок снова может проситься в ваши публичные игры."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Новый ключ игрока"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"Стирает ключ, который этот ПК показывает хостам публичных игр; он хранится в зашифрованном виде "
+"рядом с программой. Следующая сессия создаст новый: хосты больше вас не узнают."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "LAN через интернет: %s удалён из вашей игры."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "LAN через интернет: %s удалён и заблокирован."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "LAN через интернет: игрок %s разблокирован."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "LAN через интернет: хост удалил этот ПК из своей игры."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "LAN через интернет: ключ игрока стёрт. Следующая сессия создаст новый."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Сетевая игра в браузере (Cloudflare)"

@@ -4458,6 +4458,88 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "LAN ผ่านอินเทอร์เน็ต เกมสาธารณะ: %s"
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "ผู้เล่นในเกมของคุณ"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s ผู้เล่น %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"เตะออก: พีซีนี้ออกจากเกมของคุณ และขอเข้าร่วมใหม่ได้ บล็อก: พีซีนี้ออกจากเกม "
+"และคำขอครั้งต่อไปของผู้เล่นนี้จากรายการสาธารณะจะถูกปฏิเสธ รวมถึงในเซสชันต่อๆ ไปของคุณด้วย"
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "นำ %s ออกจากเกมของคุณหรือไม่?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "เตะออก"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "บล็อก"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "ผู้เล่นที่ถูกบล็อก"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "ผู้เล่น %s บล็อกเมื่อ %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "เลิกบล็อก"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "ผู้เล่นนี้ขอเข้าร่วมเกมสาธารณะของคุณได้อีกครั้ง"
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "คีย์ผู้เล่นใหม่"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"ลบคีย์ที่พีซีนี้แสดงต่อโฮสต์ของเกมสาธารณะ ซึ่งเก็บไว้แบบเข้ารหัสข้างโปรแกรม "
+"เซสชันถัดไปจะสร้างคีย์ใหม่ โฮสต์จะจำคุณไม่ได้อีก"
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "LAN ผ่านอินเทอร์เน็ต: นำ %s ออกจากเกมของคุณแล้ว"
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "LAN ผ่านอินเทอร์เน็ต: นำ %s ออกและบล็อกแล้ว"
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "LAN ผ่านอินเทอร์เน็ต: เลิกบล็อกผู้เล่น %s แล้ว"
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "LAN ผ่านอินเทอร์เน็ต: โฮสต์นำพีซีนี้ออกจากเกมแล้ว"
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "LAN ผ่านอินเทอร์เน็ต: ลบคีย์ผู้เล่นแล้ว เซสชันถัดไปจะสร้างคีย์ใหม่"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "เล่นออนไลน์ในเบราว์เซอร์ (Cloudflare)"

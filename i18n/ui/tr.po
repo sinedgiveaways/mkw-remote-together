@@ -4532,6 +4532,88 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "İnternet üzerinden LAN, herkese açık oyunlar: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Oyunundaki oyuncular"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, oyuncu %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"At: bu PC oyunundan çıkar ve yeniden katılmak isteyebilir. Engelle: çıkar ve bu oyuncunun herkese "
+"açık listeden gelen sonraki istekleri, sonraki oturumlarında da reddedilir."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "%s, oyunundan çıkarılsın mı?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "At"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Engelle"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Engellenen oyuncular"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "Oyuncu %s, engellenme tarihi: %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Engeli kaldır"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Bu oyuncu herkese açık oyunlarına yeniden katılmak isteyebilir."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Yeni oyuncu anahtarı"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"Bu PC'nin herkese açık oyunların ev sahiplerine gösterdiği, programın yanında şifreli olarak "
+"saklanan anahtarı siler. Sonraki oturum yenisini oluşturur: ev sahipleri seni artık tanımaz."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "İnternet üzerinden LAN: %s, oyunundan çıkarıldı."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "İnternet üzerinden LAN: %s çıkarıldı ve engellendi."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "İnternet üzerinden LAN: %s oyuncusunun engeli kaldırıldı."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "İnternet üzerinden LAN: ev sahibi bu PC'yi oyunundan çıkardı."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "İnternet üzerinden LAN: oyuncu anahtarı silindi. Sonraki oturum yenisini oluşturur."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Tarayıcıda çevrimiçi oyun (Cloudflare)"

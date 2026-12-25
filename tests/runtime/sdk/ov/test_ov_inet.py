@@ -2,7 +2,9 @@
 gives the bridge and this PC's address, the codes go to the clipboard and never to the log, friends counted up and
 down), the helper's first line says which game this PC runs (MKW Together's version, the game's, the mods' hash: the
 codes carry it, internet/lan_peer.cjs refuses another game's), a player's public games listed from the helper's lines
-(updated, gone, damaged ones left out) and picked, a damaged ready line stops the session, a code from the clipboard is checked before it goes to the helper, and
+(updated, gone, damaged ones left out) and picked, this player's own key sent at the start and never logged, a host's
+friends kicked and blocked (inet-blocked.txt read at the start, written, a player unblocked), a damaged ready line
+stops the session, a code from the clipboard is checked before it goes to the helper, and
 ov_inet_frame writes the same 29 bytes as internet/lan_route.cjs's local().
 
 Why: the game's sockets go through the helper on loopback; one byte off in the frame and no datagram reaches the
@@ -27,6 +29,7 @@ HARNESS = r"""
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "ov_inet.h"
 typedef struct { int x; } PlatMutex;
 #define PLAT_MUTEX_INIT {0}
@@ -36,7 +39,8 @@ typedef int UiTextId;
 enum { UI_NOTICE_INET_FAILED, UI_NOTICE_INET_INVITE, UI_NOTICE_INET_RESPONSE, UI_NOTICE_INET_ANSWERED, UI_NOTICE_INET_UP,
        UI_NOTICE_INET_DOWN, UI_NOTICE_INET_BAD, UI_NOTICE_INET_NO_DIRECT, UI_NOTICE_INET_FULL, UI_NOTICE_INET_NO_CODE,
        UI_MENU_INET_NEED_LAN, UI_NOTICE_INET_PUBLIC_ON, UI_NOTICE_INET_PUBLIC_OFF, UI_NOTICE_INET_PUBLIC_ASKED,
-       UI_NOTICE_INET_LOBBY_ASKED, UI_NOTICE_INET_LOBBY_ERROR };
+       UI_NOTICE_INET_LOBBY_ASKED, UI_NOTICE_INET_LOBBY_ERROR, UI_NOTICE_INET_KICKED, UI_NOTICE_INET_BLOCKED,
+       UI_NOTICE_INET_UNBLOCKED, UI_NOTICE_INET_KICKED_OUT, UI_NOTICE_INET_FORGOTTEN };
 static const char *menu_text(UiTextId id) { static char t[16]; snprintf(t, sizeof t, "N%d:%%s", (int)id); return t; }
 static void menu_notice(const char *text, int secs) { (void)secs; printf("notice %s\n", text); }
 static int plat_clipboard_set(const char *t) { printf("clip %s\n", t); return 1; }
@@ -54,10 +58,23 @@ static const RtVersion *rt_version(void) { static const RtVersion v = {"1.9.0"};
 static const char rt_port_version[] = "v0.15-2 (test)";
 static const char *mods = "Rainbow,Karts";
 static const char *cfg_get(const char *k) { return !strcmp(k, "MKW_MODS") ? mods : NULL; }
+static const char *game_dir;
+static const char *cfg_game_dir(void) { return game_dir; }
+static int plat_file_write_atomic(const char *path, const void *data, size_t n) {
+    FILE *f = fopen(path, "wb");
+    int ok = f && fwrite(data, 1, n, f) == n;
+    if (f) fclose(f);
+    return ok;
+}
+int ov_inet_identity(uint8_t key[32]) { memset(key, 0x5a, 32); return 1; }
+int ov_inet_identity_forget(void) { printf("forget\n"); return 1; }
 static int sent;
 int ov_inet_proc_start(const char *role, char *why, size_t cap) { (void)why, (void)cap; printf("start %s\n", role); return 0; }
 int ov_inet_proc_send(const char *line) {
-    if (!strncmp(line, "game ", 5)) printf("send %s\n", line);   // the first line: no code in it
+    if (!strncmp(line, "game ", 5) || !strncmp(line, "kick ", 5) || !strncmp(line, "block ", 6) ||
+        !strncmp(line, "blocked ", 8) || !strncmp(line, "unblock ", 8))
+        printf("send %s\n", line);   // no code in them (a key blocked is a public key)
+    else if (!strncmp(line, "identity ", 9)) printf("send identity %zu %d\n", strlen(line), !strcmp(line + 9 + 60, "5a5a"));
     else printf("send %.24s %zu\n", line, strlen(line));
     sent++;
     return 0;
@@ -66,7 +83,18 @@ void ov_inet_proc_stop(void) { printf("stop\n"); }
 
 #include "pieces.inc"
 
-int main(void) {
+static void show_file(void) {
+    char p[600], l[200];
+    snprintf(p, sizeof p, "%s/inet-blocked.txt", game_dir);
+    FILE *f = fopen(p, "r");
+    printf("file");
+    while (f && fgets(l, sizeof l, f)) l[strcspn(l, "\r\n")] = 0, printf(" [%s]", l);
+    if (f) fclose(f);
+    printf("\n");
+}
+
+int main(int argc, char **argv) {
+    game_dir = argc > 1 ? argv[1] : ".";
     char code[200];
     memset(code, 'A', 120), code[120] = 0;
     ov_inet_host();
@@ -104,6 +132,35 @@ int main(void) {
     printf("\n");
     ov_inet_pick(0);
     ov_inet_stop();
+    // a host's friends kicked and blocked: the blocked list read at the start, its file written, a player unblocked
+    ov_inet_host();
+    ov_inet_line("MKI ready 40000 00112233445566778899aabbccddeeff 10.77.0.1");
+    ov_inet_line("MKI peer-up 10.77.0.2");
+    ov_inet_line("MKI peer-id 10.77.0.2 " "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+    ov_inet_line("MKI peer-up 10.77.0.3");
+    ov_inet_line("MKI peer-id 10.77.0.3 nothex");
+    char fa[16], ft[5];
+    printf("friends %d", ov_inet_friend_count());
+    for (int i = 0; ov_inet_friend(i, fa, ft); i++) printf(" %s:%s", fa, ft);
+    printf("\n");
+    int k1 = ov_inet_kick("10.77.0.3", 0), k2 = ov_inet_kick("nobody", 0), k3 = ov_inet_kick("10.77.0.2", 1);
+    printf("kick %d %d %d\n", k1, k2, k3);
+    ov_inet_line("MKI kicked 10.77.0.3");
+    ov_inet_line("MKI peer-down 10.77.0.3");
+    ov_inet_line("MKI blocked 10.77.0.2 " "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+    ov_inet_line("MKI peer-down 10.77.0.2");
+    printf("friends after %d\n", ov_inet_friend_count());
+    show_file();
+    char bt[5], bd[11];
+    printf("blocked %d", ov_inet_blocked_count());
+    for (int i = 0; ov_inet_blocked(i, bt, bd); i++) printf(" %s:%d", bt, (int)strlen(bd));
+    printf("\n");
+    printf("unblock %d %d\n", ov_inet_unblock(0), ov_inet_unblock(7));
+    show_file();
+    printf("new key while hosting %d\n", ov_inet_new_identity());
+    ov_inet_stop();
+    printf("new key %d\n", ov_inet_new_identity());
+    ov_inet_line("MKI kicked-out");
     ov_inet_join(code);
     ov_inet_line("MKI ready 40001 zz 10.77.0.5");
     printf("state %d\n", ov_inet_state());
@@ -137,7 +194,11 @@ def out(tmp_path_factory: pytest.TempPathFactory) -> list[str]:
     d = tmp_path_factory.mktemp("inet")
     shutil.copy(ROOT / "runtime/sdk/ov/ov_inet.h", d / "ov_inet.h")
     exe = srccut.build(d, HARNESS, {"pieces.inc": pieces}, flags=("-std=gnu11", "-Wall"))
-    return srccut.run(exe).stdout.splitlines()
+    game = d / "game"
+    game.mkdir()
+    # a player blocked before, and a damaged line that is left out
+    (game / "inet-blocked.txt").write_text("a" * 64 + " 2026-12-01\nnot a key 2026-12-02\n", encoding="utf-8")
+    return srccut.run(exe, str(game)).stdout.splitlines()
 
 
 def test_the_first_line_says_which_game(out: list[str]) -> None:
@@ -164,7 +225,7 @@ def test_friends_are_counted(out: list[str]) -> None:
 
 
 def test_a_bad_clipboard_is_not_sent_a_good_one_is(out: list[str]) -> None:
-    sends = [x for x in out if x.startswith("send ") and not x.startswith("send game ")]
+    sends = [x for x in out if x.startswith("send ") and not x.startswith(("send game ", "send identity ", "send blocked "))]
     assert sends[0] == "send answer AAAAAAAAAAAAAAAAA 127"  # "answer " + 120 characters
     assert any(x.startswith("notice N9:") for x in out)  # the bad one: no code in the clipboard
     assert any(x.startswith("notice N8:") for x in out)  # 11 friends already
@@ -187,3 +248,32 @@ def test_the_frame_is_lan_route_cjs_s(out: list[str]) -> None:
 def test_the_public_games_are_listed_and_picked(out: list[str]) -> None:
     assert "browsing 1 games 1 fedcba9876543210:2" in out  # the host and one friend; the others gone or damaged
     assert "send pick fedcba9876543210 21" in out
+
+
+def test_this_players_key_is_sent_and_never_logged(out: list[str]) -> None:
+    assert "send identity 73 1" in out  # "identity " and 64 hex digits, right after the game line
+    assert out[3] == "send identity 73 1"  # after the game line and its log
+    assert not any("5a5a" in x for x in out if not x.startswith("send identity"))
+
+
+def test_a_host_kicks_blocks_and_unblocks(out: list[str]) -> None:
+    a, b = "a" * 64, "b" * 64
+    assert "send blocked " + a in out  # the list read at the start goes to the helper
+    assert "friends 2 10.77.0.2:bbbb 10.77.0.3:" in out  # a friend by codes has no key (a damaged one is left out)
+    assert "send kick 10.77.0.3" in out and "send block 10.77.0.2" in out and "kick 1 0 1" in out
+    assert "friends after 0" in out
+    files = [x for x in out if x.startswith("file")]
+    assert files[0].startswith(f"file [{a} 2026-12-01] [{b} 20") and len(files[0]) == len(f"file [{a} 2026-12-01] [{b} 2026-12-01]")
+    assert "blocked 2 aaaa:10 bbbb:10" in out
+    assert "unblock 1 0" in out and "send unblock " + a in out
+    assert files[1].startswith(f"file [{b} 20")
+    assert any(x.startswith("notice N16:") for x in out)  # kicked
+    assert any(x.startswith("notice N17:") for x in out)  # blocked
+    assert any(x.startswith("notice N18:aaaa") for x in out)  # unblocked, by its tag
+    assert any(x.startswith("notice N19:") for x in out)  # this PC removed by its host
+    assert not any(b in x or a in x for x in out if x.startswith(("log ", "notice ")))  # tags only
+
+
+def test_a_new_player_key_only_while_off(out: list[str]) -> None:
+    assert "new key while hosting 0" in out and "new key 1" in out and out.count("forget") == 1
+    assert any(x.startswith("notice N20:") for x in out)

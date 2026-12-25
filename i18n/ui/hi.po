@@ -4512,6 +4512,89 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "इंटरनेट पर LAN, पब्लिक गेम: %s।"
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "आपके गेम के खिलाड़ी"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, खिलाड़ी %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"निकालें: यह PC आपके गेम से निकल जाता है, और फिर से जुड़ने का अनुरोध कर सकता है। ब्लॉक करें: यह "
+"निकल जाता है, और पब्लिक सूची से इस खिलाड़ी के अगले अनुरोध अस्वीकार होते हैं, आपके बाद के सेशन में "
+"भी।"
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "%s को अपने गेम से हटाएँ?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "निकालें"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "ब्लॉक करें"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "ब्लॉक किए गए खिलाड़ी"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "खिलाड़ी %s, %s को ब्लॉक किया गया"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "अनब्लॉक करें"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "यह खिलाड़ी फिर से आपके पब्लिक गेम से जुड़ने का अनुरोध कर सकता है।"
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "नई खिलाड़ी कुंजी"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"वह कुंजी मिटाता है जो यह PC पब्लिक गेम के होस्ट को दिखाता है, और जो प्रोग्राम के पास एन्क्रिप्टेड "
+"रखी है। अगला सेशन दूसरी कुंजी बनाता है: होस्ट आपको फिर नहीं पहचानते।"
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "इंटरनेट पर LAN: %s को आपके गेम से हटाया गया।"
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "इंटरनेट पर LAN: %s को हटाकर ब्लॉक किया गया।"
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "इंटरनेट पर LAN: खिलाड़ी %s अनब्लॉक हुआ।"
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "इंटरनेट पर LAN: होस्ट ने इस PC को अपने गेम से हटा दिया।"
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "इंटरनेट पर LAN: खिलाड़ी कुंजी मिटाई गई। अगला सेशन नई कुंजी बनाएगा।"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "ब्राउज़र में ऑनलाइन खेल (Cloudflare)"

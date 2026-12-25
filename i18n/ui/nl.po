@@ -4567,6 +4567,89 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "Internet-LAN, openbare spellen: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Spelers in je spel"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, speler %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"Verwijderen: deze pc verlaat je spel en kan opnieuw vragen om mee te doen. Blokkeren: hij verlaat "
+"het spel en de volgende verzoeken van deze speler uit de openbare lijst worden geweigerd, ook in "
+"je latere sessies."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "%s uit je spel verwijderen?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "Verwijderen"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Blokkeren"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Geblokkeerde spelers"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "Speler %s, geblokkeerd op %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Deblokkeren"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Deze speler kan weer vragen om mee te doen met je openbare spellen."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Nieuwe spelerssleutel"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"Wist de sleutel die deze pc aan de hosts van openbare spellen toont, versleuteld bewaard naast "
+"het programma. De volgende sessie maakt een nieuwe: hosts herkennen je niet meer."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "Internet-LAN: %s is uit je spel verwijderd."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "Internet-LAN: %s is verwijderd en geblokkeerd."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "Internet-LAN: speler %s gedeblokkeerd."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "Internet-LAN: de host heeft deze pc uit zijn spel verwijderd."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "Internet-LAN: spelerssleutel gewist. De volgende sessie maakt een nieuwe."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Online spelen in een browser (Cloudflare)"
