@@ -357,7 +357,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## LAN par internet (25/12/2026, branche `feat/internet-lan`)
 
-- Statut : **corrigé à vérifier** (code et tests sans le jeu ; pas encore essayé entre deux PC).
+- Statut : **vérifié** (25/12/2026, build test-14f3915) entre deux PC Windows sur des réseaux différents, mélangé avec le reste : PC 1 hôte (10.77.0.1), une manette Xbox et un joueur par navigateur (Chrome sur smartphone, H.264 1080p60) ; PC 2 ami (10.77.0.2), une manette PlayStation et une Xbox en écran partagé. Invitation, réponse, connexion et course en LAN sans erreur ; `inet.log` vide et aucun code dans les logs. PC 1 à 60 i/s ; PC 2 à 55-58 i/s (1 % bas 32-37) en écran partagé à deux, sans lien avec le LAN.
 - Règle : le mainteneur autorise le jeu entre amis par internet (PR #29, `AGENTS.md`), en connexion directe entre PC,
   codes échangés par les joueurs, STUN public seulement, sans relais ni serveur à nous.
 - Maximum : **12 PC** (l'hôte et 11 amis, 24 joueurs), correction du mainteneur (pas 24 PC).
@@ -367,7 +367,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   Menu F1 > Général > « LAN par internet ». Windows seulement (Linux : message).
 - Tests : `tests/internet` (routage ; un hôte et deux amis de bout en bout avec node-datachannel, aussi dans la CI),
   `tests/runtime/sdk/ov/test_ov_inet.py`.
-- Prochain test : deux PC sur des réseaux différents, invitation/réponse, puis Jeu en LAN ; logs `logs/inet.log`.
+- Prochain test : plus de deux PC (ami à ami par l'hôte), Linux non fait.
   Sans connexion directe possible (4G des deux côtés, box restrictive), le jeu le dit : pas de relais prévu.
 
 ## Transmettre une découverte
