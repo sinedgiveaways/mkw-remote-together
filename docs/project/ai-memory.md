@@ -54,7 +54,12 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   précédent et le jeu renouvelle toutes les 50 ms (changements jusqu'à toutes les 10 ms). Corrigé (`a53b619`) : un
   effet ne repart qu'après 150 ms ou pour un écart d'un quart ; la page envoie toutes les 10 s un compte rendu (log
   `stream: the browser of player N: rumble {...}` : reçus, joués, finis, coupés, erreurs, actionneur, manette).
-  Build de test `test-a53b619`. À vérifier avec Chrome et le log.
+  Build de test `test-a53b619`. **Essai du 25/12 (log `mkw.7z` de 02:49, supprimé après analyse)** : la manette **Xbox**
+  vibre dans Chrome (`kind: vibrationActuator`, effets joués puis coupés par le suivant comme prévu) ; la **DualSense**
+  non : Chrome ne lui donne aucun actionneur (`kind: none`, id « DualSense Wireless Controller (STANDARD GAMEPAD Vendor:
+  054c »), donc rien à jouer côté page. Limite du navigateur, pas du flux ; à essayer en USB (Chrome n'expose peut-être
+  la vibration de la DualSense qu'en filaire). WebHID pourrait la piloter directement, mais demande une autorisation à
+  l'ami et un protocole par manette : non fait.
 
 - **25/12/2026 — Discord Rich Presence retirée (Kiro, PR #23, décision du mainteneur)** : elle affichait l'application
   Discord de l'amont (nom et icône de mkw-recomp). Supprimés : `runtime/core/presence/` (dont les noms de circuits lus
