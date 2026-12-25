@@ -20,13 +20,6 @@
 
 ---
 
-## Where it comes from
-
-MKW Together is developed by sinedgiveaways with the help of the Kiro AI assistant. It started from the work of
-adriadam10 and its contributors, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (a static recompilation of
-Mario Kart World, MIT license), taken up to its 0.1.27 release. Since 0.11, MKW Together goes on by itself; all its code
-is in this repository (see [Repository contents](#repository-contents)).
-
 > **Nothing of the game is included.** You need your own copy of Mario Kart World, dumped from your own console
 > (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0, 1.8.0 or 1.9.0.
 
@@ -277,3 +270,10 @@ The zips are the ones GitHub Actions built in this repository for the `v0.15` ta
 This repository holds the players' page, the releases and all of MKW Together's code (since 24/12/2026; before, the
 code was in the fork `sinedgiveaways/mkw-recomp`). The folders are listed in the French [README](README.md#contenu-du-dépôt);
 developers start with [ARCHITECTURE.md](ARCHITECTURE.md) and [tools/build/](tools/build/README.md).
+
+## Where it comes from
+
+MKW Together is developed by sinedgiveaways with the help of the Kiro AI assistant. It started from the work of
+adriadam10 and its contributors, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (a static recompilation of
+Mario Kart World, MIT license), taken up to its 0.1.27 release. Since 0.11, MKW Together goes on by itself; all its code
+is in this repository (see [Repository contents](#repository-contents)).

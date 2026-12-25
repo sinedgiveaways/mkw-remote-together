@@ -20,13 +20,6 @@
 
 ---
 
-## Origine du projet
-
-MKW Together est développé par sinedgiveaways avec l'aide de l'assistant IA Kiro. Le projet est parti du travail
-d'adriadam10 et de ses contributeurs, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (recompilation statique
-de Mario Kart World, licence MIT), repris jusqu'à sa version 0.1.27. Depuis la v0.11, MKW Together évolue seul ; tout
-son code est dans ce dépôt (voir [Contenu du dépôt](#contenu-du-dépôt)).
-
 > **Rien du jeu n'est inclus.** Il faut votre propre copie de Mario Kart World, extraite de votre propre console
 > (`exefs/` et `romfs/`, ou un fichier `.nup` / `.nx`). Version 1.0.0, 1.8.0 ou 1.9.0.
 
@@ -299,6 +292,13 @@ avant, le code était dans le fork `sinedgiveaways/mkw-recomp`).
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.kiro/` | Les consignes des assistants IA |
 | `ARCHITECTURE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE` | L'architecture, les règles de contribution, les notes de version et la licence (MIT) |
 | `Makefile`, `pyproject.toml`, `uv.lock`, `.gitattributes`, `.gitignore` | La configuration du build et de Python |
+
+## Origine du projet
+
+MKW Together est développé par sinedgiveaways avec l'aide de l'assistant IA Kiro. Le projet est parti du travail
+d'adriadam10 et de ses contributeurs, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (recompilation statique
+de Mario Kart World, licence MIT), repris jusqu'à sa version 0.1.27. Depuis la v0.11, MKW Together évolue seul ; tout
+son code est dans ce dépôt (voir [Contenu du dépôt](#contenu-du-dépôt)).
 
 ---
 
