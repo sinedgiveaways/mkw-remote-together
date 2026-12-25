@@ -323,8 +323,8 @@ msgstr "설정을 저장하지 못했습니다"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_VERSION"
-msgid "MKW Recomp %s, game %s"
-msgstr "MKW Recomp %s, 게임 %s"
+msgid "MKW Together %s, game %s"
+msgstr "MKW Together %s, 게임 %s"
 
 msgctxt "UI_MENU_FULLSCREEN"
 msgid "Fullscreen"
@@ -3393,7 +3393,7 @@ msgctxt "UI_LAUNCH_INFO_VERSION"
 msgid "Game version"
 msgstr "게임 버전"
 
-#. What a setup installed: label; the value is MKW Recomp and its version.
+#. What a setup installed: label; the value is MKW Together and its version.
 msgctxt "UI_LAUNCH_INFO_PORT"
 msgid "Set up by"
 msgstr "설치한 버전"

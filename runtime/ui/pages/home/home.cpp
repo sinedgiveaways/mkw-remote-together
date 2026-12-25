@@ -154,7 +154,7 @@ void TopBar(kit::Ui &ui, const ShellCtx &ctx, const char *update_tag) {
             Activate(item, ctx);
     }
     ui.EndGroup();
-    const std::string version = Fmt("MKW Recomp %s", rt_port_version);
+    const std::string version = Fmt("MKW Together %s", rt_port_version);
     const float em = ui.theme.type.caption, vw = ui.TextWidth(Weight::Regular, em, version);
     ui.Text(Weight::Regular, em, ui.W() - ui.theme.m.margin - vw, cy - em * kit::kLine / 2, p.text_muted, version);
 }

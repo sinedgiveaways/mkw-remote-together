@@ -342,8 +342,8 @@ msgstr "không lưu được cài đặt"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_VERSION"
-msgid "MKW Recomp %s, game %s"
-msgstr "MKW Recomp %s, game %s"
+msgid "MKW Together %s, game %s"
+msgstr "MKW Together %s, game %s"
 
 msgctxt "UI_MENU_FULLSCREEN"
 msgid "Fullscreen"
@@ -3545,7 +3545,7 @@ msgctxt "UI_LAUNCH_INFO_VERSION"
 msgid "Game version"
 msgstr "Phiên bản game"
 
-#. What a setup installed: label; the value is MKW Recomp and its version.
+#. What a setup installed: label; the value is MKW Together and its version.
 msgctxt "UI_LAUNCH_INFO_PORT"
 msgid "Set up by"
 msgstr "Được thiết lập bởi"

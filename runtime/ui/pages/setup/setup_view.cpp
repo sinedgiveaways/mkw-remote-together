@@ -63,7 +63,7 @@ float summary(Ui &ui, const SetupView &v, float x0, float y, float x1, SetupOut 
         std::string value;
     } rows[] = {
         {UI_LAUNCH_INFO_VERSION, v.game_version},
-        {UI_LAUNCH_INFO_PORT, v.port.empty() ? "" : "MKW Recomp " + v.port},
+        {UI_LAUNCH_INFO_PORT, v.port.empty() ? "" : "MKW Together " + v.port},
         {UI_LAUNCH_INFO_ROMFS, v.setup_mode.empty() ? "" : T(v.setup_mode == "link" ? UI_LAUNCH_ROMFS_LINKED : UI_LAUNCH_ROMFS_COPIED)},
         {UI_LAUNCH_SOURCE, v.setup_source},
         {UI_LAUNCH_FILES_FOLDER, v.game_dir},

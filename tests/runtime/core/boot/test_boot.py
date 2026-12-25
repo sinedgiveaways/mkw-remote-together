@@ -228,7 +228,7 @@ def test_a_held_profile_stops_the_second_game_with_a_box(exe: Path) -> None:
     msg = "Mario Kart World is already running from this folder. Close it before starting it again."
     assert out(exe, "lock", "0") == [
         "lock prof/instance.lock",
-        f"box mkw-recomp: {msg}",
+        f"box MKW Together: {msg}",
         f"fatal: boot: {msg} (prof/instance.lock is held)",
         "exit 3",
     ]

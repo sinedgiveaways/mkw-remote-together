@@ -205,7 +205,7 @@ bool LaunchStartWork() {
         const char *appimage = getenv("APPIMAGE"); // Linux: the AppImage, not the mounted copy inside it
         if (appimage && *appimage) snprintf(exe, sizeof exe, "%s", appimage);
         else if (!plat_exe_path(exe, sizeof exe)) exe[0] = 0;
-        if (exe[0] && !plat_url_scheme("mkw-recomp", "MKW Recomp mods", exe, "--gb-install"))
+        if (exe[0] && !plat_url_scheme("mkw-recomp", "MKW Together mods", exe, "--gb-install"))
             rt_log("launcher: the mkw-recomp: links (GameBanana 1-Click) could not be registered");
     }
     bool resetup = false;

@@ -339,8 +339,8 @@ msgstr "ayarlar kaydedilemedi"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_VERSION"
-msgid "MKW Recomp %s, game %s"
-msgstr "MKW Recomp %s, oyun %s"
+msgid "MKW Together %s, game %s"
+msgstr "MKW Together %s, oyun %s"
 
 msgctxt "UI_MENU_FULLSCREEN"
 msgid "Fullscreen"
@@ -3552,7 +3552,7 @@ msgctxt "UI_LAUNCH_INFO_VERSION"
 msgid "Game version"
 msgstr "Oyun sürümü"
 
-#. What a setup installed: label; the value is MKW Recomp and its version.
+#. What a setup installed: label; the value is MKW Together and its version.
 msgctxt "UI_LAUNCH_INFO_PORT"
 msgid "Set up by"
 msgstr "Kuran"

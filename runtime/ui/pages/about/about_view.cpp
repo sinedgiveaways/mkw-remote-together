@@ -39,7 +39,7 @@ AboutOut about_view(Ui &ui, AboutView &v, const PageRect &r) {
     const float off = lay::begin_scroll(ui, "about", r);
     float y = r.y + 16 - off;
 
-    ui.Text(Weight::ExtraBold, t.display, c.x0, y, p.text, "MKW Recomp");
+    ui.Text(Weight::ExtraBold, t.display, c.x0, y, p.text, "MKW Together");
     y += t.display * kLine;
     y += lay::para(ui, T(UI_LAUNCH_SUBTITLE), c.x0, y, c.x1, p.text_muted, t.body, t.body_line) + 6;
     const std::string version = v.game_version.empty() ? lay::fmt(menu_text(UI_TOOLS_VERSION), v.version.c_str())

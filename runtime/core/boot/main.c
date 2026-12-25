@@ -280,7 +280,7 @@ __attribute__((constructor(101), target("arch=x86-64"))) static void require_x86
     if (CPU_OK()) return;
     const char *msg = CPU_MSG;
     fprintf(stderr, "cpu: %s\n", msg);
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "mkw-recomp", msg, NULL);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "MKW Together", msg, NULL);
     _Exit(3);
 }
 #endif
@@ -903,7 +903,7 @@ void rt_restart_game(void) {
     const char *msg = "Restart game: the game could not be started again. Start it again yourself; your progress up "
                       "to the last save is kept.";
     rt_log("%s", msg);
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "mkw-recomp", msg, NULL);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "MKW Together", msg, NULL);
     plat_exit(70);
 }
 

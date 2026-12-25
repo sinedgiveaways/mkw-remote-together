@@ -132,7 +132,7 @@ WhatsNewOut whats_new_view(Ui &ui, WhatsNewView &v, const PageRect &r) {
     const Metrics &m = ui.theme.m;
 
     // the header's right: the program and its version, as MKWMP's page names its launcher
-    const std::string app = "MKW Recomp " + v.version;
+    const std::string app = "MKW Together " + v.version;
     ui.Text(Weight::Regular, t.section, ui.W() - m.margin - 44 - ui.TextWidth(Weight::Regular, t.section, app), m.header / 2 - t.section * kLine / 2 + 5,
             p.text_muted, app);
 
