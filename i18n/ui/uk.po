@@ -32,10 +32,11 @@ msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "Екран"
 
-#. The settings tab with LAN play, the update check, the start screen and the remote players.
+#. The settings tab with LAN play, LAN over the internet, Steam Remote Play Together and the browser stream:
+#. "Multiplayers" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_GENERAL"
-msgid "General"
-msgstr "Загальні"
+msgid "Multiplayers"
+msgstr "Multiplayers"
 
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
@@ -4306,7 +4307,7 @@ msgstr ""
 "Мережева гра: Cloudflare не опублікував адресу посилання, тому друг може побачити «адресу не "
 "знайдено». Зупиніть трансляцію й запустіть її знову або спробуйте пізніше."
 
-#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+#. Settings, Multiplayers: the heading over LAN play and the LAN network row (keep it short)
 msgctxt "UI_MENU_GROUP_LAN"
 msgid "LAN"
 msgstr "LAN"

@@ -32,10 +32,11 @@ msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "畫面"
 
-#. The settings tab with LAN play, the update check, the start screen and the remote players.
+#. The settings tab with LAN play, LAN over the internet, Steam Remote Play Together and the browser stream:
+#. "Multiplayers" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_GENERAL"
-msgid "General"
-msgstr "一般"
+msgid "Multiplayers"
+msgstr "Multiplayers"
 
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
@@ -4036,7 +4037,7 @@ msgid ""
 "not found\". Stop the stream and start it again, or try later."
 msgstr "線上遊戲：Cloudflare 尚未發布連結的位址，好友可能會看到「找不到位址」。請停止串流後重新開始，或稍後再試。"
 
-#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+#. Settings, Multiplayers: the heading over LAN play and the LAN network row (keep it short)
 msgctxt "UI_MENU_GROUP_LAN"
 msgid "LAN"
 msgstr "區域網路"

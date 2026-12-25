@@ -32,10 +32,11 @@ msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "Scherm"
 
-#. The settings tab with LAN play, the update check, the start screen and the remote players.
+#. The settings tab with LAN play, LAN over the internet, Steam Remote Play Together and the browser stream:
+#. "Multiplayers" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_GENERAL"
-msgid "General"
-msgstr "Algemeen"
+msgid "Multiplayers"
+msgstr "Multiplayers"
 
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
@@ -4336,7 +4337,7 @@ msgstr ""
 "Online spelen: Cloudflare heeft het adres van de link niet gepubliceerd, dus je vriend ziet "
 "misschien „adres niet gevonden”. Stop de stream en start hem opnieuw, of probeer het later."
 
-#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+#. Settings, Multiplayers: the heading over LAN play and the LAN network row (keep it short)
 msgctxt "UI_MENU_GROUP_LAN"
 msgid "LAN"
 msgstr "LAN"

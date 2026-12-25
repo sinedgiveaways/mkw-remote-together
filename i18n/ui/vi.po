@@ -32,10 +32,11 @@ msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "Màn hình"
 
-#. The settings tab with LAN play, the update check, the start screen and the remote players.
+#. The settings tab with LAN play, LAN over the internet, Steam Remote Play Together and the browser stream:
+#. "Multiplayers" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_GENERAL"
-msgid "General"
-msgstr "Chung"
+msgid "Multiplayers"
+msgstr "Multiplayers"
 
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
@@ -4296,7 +4297,7 @@ msgstr ""
 "Chơi trực tuyến: Cloudflare chưa công bố địa chỉ của liên kết, nên bạn của bạn có thể thấy "
 "\"không tìm thấy địa chỉ\". Hãy dừng luồng rồi bắt đầu lại, hoặc thử lại sau."
 
-#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+#. Settings, Multiplayers: the heading over LAN play and the LAN network row (keep it short)
 msgctxt "UI_MENU_GROUP_LAN"
 msgid "LAN"
 msgstr "LAN"

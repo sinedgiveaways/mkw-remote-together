@@ -150,7 +150,7 @@ typedef void (*MkwPadFn)(MkwPad *pad, void *user);
 typedef void (*MkwFrameFn)(const uint8_t *rgba, int width, int height, int row_bytes, void *user);
 
 // ---- version 6: the in-game menu's settings, for a plugin's own page
-// The runtime's settings tabs (Screen, Graphics, Sound, Controls, General, Advanced, Hacks; not the mods' tabs),
+// The runtime's settings tabs (Screen, Graphics, Sound, Controls, Multiplayers (General before), Advanced, Cheat (Hacks before); not the mods' tabs),
 // replayed row by row by the same code as its menu: labels in the menu language, lists built from the machine (graphics
 // cards, window sizes, networks, languages), rows greyed out by the same rules, in the menu's order. A plugin draws
 // them its own way and changes them with settings_set, which does what the menu's row does.
@@ -361,7 +361,7 @@ typedef struct MkwPluginApi {
 
     // ---- version 6: the in-game menu's settings, for a plugin's own page (MkwSettingRow above)
     // The core tabs' localised names into names[0..max-1]; returns how many there are (7), always in this order:
-    // 0 Screen, 1 Graphics, 2 Sound, 3 Controls, 4 General, 5 Advanced, 6 Hacks (a later version only appends). The
+    // 0 Screen, 1 Graphics, 2 Sound, 3 Controls, 4 Multiplayers (General), 5 Advanced, 6 Cheat (Hacks) (a later version only appends). The
     // strings are the runtime's. Any thread.
     int (*settings_tabs)(const char **names, int max);
     // Replays tab (0..count-1) row by row into cb(row, user): the strings and lists of a row hold during its cb only.

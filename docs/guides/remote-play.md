@@ -114,7 +114,7 @@ top of the picture says why, and the log has the line `steam: Remote Play Togeth
 
 ## Play
 
-Menu (F1) > General > **Steam Remote Play Together**:
+Menu (F1) > Multiplayers > **Steam Remote Play Together**:
 
 - **Invite friends**: the Steam overlay's Remote Play Together list. Beside it: how many guests are connected.
 - **Copy guest link**: a link to send to anyone. They open it in a browser or the Steam Link app, no Steam friendship
@@ -174,6 +174,6 @@ in. Pushing a `vX.Y` tag runs `.github/workflows/release.yml`, which drafts the 
 (Steam's DLL included); it is published from the Releases page once checked: open the draft and publish it, not a new
 release on the same tag. A test build of a branch (`.github/workflows/publish-test.yml`, run by hand) goes to the
 private `sinedgiveaways/mkw-analysis` as the release `test-<commit>`; the start screen offers it with the **Test
-builds** option and the maintainer's key (General tab). It needs this repository's secret `TEST_BUILDS_TOKEN` (a
+builds** option and the maintainer's key (Multiplayers tab). It needs this repository's secret `TEST_BUILDS_TOKEN` (a
 fine-grained token with Contents read and write on `mkw-analysis` only); the key pasted in the launcher is another
 one, read-only on the same repository.

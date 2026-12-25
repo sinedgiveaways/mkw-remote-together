@@ -32,10 +32,11 @@ msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "Tela"
 
-#. The settings tab with LAN play, the update check, the start screen and the remote players.
+#. The settings tab with LAN play, LAN over the internet, Steam Remote Play Together and the browser stream:
+#. "Multiplayers" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_GENERAL"
-msgid "General"
-msgstr "Geral"
+msgid "Multiplayers"
+msgstr "Multiplayers"
 
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
@@ -4319,7 +4320,7 @@ msgstr ""
 "Jogo online: a Cloudflare não publicou o endereço do link, então seu amigo pode ver “endereço não "
 "encontrado”. Pare o stream e inicie de novo, ou tente mais tarde."
 
-#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+#. Settings, Multiplayers: the heading over LAN play and the LAN network row (keep it short)
 msgctxt "UI_MENU_GROUP_LAN"
 msgid "LAN"
 msgstr "LAN"

@@ -1,6 +1,6 @@
 # internet
 
-The Internet LAN: the game's LAN mode between friends' PCs over the internet (F1 > General > LAN over the internet),
+The Internet LAN: the game's LAN mode between friends' PCs over the internet (F1 > Multiplayers > LAN over the internet),
 up to 12 PCs (the host and 11 friends, the game's LAN maximum of 24 players). Each friend's PC talks to the host's
 by a direct WebRTC data channel, set up with codes the players send each other themselves (an invitation, then a
 response). A public STUN server (`stun.l.google.com`) only tells each PC its own public address: no game data goes

@@ -5,7 +5,7 @@
 // gamepad, keyboard or touch controls as a player each, up to three browsers (input_remote_pad).
 //
 // MKW Together: taken from Orbitals Together (sinedgiveaways/Orbitals-Together @ 9294b3b, runtime/stream/), which
-// adapted it from MTF Recomp's; F1 > General starts it (the game's own online play is not hooked), its sound comes
+// adapted it from MTF Recomp's; F1 > Multiplayers starts it (the game's own online play is not hooked), its sound comes
 // from the mixer's output (audio/audio_mixer.c output_push).
 //
 // Adapted from MTF Recomp's runtime/stream_host.c (https://github.com/rafael-fj/mtf-recompiled @ b5ff778, MIT,
@@ -53,7 +53,7 @@
 #define CF_URL "https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-windows-amd64.exe"
 #define CF_SHA256 "555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113"
 
-// The picture's size, bit rate and frame rate: F1 > General's rows (MKW_STREAM_RES, MKW_STREAM_KBPS, MKW_STREAM_FPS,
+// The picture's size, bit rate and frame rate: F1 > Multiplayers's rows (MKW_STREAM_RES, MKW_STREAM_KBPS, MKW_STREAM_FPS,
 // cfg.c; defaults 720 lines, 4500 kb/s as MTF's "Balanced" preset, 30 a second), read again at each frame: a new size
 // or rate makes a new encoder (its first picture a key frame), a new bit rate is set on the running one.
 static StreamQuality quality(void) {
@@ -94,7 +94,7 @@ enum { MAX_PADS = 3 };
 // Each browser has its own encoder on a thread of its own (video_main, 24/12/2026: one encoder for all made every
 // browser go to 30 a second when one could not keep up): wake, set by each capture; vthread, joined before the slot is
 // free again; gen, one more when its encoder must start again (it joined, said what it decodes or fell behind);
-// force_kf, its next picture a key frame; level, how far it stepped down (0: the F1 > General quality; then 30 a second
+// force_kf, its next picture a key frame; level, how far it stepped down (0: the F1 > Multiplayers quality; then 30 a second
 // if that was 60, then one resolution lower at a time); w_now, h_now, fps_now, kbps_now: what its encoder makes now;
 // drops: its delta frames its socket could not take at once. The s_* counters are its own, read by its log line.
 typedef struct {
@@ -856,7 +856,7 @@ static void video_main(void *arg) {
     while (g_running && c->active) {
         plat_event_wait_ns(&c->wake, 100000000ull);
         StreamQuality top = quality();
-        // a new size chosen in F1 > General: the browser starts again from it, 60 a second tried again (at 720p Firefox
+        // a new size chosen in F1 > Multiplayers: the browser starts again from it, 60 a second tried again (at 720p Firefox
         // keeps up where it did not at 1080p; the owner's test of 24/12/2026 stayed at 30 after going down)
         if (asked_w && (top.w != asked_w || top.h != asked_h) && c->level) {
             c->level = 0;
@@ -910,7 +910,7 @@ static void video_main(void *arg) {
             if (!codec) { frame_release(fi); continue; }
             c->w_now = w, c->h_now = h, c->fps_now = fps, c->kbps_now = target, c->force_kf = 1;
         }
-        // once a second: the rate for its link (a rate chosen in F1 > General applies at once), and every 10 s its lines
+        // once a second: the rate for its link (a rate chosen in F1 > Multiplayers applies at once), and every 10 s its lines
         uint64_t now = plat_now_ns();
         if (now >= next_rate_ns) {
             next_rate_ns = now + 1000000000ull;
@@ -1080,7 +1080,7 @@ int webplay_video_wanted(int *w, int *h) {
     return 1;
 }
 
-// A present's picture for the browsers: kept at the F1 > General frame rate (a cadence: the rule before, at least
+// A present's picture for the browsers: kept at the F1 > Multiplayers frame rate (a cadence: the rule before, at least
 // 0.9 / fps since the last capture, refused a frame presented soon after a late one; Orbitals Together b68d334), copied
 // into a buffer no encoder reads, made the newest, and each browser's encoder woken (each takes it at its own rate).
 void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {

@@ -92,7 +92,7 @@ can take a while.
   [CHANGELOG](CHANGELOG.md).
 - **Even with a controller for every player**, local multiplayer asks how the others join: play with the connected
   controllers, Steam Remote Play Together or a friend in a browser. Then pick the mode again to start the race.
-- **Browser stream quality** (`F1` > General): resolution (480p to 1080p), bit rate (2 to 12 Mb/s) and 30 or 60
+- **Browser stream quality** (`F1` > Multiplayers): resolution (480p to 1080p), bit rate (2 to 12 Mb/s) and 30 or 60
   frames a second, changeable while you play.
 - **No more "Add to Steam" button**: a "non-Steam game" shortcut does not get the guests' controllers.
 - **A zip for CPUs without AVX2** (`-noavx2`), which updates to the same package.
@@ -177,7 +177,7 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
    steam_appid = 985890
    ```
 
-   RetroArch (`1118310`, free) works too. The menu has the same setting: `F1` > General > Steam Remote Play Together >
+   RetroArch (`1118310`, free) works too. The menu has the same setting: `F1` > Multiplayers > Steam Remote Play Together >
    Steam App ID (it takes effect at the next start). **Enter a Steam App ID** lets you type another number there.
 
 2. **Start from Steam** (needed for your friends' controllers to reach the game):
@@ -194,7 +194,7 @@ RetroArch, App ID `1118310`, free). Your friends therefore see that game's name 
    Started from its own folder, the game accepts invitations, but Steam does not hand it the guests' controllers. A
    "non-Steam game" shortcut does not work either.
 
-3. **Invite.** In the game, menu `F1` > General > **Steam Remote Play Together**:
+3. **Invite.** In the game, menu `F1` > Multiplayers > **Steam Remote Play Together**:
    - **Invite friends** opens Steam's invite list;
    - **Copy guest link** copies a link to send to anyone (browser or Steam Link, no Steam friendship needed).
 
@@ -209,7 +209,7 @@ In `logs/mkw.log`, the line `steam: running as App ID ...; Remote Play Together 
 The game is streamed to your friends' browsers through a Cloudflare link. **Your friends need only a browser**
 (Chrome, Edge or Firefox, also on a phone): no Steam, no game. Nothing to set up on your side: no port to open.
 
-1. In the game, menu `F1` > General > **Online play in a browser (Cloudflare)** > **Start and copy the link**. Or pick
+1. In the game, menu `F1` > Multiplayers > **Online play in a browser (Cloudflare)** > **Start and copy the link**. Or pick
    local multiplayer, then **Friend in a browser (copy a link)**. The first time,
    `cloudflared.exe` (55 MB, Cloudflare's own program, checked) is downloaded next to `mkw-together.exe`.
 2. A few seconds later a message says the link is copied: an address `https://<words>.trycloudflare.com`. **Send it to
@@ -223,10 +223,10 @@ The game is streamed to your friends' browsers through a Cloudflare link. **Your
 - **A friend with several gamepads**: each gamepad plugged in at theirs (3 at most) takes a player at its first button,
   and frees it 2 seconds after it is unplugged.
 - **With Steam Remote Play Together**: both work in the same race; each takes the next free player. 4 players in all.
-- **Quality** (`F1` > General, under the stream): resolution 480p, 720p, 900p or 1080p, bit rate from 2 to 12 Mb/s,
+- **Quality** (`F1` > Multiplayers, under the stream): resolution 480p, 720p, 900p or 1080p, bit rate from 2 to 12 Mb/s,
   30 or 60 frames a second. By default 720p, 4.5 Mb/s, 30 a second. Each friend takes that bit rate from your upload
   (4.5 Mb/s for 3 friends: about 13.5 Mb/s). If the picture stutters for them, lower the bit rate first.
-- **The link is the key**: anyone who has it can join while the stream runs. `F1` > General > **Stop** ends it, and so
+- **The link is the key**: anyone who has it can join while the stream runs. `F1` > Multiplayers > **Stop** ends it, and so
   does quitting the game.
 - Windows only.
 
