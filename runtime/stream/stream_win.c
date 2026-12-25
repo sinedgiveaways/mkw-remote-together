@@ -277,6 +277,7 @@ static const char k_page[] =
 "#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative;overflow:hidden}"
 "canvas{width:100%;height:100%;object-fit:contain;background:#000}"
 "#stats{position:absolute;top:10px;right:12px;background:rgba(0,0,0,.65);padding:5px 9px;border-radius:6px;font:12px ui-monospace,monospace;color:#cbd5e1;pointer-events:none;display:none}"
+"#sndHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(37,99,235,.92);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;font-size:15px;pointer-events:none;text-align:center}"
 "#hint{position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.65);padding:6px 10px;border-radius:6px;font-size:12px;color:#cbd5e1;pointer-events:none}"
 "#touchUI{position:absolute;inset:0;pointer-events:none;display:none}"
 ".tstk{position:absolute;left:22px;bottom:22px;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}"
@@ -295,7 +296,7 @@ static const char k_page[] =
 "<button id='btnTouch' class='sec'>Touch controls</button><button id='btnFs' class='sec'>Full screen</button>"
 "<button id='btnStats' class='sec'>Stats</button>"
 "<span id='stat'>Connecting...</span></div>"
-"<div id='stage'><canvas id='cv' width='1280' height='720'></canvas><div id='stats'></div>"
+"<div id='stage'><canvas id='cv' width='1280' height='720'></canvas><div id='stats'></div><div id='sndHint'>Click or touch the picture to turn the sound on</div>"
 "<div id='hint'>Gamepad (automatic) or keyboard: WASD stick, arrows right stick, J/K/U/I = A/B/Y/X, Q/E = L/R, 1/3 = ZL/ZR, Enter = +, Backspace = -</div>"
 "<div id='touchUI'><div id='tStick' class='tstk'><div class='tknob'></div></div>"
 "<div id='tStickR' class='tstk'><div class='tknob'></div></div><div id='tBtns'>"
@@ -322,13 +323,19 @@ static const char k_page[] =
 "document.getElementById('btnFs').onclick=()=>{const st=document.getElementById('stage');"
 "if(!document.fullscreenElement)(st.requestFullscreen||st.webkitRequestFullscreen).call(st);else document.exitFullscreen();};"
 "async function setAudio(on){if(on&&!actx)actx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});"
-"if(on&&actx.state==='suspended')await actx.resume();audioOn=on;"
-"document.getElementById('btnAudio').textContent='Sound: '+(audioOn?'on':'off');nextPlay=0;}"
+"if(on&&actx.state==='suspended')try{await actx.resume();}catch(_){}"
+// on only once the browser lets the sound play: before a gesture it keeps the context suspended
+"audioOn=on&&actx.state==='running';soundDone=soundDone||audioOn||!on;"
+"document.getElementById('btnAudio').textContent='Sound: '+(audioOn?'on':'off');nextPlay=0;"
+"document.getElementById('sndHint').style.display=soundDone?'none':'block';}"
 "document.getElementById('btnAudio').onclick=()=>setAudio(!audioOn);"
-// the sound comes on at the first touch, click or key on the page: browsers play nothing before one, and friends did
-// not see the Sound button (24/12/2026). Not on the Sound button itself, which then turns it off as before.
-"let soundAsked=false;const firstGesture=e=>{if(soundAsked)return;soundAsked=true;if(e.target&&e.target.id==='btnAudio')return;setAudio(true);};"
-"addEventListener('pointerdown',firstGesture,true);addEventListener('keydown',firstGesture,true);"
+// the sound comes on at the first click, touch or key on the page that the browser counts as a gesture: browsers play
+// nothing before one, and friends did not see the Sound button (24/12/2026). A touch counts when the finger lifts, not
+// when it lands (the first version listened to pointerdown, and on a phone the sound stayed off), and a gamepad button
+// never counts: until the sound plays, a notice in the picture asks for a click or a touch. Each gesture tries again
+// until the browser runs the sound; the Sound button itself toggles it as before.
+"let soundDone=false;const firstGesture=e=>{if(soundDone||(e.target&&e.target.id==='btnAudio'))return;setAudio(true);};"
+"['pointerup','click','touchend','keydown'].forEach(n=>addEventListener(n,firstGesture,true));"
 // the video decoder for the codec the host names (type 8: "vp8", or "avc1..." as an Annex B stream); a key frame first
 "function makeVdec(c){if(vdec)try{vdec.close()}catch(_){}needKf=true;vcodec=c;"
 "vdec=new VideoDecoder({output:f=>{const w=f.displayWidth,h=f.displayHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}"

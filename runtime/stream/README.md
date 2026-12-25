@@ -44,8 +44,9 @@ How it flows:
 - A browser whose decoder falls behind (more than 20 frames queued) skips to the next key frame, which it asks for;
   after three such skips it asks for 30 frames a second ("slow"), and the stream runs at 30 while it is in (one encoder
   serves every browser). A new size chosen in F1 > General tries 60 again.
-- The page turns its sound on at the friend's first touch, click or key (a browser plays nothing before one); the
-  Sound button still turns it off and on. Firefox's H.264 decoder does not keep up with 1080p at 60 (24/12/2026: 320 frames, 5 s late).
+- The page turns its sound on at the friend's first click, touch (when the finger lifts) or key that the browser counts
+  as a gesture, trying again at each one until the sound plays; a gamepad button never counts, so until then a notice
+  in the picture asks for a click or a touch. The Sound button still turns it off and on. Firefox's H.264 decoder does not keep up with 1080p at 60 (24/12/2026: 320 frames, 5 s late).
 - A gamepad the browser maps as non-standard (Firefox, some DirectInput pads) gives its triggers as axes resting at -1:
   the page reads them as ZL and ZR and takes the sticks from the other axes.
 - A browser sends each of its gamepads (3 at most): the first one, with the keyboard and touch controls, is the
