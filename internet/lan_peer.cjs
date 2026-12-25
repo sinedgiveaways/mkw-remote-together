@@ -1,0 +1,205 @@
+'use strict';
+// MKW Together's Internet LAN helper: the game's LAN mode between friends' PCs over the internet, by a direct WebRTC
+// data channel between each friend's PC and the host's, set up by codes the players exchange themselves (AGENTS.md:
+// "Playing with friends over the internet is ours"). A public STUN server (stun.l.google.com) only tells each PC its
+// own public address; no game data goes through it and there is no relay. Up to 12 PCs: the host and 11 friends, the
+// game's LAN maximum (24 players) (lan_route.cjs: the addresses and the routing through the host).
+//
+// Started by the game (runtime/sdk/ov/ov_inet_win.c): `node lan_peer.cjs host|guest`. Lines on stdin from the game:
+//   invite            (host) make an invitation for the next friend
+//   answer <code>     (host) a friend's response
+//   join <code>       (guest) the host's invitation
+// Lines on stdout, each "MKI <what> ...":
+//   ready <port> <token> <address>   the loopback port and token the game's sockets talk to, and this PC's address
+//   invitation <address> <code>      (host) the code to send to a friend, who will be <address>
+//   response <code>                  (guest) the code to send back to the host
+//   answered <address>               (host) the friend's response was taken; peer-up follows once connected
+//   peer-up <address> / peer-down <address>
+//   bad-code <why> / no-direct <address> / error <why>
+// Codes, tokens and ports go to the game only, never to a log. Stdin closing (the game ending) ends the helper.
+//
+// From Orbitals Together's internet/game-peer.cjs (sinedgiveaways/Orbitals-Together @ b667029, 23/12/2026, the
+// maintainer's, released under MIT here, docs/project/research.md): its codes, their checks and its WebRTC options;
+// here the helper starts with the game instead of starting it, and routes a whole virtual LAN instead of one peer.
+
+const dgram = require('node:dgram'), crypto = require('node:crypto'), zlib = require('node:zlib');
+const readline = require('node:readline');
+const R = require('./lan_route.cjs');
+
+const role = process.argv[2];
+const localTest = process.env.MKW_INET_TEST_LOCAL === '1';   // tests: no STUN, loopback only
+const token = crypto.randomBytes(16), sock = dgram.createSocket('udp4');
+const ports = new Map();   // the game's virtual port -> its loopback port
+const peers = new Map();   // host: friend address -> {pc, dc, id, until, up}; guest: the host as R.HOST
+let rtc = null, me = 0, closed = false;
+
+function say(...words) { if (!closed) process.stdout.write('MKI ' + words.join(' ') + '\n'); }
+function warn(text) { process.stderr.write('lan-peer: ' + text + '\n'); }
+
+function pack(obj) { return zlib.deflateRawSync(Buffer.from(JSON.stringify(obj))).toString('base64url'); }
+function unpack(code, want) {
+    if (typeof code !== 'string' || code.length > 32768 || !/^[A-Za-z0-9_-]+$/.test(code)) throw Error('not a code');
+    let o;
+    try { o = JSON.parse(zlib.inflateRawSync(Buffer.from(code, 'base64url'), { maxOutputLength: 65536 }).toString('utf8')); }
+    catch { throw Error('not a code'); }
+    if (o.v !== 1 || o.app !== 'mkw-lan') throw Error('not an MKW Together code');
+    if (o.type !== want) throw Error(want === 'offer' ? 'a response, not an invitation' : 'an invitation, not a response');
+    if (typeof o.sdp !== 'string' || o.sdp.length > 60000 || !/^v=0\r?\n/.test(o.sdp)) throw Error('damaged code');
+    if (typeof o.id !== 'string' || !/^[a-f0-9]{32}$/.test(o.id)) throw Error('damaged code');
+    if (!Number.isSafeInteger(o.until) || o.until < Date.now()) throw Error('expired');
+    if (o.until > Date.now() + 30 * 60 * 1000) throw Error('damaged code');
+    if (want === 'offer' && !(Number.isSafeInteger(o.ip) && R.inNet(o.ip) && o.ip !== R.HOST && o.ip !== R.BROADCAST)) throw Error('damaged code');
+    return o;
+}
+
+function newConnection() {
+    const options = { iceServers: localTest ? [] : ['stun:stun.l.google.com:19302'], maxMessageSize: 65535 };
+    if (localTest) options.bindAddress = '127.0.0.1';
+    return new rtc.PeerConnection('mkw-lan', options);
+}
+function gathered(pc, ms = 20000) {
+    return new Promise((ok, bad) => {
+        const end = Date.now() + ms;
+        const tick = () => {
+            const d = pc.localDescription();
+            if (d && pc.gatheringState() === 'complete') return ok(d);
+            if (Date.now() > end) return bad(Error('no address found'));
+            setTimeout(tick, 50);
+        };
+        tick();
+    });
+}
+
+// ---- the game's side: datagrams on loopback
+function deliver(src, sport, dport, data) {   // to this PC's game socket bound to dport
+    const port = ports.get(dport);
+    if (port) sock.send(R.local(token, R.DATA, dport, src, sport, data), port, '127.0.0.1');
+}
+function send(peer, buf) {
+    const p = peers.get(peer);
+    if (!p || !p.up || !p.dc || !p.dc.isOpen() || p.dc.bufferedAmount() > 256 * 1024) return;
+    try { p.dc.sendMessageBinary(buf); } catch (e) { warn('send: ' + e.message); }
+}
+sock.on('message', (b, info) => {
+    if (info.address !== '127.0.0.1') return;
+    const f = R.unlocal(b, token);
+    if (!f || !f.lport) return;
+    if (f.type === R.REGISTER) {
+        if (ports.has(f.lport) && ports.get(f.lport) !== info.port) return;   // that virtual port is taken
+        if (!ports.has(f.lport) && ports.size >= 64) return;
+        return void ports.set(f.lport, info.port);
+    }
+    if (ports.get(f.lport) !== info.port) return;   // only from the socket that registered it
+    if (f.type === R.CLOSE) return void ports.delete(f.lport);
+    if (!me) return;
+    const buf = R.wire(me, f.lport, f.rip, f.rport, f.data);
+    if (role === 'host') for (const t of R.hostTargets(me, f.rip, 0, upGuests())) send(t, buf);
+    else if (R.inNet(f.rip) || f.rip === 0xffffffff) send(R.HOST, buf);
+});
+function upGuests() { return [...peers].filter(([, p]) => p.up).map(([a]) => a); }
+
+// ---- a friend's side of the host, or the host's side of a friend: one data channel
+function fromPeer(from, msg) {
+    const w = R.unwire(msg);
+    if (!w) return;
+    if (role === 'host') {
+        for (const t of R.hostTargets(w.src, w.dst, from, upGuests())) t === 'local' ? deliver(w.src, w.sport, w.dport, w.data) : send(t, msg);
+    } else if (w.dst === me || R.isBroadcast(w.dst)) deliver(w.src, w.sport, w.dport, w.data);
+}
+function watch(addr, p, dc) {
+    p.dc = dc;
+    dc.onOpen(() => { p.up = true; say('peer-up', R.ipText(addr)); });
+    dc.onMessage(m => { if (Buffer.isBuffer(m)) fromPeer(addr, m); });
+    dc.onClosed(() => { if (p.up) say('peer-down', R.ipText(addr)); p.up = false; });
+    dc.onError(e => warn('channel ' + R.ipText(addr) + ': ' + e));
+}
+
+// ---- host: one invitation per friend, 15 minutes each
+let invited = 0;
+async function invite() {
+    let n = 0, addr = 0;
+    for (let i = 1; i <= R.MAX_GUESTS && !addr; i++) {   // the first address no friend holds or waits for
+        const a = R.guestAddress(i);
+        if (!peers.has(a)) n = i, addr = a;
+    }
+    if (!addr) return say('error', 'full');
+    invited = Math.max(invited, n);
+    const p = { pc: newConnection(), id: crypto.randomBytes(16).toString('hex'), until: Date.now() + 15 * 60 * 1000, up: false };
+    peers.set(addr, p);
+    p.pc.onStateChange(s => {
+        if (s === 'failed' && !p.up) say('no-direct', R.ipText(addr));
+        if ((s === 'failed' || s === 'closed') && peers.get(addr) === p) { peers.delete(addr); if (p.up) say('peer-down', R.ipText(addr)); }
+    });
+    watch(addr, p, p.pc.createDataChannel('mkw-lan', { unordered: true, maxRetransmits: 0 }));
+    try {
+        const d = await gathered(p.pc);
+        say('invitation', R.ipText(addr), pack({ v: 1, app: 'mkw-lan', type: d.type, sdp: d.sdp, id: p.id, until: p.until, ip: addr }));
+    } catch (e) {
+        peers.delete(addr);
+        say('error', e.message.replace(/\s+/g, '-'));
+    }
+    setTimeout(() => { if (peers.get(addr) === p && !p.answered) { peers.delete(addr); try { p.pc.close(); } catch {} } }, p.until - Date.now());
+}
+function answer(code) {
+    let o;
+    try { o = unpack(code, 'answer'); } catch (e) { return say('bad-code', e.message.replace(/\s+/g, '-')); }
+    for (const [addr, p] of peers) {
+        if (p.id !== o.id || p.until !== o.until) continue;
+        if (p.answered) return say('bad-code', 'already-used');
+        p.answered = true;
+        p.pc.setRemoteDescription(o.sdp, o.type);
+        return say('answered', R.ipText(addr));
+    }
+    say('bad-code', 'not-for-an-open-invitation');
+}
+
+// ---- guest: the host's invitation
+let joined = false;
+async function join(code) {
+    if (joined) return say('bad-code', 'already-joined');
+    let o;
+    try { o = unpack(code, 'offer'); } catch (e) { return say('bad-code', e.message.replace(/\s+/g, '-')); }
+    joined = true, me = o.ip;
+    const p = { pc: newConnection(), up: false };
+    peers.set(R.HOST, p);
+    p.pc.onDataChannel(dc => watch(R.HOST, p, dc));
+    p.pc.onStateChange(s => {
+        if (s === 'failed' && !p.up) say('no-direct', R.ipText(R.HOST));
+        if (s === 'failed' || s === 'closed') { if (p.up) say('peer-down', R.ipText(R.HOST)); p.up = false; }
+    });
+    p.pc.setRemoteDescription(o.sdp, o.type);
+    try {
+        const d = await gathered(p.pc);
+        say('ready', sock.address().port, token.toString('hex'), R.ipText(me));
+        say('response', pack({ v: 1, app: 'mkw-lan', type: d.type, sdp: d.sdp, id: o.id, until: o.until }));
+    } catch (e) {
+        say('error', e.message.replace(/\s+/g, '-'));
+    }
+}
+
+function quit() {
+    if (closed) return;
+    closed = true;
+    for (const p of peers.values()) try { p.pc.close(); } catch {}
+    try { sock.close(); } catch {}
+    try { rtc && rtc.cleanup && rtc.cleanup(); } catch {}
+    setTimeout(() => process.exit(0), 200).unref();
+}
+
+async function main() {
+    if (role !== 'host' && role !== 'guest') throw Error('started by MKW Together: host or guest');
+    rtc = require('node-datachannel');
+    await new Promise((ok, bad) => { sock.once('error', bad); sock.bind(0, '127.0.0.1', ok); });
+    if (role === 'host') me = R.HOST, say('ready', sock.address().port, token.toString('hex'), R.ipText(me));
+    const rl = readline.createInterface({ input: process.stdin, terminal: false });
+    rl.on('line', line => {
+        const [what, arg] = line.trim().split(/\s+/, 2);
+        if (role === 'host' && what === 'invite') invite();
+        else if (role === 'host' && what === 'answer') answer(arg || '');
+        else if (role === 'guest' && what === 'join') join(arg || '');
+        else if (what === 'quit') quit();
+    });
+    rl.on('close', quit);
+}
+
+main().catch(e => { say('error', String(e.message || e).replace(/\s+/g, '-')); quit(); });

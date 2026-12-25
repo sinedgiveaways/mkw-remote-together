@@ -355,6 +355,21 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
    `browser-streaming`). La connexion GitHub de Kiro n'a pas le droit de modifier les réglages du dépôt (403) : à faire
    par le mainteneur (roue dentée « About » de la page du dépôt). Les images restent à la racine (le README s'en sert).
 
+## LAN par internet (25/12/2026, branche `feat/internet-lan`)
+
+- Statut : **vérifié** (25/12/2026, build test-14f3915) entre deux PC Windows sur des réseaux différents, mélangé avec le reste : PC 1 hôte (10.77.0.1), une manette Xbox et un joueur par navigateur (Chrome sur smartphone, H.264 1080p60) ; PC 2 ami (10.77.0.2), une manette PlayStation et une Xbox en écran partagé. Invitation, réponse, connexion et course en LAN sans erreur ; `inet.log` vide et aucun code dans les logs. PC 1 à 60 i/s ; PC 2 à 55-58 i/s (1 % bas 32-37) en écran partagé à deux, sans lien avec le LAN.
+- Règle : le mainteneur autorise le jeu entre amis par internet (PR #29, `AGENTS.md`), en connexion directe entre PC,
+  codes échangés par les joueurs, STUN public seulement, sans relais ni serveur à nous.
+- Maximum : **12 PC** (l'hôte et 11 amis, 24 joueurs), correction du mainteneur (pas 24 PC).
+- Conception : `internet/lan_peer.cjs` (repris d'Orbitals `internet/game-peer.cjs` @ b667029, MIT ici), lancé par le
+  jeu (`runtime/sdk/ov/ov_inet_win.c`) ; étoile 10.77.0.0/24 routée par l'hôte (`internet/lan_route.cjs`) ; les
+  sockets LAN du jeu passent par le helper en loopback (`ov_socket.c`), `ov_lanaddr.c` donne l'adresse 10.77.0.x.
+  Menu F1 > Général > « LAN par internet ». Windows seulement (Linux : message).
+- Tests : `tests/internet` (routage ; un hôte et deux amis de bout en bout avec node-datachannel, aussi dans la CI),
+  `tests/runtime/sdk/ov/test_ov_inet.py`.
+- Prochain test : plus de deux PC (ami à ami par l'hôte), Linux non fait.
+  Sans connexion directe possible (4G des deux côtés, box restrictive), le jeu le dit : pas de relais prévu.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

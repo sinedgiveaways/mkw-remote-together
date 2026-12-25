@@ -281,6 +281,7 @@ avant, le code était dans le fork `sinedgiveaways/mkw-recomp`).
 | `README.md`, `README.en.md`, `logo.jpg`, `background.jpg` | Cette page, en français et en anglais, et ses images |
 | `dll/` | Les DLL du zip, à copier à la main si l'une manque |
 | `recomp/`, `runtime/`, `sm86/`, `third_party/` | Le code : la recompilation du jeu, le runtime qui remplace la console, la traduction des shaders, le code d'autres projets |
+| `internet/` | Le LAN par internet : l'aide qui relie directement les PC des amis à celui de l'hôte (WebRTC) |
 | `tools/`, `tests/`, `i18n/`, `docs/` | Les outils (build, setup, mises à jour), les tests, les textes des menus traduits et la documentation (pour les développeurs : [ARCHITECTURE.md](ARCHITECTURE.md) et [tools/build/](tools/build/README.md)) |
 | `.github/` | Les workflows : builds, releases, builds de test |
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.kiro/` | Les consignes des assistants IA |

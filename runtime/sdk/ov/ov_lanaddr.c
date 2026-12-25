@@ -20,6 +20,7 @@
 #include "cfg.h"
 #include "host.h"
 #include "ov.h"
+#include "ov_inet.h"
 #include "ov_lanif.h"
 
 static int lan_only(struct in_addr a) { return ov_lan_only(ntohl(a.s_addr)); }
@@ -180,6 +181,14 @@ int ov_lan_list(OvLanIf *out, int max) {
 }
 
 int ov_lan_address(uint8_t ip[4], uint8_t mask[4]) {
+    uint32_t inet = ov_inet_address();
+    if (inet) {   // an Internet LAN session (ov_inet.h): its virtual address on 10.77.0.0/24
+        uint32_t m24 = htonl(0xffffff00u);
+        ov_lan_set_broadcast(inet | ~m24);
+        memcpy(ip, &inet, 4);
+        memcpy(mask, &m24, 4);
+        return 0;
+    }
     struct in_addr want = {0}, a = {0}, m = {0};
     LanBest best = {0};
     const char *e = cfg_get("MKW_LAN_IP");

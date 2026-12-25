@@ -4635,6 +4635,149 @@ msgid ""
 "not found\". Stop the stream and start it again, or try later."
 msgstr "線上遊戲：Cloudflare 尚未發布連結的位址，好友可能會看到「找不到位址」。請停止串流後重新開始，或稍後再試。"
 
+msgctxt "UI_MENU_GROUP_INET"
+msgid "LAN over the internet"
+msgstr "透過網際網路的區域網路"
+
+msgctxt "UI_MENU_INET_HOST"
+msgid "Host"
+msgstr "主持"
+
+msgctxt "UI_MENU_INET_HOST_DESC"
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
+msgstr "開始一個工作階段，好友透過網際網路加入，每人使用各自的邀請（最多 11 位好友）。請在進入區域網路遊戲之前開始。"
+
+msgctxt "UI_MENU_INET_INVITE"
+msgid "Invite a friend"
+msgstr "邀請好友"
+
+msgctxt "UI_MENU_INET_INVITE_DESC"
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
+msgstr "複製給下一位好友的邀請：請透過私訊傳送給對方。邀請只能使用一次，有效期 15 分鐘。"
+
+msgctxt "UI_MENU_INET_ANSWER"
+msgid "Paste a friend's response"
+msgstr "貼上好友的回應"
+
+msgctxt "UI_MENU_INET_ANSWER_DESC"
+msgid "Copy the response your friend sent back, then press this."
+msgstr "複製好友傳回的回應，然後按此項。"
+
+msgctxt "UI_MENU_INET_JOIN"
+msgid "Join with an invitation"
+msgstr "透過邀請加入"
+
+msgctxt "UI_MENU_INET_JOIN_DESC"
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
+msgstr "複製房主的邀請，然後按此項：你的回應會被複製，請傳回給房主。然後進入區域網路遊戲。"
+
+msgctxt "UI_MENU_INET_STOP"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "UI_MENU_INET_STOP_DESC"
+msgid "Ends the session: the friends are disconnected."
+msgstr "結束工作階段：好友將中斷連線。"
+
+msgctxt "UI_MENU_INET_OFF"
+msgid "Off"
+msgstr "關閉"
+
+msgctxt "UI_MENU_INET_STARTING"
+msgid "Starting..."
+msgstr "正在啟動…"
+
+#. %d: the friends connected
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_HOSTING"
+msgid "Hosting, %d connected"
+msgstr "主持中，已連線 %d 人"
+
+msgctxt "UI_MENU_INET_WAITING"
+msgid "Waiting for the host..."
+msgstr "正在等待房主…"
+
+#. %s: this PC's address on the Internet LAN (10.77.0.x)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_JOINED"
+msgid "Connected as %s"
+msgstr "已連線，位址為 %s"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_FAILED"
+msgid "Stopped: %s"
+msgstr "已停止：%s"
+
+msgctxt "UI_MENU_INET_NEED_LAN"
+msgid "Turn LAN play on first, then restart the game."
+msgstr "請先開啟區域網路遊戲，然後重新啟動遊戲。"
+
+#. %s: the friend's address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_INVITE"
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
+msgstr "網際網路區域網路：邀請已複製。請傳送給好友（對方將是 %s），然後在此貼上對方的回應。"
+
+msgctxt "UI_NOTICE_INET_RESPONSE"
+msgid "Internet LAN: response copied. Send it back to the host."
+msgstr "網際網路區域網路：回應已複製。請傳回給房主。"
+
+#. %s: the friend's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_ANSWERED"
+msgid "Internet LAN: response taken, connecting to %s..."
+msgstr "網際網路區域網路：已收到回應，正在連線至 %s…"
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_UP"
+msgid "Internet LAN: %s connected."
+msgstr "網際網路區域網路：%s 已連線。"
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_DOWN"
+msgid "Internet LAN: %s disconnected."
+msgstr "網際網路區域網路：%s 已中斷連線。"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_BAD"
+msgid "Internet LAN: this code cannot be used (%s)."
+msgstr "網際網路區域網路：此代碼無法使用（%s）。"
+
+#. %s: the other PC's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_NO_DIRECT"
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
+msgstr "網際網路區域網路：無法與 %s 直接連線。雙方的網路都不允許對方連入（路由器限制嚴格，或雙方都使用 4G）：請讓對方玩家主持，或嘗試其他網路。"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_FAILED"
+msgid "Internet LAN stopped: %s."
+msgstr "網際網路區域網路已停止：%s。"
+
+msgctxt "UI_NOTICE_INET_NO_CODE"
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgstr "網際網路區域網路：剪貼簿中沒有代碼。請複製收到的代碼，然後再按一次。"
+
+msgctxt "UI_NOTICE_INET_FULL"
+msgid "Internet LAN: 11 friends already, the game's LAN maximum."
+msgstr "網際網路區域網路：已有 11 位好友，已達遊戲區域網路的上限。"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "瀏覽器線上遊戲（Cloudflare）"

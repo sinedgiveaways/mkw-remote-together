@@ -33,6 +33,7 @@ extern "C" {
 #include "stream/stream.h"
 #include "sysinfo.h"
 #include "ui/menu/menu.h"
+#include "sdk/ov/ov_inet.h"
 #include "sdk/ov/ov_lanif.h"
 #include "ui_text.h"
 void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -828,6 +829,50 @@ static void row_lan_network(void) {
     opt_choice_list("MKW_LAN_IP", UI_MENU_LAN_NET, vals, names, n + 1, UI_MENU_LAN_NET_DESC);
 }
 
+// The Internet LAN (sdk/ov/ov_inet.h), under LAN play: the host's Host, Invite a friend and Paste a friend's response,
+// a friend's Join with an invitation, and Stop. The codes go through the clipboard both ways (the helper copies its own,
+// these rows read the one copied), never on screen. Only while LAN play is on: a session uses its sockets.
+static void rows_inet(void) {
+    opt_group(UI_MENU_GROUP_INET);
+    if (!cfg_bool("MKW_LAN")) {
+        opt_text(UI_MENU_INET_NEED_LAN, false);
+        return;
+    }
+    int st = ov_inet_state();
+    static char status[200];
+    char addr[16] = "";
+    uint32_t a = ov_inet_address();
+    snprintf(addr, sizeof addr, "%u.%u.%u.%u", a & 255, a >> 8 & 255, a >> 16 & 255, a >> 24);
+    if (st == OV_INET_HOST) snprintf(status, sizeof status, menu_text(UI_MENU_INET_HOSTING), ov_inet_peers());
+    else if (st == OV_INET_GUEST) snprintf(status, sizeof status, menu_text(UI_MENU_INET_JOINED), addr);
+    else if (st == OV_INET_FAILED) snprintf(status, sizeof status, menu_text(UI_MENU_INET_FAILED), ov_inet_reason());
+    else snprintf(status, sizeof status, "%s", menu_text(st == OV_INET_STARTING  ? UI_MENU_INET_STARTING
+                                                       : st == OV_INET_JOINING ? UI_MENU_INET_WAITING
+                                                                               : UI_MENU_INET_OFF));
+    // only the rows that apply now: Host and Join while off, a host's Invite and Paste, a friend's Join until connected
+    bool idle = st == OV_INET_OFF || st == OV_INET_FAILED, hosting = st == OV_INET_HOST;
+    if (idle || hosting || st == OV_INET_STARTING) {
+        if (opt_button("##inet_host", UI_MENU_INET_HOST, UI_MENU_INET_HOST_DESC, status) && idle) ov_inet_host();
+    }
+    if (hosting) {
+        if (opt_button("##inet_invite", UI_MENU_INET_INVITE, UI_MENU_INET_INVITE_DESC)) ov_inet_invite();
+        if (opt_button("##inet_answer", UI_MENU_INET_ANSWER, UI_MENU_INET_ANSWER_DESC)) {
+            char *clip = SDL_GetClipboardText();
+            ov_inet_answer(clip);
+            if (clip) SDL_free(clip);
+        }
+    }
+    if (idle || st == OV_INET_JOINING || st == OV_INET_GUEST) {
+        if (opt_button("##inet_join", UI_MENU_INET_JOIN, UI_MENU_INET_JOIN_DESC, idle ? "" : status) &&
+            (idle || st == OV_INET_JOINING)) {
+            char *clip = SDL_GetClipboardText();
+            ov_inet_join(clip);
+            if (clip) SDL_free(clip);
+        }
+    }
+    if (!idle && opt_button("##inet_stop", UI_MENU_INET_STOP, UI_MENU_INET_STOP_DESC)) ov_inet_stop();
+}
+
 // The test channel (ui/launcher/launcher_update.h): Windows only, not under RecompLauncher. The key is taken from the
 // clipboard, which is emptied then: no text field, and the key is never shown (from Orbitals Together, 22/12/2026).
 static void rows_test_builds(void) {
@@ -872,6 +917,7 @@ static void tab_general(float scale) {
     opt_choice("MKW_MENU_LANG", UI_MENU_MENU_LANG, langs, sizeof langs / sizeof *langs, UI_MENU_MENU_LANG_DESC);
     opt_toggle("MKW_LAN", UI_MENU_LAN, UI_MENU_LAN_DESC);   // sdk/ov/ov_socket.c, the lan set of recomp/patches-mkw.txt
     row_lan_network();   // sdk/ov/ov_lanaddr.c
+    rows_inet();         // sdk/ov/ov_inet.c
     opt_toggle("MKW_UPDATE_CHECK", UI_MENU_UPDATE_CHECK, UI_MENU_UPDATE_CHECK_DESC);   // ui/launcher/launcher_update.cpp
     rows_test_builds();
     static const UiTextId start[] = {UI_MENU_AUTO, UI_MENU_START_ALWAYS, UI_MENU_START_SKIP};

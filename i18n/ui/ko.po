@@ -4709,6 +4709,151 @@ msgstr ""
 "온라인 플레이: Cloudflare가 링크의 주소를 아직 게시하지 않아 친구에게 \"주소를 찾을 수 없음\"이 표시될 수 있습니다. 스트림을 중지하고 다시 시작하거나 나중에 "
 "다시 시도하세요."
 
+msgctxt "UI_MENU_GROUP_INET"
+msgid "LAN over the internet"
+msgstr "인터넷을 통한 LAN"
+
+msgctxt "UI_MENU_INET_HOST"
+msgid "Host"
+msgstr "호스트"
+
+msgctxt "UI_MENU_INET_HOST_DESC"
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
+msgstr "친구들이 인터넷으로 참여하는 세션을 시작합니다. 초대는 친구마다 하나씩입니다(친구 최대 11명). LAN 플레이에 들어가기 전에 시작하세요."
+
+msgctxt "UI_MENU_INET_INVITE"
+msgid "Invite a friend"
+msgstr "친구 초대"
+
+msgctxt "UI_MENU_INET_INVITE_DESC"
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
+msgstr "다음 친구를 위한 초대를 복사합니다: 개인 메시지로 보내세요. 한 번만, 15분 동안 사용할 수 있습니다."
+
+msgctxt "UI_MENU_INET_ANSWER"
+msgid "Paste a friend's response"
+msgstr "친구의 응답 붙여넣기"
+
+msgctxt "UI_MENU_INET_ANSWER_DESC"
+msgid "Copy the response your friend sent back, then press this."
+msgstr "친구가 보내 준 응답을 복사한 다음 이것을 누르세요."
+
+msgctxt "UI_MENU_INET_JOIN"
+msgid "Join with an invitation"
+msgstr "초대로 참여"
+
+msgctxt "UI_MENU_INET_JOIN_DESC"
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
+msgstr "호스트의 초대를 복사한 다음 이것을 누르세요: 응답이 복사되니 호스트에게 다시 보내세요. 그런 다음 LAN 플레이에 들어가세요."
+
+msgctxt "UI_MENU_INET_STOP"
+msgid "Stop"
+msgstr "중지"
+
+msgctxt "UI_MENU_INET_STOP_DESC"
+msgid "Ends the session: the friends are disconnected."
+msgstr "세션을 종료합니다: 친구들의 연결이 끊어집니다."
+
+msgctxt "UI_MENU_INET_OFF"
+msgid "Off"
+msgstr "끄기"
+
+msgctxt "UI_MENU_INET_STARTING"
+msgid "Starting..."
+msgstr "시작 중…"
+
+#. %d: the friends connected
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_HOSTING"
+msgid "Hosting, %d connected"
+msgstr "호스트 중, %d명 연결됨"
+
+msgctxt "UI_MENU_INET_WAITING"
+msgid "Waiting for the host..."
+msgstr "호스트를 기다리는 중…"
+
+#. %s: this PC's address on the Internet LAN (10.77.0.x)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_JOINED"
+msgid "Connected as %s"
+msgstr "%s(으)로 연결됨"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_FAILED"
+msgid "Stopped: %s"
+msgstr "중지됨: %s"
+
+msgctxt "UI_MENU_INET_NEED_LAN"
+msgid "Turn LAN play on first, then restart the game."
+msgstr "먼저 LAN 플레이를 켠 다음 게임을 다시 시작하세요."
+
+#. %s: the friend's address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_INVITE"
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
+msgstr "인터넷 LAN: 초대를 복사했습니다. 친구에게 보낸 뒤(친구는 %s이(가) 됩니다) 친구의 응답을 여기에 붙여넣으세요."
+
+msgctxt "UI_NOTICE_INET_RESPONSE"
+msgid "Internet LAN: response copied. Send it back to the host."
+msgstr "인터넷 LAN: 응답을 복사했습니다. 호스트에게 다시 보내세요."
+
+#. %s: the friend's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_ANSWERED"
+msgid "Internet LAN: response taken, connecting to %s..."
+msgstr "인터넷 LAN: 응답을 받았습니다. %s에 연결 중…"
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_UP"
+msgid "Internet LAN: %s connected."
+msgstr "인터넷 LAN: %s 연결됨."
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_DOWN"
+msgid "Internet LAN: %s disconnected."
+msgstr "인터넷 LAN: %s 연결 끊김."
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_BAD"
+msgid "Internet LAN: this code cannot be used (%s)."
+msgstr "인터넷 LAN: 이 코드는 사용할 수 없습니다(%s)."
+
+#. %s: the other PC's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_NO_DIRECT"
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
+msgstr ""
+"인터넷 LAN: %s와(과) 직접 연결할 수 없습니다. 어느 쪽 네트워크도 상대의 접속을 받아들이지 않습니다(제한이 엄격한 공유기, 또는 양쪽 모두 4G): 상대 플레이어가 "
+"호스트하게 하거나 다른 네트워크를 사용해 보세요."
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_FAILED"
+msgid "Internet LAN stopped: %s."
+msgstr "인터넷 LAN 중지됨: %s."
+
+msgctxt "UI_NOTICE_INET_NO_CODE"
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgstr "인터넷 LAN: 클립보드에 코드가 없습니다. 받은 코드를 복사한 다음 다시 누르세요."
+
+msgctxt "UI_NOTICE_INET_FULL"
+msgid "Internet LAN: 11 friends already, the game's LAN maximum."
+msgstr "인터넷 LAN: 이미 친구가 11명으로, 게임 LAN의 최대 인원입니다."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "브라우저 온라인 플레이(Cloudflare)"
