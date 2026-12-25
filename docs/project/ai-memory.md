@@ -42,6 +42,16 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **25/12/2026 — Une qualité par navigateur, automatique (Kiro, PR #25, choix 1 du mainteneur)** : un encodeur par
+  navigateur, chacun sur son thread (`video_main`) ; l'image est capturée une fois (5 tampons partagés avec compteur de
+  références, la capture n'attend jamais), puis chaque encodeur la prend à son rythme, la réduit à sa taille
+  (`stream_scale.c`, bilinéaire), en H.264 si sa page le décode sinon VP8, avec son propre débit. « slow » ne fait
+  descendre **que ce navigateur**, d'un niveau à chaque fois (`stream_level` : 60 → 30, puis une résolution de moins
+  jusqu'à 480 lignes, débit réduit avec la surface). Changer la taille dans F1 repart du haut pour tous. Deux amis sur
+  le même navigateur partagent son image (réponse au mainteneur). Log : `stream: captured` et, par navigateur,
+  `stream: player N:` toutes les 10 s. Coût : une session NVENC par navigateur (3 au plus), VP8 = processeur ×
+  navigateurs. CI verte sur `c6654bc`, build de test `test-c6654bc`. **Non vérifié en jeu.**
+
 - **25/12/2026 — Vibrations pour les amis dans le navigateur (Kiro, PR #24, choix du mainteneur)** : `input_rumble`
   passe la vibration d'un joueur distant au flux (`input_remote_rumble_set`, posé au démarrage du flux) ; le flux la
   note et l'envoie depuis son thread d'encodage (message type 9 : manette, moteur lourd et léger, durée), jamais
