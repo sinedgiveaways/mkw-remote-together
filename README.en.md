@@ -1,279 +1,331 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.15</h1>
+# MKW Together
 
-<p align="center">
-  <a href="README.md">Français</a> · <b>English</b>
-</p>
+[Français](README.md) · **English**
 
-<p align="center">
-  <b>Mario Kart World on PC with Steam Remote Play Together, for split-screen with friends who are not in the room.</b>
-</p>
+**Mario Kart World on PC, with your friends: split screen, Steam Remote Play Together, in a friend's browser, or on a
+LAN, also over the internet.**
 
-<p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64.zip"><b>⬇ Download: MKW Together v0.15 (Windows x64, zip)</b></a>
-</p>
+MKW Together is a static recompilation of Mario Kart World (Nintendo Switch 2) for Windows: the game's code is
+recompiled for PC from **your own copy of the game**, and it renders through Vulkan. There is no emulator and no game
+file in this repository.
 
-<p align="center">
-  CPU without AVX2 (AMD FX, Intel before Haswell): <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64-noavx2.zip">-noavx2 package</a>
-</p>
+- Current version: **0.15**
+- Supported game: **Mario Kart World 1.0.0, 1.8.0 or 1.9.0**
+- System: Windows 10 or 11, 64-bit
+
+This repository holds the published builds and the full source code of every version: anyone can fork it to improve
+it (see part 10). Development, test builds and bug reports happen here too.
 
 ---
 
-> **Nothing of the game is included.** You need your own copy of Mario Kart World, dumped from your own console
-> (`exefs/` and `romfs/`, or one `.nup` / `.nx` file). Version 1.0.0, 1.8.0 or 1.9.0.
+## Contents
 
-## What's new in 0.15
+1. [What you need](#1-what-you-need)
+2. [Download the build](#2-download-the-build)
+3. [Install and set up the game](#3-install-and-set-up-the-game)
+4. [Features](#4-features)
+5. [LAN play, also over the internet](#5-lan-play-also-over-the-internet)
+6. [Local play with remote friends: Steam Remote Play Together](#6-local-play-with-remote-friends-steam-remote-play-together)
+7. [Online play in a browser](#7-online-play-in-a-browser)
+8. [The F1 menu](#8-the-f1-menu)
+9. [If something goes wrong](#9-if-something-goes-wrong)
+10. [Fork and improve the project](#10-fork-and-improve-the-project)
+11. [Patch notes](#11-patch-notes)
 
-- **LAN over the internet**: play LAN with your friends wherever they are, straight from PC to PC, up to 12 PCs (24
-  players). The host sends each friend an invitation, the friend sends back a response, then everyone enters LAN Play
-  (F1 > Multiplayer > LAN over the internet). No server between you. Windows only for now.
-- **The F1 menu reorganised**: the General tab is now **Multiplayer** (with a LAN heading), the languages are in
-  **Screen**, the update check and test builds in **Advanced > Dev**, and the Hacks tab is now **Cheat**.
+---
 
-0.15 installs itself from 0.14 (the start screen offers it).
+## 1. What you need
 
-## What's new in 0.14
+- A PC with **Windows 10 or 11 (64-bit)** and an x86-64 processor with **AVX2** (without AVX2: the `-noavx2` zip, see
+  part 2).
+- A **Vulkan 1.3 graphics card** (NVIDIA, AMD or a recent Intel) with its latest drivers.
+- About **30 GB of free space**, and 16 GB of memory recommended.
+- **Your own copy of Mario Kart World, version 1.0.0, 1.8.0 or 1.9.0**, dumped from your console:
+  - either a **`.nup`** or **`.nx`** file;
+  - or the **`exefs`** and **`romfs`** folders.
 
-- **One quality per browser** in online play: a friend whose browser cannot keep up (Firefox at 1080p and 60, a
-  phone) goes down alone, to 30 frames a second first, then to a lower resolution; the others keep the quality you
-  chose. Two friends on the same browser share its picture.
-- **Rumble for the friends**: a friend's controller rumbles with the game (Xbox controllers, in Chrome or Edge), or
-  their Android phone with the touch controls. PlayStation controllers and Firefox do not allow it.
+  The game is not provided and never will be: you must own it and dump it yourself.
+- To play with friends through Steam: **Steam** installed and signed in (part 6). Online play in a browser and LAN
+  over the internet need nothing more (parts 5 and 7).
 
-0.14 installs itself from 0.13 (the start screen offers it).
+## 2. Download the build
 
-## What's new in 0.13
+1. Download **[mkw-together-v0.15-windows-x64.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64.zip)**
+   (about 250 MB), or from the releases page:
+   **[Releases](https://github.com/sinedgiveaways/mkw-remote-together/releases/latest)**.
+   CPU without AVX2 (AMD FX, Intel before Haswell):
+   **[mkw-together-v0.15-windows-x64-noavx2.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64-noavx2.zip)**.
+2. Unzip it, for example into `C:\Users\<you>\Downloads\`. The zip makes a **`mkw-together`** folder, which is the
+   game's folder. Avoid `C:\Program Files`: the program writes its files into its own folder.
 
-- **The friend's sound comes on by itself** at their first click or touch on the page. Until then a notice in the
-  picture asks for one (a gamepad button is not enough for the browser).
-- **A new resolution tries 60 frames a second again** for a browser that went to 30 (Firefox at 1080p, then 720p).
-- **MKW Together's texts in every language** of the menus (machine translations: corrections from players are
-  welcome).
-- **"MKW Together" on the screens**: the About page, the version of the F1 menu and of the start screen, the error
-  windows, and in the log.
+The folder holds:
 
-0.13 installs itself from 0.12 (the start screen offers it).
-
-## What's new in 0.12
-
-**Online play in a browser** gets the fixes made for Orbitals Together:
-
-- **The picture is encoded by the graphics card** (H.264) when every friend's browser decodes it: less work for the
-  processor. VP8 otherwise, as before.
-- **The rate follows the slowest friend's connection**: down when it slows, back up after. The Bit rate row is now
-  the most it sends.
-- **ZL, ZR and a right stick** in a smartphone's touch controls, and gamepads the browser does not recognise
-  (Firefox, some DirectInput pads) get their triggers and right stick.
-- **A browser that falls behind** catches up, then the stream goes to 30 frames a second while it is in. With
-  Firefox, choose **720p** for 60 frames a second.
-- **The link comes once Cloudflare is ready**, and a notice says when its address is still not published a minute
-  later.
-- A **Stats** button on the friend's page (round trip, frames a second, rate, codec).
-- The log no longer holds the browser link nor Steam's guest link.
-
-0.12 installs itself from 0.11 (the start screen offers it).
-
-## What's new in 0.11
-
-- **Based on mkw-recomp 0.1.27** (was 0.1.23), the last version taken from it: MKW Together now goes on by itself.
-  Among others: separate Music, Sound effects and Voices volumes, AMD FSR 4, exclusive fullscreen and a choice of
-  display, touch screen support, a shader prewarm progress window, shorter hitches at the start of cups, the race
-  ground fixed on NVIDIA cards, and Classic VS. races on 1.9.0 again.
-- **When GitHub limits update checks**, **Check now** says when to try again.
-- **Test builds** (Settings > Advanced > Dev): the option that gets the maintainer's test builds, with a key. Off by
-  default, it changes nothing without a key.
-
-0.11 installs itself from 0.10 (the start screen offers it). The update prepares again what changed in the game: this
-can take a while.
-
-## What's new in 0.10
-
-- **Based on mkw-recomp 0.1.23** (was 0.1.15): **Mario Kart World 1.9.0**, no more silent exit at start on Windows 11
-  nor the 1.8.0 memory leak, the setup no longer stops at `spec.py failed`, AMD fixes, faster split screen, DLSS and
-  FSR 3.1, HDR, racing wheels and more languages. Details: versions 0.1.16 to 0.1.23 in the
-  [CHANGELOG](CHANGELOG.md).
-- **Even with a controller for every player**, local multiplayer asks how the others join: play with the connected
-  controllers, Steam Remote Play Together or a friend in a browser. Then pick the mode again to start the race.
-- **Browser stream quality** (`F1` > Multiplayer): resolution (480p to 1080p), bit rate (2 to 12 Mb/s) and 30 or 60
-  frames a second, changeable while you play.
-- **No more "Add to Steam" button**: a "non-Steam game" shortcut does not get the guests' controllers.
-- **A zip for CPUs without AVX2** (`-noavx2`), which updates to the same package.
-
-0.10 installs itself from 0.9 (the start screen offers it). The update prepares again what changed in the game: this
-can take a while.
-
-## What's new in 0.9
-
-- **Online play in a browser**: your friends join your game from Chrome, Edge or Firefox with a link, without Steam
-  or the game. See [Online play in a browser](#online-play-in-a-browser).
-- Up to **3 friends** on the same link (players 2 to 4), and **every gamepad** plugged in at a friend's is a player.
-- Steam Remote Play Together and the browser **in the same race** (for example player 2 over Steam, player 3 in a
-  browser).
-- The **"Friend in a browser (copy a link)"** answer in the local multiplayer question.
-
-0.9 installs itself from 0.8 (the start screen offers it), without a new **Set up**.
-
-## What's new in 0.8
-
-- The program is now called **`mkw-together.exe`**, in a `mkw-together/` folder.
-- **Automatic updates** from this repository: the start screen offers new MKW Together releases and installs them.
-- No more black (console) windows at start.
-
-> **Had 0.7?** Install the latest version by hand once: 0.7 does not look for updates in this repository and
-> will not offer it. Unpack it into a **new folder** and press **Set up** again, then change the path in the Steam launch options
-> (`mkw-together.exe`, see below). After that, later versions install themselves.
-
-## What is in the zip
-
-The zip (`mkw-together-v0.15-windows-x64.zip`, 250 MB, [Release v0.15](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.15))
-holds a `mkw-together/` folder with the files below. The four DLLs are also in this repository's [`dll/`](dll/)
-folder: if one is missing next to `mkw-together.exe`, copy it from there.
-
-| File | What it does |
+| File | What it is |
 |---|---|
-| `mkw-together.exe` | the launcher and the game |
-| `steam_api64.dll` | Steam's library (Steamworks SDK 1.65), **required for Remote Play Together** |
+| `mkw-together.exe` | the start screen and the game |
+| `steam_api64.dll` | Steam's library (Steamworks SDK 1.65), **needed for Remote Play Together** |
 | `SDL3.dll`, `libopus-0.dll`, `libusb-1.0.dll` | input, audio and USB libraries |
 | `setup/` | the tools that prepare the game on your machine |
 | `internet/` | LAN over the internet: its helper (Node.js and node-datachannel) |
 
-SHA-256 of `steam_api64.dll`: `e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d`
-(Valve's official file; check it with `certutil -hashfile steam_api64.dll SHA256`).
+Do not move anything inside it. The four DLLs are also in this repository's [`dll/`](dll/) folder: if one is missing
+next to `mkw-together.exe`, copy it from there.
 
-## How it works
+## 3. Install and set up the game
 
-Remote Play Together is the Steam feature that streams the game's window and sound to your friends. Their
-controllers (or keyboards) become players 2, 3, 4… of the split-screen game, up to 8 players depending on the mode.
-They only need Steam, the Steam Link app, or a browser with a guest link: **not the game**.
+The setup runs **once**, on your PC, from the start screen.
 
-The game presents itself to Steam as a game of your library that supports Remote Play Together (by default
-RetroArch, App ID `1118310`, free). Your friends therefore see that game's name in Steam.
+1. Run **`mkw-together.exe`**. The start screen opens.
+2. Open **Game files** and pick your copy of the game (the `.nup` / `.nx` file, or the folder that holds `exefs` and
+   `romfs`).
+3. Press **Set up**. The game's code is recompiled for your PC and its shaders translated for your graphics card: the
+   first setup takes a while.
+4. When it is done, go back to the start screen and press **Play**.
 
-### Requirements
+In the game, **F1** opens the settings menu (part 8). Later versions install themselves: the start screen offers each
+new release and installs it.
 
-- Windows 10 or 11 x64, an x86-64 CPU with AVX2 (without AVX2: the `-noavx2` zip), a Vulkan 1.3 GPU, about 30 GB free, 16 GB of RAM recommended.
-- Steam installed, running and signed in on the PC that runs the game (the host).
-- A game of your library with Remote Play Together installed in Steam (for example Streets of Rage 4, or RetroArch,
-  which is free).
-- Your dump of Mario Kart World.
+## 4. Features
 
-### Installation
+### Playing together
+- **Split screen** with one controller per player on the same PC, up to 4 players.
+- **Steam Remote Play Together**: your friends join the local game from Steam, without owning the game (part 6).
+- **Online play in a browser**: up to 3 friends play from a plain link, with their controller, their keyboard or their
+  phone's touch screen; one quality per browser, and the rumble on their side (part 7).
+- **LAN play** between the PCs of one network, and **LAN over the internet** between PCs on different networks, up to
+  12 PCs (24 players), with no VPN and no server (part 5).
+- It all mixes: one player through Steam and another in a browser in the same game, and a LAN race with remote players
+  on each PC.
 
-1. Download the zip from this [download link](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64.zip)
-   and unpack it into a folder.
-2. Run `mkw-together.exe`, open **Game files**, choose your dump and press **Set up**. The first setup takes a while
-   (the game is compiled on your machine). Then press **Play**.
+### Controllers
+- **Xbox and PlayStation controllers**, Switch 2 controllers over Bluetooth, paired Joy-Con, keyboard and mouse, touch
+  screens and racing wheels.
+- Rumble, motion (also from a DSU server), the button layout and the menu's icons matched to each controller.
 
-### Turning on Remote Play Together
+### Picture
+- **AI upscaling** (NVIDIA DLSS, AMD FSR 3.1 and FSR 4), **frame generation**, AMD FSR 1, **HDR** when Windows is in
+  HDR.
+- **Wide screens**: 21:9, 32:9 and 48:9 (three screens), and the **first-person camera**.
+- Internal resolution, texture and shadow quality for lighter graphics cards.
 
-`steam_api64.dll` is already next to `mkw-together.exe`: there is nothing to download.
+### Comfort
+- **24 languages** for the menus, and the game's own languages.
+- **Automatic updates**: the start screen offers the new version and installs it.
+- **Mods**: the start screen's Mods page, and one-click install from GameBanana.
+- The **Cheat** tab: turbo, skip videos, unlock everything, Classic Grand Prix and Classic VS races.
 
-1. **The App ID: the Steam game of your choice.** mkw-together presents itself to Steam as a game of your library.
-   You can pick **any game you own**, as long as its Steam page lists "Remote Play Together". The App ID is the number
-   in its store address: `store.steampowered.com/app/<number>/`. Your friends will see that game's name in Steam.
+## 5. LAN play, also over the internet
 
-   Example with **Streets of Rage 4** (App ID `985890`), which works well with both the host's and the guests'
-   controllers. In `mkw.ini` (next to `mkw-together.exe`):
+### On the PCs of one network
+
+Each player plays on their own PC, with their screen and controller. MKW Together must be installed on each PC (part
+3), and the PCs must be on the same local network (same router).
+
+1. On each PC, turn on **F1 > Multiplayer > LAN play**, then restart the game.
+2. In the title menu, **Wireless Play** becomes **LAN Play**: the network's PCs show up there as consoles.
+
+If Windows asks whether MKW Together may use the network, allow it on private networks. The game uses UDP ports 49152
+and 35000 and reaches local network addresses only. **LAN network** picks the network when the PC has several (a VPN
+such as Tailscale, Hamachi or Radmin VPN for example).
+
+### Over the internet
+
+The same between PCs on different networks, **up to 12 PCs** (the host and 11 friends, 24 players), with no VPN and no
+server. LAN play must be on on each PC (step 1 above).
+
+1. The host picks **F1 > Multiplayer > LAN over the internet > Host**, then **Invite a friend**: the invitation is
+   copied. They send it to their friend privately (a direct message). An invitation works once, for 15 minutes: one
+   per friend.
+2. The friend copies the invitation and picks **Join with an invitation**: their response is copied. They send it back
+   to the host.
+3. The host copies the response and picks **Paste a friend's response**. A notice says when the friend is connected.
+4. Everyone enters **LAN Play** from the title menu.
+
+Windows may ask to let `node.exe` (the helper in the `internet` folder) use the network: allow it. Each PC connects
+directly to the host's; a public STUN server only tells each PC its own address, and no game data goes through it.
+When neither network lets the other in (a restrictive router, or 4G on both sides), the game says so: let the other
+player host, or try another network.
+
+## 6. Local play with remote friends: Steam Remote Play Together
+
+Steam streams the game's picture and sound to your friends, and their controllers (or keyboards) become players 2, 3
+and 4. **Your friends do not need the game**, only Steam, the Steam Link app, or a browser with a guest link.
+
+The game presents itself to Steam as a game of your library that supports Remote Play Together: **RetroArch** by
+default (App ID `1118310`, free). Your friends therefore see that game's name in Steam.
+
+### Once: the setup
+
+1. **The Steam game used as the identity.** Any game you own works, as long as its Steam page says "Remote Play
+   Together". Its App ID is the number in its store page's address (`store.steampowered.com/app/<number>/`). Install
+   it in Steam. RetroArch (`1118310`, free) and Streets of Rage 4 (`985890`) work well with the host's and the guests'
+   controllers.
+2. **Its App ID in the game**: **F1 > Multiplayer > Steam Remote Play Together > Steam App ID** (**Enter a Steam App
+   ID** for another number), or in `mkw.ini`, next to `mkw-together.exe`:
 
    ```ini
    [steam]
    steam_appid = 985890
    ```
 
-   RetroArch (`1118310`, free) works too. The menu has the same setting: `F1` > Multiplayer > Steam Remote Play Together >
-   Steam App ID (it takes effect at the next start). **Enter a Steam App ID** lets you type another number there.
+   The game reads the App ID at start: restart it after a change.
+3. **Start it from Steam**, so that your friends' controllers reach the game: in your library, right-click that game >
+   **Properties** > **General** > **Launch options**, then enter the path of `mkw-together.exe` in quotes, followed by
+   `%command%`:
 
-2. **Start from Steam** (needed for your friends' controllers to reach the game):
-   - install the game picked in step 1 in Steam (here Streets of Rage 4);
-   - right-click that game > Properties > General > Launch options, then enter the path of `mkw-together.exe` in quotes
-     followed by `%command%`, for example:
+   ```
+   "C:\Users\<you>\Downloads\mkw-together\mkw-together.exe" %command%
+   ```
 
-     ```
-     "C:\Users\you\Downloads\mkw-together\mkw-together.exe" %command%
-     ```
+   Clear the launch options to get the real game back. Started from its folder, or from a "non-Steam game" shortcut,
+   the game accepts invitations but gets no guest controller.
 
-   - press Play on that game in Steam. To get the real game back, empty the launch options.
+### Each time you play
 
-   Started from its own folder, the game accepts invitations, but Steam does not hand it the guests' controllers. A
-   "non-Steam game" shortcut does not work either.
+1. Press **Play** on that game in Steam.
+2. Pick **local multiplayer**: the game asks how the other players join. Pick **Steam Remote Play Together** and invite
+   your friends (or **F1 > Multiplayer > Steam Remote Play Together > Invite friends**, or **Copy guest link** for a
+   friend who is not on your friends list).
+3. Once your friends have joined and pressed a button on their controller, pick the mode again.
 
-3. **Invite.** In the game, menu `F1` > Multiplayer > **Steam Remote Play Together**:
-   - **Invite friends** opens Steam's invite list;
-   - **Copy guest link** copies a link to send to anyone (browser or Steam Link, no Steam friendship needed).
+- Guests cannot open the menu (`Esc`, `F1`, `F10`, `F11` stay with the host). A guest without a controller gets a
+  player at the first key pressed.
+- The Steam Input settings of the game you picked change the result.
+- In `logs\mkw.log`, the line `steam: running as App ID ...; Remote Play Together ready` confirms everything is ready.
+  The detailed guide: [docs/guides/remote-play.md](docs/guides/remote-play.md).
 
-   Picking local multiplayer (2 to 4 players) asks how the other players join, even when every player already has a
-   controller, and can open the invite list. Once your guests have joined and pressed a button on their controller,
-   pick the mode again.
+## 7. Online play in a browser
 
-In `logs/mkw.log`, the line `steam: running as App ID ...; Remote Play Together ready` confirms everything is ready.
+The game is streamed to your friends' browser through a Cloudflare link. **Your friends only need a browser** (Chrome,
+Edge or Firefox, also on a phone): no Steam, no game. On your side there is nothing to set up: no port to open.
 
-## Online play in a browser
-
-The game is streamed to your friends' browsers through a Cloudflare link. **Your friends need only a browser**
-(Chrome, Edge or Firefox, also on a phone): no Steam, no game. Nothing to set up on your side: no port to open.
-
-1. In the game, menu `F1` > Multiplayer > **Online play in a browser (Cloudflare)** > **Start and copy the link**. Or pick
-   local multiplayer, then **Friend in a browser (copy a link)**. The first time,
-   `cloudflared.exe` (55 MB, Cloudflare's own program, checked) is downloaded next to `mkw-together.exe`.
-2. A few seconds later a message says the link is copied: an address `https://<words>.trycloudflare.com`. **Send it to
-   your friends** (Discord, chat…), up to 3 friends on the same link.
-3. Each friend opens it and presses **Sound: on**. Their gamepad, keyboard or phone's touch controls become a player,
-   and their page shows which one ("Connected as player 2"). A message tells you when they are in.
+1. **F1 > Multiplayer > Online play in a browser (Cloudflare) > Start and copy the link**, or pick local multiplayer,
+   then **Friend in a browser (copy a link)**. The first time, `cloudflared.exe` (55 MB, Cloudflare's official
+   program, checked) is downloaded next to `mkw-together.exe`.
+2. A few seconds later, a notice says the link is copied: an address `https://<words>.trycloudflare.com`. **Send it to
+   your friends**, up to 3 on the same link.
+3. Each friend opens the link. Their sound comes on at their first click or touch. Their controller, keyboard or
+   phone's touch controls become a player, and their page shows which one. A notice tells you when they are in.
 4. Pick **local multiplayer** for the number of players: your friends count as connected controllers.
 
-- **A friend's keyboard**: WASD stick, arrows right stick, J/K/U/I = A/B/Y/X, Q/E = L/R, 1/3 = ZL/ZR, Enter = +,
-  Backspace = -.
-- **A friend with several gamepads**: each gamepad plugged in at theirs (3 at most) takes a player at its first button,
-  and frees it 2 seconds after it is unplugged.
-- **With Steam Remote Play Together**: both work in the same race; each takes the next free player. 4 players in all.
-- **Quality** (`F1` > Multiplayer, under the stream): resolution 480p, 720p, 900p or 1080p, bit rate from 2 to 12 Mb/s,
-  30 or 60 frames a second. By default 720p, 4.5 Mb/s, 30 a second. Each friend takes that bit rate from your upload
-  (4.5 Mb/s for 3 friends: about 13.5 Mb/s). If the picture stutters for them, lower the bit rate first.
-- **The link is the key**: anyone who has it can join while the stream runs. `F1` > Multiplayer > **Stop** ends it, and so
-  does quitting the game.
-- Windows only.
+- **A friend's keyboard**: WASD for the stick, arrows for the right stick, J/K/U/I = A/B/Y/X, Q/E = L/R, 1/3 = ZL/ZR,
+  Enter = +, Backspace = -. Each controller connected on a friend's side (3 at most) takes a player.
+- **Quality** (F1 > Multiplayer, under the stream): 480p to 1080p, 2 to 12 Mb/s, 30 or 60 frames a second; 720p,
+  4.5 Mb/s and 30 frames a second by default. Each browser has its own quality: a friend whose browser cannot keep up
+  goes down alone. With Firefox, pick 720p for 60 frames a second. The page's **Stats** button shows the delay, the
+  frame rate and the bit rate.
+- **Rumble**: a friend's controller rumbles with the game (Xbox controllers in Chrome or Edge), or their Android phone
+  with the touch controls.
+- **The link is the key**: anyone who has it can join while the stream runs. **F1 > Multiplayer > Stop** ends it, and
+  so does quitting the game.
 
-### Good to know
+## 8. The F1 menu
 
-- Guests cannot open the menu (`Esc`, `F1`, `F10`, `F11` stay with the host).
-- A guest without a controller gets a player at the first key they press (WASD, Space, Shift…).
-- The Steam Input settings of the game used as the App ID change the result. RetroArch (`1118310`) and Streets of
-  Rage 4 (`985890`) worked for both the host's and the guests' controllers.
-- The game reads the App ID at start: changing it needs a restart.
-- On Linux under Wayland, if guests see "Steam not launched with -pipewire", start Steam with `steam -pipewire`.
-  (This build only ships the Windows zip.)
-- **Updates:** the start screen offers new releases published in this repository
-  (`sinedgiveaways/mkw-remote-together`) and installs them. **Settings > Advanced > Dev > Check for updates** turns the check
-  off.
+Open the menu with **F1**. Each setting starts from what the console does; the lighter settings are for less powerful
+PCs. The line under each setting says what it does and when it applies.
 
-### Test status
+| Tab | What is in it |
+|---|---|
+| **Screen** | fullscreen, window size, graphics card, presentation; **Language** (the game's and the menu's); **Picture**: picture fit and aspect, HUD position, first-person camera, HDR |
+| **Graphics** | texture filtering and quality, detail distance, shadows, internal resolution, upscaling (FSR 1, DLSS, FSR 3.1, FSR 4), frame rate, frame generation, NVIDIA Reflex, AMD Anti-Lag 2, performance overlay (F10) |
+| **Sound** | volumes (music, effects, voices), speakers, mute in the background |
+| **Controls** | controllers, button layout and icons, rumble, motion, DSU, keyboard and mouse, touch screen, remapping |
+| **Multiplayer** | **LAN**: LAN play, LAN network; **LAN over the internet**; **Steam Remote Play Together**; **Online play in a browser** |
+| **Advanced** | the engine's troubleshooting settings; **Diagnostics**: open the log folder, copy system info, reset; **Dev**: check for updates, test builds |
+| **Cheat** | turbo, skip videos, unlock everything, straight to Time Trial or Free Roam, Classic Grand Prix and Classic VS races |
 
-Remote Play Together support was tested against Steam's 1.65 library and a mock of Steam (start-up, guests joining
-and leaving, a guest's controller as player 2, a guest's keyboard as player 3, the guest link, failures). The
-project's documentation says a real session with friends over Steam had not been run yet when it was written.
+## 9. If something goes wrong
 
-### Checking the build
+Open an [issue](https://github.com/sinedgiveaways/mkw-remote-together/issues) and attach the logs of the game's `logs`
+folder (**F1 > Advanced > Open log folder**):
 
-The zips are the ones GitHub Actions built in this repository for the `v0.15` tag. SHA-256:
+- `mkw.log` (the game) and `launcher.log` (the start screen);
+- `setup.log` (the setup);
+- `inet.log` for LAN over the internet.
+
+**F1 > Advanced > Copy system info** copies a description of your PC and its graphics driver to paste into the issue.
+When the last game ended badly, the start screen says so, with a button to the known problem or the bug form. Say what
+you were doing, and add a screenshot or a video if you can.
+
+## 10. Fork and improve the project
+
+Anyone can **fork** this repository (the **Fork** button at the top of the page), change the code and publish their own
+version, under the MIT license.
+
+- **The source code** is in this repository:
+
+  | Item | What it is |
+  |---|---|
+  | `recomp/`, `runtime/`, `sm86/`, `third_party/` | the game's recompilation, the runtime that replaces the console, the shader translation, other projects' code |
+  | `internet/` | LAN over the internet: the helper that links the friends' PCs directly to the host's (WebRTC) |
+  | `tools/`, `tests/`, `i18n/`, `docs/` | the tools (build, setup, updates), the tests, the menus' translated texts, the documentation |
+  | `dll/` | the zip's DLLs, to copy by hand if one is missing |
+  | `.github/` | the workflows: CI, test builds, releases |
+  | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.kiro/` | the AI assistants' instructions |
+  | `ARCHITECTURE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE` | the architecture, the contribution rules, the release notes, the license |
+  | `Makefile`, `pyproject.toml`, `uv.lock`, `.gitattributes`, `.gitignore` | the build's and Python's configuration |
+  | `README.md`, `README.en.md`, `logo.jpg`, `background.jpg` | this page, in French and English, and its pictures |
+
+- **Build the Windows package in your fork**: **Actions** tab > **Release** > **Run workflow** (the zips stay as
+  artifacts). Locally, on Linux: `uv run tools/build/windeps.py`, then
+  `uv run tools/build/build.py --target windows --dist --runtime-only`, `uv run tools/build/dist.py --target windows`,
+  `uv run tools/build/steamlib.py --target windows` and `uv run tools/build/release.py --target windows --version 0.15`.
+  The details: [tools/build/](tools/build/README.md).
+- **Before changing anything**, read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md): no emulation, **no
+  game file in git**, MIT-compatible licenses only, the console's behaviour by default, and a test for each fix.
+  [ARCHITECTURE.md](ARCHITECTURE.md) describes how the code is organised and
+  [docs/project/roadmap.md](docs/project/roadmap.md) what is left to do.
+- **Propose an improvement here**: open a pull request from your fork. The improvements taken are tried in a test
+  build before they are published.
+- The AI assistants share [AGENTS.md](AGENTS.md) and [docs/project/ai-memory.md](docs/project/ai-memory.md).
+  Claude Code → [CLAUDE.md](CLAUDE.md) · Gemini CLI → [GEMINI.md](GEMINI.md) · Kiro → [.kiro/](.kiro/).
+
+**Checking a build**: the zips are the ones GitHub Actions built in this repository for the `v0.15` tag. SHA-256:
 `3b21d53c7e2f4b0fbf223dc649ade2e9174c1f9fc3cf280e3bd959e7f1d7a3b5` (`mkw-together-v0.15-windows-x64.zip`) and
-`511fad3f1755f935eb9ca187917c329ab4d0cbc13b5e614db0a4c7642b2e7e7f` (`-noavx2`). Check them with
-`certutil -hashfile <zip> SHA256` and `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`
-(v0.10: `--repo sinedgiveaways/mkw-recomp`). Detailed documentation:
-[`docs/guides/remote-play.md`](docs/guides/remote-play.md).
+`511fad3f1755f935eb9ca187917c329ab4d0cbc13b5e614db0a4c7642b2e7e7f` (`-noavx2`), to check with
+`certutil -hashfile <zip> SHA256` and `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`.
+`steam_api64.dll` is Valve's official file, SHA-256 `e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d`.
 
-0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, with `mkw.exe`) is still available in its
-[Release](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.7).
+---
 
-## Repository contents
+## 11. Patch notes
 
-This repository holds the players' page, the releases and all of MKW Together's code (since 24/12/2026; before, the
-code was in the fork `sinedgiveaways/mkw-recomp`). The folders are listed in the French [README](README.md#contenu-du-dépôt);
-developers start with [ARCHITECTURE.md](ARCHITECTURE.md) and [tools/build/](tools/build/README.md).
+What each version added or fixed, newest first. The full notes, with what was tested and the known issues, are in
+[CHANGELOG.md](CHANGELOG.md).
 
-## Where it comes from
+- **0.15** (25/12/2026): **LAN over the internet**, up to 12 PCs (24 players), straight from PC to PC; the F1 menu
+  reorganised (**Multiplayer** and **Cheat** tabs, the languages in Screen, updates and test builds in Advanced > Dev).
+- **0.14** (25/12/2026): **one quality per browser** in online play (a friend who cannot keep up goes down alone), and
+  **the rumble on the friends' side** (Xbox controllers in Chrome or Edge, Android phones).
+- **0.13** (25/12/2026): the friend's sound comes on by itself, changing the resolution tries 60 frames a second again,
+  MKW Together's texts in every language, and "MKW Together" on screen.
+- **0.12** (24/12/2026): online play in a browser gets Orbitals Together's fixes: the picture encoded by the graphics
+  card (H.264), a bit rate that follows the connection, touch ZL/ZR and right stick, a **Stats** button.
+- **0.11** (24/12/2026): based on **mkw-recomp 0.1.27**, the last version taken: separate volumes, AMD FSR 4,
+  exclusive fullscreen, touch screens, fewer stutters at the start of cups. Test builds, with a key.
+- **0.10** (04/12/2026): based on mkw-recomp 0.1.23: **Mario Kart World 1.9.0**, DLSS and FSR 3.1, HDR, racing
+  wheels; the browser stream's quality settings, and a zip for CPUs without AVX2.
+- **0.9** (28/11/2026): **online play in a browser**: up to 3 friends from a plain link, also with Steam Remote Play
+  Together in the same game.
+- **0.8** (27/11/2026): the program becomes `mkw-together.exe`, and **automatic updates** from this repository. Had
+  0.7? Install the latest version by hand once, in a new folder, run **Set up** again and change the path in the Steam
+  launch options.
+- **0.7** (27/11/2026): the first version: Steam Remote Play Together for Mario Kart World on PC
+  ([Release](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.7), with `mkw.exe`).
+
+---
+
+## License and origin
+
+MKW Together is free software under the **MIT license** (see [LICENSE](LICENSE)). The source code of each version is
+in this repository, at the tag of the same name (for example `v0.15`).
 
 MKW Together is developed by sinedgiveaways with the help of the Kiro AI assistant. It started from the work of
 adriadam10 and its contributors, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (a static recompilation of
 Mario Kart World, MIT license), taken up to its 0.1.27 release. Since 0.11, MKW Together goes on by itself; all its code
-is in this repository (see [Repository contents](#repository-contents)).
+is in this repository (since 24/12/2026; before, it was in the `sinedgiveaways/mkw-recomp` fork).
+
+Mario Kart World is the property of Nintendo. This project is neither affiliated with nor endorsed by Nintendo, Valve
+or Cloudflare. No game data is distributed: you must own the game.
