@@ -42,6 +42,11 @@ void input_remote_key(int player, int key, int down);
 // two sticks (-32767..32767, up positive), held until the next call; after 500 ms without one it reads as released
 // (a dropped connection leaves nothing held). Only for a player input_remote_attach gave. Any thread.
 void input_remote_pad(int player, uint32_t buttons, int lx, int ly, int rx, int ry);
+// A remote player's rumble: input_rumble hands a request for a player input_remote_attach gave to this function (the
+// browser stream's, stream_win.c), with the same arguments, on the caller's thread; it returns 1 when it took it, 0 when
+// that player is none of its (a Remote Play guest's keyboard). NULL (the default): such players do not rumble.
+typedef int (*InputRemoteRumble)(int player, uint16_t low, uint16_t high, uint32_t ms);
+void input_remote_rumble_set(InputRemoteRumble fn);
 // The key id (input_map.h KEY_*) of a USB HID keyboard usage (page 7: SDL scancodes, Steam Remote Play's scancodes);
 // 0 for a usage without one. Any thread.
 int input_key_of_usb(int usage);

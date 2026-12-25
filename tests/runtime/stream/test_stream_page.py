@@ -1,7 +1,8 @@
 """The browser page of the stream (runtime/stream/stream_win.c k_page), run with Node: its script parses, a gamepad
 the browser maps as non-standard gives ZL/ZR from its trigger axes and its right stick from the axes after them, and
 the touch controls have ZL, ZR and a right stick, and a decoder that falls behind skips to a key frame, then asks for
-30 frames a second (Firefox at 1080p60, 24/12/2026: 320 frames late).
+30 frames a second (Firefox at 1080p60, 24/12/2026: 320 frames late), and the game's rumble plays on the friend's
+gamepad or phone.
 
 Why: on such a pad (Firefox, some DirectInput and Linux pads) the triggers come as axes resting at -1, not as buttons 6
 and 7: ZL/ZR did nothing and the right stick read a trigger stuck at -1 (Orbitals Together, 19/12/2026). The page is a
@@ -219,3 +220,58 @@ def test_the_page_asks_for_a_click_or_a_touch() -> None:
 def test_a_new_codec_resets_the_skip_count() -> None:
     # after the host tries 60 again (a new size), three skips are needed again before "slow"
     assert "else if(t===8){lagN=0;makeVdec(" in page_script()
+
+
+RUMBLE = """
+const calls = [];
+const chrome = {connected: true, vibrationActuator: {
+    playEffect: (kind, o) => { calls.push(['play', kind, o.duration, +o.strongMagnitude.toFixed(2), +o.weakMagnitude.toFixed(2)]); return Promise.resolve(); },
+    reset: () => { calls.push(['reset']); return Promise.resolve(); }}};
+const firefox = {connected: true, hapticActuators: [{pulse: (v, ms) => calls.push(['pulse', +v.toFixed(2), ms])}]};
+let pads = PADS, showTouch = SHOW_TOUCH;
+// Node has a navigator of its own that an assignment does not replace
+Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {
+    getGamepads: () => pads.map(p => p === 'chrome' ? chrome : p === 'firefox' ? firefox : null),
+    vibrate: ms => calls.push(['vibrate', ms])}});
+%s
+for (const [k, lo, hi, ms] of STEPS) rumble(k, lo, hi, ms);
+console.log(JSON.stringify(calls));
+"""
+
+
+def rumble_calls(node: str, tmp_path: Path, pads: list, steps: list, show_touch: bool = False) -> list:
+    js = RUMBLE % statement(page_script(), "function rumble(")
+    js = js.replace("PADS", json.dumps(pads)).replace("SHOW_TOUCH", json.dumps(show_touch))
+    js = js.replace("STEPS", json.dumps(steps))
+    f = tmp_path / "rumble.js"
+    f.write_text(js, encoding="utf-8")
+    return json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+
+
+def test_rumble_plays_on_the_friends_gamepad(node: str, tmp_path: Path) -> None:
+    # Chrome and Edge: dual-rumble with the heavy (strong) and light (weak) motors; 0 ms resets it
+    out = rumble_calls(node, tmp_path, ["chrome"], [[0, 65535, 32768, 250], [0, 0, 0, 0]])
+    assert out == [["play", "dual-rumble", 250, 1.0, 0.5], ["reset"]]
+
+
+def test_rumble_reaches_the_second_gamepad_and_firefox(node: str, tmp_path: Path) -> None:
+    # pad 1 is the browser's second gamepad (readInput's order); Firefox's actuator takes the stronger motor
+    out = rumble_calls(node, tmp_path, ["chrome", "firefox"], [[1, 16384, 49152, 250], [1, 0, 0, 0]])
+    assert out == [["pulse", 0.75, 250], ["pulse", 0, 0]]
+
+
+def test_rumble_on_a_phone_vibrates_it(node: str, tmp_path: Path) -> None:
+    # touch controls and no gamepad: the phone's vibration, from 15 % (it has no strength); none without touch controls
+    steps = [[0, 32768, 0, 250], [0, 3000, 0, 250], [0, 0, 0, 0]]
+    assert rumble_calls(node, tmp_path, [], steps, show_touch=True) == [
+        ["vibrate", 250],
+        ["vibrate", 0],
+        ["vibrate", 0],
+    ]
+    assert rumble_calls(node, tmp_path, [], steps[:1]) == []
+
+
+def test_the_page_plays_type_9() -> None:
+    assert (
+        "else if(t===9){rumble(u[1],dv.getUint16(2,true),dv.getUint16(4,true),dv.getUint16(6,true));}" in page_script()
+    )
