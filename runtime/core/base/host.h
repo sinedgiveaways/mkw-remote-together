@@ -428,7 +428,6 @@ void fps_auto_reset(FpsAuto *a);   // interval 1, no history
 void fps_auto_cap(FpsAuto *a, int cap);   // the slowest interval in use now (out of a race: 30 fps), 0 none
 // A frame's game measure, real period and game time (below 0: not known, its interval's) in, the interval to use out
 int fps_auto_step(FpsAuto *a, double measured_ms, double real_ms, double game_ms);
-int probe_discord(void);                                   // discord_probe.c: Rich Presence against the local Discord
 int probe_dsu(void);                                       // dsu_probe.c: the DSU motion client against a fake server
 int probe_pads(void);                                      // pads_probe.c: players and their gamepads, traded (virtual gamepads)
 int probe_fps(void);                                       // fps_probe.c: the controller on synthetic frame times

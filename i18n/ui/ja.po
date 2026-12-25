@@ -3696,16 +3696,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "保存したキーを削除します。以後は正式リリースだけが案内されます。"
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Discordのステータス"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr "ゲームの実行中、Discordのプロフィールに、プレイ中であること、プレイ時間、レース中かメニュー中かが表示されます。Discordのフレンドにも表示されます。"
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "プロフィール"

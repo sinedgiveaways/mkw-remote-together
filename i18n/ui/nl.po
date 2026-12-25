@@ -3927,18 +3927,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "Verwijdert de opgeslagen sleutel: dan worden alleen definitieve versies aangeboden."
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Discord-status"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr ""
-"Zolang de game draait, toont je Discord-profiel dat je speelt, hoe lang al en of je in een race "
-"zit of in de menu's. Je Discord-vrienden zien het ook."
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "Profielen"

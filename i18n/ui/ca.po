@@ -3919,18 +3919,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "Esborra la clau desada: aleshores només s'ofereixen les versions definitives."
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Estat a Discord"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr ""
-"Mentre el joc és obert, el teu perfil de Discord mostra que estàs jugant, des de fa quant i si "
-"ets en una cursa o als menús. Els teus amics de Discord també ho veuen."
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "Perfils"

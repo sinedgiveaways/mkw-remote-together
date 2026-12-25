@@ -42,6 +42,13 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **25/12/2026 — Discord Rich Presence retirée (Kiro, PR #23, décision du mainteneur)** : elle affichait l'application
+  Discord de l'amont (nom et icône de mkw-recomp). Supprimés : `runtime/core/presence/` (dont les noms de circuits lus
+  pour elle), la ligne « Discord status » des réglages et ses textes (24 langues), `MKW_DISCORD` / `MKW_DISCORD_APP`,
+  `--probe-discord`, l'IPC locale de `platform` (seul usage). Un `discord = 1` resté dans `mkw.ini` est lu et ne fait
+  rien. Les catalogues ont été édités comme du texte (polib réécrivait tout le retour à la ligne). CI verte sur
+  `21f7a9c`, build de test `test-21f7a9c`, validé par le mainteneur (« c'est bon ») ; PR #23 fusionnée.
+
 - **25/12/2026 — v0.13 publiée par Kiro** (demande du mainteneur). PR #20 (noms) fusionnée avant, sans essai en jeu de
   `test-effc9e8` (dit dans les notes). PR #21 (CHANGELOG `## 0.13`), tag `v0.13` sur `13b8044`, run Release
   51699681073, brouillon publié par l'API, une seule release v0.13, téléchargements vérifiés, `update.py check

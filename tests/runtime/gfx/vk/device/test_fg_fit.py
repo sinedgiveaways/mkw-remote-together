@@ -94,7 +94,7 @@ int main(int argc, char **argv) {
 @pytest.fixture(scope="module")
 def model(tmp_path_factory: pytest.TempPathFactory) -> Path:
     host = HOST_H.read_text(encoding="utf-8")
-    head = host[host.index("#define FPS_AUTO_MAX") : host.index("int probe_discord(void)")]
+    head = host[host.index("#define FPS_AUTO_MAX") : host.index("int probe_dsu(void)")]
     cuts = {
         "fps_auto_h.inc": head,
         "fps_auto.inc": FPS_AUTO.read_text(encoding="utf-8").split('#include "host.h"', 1)[1],

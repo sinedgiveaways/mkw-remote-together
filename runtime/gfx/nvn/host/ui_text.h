@@ -334,7 +334,6 @@ typedef enum {
     UI_MENU_UPDATE_TEST, UI_MENU_UPDATE_TEST_DESC, UI_MENU_TEST_KEY, UI_MENU_TEST_KEY_DESC, UI_MENU_TEST_KEY_NONE,
     UI_MENU_TEST_KEY_SAVED, UI_MENU_TEST_KEY_REFUSED, UI_MENU_TEST_KEY_NOT_KEY, UI_MENU_TEST_KEY_FORGET,
     UI_MENU_TEST_KEY_FORGET_DESC,
-    UI_MENU_DISCORD, UI_MENU_DISCORD_DESC,   // Discord Rich Presence (core/presence/presence.c)
     // the Profiles page (ui/launcher/launcher_players.cpp): PLAYER "...: %s" (the main page's row, the name),
     // CONFIRM "... %s ..." (the name)
     UI_LAUNCH_PLAYERS, UI_PLAYER_NOTE, UI_PLAYER_NAME_HINT, UI_PLAYER_CHOOSE, UI_PLAYER_CHOSEN,

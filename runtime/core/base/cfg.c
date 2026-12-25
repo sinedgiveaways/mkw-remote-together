@@ -215,7 +215,6 @@ static const CfgRow rows[] = {
     S("UPDATE_CHECK", "launcher", "1", "0|1", LIVE),
     S("UPDATE_TEST", "launcher", "0", "0|1", LIVE),   // the test channel (ui/launcher/launcher_update.cpp), at the next start
     S("START_SCREEN", "launcher", "auto", "auto|always|skip", LIVE),   // ui/launcher/launcher.cpp console_start
-    S("DISCORD", "launcher", "0", "0|1", LIVE),   // Discord Rich Presence (core/presence): off by default, the player's friends see it
     S("MODS", "launcher", "", NULL, RESTART),   // the Mods page's enabled mods, comma-separated in load order; not a menu row
     S("MODS_ACK", "launcher", "0", "0|1", LIVE),   // the player ticked the Mods page's "I understand" once
     S("MODS_PLAYED", "launcher", "", NULL, LIVE),   // the mods of the last start: a new set backs the save up first (launcher)
@@ -372,7 +371,6 @@ static const CfgRow rows[] = {
     K("DEPTH_CLIP_CONTROL"),
     K("DEPTH_LAYOUT"),
     K("DIRTY_CENSUS"),
-    K("DISCORD_APP"),
     K("DISPATCH_NOBARRIER"),
     K("DLSSG_DISABLE_BUF"),
     K("DLSSG_EXP"),

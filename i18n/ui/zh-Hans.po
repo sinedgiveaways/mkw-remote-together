@@ -3654,16 +3654,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "删除已保存的密钥：之后只提供正式版本。"
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Discord 状态"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr "游戏运行时，你的 Discord 个人资料会显示你正在游戏、已游戏多久，以及你在比赛中还是在菜单中。你的 Discord 好友也能看到。"
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "档案"

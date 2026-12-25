@@ -127,7 +127,7 @@ int main(int argc, char **argv) {
 
 @pytest.fixture(scope="module")
 def exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    head = srccut.between(HOST_H, "#define FPS_AUTO_MAX 4", "int probe_discord(void);")
+    head = srccut.between(HOST_H, "#define FPS_AUTO_MAX 4", "int probe_dsu(void);")
     body = SOURCE.read_text(encoding="utf-8").split('#include "host.h"', 1)[1]
     cuts = {"fps_auto_h.inc": head, "fps_auto.inc": body}
     return srccut.build(tmp_path_factory.mktemp("fps_auto"), HARNESS, cuts, flags=("-std=gnu11", "-Wall", "-Werror"))
