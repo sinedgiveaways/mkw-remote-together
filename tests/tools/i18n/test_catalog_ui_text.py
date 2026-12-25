@@ -1,7 +1,8 @@
 """The text catalogs of the menu, the start screen, the setup page and the overlay (i18n/ui/mkw.pot and i18n/ui/<lang>.po,
 compiled by tools/i18n/catalog.py): the English template has exactly the ids of ui_text.h, every .po has the same
 entries as the template with the same English, and each translation has the same printf conversions in the same
-order. A translation that turned "%s ... %d" into "%d ... %s" would make printf read its arguments wrong.
+order. A translation that turned "%s ... %d" into "%d ... %s" would make printf read its arguments wrong. The names the
+maintainer keeps the same in every language (SAME) are those words everywhere.
 
 Usage: uv run pytest tests
 """
@@ -17,6 +18,8 @@ sys.path.insert(0, str(ROOT / "tools/i18n"))
 import catalog  # noqa: E402
 
 CONV = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[a-zA-Z%]")
+# the maintainer's names, the same in every language (25/12/2026): the Cheat tab, the Dev heading of Advanced
+SAME = {"UI_MENU_TAB_HACKS": "Cheat", "UI_MENU_GROUP_DEV": "Dev"}
 SWKBD_MAX = 9  # the software keyboard's DEFAULT_NAME, in UTF-16 units
 
 
@@ -45,3 +48,11 @@ def test_translation(lang: str) -> None:
     assert wrong == {}, "printf conversions differ from the English"
     name = next((e.msgstr for e in entries if e.ctx == "UI_SWKBD_DEFAULT_NAME"), "")
     assert len(name.encode("utf-16-le")) // 2 <= SWKBD_MAX and not set(name) & set("@%\\")
+
+
+@pytest.mark.parametrize("lang", catalog.LANGS)
+def test_the_names_kept_in_every_language(lang: str) -> None:
+    entries = {e.ctx: e for e in catalog.parse(catalog.po_path(lang))[1]}
+    english = {e.ctx: e.msgid for e in catalog.parse(catalog.POT)[1]}
+    for ctx, word in SAME.items():
+        assert english[ctx] == word and entries[ctx].msgstr == word and not entries[ctx].fuzzy, (lang, ctx)

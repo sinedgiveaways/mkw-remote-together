@@ -53,9 +53,10 @@ msgctxt "UI_MENU_TAB_GRAPHICS"
 msgid "Graphics"
 msgstr "Графика"
 
+#. The settings tab of the shortcuts the console does not have: "Cheat" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_HACKS"
-msgid "Hacks"
-msgstr "Хаки"
+msgid "Cheat"
+msgstr "Cheat"
 
 msgctxt "UI_MENU_HACKS_WARNING"
 msgid ""
