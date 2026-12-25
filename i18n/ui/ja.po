@@ -4682,6 +4682,150 @@ msgid ""
 msgstr ""
 "オンラインプレイ：Cloudflareがリンクのアドレスを公開していないため、フレンドに「アドレスが見つかりません」と表示されることがあります。配信を停止してもう一度開始するか、しばらくしてからお試しください。"
 
+msgctxt "UI_MENU_GROUP_INET"
+msgid "LAN over the internet"
+msgstr "インターネット経由のLAN"
+
+msgctxt "UI_MENU_INET_HOST"
+msgid "Host"
+msgstr "ホスト"
+
+msgctxt "UI_MENU_INET_HOST_DESC"
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
+msgstr "フレンドがインターネット経由で参加するセッションを開始します。招待はフレンドごとに1つずつです（フレンド11人まで）。LANプレイに入る前に開始してください。"
+
+msgctxt "UI_MENU_INET_INVITE"
+msgid "Invite a friend"
+msgstr "フレンドを招待"
+
+msgctxt "UI_MENU_INET_INVITE_DESC"
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
+msgstr "次のフレンド用の招待をコピーします：個人メッセージで送ってください。使えるのは1回だけで、有効期間は15分です。"
+
+msgctxt "UI_MENU_INET_ANSWER"
+msgid "Paste a friend's response"
+msgstr "フレンドの応答を貼り付け"
+
+msgctxt "UI_MENU_INET_ANSWER_DESC"
+msgid "Copy the response your friend sent back, then press this."
+msgstr "フレンドから返ってきた応答をコピーしてから、これを押してください。"
+
+msgctxt "UI_MENU_INET_JOIN"
+msgid "Join with an invitation"
+msgstr "招待で参加"
+
+msgctxt "UI_MENU_INET_JOIN_DESC"
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
+msgstr "ホストの招待をコピーしてから、これを押してください：あなたの応答がコピーされるので、ホストに送り返します。そのあとLANプレイに入ってください。"
+
+msgctxt "UI_MENU_INET_STOP"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "UI_MENU_INET_STOP_DESC"
+msgid "Ends the session: the friends are disconnected."
+msgstr "セッションを終了します：フレンドは切断されます。"
+
+msgctxt "UI_MENU_INET_OFF"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "UI_MENU_INET_STARTING"
+msgid "Starting..."
+msgstr "開始中…"
+
+#. %d: the friends connected
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_HOSTING"
+msgid "Hosting, %d connected"
+msgstr "ホスト中、%d人接続"
+
+msgctxt "UI_MENU_INET_WAITING"
+msgid "Waiting for the host..."
+msgstr "ホストを待っています…"
+
+#. %s: this PC's address on the Internet LAN (10.77.0.x)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_JOINED"
+msgid "Connected as %s"
+msgstr "%sとして接続中"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_FAILED"
+msgid "Stopped: %s"
+msgstr "停止：%s"
+
+msgctxt "UI_MENU_INET_NEED_LAN"
+msgid "Turn LAN play on first, then restart the game."
+msgstr "先にLANプレイをオンにしてから、ゲームを再起動してください。"
+
+#. %s: the friend's address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_INVITE"
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
+msgstr "インターネットLAN：招待をコピーしました。フレンドに送り（フレンドは%sになります）、フレンドの応答をここに貼り付けてください。"
+
+msgctxt "UI_NOTICE_INET_RESPONSE"
+msgid "Internet LAN: response copied. Send it back to the host."
+msgstr "インターネットLAN：応答をコピーしました。ホストに送り返してください。"
+
+#. %s: the friend's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_ANSWERED"
+msgid "Internet LAN: response taken, connecting to %s..."
+msgstr "インターネットLAN：応答を受け取りました。%sに接続中…"
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_UP"
+msgid "Internet LAN: %s connected."
+msgstr "インターネットLAN：%sが接続しました。"
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_DOWN"
+msgid "Internet LAN: %s disconnected."
+msgstr "インターネットLAN：%sが切断されました。"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_BAD"
+msgid "Internet LAN: this code cannot be used (%s)."
+msgstr "インターネットLAN：このコードは使用できません（%s）。"
+
+#. %s: the other PC's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_NO_DIRECT"
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
+msgstr ""
+"インターネットLAN：%sと直接接続できません。どちらのネットワークも相手の接続を受け入れません（制限の厳しいルーター、または双方が4G）：相手のプレイヤーにホストしてもらうか、別のネットワークを試してください。"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_FAILED"
+msgid "Internet LAN stopped: %s."
+msgstr "インターネットLANが停止しました：%s。"
+
+msgctxt "UI_NOTICE_INET_NO_CODE"
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgstr "インターネットLAN：クリップボードにコードがありません。送られてきたコードをコピーしてから、もう一度押してください。"
+
+msgctxt "UI_NOTICE_INET_FULL"
+msgid "Internet LAN: 11 friends already, the game's LAN maximum."
+msgstr "インターネットLAN：フレンドがすでに11人います。ゲームのLANの上限です。"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "ブラウザでのオンラインプレイ（Cloudflare）"

@@ -1,0 +1,148 @@
+"""runtime/sdk/ov/ov_inet.c and ov_inet.h, cut from the real source against stubs: the helper's lines read (ready
+gives the bridge and this PC's address, the codes go to the clipboard and never to the log, friends counted up and
+down), a damaged ready line stops the session, a code from the clipboard is checked before it goes to the helper, and
+ov_inet_frame writes the same 29 bytes as internet/lan_route.cjs's local().
+
+Why: the game's sockets go through the helper on loopback; one byte off in the frame and no datagram reaches the
+other PCs, and a code in the log would let anyone who reads it join the session.
+Usage: uv run pytest tests/runtime/sdk/ov/test_ov_inet.py
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import srccut
+
+ROOT = Path(__file__).resolve().parents[4]
+SOURCE = ROOT / "runtime/sdk/ov/ov_inet.c"
+
+HARNESS = r"""
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "ov_inet.h"
+typedef struct { int x; } PlatMutex;
+#define PLAT_MUTEX_INIT {0}
+static void plat_mutex_lock(PlatMutex *m) { (void)m; }
+static void plat_mutex_unlock(PlatMutex *m) { (void)m; }
+typedef int UiTextId;
+enum { UI_NOTICE_INET_FAILED, UI_NOTICE_INET_INVITE, UI_NOTICE_INET_RESPONSE, UI_NOTICE_INET_ANSWERED, UI_NOTICE_INET_UP,
+       UI_NOTICE_INET_DOWN, UI_NOTICE_INET_BAD, UI_NOTICE_INET_NO_DIRECT, UI_NOTICE_INET_FULL, UI_NOTICE_INET_NO_CODE,
+       UI_MENU_INET_NEED_LAN };
+static const char *menu_text(UiTextId id) { static char t[16]; snprintf(t, sizeof t, "N%d:%%s", (int)id); return t; }
+static void menu_notice(const char *text, int secs) { (void)secs; printf("notice %s\n", text); }
+static int plat_clipboard_set(const char *t) { printf("clip %s\n", t); return 1; }
+static void rt_log(const char *fmt, ...) {
+    char b[600];
+    __builtin_va_list ap;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(b, sizeof b, fmt, ap);
+    __builtin_va_end(ap);
+    printf("log %s\n", b);
+}
+static int ov_lan(void) { return 1; }
+static int sent;
+int ov_inet_proc_start(const char *role, char *why, size_t cap) { (void)why, (void)cap; printf("start %s\n", role); return 0; }
+int ov_inet_proc_send(const char *line) { printf("send %.24s %zu\n", line, strlen(line)); sent++; return 0; }
+void ov_inet_proc_stop(void) { printf("stop\n"); }
+
+#include "pieces.inc"
+
+int main(void) {
+    char code[200];
+    memset(code, 'A', 120), code[120] = 0;
+    ov_inet_host();
+    printf("active %d\n", ov_inet_active());
+    ov_inet_line("MKI ready 40000 00112233445566778899aabbccddeeff 10.77.0.1");
+    uint16_t port; uint8_t tok[16];
+    ov_inet_bridge(&port, tok);
+    uint32_t a = ov_inet_address();
+    printf("state %d active %d port %u tok %02x%02x addr %u.%u.%u.%u\n", ov_inet_state(), ov_inet_active(),
+           (unsigned)((port >> 8) | (port << 8)) & 0xffff, tok[0], tok[15], a & 255, a >> 8 & 255, a >> 16 & 255, a >> 24);
+    char line[300];
+    snprintf(line, sizeof line, "MKI invitation 10.77.0.2 %s", code);
+    ov_inet_line(line);
+    ov_inet_line("MKI peer-up 10.77.0.2");
+    ov_inet_line("MKI peer-up 10.77.0.3");
+    ov_inet_line("MKI peer-down 10.77.0.3");
+    printf("peers %d\n", ov_inet_peers());
+    ov_inet_line("MKI bad-code not-for-an-open-invitation");
+    ov_inet_answer("  not a code!  ");
+    ov_inet_answer(code);
+    ov_inet_line("MKI error full");
+    ov_inet_stop();
+    ov_inet_join(code);
+    ov_inet_line("MKI ready 40001 zz 10.77.0.5");
+    printf("state %d\n", ov_inet_state());
+    uint8_t f[OV_INET_HEADER], t2[16];
+    for (int i = 0; i < 16; i++) t2[i] = (uint8_t)i;
+    uint16_t lp = (uint16_t)((49152 >> 8) | (49152 << 8)), rp = (uint16_t)((35000 >> 8) | (35000 << 8));
+    uint32_t rip;
+    uint8_t ripb[4] = {10, 77, 0, 3};
+    memcpy(&rip, ripb, 4);
+    ov_inet_frame(f, t2, OV_INET_DATA, lp, rip, rp);
+    printf("frame ");
+    for (int i = 0; i < OV_INET_HEADER; i++) printf("%02x", f[i]);
+    uint32_t r2; uint16_t p2;
+    printf("\nunframe %d %d\n", ov_inet_unframe(f, sizeof f, t2, lp, &r2, &p2) && r2 == rip && p2 == rp,
+           ov_inet_unframe(f, sizeof f, t2, rp, &r2, &p2));
+    return 0;
+}
+"""
+
+JS = r"""
+const R = require(process.argv[1]);
+const t = Buffer.from([...Array(16).keys()]);
+console.log(R.local(t, R.DATA, 49152, ((10 << 24) | (77 << 16) | 3) >>> 0, 35000).toString('hex'));
+"""
+
+
+@pytest.fixture(scope="module")
+def out(tmp_path_factory: pytest.TempPathFactory) -> list[str]:
+    src = SOURCE.read_text(encoding="utf-8")
+    pieces = src[src.index("static PlatMutex lock = PLAT_MUTEX_INIT;") :]
+    d = tmp_path_factory.mktemp("inet")
+    shutil.copy(ROOT / "runtime/sdk/ov/ov_inet.h", d / "ov_inet.h")
+    exe = srccut.build(d, HARNESS, {"pieces.inc": pieces}, flags=("-std=gnu11", "-Wall"))
+    return srccut.run(exe).stdout.splitlines()
+
+
+def test_ready_gives_the_bridge_and_the_address(out: list[str]) -> None:
+    assert "start host" in out and "active 0" in out  # nothing goes through the helper before ready
+    assert "state 2 active 1 port 40000 tok 00ff addr 10.77.0.1" in out
+    assert not any("40000" in x or "00112233" in x for x in out if x.startswith("log "))
+
+
+def test_codes_go_to_the_clipboard_and_not_the_log(out: list[str]) -> None:
+    assert "clip " + "A" * 120 in out and any(x.startswith("notice N1:10.77.0.2") for x in out)
+    assert not any("AAAAAAAAAA" in x for x in out if x.startswith(("log ", "notice ")))
+
+
+def test_friends_are_counted(out: list[str]) -> None:
+    assert "peers 1" in out
+
+
+def test_a_bad_clipboard_is_not_sent_a_good_one_is(out: list[str]) -> None:
+    sends = [x for x in out if x.startswith("send ")]
+    assert sends[0] == "send answer AAAAAAAAAAAAAAAAA 127"  # "answer " + 120 characters
+    assert any(x.startswith("notice N9:") for x in out)  # the bad one: no code in the clipboard
+    assert any(x.startswith("notice N8:") for x in out)  # 11 friends already
+
+
+def test_a_friend_joins_and_a_damaged_ready_stops_it(out: list[str]) -> None:
+    assert "start guest" in out and "send join AAAAAAAAAAAAAAAAAAA 125" in out
+    assert out[-3] == "state 5"  # OV_INET_FAILED
+
+
+def test_the_frame_is_lan_route_cjs_s(out: list[str]) -> None:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("no Node.js")
+    js = subprocess.run([node, "-e", JS, str(ROOT / "internet/lan_route.cjs")], capture_output=True, text=True, check=True)
+    assert out[-2] == "frame " + js.stdout.strip()
+    assert out[-1] == "unframe 1 0"

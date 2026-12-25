@@ -38,6 +38,7 @@ The README of every mirror folder is generated from the tests' docstrings (`uv r
 | Folder | What it checks |
 |---|---|
 | [_lib/](_lib/README.md) | Helpers the tests share, and their own tests |
+| [internet/](internet/README.md) | The Internet LAN helper: its routing, and a host and two friends end to end |
 | [recomp/](recomp/README.md) | The recompiler's code patches |
 | [runtime/](runtime/README.md) | Pieces of `runtime/` built alone: audio, memory, Vulkan tables, controllers, settings, the native UI |
 | [sm86/](sm86/README.md) | The shader translator and the SM86 spec |

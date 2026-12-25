@@ -1,0 +1,227 @@
+// The Internet LAN's session (ov_inet.h): the helper's state from its lines, the menu's buttons and the notices.
+// The helper (internet/lan_peer.cjs) is started by the platform's side (ov_inet_win.c; linux_inet.c says it is not
+// there), which hands each line it prints to ov_inet_line. Codes go to the clipboard and never to the log.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "cfg.h"
+#include "host.h"
+#include "ov.h"
+#include "ov_inet.h"
+#include "platform/platform.h"
+#include "ui/menu/menu.h"
+#include "ui_text.h"
+
+static PlatMutex lock = PLAT_MUTEX_INIT;
+static volatile int state = OV_INET_OFF;
+static int host_role, peers;
+static uint16_t bridge_port;   // network order
+static uint8_t bridge_token[16];
+static uint32_t address;   // network order
+static char reason[160];
+
+int ov_inet_state(void) { return state; }
+int ov_inet_peers(void) { return peers; }
+const char *ov_inet_reason(void) { return reason; }
+
+int ov_inet_active(void) {
+    int s = state;
+    return (s == OV_INET_HOST || s == OV_INET_JOINING || s == OV_INET_GUEST) && bridge_port && address;
+}
+
+uint32_t ov_inet_address(void) { return ov_inet_active() ? address : 0; }
+
+int ov_inet_bridge(uint16_t *port, uint8_t token[16]) {
+    plat_mutex_lock(&lock);
+    int ok = bridge_port != 0;
+    if (ok) *port = bridge_port, memcpy(token, bridge_token, 16);
+    plat_mutex_unlock(&lock);
+    return ok;
+}
+
+static void notice(UiTextId id, const char *arg, int secs) {
+    char text[600];
+    if (arg) snprintf(text, sizeof text, menu_text(id), arg);
+    else snprintf(text, sizeof text, "%s", menu_text(id));
+    menu_notice(text, secs);
+}
+
+static void failed(const char *why) {
+    plat_mutex_lock(&lock);
+    state = OV_INET_FAILED, peers = 0, bridge_port = 0, address = 0;
+    snprintf(reason, sizeof reason, "%s", why);
+    plat_mutex_unlock(&lock);
+    rt_log("inet: stopped: %s", why);
+    notice(UI_NOTICE_INET_FAILED, why, 10);
+}
+
+static int parse_ip(const char *t, uint32_t *out) {
+    unsigned a, b, c, d;
+    char end;
+    if (sscanf(t, "%u.%u.%u.%u%c", &a, &b, &c, &d, &end) != 4 || a > 255 || b > 255 || c > 255 || d > 255) return 0;
+    uint8_t x[4] = {(uint8_t)a, (uint8_t)b, (uint8_t)c, (uint8_t)d};
+    memcpy(out, x, 4);
+    return 1;
+}
+
+// "a-reason-with-dashes" (the helper's words) as plain words
+static void words(const char *in, char *out, size_t cap) {
+    size_t i = 0;
+    for (; in[i] && i + 1 < cap; i++) out[i] = in[i] == '-' ? ' ' : in[i];
+    out[i] = 0;
+}
+
+void ov_inet_line(const char *line) {
+    if (strncmp(line, "MKI ", 4)) return;
+    const char *p = line + 4, *sp = strchr(p, ' ');
+    char what[24] = "";
+    size_t wn = sp ? (size_t)(sp - p) : strlen(p);
+    if (wn >= sizeof what) return;
+    memcpy(what, p, wn);
+    const char *rest = sp ? sp + 1 : "";
+    char arg[64] = "";
+    sscanf(rest, "%63s", arg);
+    if (!strcmp(what, "ready")) {
+        unsigned port = 0;
+        char tok[40] = "", ip[24] = "";
+        uint8_t t[16];
+        uint32_t a = 0;
+        int ok = sscanf(rest, "%u %39s %23s", &port, tok, ip) == 3 && port && port < 65536 && strlen(tok) == 32 &&
+                 parse_ip(ip, &a);
+        for (int i = 0; ok && i < 16; i++) {
+            unsigned v = 0;
+            ok = sscanf(tok + 2 * i, "%2x", &v) == 1;
+            t[i] = (uint8_t)v;
+        }
+        if (!ok) {
+            failed("the helper's answer could not be read");
+            return;
+        }
+        plat_mutex_lock(&lock);
+        uint16_t pn = (uint16_t)port;
+        bridge_port = (uint16_t)((pn >> 8) | (pn << 8)), memcpy(bridge_token, t, 16), address = a;
+        if (state == OV_INET_STARTING) state = host_role ? OV_INET_HOST : OV_INET_JOINING;
+        plat_mutex_unlock(&lock);
+        rt_log("inet: %s, this PC is %s on the Internet LAN", host_role ? "hosting" : "joining", ip);   // no port, no token
+    } else if (!strcmp(what, "invitation")) {
+        const char *code = strchr(rest, ' ');
+        if (!code || !code[1]) return;
+        plat_clipboard_set(code + 1);
+        rt_log("inet: invitation for %s copied (the code is not logged)", arg);
+        notice(UI_NOTICE_INET_INVITE, arg, 20);
+    } else if (!strcmp(what, "response")) {
+        if (!*arg) return;
+        plat_clipboard_set(rest);
+        rt_log("inet: response copied (the code is not logged)");
+        notice(UI_NOTICE_INET_RESPONSE, NULL, 20);
+    } else if (!strcmp(what, "answered")) {
+        rt_log("inet: the response for %s taken, connecting", arg);
+        notice(UI_NOTICE_INET_ANSWERED, arg, 10);
+    } else if (!strcmp(what, "peer-up")) {
+        plat_mutex_lock(&lock);
+        peers++;
+        if (state == OV_INET_JOINING) state = OV_INET_GUEST;
+        plat_mutex_unlock(&lock);
+        rt_log("inet: %s connected (%d)", arg, peers);
+        notice(UI_NOTICE_INET_UP, arg, 8);
+    } else if (!strcmp(what, "peer-down")) {
+        plat_mutex_lock(&lock);
+        if (peers > 0) peers--;
+        if (state == OV_INET_GUEST) state = OV_INET_JOINING;
+        plat_mutex_unlock(&lock);
+        rt_log("inet: %s disconnected (%d left)", arg, peers);
+        notice(UI_NOTICE_INET_DOWN, arg, 8);
+    } else if (!strcmp(what, "bad-code")) {
+        char w[64];
+        words(arg, w, sizeof w);
+        rt_log("inet: a code refused: %s", w);
+        notice(UI_NOTICE_INET_BAD, w, 10);
+    } else if (!strcmp(what, "no-direct")) {
+        rt_log("inet: no direct connection with %s", arg);
+        notice(UI_NOTICE_INET_NO_DIRECT, arg, 15);
+    } else if (!strcmp(what, "error")) {
+        char w[64];
+        words(arg, w, sizeof w);
+        if (!strcmp(arg, "full")) {
+            rt_log("inet: no address left for another friend");
+            notice(UI_NOTICE_INET_FULL, NULL, 8);
+        } else if (state == OV_INET_STARTING) failed(w);
+        else rt_log("inet: the helper: %s", w), notice(UI_NOTICE_INET_FAILED, w, 10);
+    }
+}
+
+void ov_inet_ended(void) {
+    if (state != OV_INET_OFF && state != OV_INET_FAILED) failed("the Internet LAN helper ended");
+}
+
+static int start(int host) {
+    if (!ov_lan()) {
+        notice(UI_MENU_INET_NEED_LAN, NULL, 8);
+        return 0;
+    }
+    plat_mutex_lock(&lock);
+    int busy = state != OV_INET_OFF && state != OV_INET_FAILED;
+    if (!busy) state = OV_INET_STARTING, host_role = host, peers = 0, bridge_port = 0, address = 0, reason[0] = 0;
+    plat_mutex_unlock(&lock);
+    if (busy) return 0;
+    char why[160] = "";
+    if (ov_inet_proc_start(host ? "host" : "guest", why, sizeof why) < 0) {
+        failed(why);
+        return 0;
+    }
+    return 1;
+}
+
+int ov_inet_host(void) { return start(1); }
+
+int ov_inet_invite(void) {
+    if (state != OV_INET_HOST) return 0;
+    return ov_inet_proc_send("invite") == 0;
+}
+
+// A code from the clipboard: letters, digits, '-' and '_' only (base64url), whitespace around it dropped.
+static int code_line(const char *what, const char *code, char *line, size_t cap) {
+    if (!code) return 0;
+    while (*code == ' ' || *code == '\t' || *code == '\r' || *code == '\n') code++;
+    size_t n = 0;
+    while (code[n] && code[n] != ' ' && code[n] != '\r' && code[n] != '\n' && code[n] != '\t') {
+        char ch = code[n];
+        if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_'))
+            return 0;
+        n++;
+    }
+    if (n < 40 || strlen(what) + 1 + n + 1 > cap) return 0;
+    snprintf(line, cap, "%s %.*s", what, (int)n, code);
+    return 1;
+}
+
+int ov_inet_answer(const char *code) {
+    static char line[40000];
+    if (state != OV_INET_HOST) return 0;
+    if (!code_line("answer", code, line, sizeof line)) {
+        notice(UI_NOTICE_INET_NO_CODE, NULL, 8);
+        return 0;
+    }
+    return ov_inet_proc_send(line) == 0;
+}
+
+int ov_inet_join(const char *code) {
+    static char line[40000];
+    if (!code_line("join", code, line, sizeof line)) {
+        notice(UI_NOTICE_INET_NO_CODE, NULL, 8);
+        return 0;
+    }
+    if ((state == OV_INET_OFF || state == OV_INET_FAILED) && !start(0)) return 0;
+    if (state != OV_INET_STARTING && state != OV_INET_JOINING) return 0;
+    return ov_inet_proc_send(line) == 0;
+}
+
+void ov_inet_stop(void) {
+    if (state == OV_INET_OFF) return;
+    ov_inet_proc_stop();
+    plat_mutex_lock(&lock);
+    state = OV_INET_OFF, peers = 0, bridge_port = 0, address = 0, reason[0] = 0;
+    plat_mutex_unlock(&lock);
+    rt_log("inet: stopped");
+}

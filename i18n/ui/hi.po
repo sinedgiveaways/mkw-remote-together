@@ -4898,6 +4898,160 @@ msgstr ""
 "ऑनलाइन खेल: Cloudflare ने लिंक का पता प्रकाशित नहीं किया, इसलिए आपके दोस्त को \"पता नहीं मिला\" "
 "दिख सकता है। स्ट्रीम रोककर फिर शुरू करें, या बाद में कोशिश करें।"
 
+msgctxt "UI_MENU_GROUP_INET"
+msgid "LAN over the internet"
+msgstr "इंटरनेट पर LAN"
+
+msgctxt "UI_MENU_INET_HOST"
+msgid "Host"
+msgstr "होस्ट करें"
+
+msgctxt "UI_MENU_INET_HOST_DESC"
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
+msgstr ""
+"एक सेशन शुरू करता है जिससे आपके दोस्त इंटरनेट पर जुड़ते हैं, हर एक अपने आमंत्रण से (11 दोस्तों "
+"तक)। LAN प्ले में जाने से पहले इसे शुरू करें।"
+
+msgctxt "UI_MENU_INET_INVITE"
+msgid "Invite a friend"
+msgstr "दोस्त को आमंत्रित करें"
+
+msgctxt "UI_MENU_INET_INVITE_DESC"
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
+msgstr ""
+"अगले दोस्त के लिए एक आमंत्रण कॉपी करता है: इसे निजी संदेश में भेजें। यह एक ही बार, 15 मिनट तक काम "
+"करता है।"
+
+msgctxt "UI_MENU_INET_ANSWER"
+msgid "Paste a friend's response"
+msgstr "दोस्त का जवाब चिपकाएँ"
+
+msgctxt "UI_MENU_INET_ANSWER_DESC"
+msgid "Copy the response your friend sent back, then press this."
+msgstr "आपके दोस्त ने जो जवाब वापस भेजा उसे कॉपी करें, फिर इसे दबाएँ।"
+
+msgctxt "UI_MENU_INET_JOIN"
+msgid "Join with an invitation"
+msgstr "आमंत्रण से जुड़ें"
+
+msgctxt "UI_MENU_INET_JOIN_DESC"
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
+msgstr ""
+"होस्ट का आमंत्रण कॉपी करें, फिर इसे दबाएँ: आपका जवाब कॉपी हो जाता है, उसे होस्ट को वापस भेजें। "
+"फिर LAN प्ले में जाएँ।"
+
+msgctxt "UI_MENU_INET_STOP"
+msgid "Stop"
+msgstr "रोकें"
+
+msgctxt "UI_MENU_INET_STOP_DESC"
+msgid "Ends the session: the friends are disconnected."
+msgstr "सेशन समाप्त करता है: दोस्तों का कनेक्शन कट जाता है।"
+
+msgctxt "UI_MENU_INET_OFF"
+msgid "Off"
+msgstr "बंद"
+
+msgctxt "UI_MENU_INET_STARTING"
+msgid "Starting..."
+msgstr "शुरू हो रहा है..."
+
+#. %d: the friends connected
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_HOSTING"
+msgid "Hosting, %d connected"
+msgstr "होस्टिंग, %d कनेक्टेड"
+
+msgctxt "UI_MENU_INET_WAITING"
+msgid "Waiting for the host..."
+msgstr "होस्ट की प्रतीक्षा..."
+
+#. %s: this PC's address on the Internet LAN (10.77.0.x)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_JOINED"
+msgid "Connected as %s"
+msgstr "%s के रूप में कनेक्टेड"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_FAILED"
+msgid "Stopped: %s"
+msgstr "रुका: %s"
+
+msgctxt "UI_MENU_INET_NEED_LAN"
+msgid "Turn LAN play on first, then restart the game."
+msgstr "पहले LAN प्ले चालू करें, फिर गेम रीस्टार्ट करें।"
+
+#. %s: the friend's address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_INVITE"
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
+msgstr ""
+"इंटरनेट पर LAN: आमंत्रण कॉपी हुआ। इसे अपने दोस्त को भेजें (वह %s होगा), फिर उसका जवाब यहाँ "
+"चिपकाएँ।"
+
+msgctxt "UI_NOTICE_INET_RESPONSE"
+msgid "Internet LAN: response copied. Send it back to the host."
+msgstr "इंटरनेट पर LAN: जवाब कॉपी हुआ। इसे होस्ट को वापस भेजें।"
+
+#. %s: the friend's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_ANSWERED"
+msgid "Internet LAN: response taken, connecting to %s..."
+msgstr "इंटरनेट पर LAN: जवाब मिल गया, %s से कनेक्ट हो रहा है..."
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_UP"
+msgid "Internet LAN: %s connected."
+msgstr "इंटरनेट पर LAN: %s कनेक्टेड।"
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_DOWN"
+msgid "Internet LAN: %s disconnected."
+msgstr "इंटरनेट पर LAN: %s डिस्कनेक्ट हुआ।"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_BAD"
+msgid "Internet LAN: this code cannot be used (%s)."
+msgstr "इंटरनेट पर LAN: यह कोड इस्तेमाल नहीं हो सकता (%s)।"
+
+#. %s: the other PC's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_NO_DIRECT"
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
+msgstr ""
+"इंटरनेट पर LAN: %s से सीधा कनेक्शन नहीं। कोई भी नेटवर्क दूसरे को अंदर नहीं आने देता (प्रतिबंधित "
+"राउटर, या दोनों तरफ़ 4G): दूसरे खिलाड़ी को होस्ट करने दें, या दूसरा नेटवर्क आज़माएँ।"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_FAILED"
+msgid "Internet LAN stopped: %s."
+msgstr "इंटरनेट पर LAN रुका: %s।"
+
+msgctxt "UI_NOTICE_INET_NO_CODE"
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgstr ""
+"इंटरनेट पर LAN: क्लिपबोर्ड में कोई कोड नहीं है। आपको भेजा गया कोड कॉपी करें, फिर इसे दोबारा दबाएँ।"
+
+msgctxt "UI_NOTICE_INET_FULL"
+msgid "Internet LAN: 11 friends already, the game's LAN maximum."
+msgstr "इंटरनेट पर LAN: पहले से 11 दोस्त हैं, गेम के LAN की अधिकतम सीमा।"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "ब्राउज़र में ऑनलाइन खेल (Cloudflare)"

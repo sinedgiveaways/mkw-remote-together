@@ -4918,6 +4918,161 @@ msgstr ""
 "Çevrimiçi oyun: Cloudflare bağlantının adresini yayımlamadı, bu yüzden arkadaşın \"adres "
 "bulunamadı\" görebilir. Yayını durdurup yeniden başlat ya da daha sonra dene."
 
+msgctxt "UI_MENU_GROUP_INET"
+msgid "LAN over the internet"
+msgstr "İnternet üzerinden LAN"
+
+msgctxt "UI_MENU_INET_HOST"
+msgid "Host"
+msgstr "Ev sahibi ol"
+
+msgctxt "UI_MENU_INET_HOST_DESC"
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
+msgstr ""
+"Arkadaşlarının internet üzerinden katıldığı bir oturum başlatır, her biri kendi davetiyle (en "
+"fazla 11 arkadaş). LAN oyununa girmeden önce başlat."
+
+msgctxt "UI_MENU_INET_INVITE"
+msgid "Invite a friend"
+msgstr "Arkadaş davet et"
+
+msgctxt "UI_MENU_INET_INVITE_DESC"
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
+msgstr ""
+"Sıradaki arkadaş için bir davet kopyalar: ona özel mesajla gönder. Bir kez, 15 dakika boyunca "
+"geçerlidir."
+
+msgctxt "UI_MENU_INET_ANSWER"
+msgid "Paste a friend's response"
+msgstr "Arkadaşın yanıtını yapıştır"
+
+msgctxt "UI_MENU_INET_ANSWER_DESC"
+msgid "Copy the response your friend sent back, then press this."
+msgstr "Arkadaşının geri gönderdiği yanıtı kopyala, sonra buna bas."
+
+msgctxt "UI_MENU_INET_JOIN"
+msgid "Join with an invitation"
+msgstr "Davetle katıl"
+
+msgctxt "UI_MENU_INET_JOIN_DESC"
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
+msgstr ""
+"Ev sahibinin davetini kopyala, sonra buna bas: yanıtın kopyalanır, onu ev sahibine geri gönder. "
+"Sonra LAN oyununa gir."
+
+msgctxt "UI_MENU_INET_STOP"
+msgid "Stop"
+msgstr "Durdur"
+
+msgctxt "UI_MENU_INET_STOP_DESC"
+msgid "Ends the session: the friends are disconnected."
+msgstr "Oturumu sonlandırır: arkadaşların bağlantısı kesilir."
+
+msgctxt "UI_MENU_INET_OFF"
+msgid "Off"
+msgstr "Kapalı"
+
+msgctxt "UI_MENU_INET_STARTING"
+msgid "Starting..."
+msgstr "Başlatılıyor..."
+
+#. %d: the friends connected
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_HOSTING"
+msgid "Hosting, %d connected"
+msgstr "Ev sahibi, bağlı: %d"
+
+msgctxt "UI_MENU_INET_WAITING"
+msgid "Waiting for the host..."
+msgstr "Ev sahibi bekleniyor..."
+
+#. %s: this PC's address on the Internet LAN (10.77.0.x)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_JOINED"
+msgid "Connected as %s"
+msgstr "%s olarak bağlandı"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_FAILED"
+msgid "Stopped: %s"
+msgstr "Durduruldu: %s"
+
+msgctxt "UI_MENU_INET_NEED_LAN"
+msgid "Turn LAN play on first, then restart the game."
+msgstr "Önce LAN oyununu aç, sonra oyunu yeniden başlat."
+
+#. %s: the friend's address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_INVITE"
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
+msgstr ""
+"İnternet üzerinden LAN: davet kopyalandı. Arkadaşına gönder (adresi %s olacak), sonra yanıtını "
+"buraya yapıştır."
+
+msgctxt "UI_NOTICE_INET_RESPONSE"
+msgid "Internet LAN: response copied. Send it back to the host."
+msgstr "İnternet üzerinden LAN: yanıt kopyalandı. Ev sahibine geri gönder."
+
+#. %s: the friend's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_ANSWERED"
+msgid "Internet LAN: response taken, connecting to %s..."
+msgstr "İnternet üzerinden LAN: yanıt alındı, %s adresine bağlanılıyor..."
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_UP"
+msgid "Internet LAN: %s connected."
+msgstr "İnternet üzerinden LAN: %s bağlandı."
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_DOWN"
+msgid "Internet LAN: %s disconnected."
+msgstr "İnternet üzerinden LAN: %s bağlantısı kesildi."
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_BAD"
+msgid "Internet LAN: this code cannot be used (%s)."
+msgstr "İnternet üzerinden LAN: bu kod kullanılamaz (%s)."
+
+#. %s: the other PC's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_NO_DIRECT"
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
+msgstr ""
+"İnternet üzerinden LAN: %s ile doğrudan bağlantı yok. İki ağ da diğerini içeri almıyor "
+"(kısıtlayıcı bir modem ya da iki tarafta da 4G): ev sahipliğini diğer oyuncu yapsın ya da başka "
+"bir ağ dene."
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_FAILED"
+msgid "Internet LAN stopped: %s."
+msgstr "İnternet üzerinden LAN durduruldu: %s."
+
+msgctxt "UI_NOTICE_INET_NO_CODE"
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgstr ""
+"İnternet üzerinden LAN: panoda kod yok. Sana gönderilen kodu kopyala, sonra buna yeniden bas."
+
+msgctxt "UI_NOTICE_INET_FULL"
+msgid "Internet LAN: 11 friends already, the game's LAN maximum."
+msgstr "İnternet üzerinden LAN: zaten 11 arkadaş var, oyunun LAN sınırı."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Tarayıcıda çevrimiçi oyun (Cloudflare)"

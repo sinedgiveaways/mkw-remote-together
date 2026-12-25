@@ -4926,6 +4926,162 @@ msgstr ""
 "Main online: Cloudflare belum memublikasikan alamat tautan, jadi temanmu mungkin melihat \"alamat "
 "tidak ditemukan\". Hentikan siaran lalu mulai lagi, atau coba nanti."
 
+msgctxt "UI_MENU_GROUP_INET"
+msgid "LAN over the internet"
+msgstr "LAN lewat internet"
+
+msgctxt "UI_MENU_INET_HOST"
+msgid "Host"
+msgstr "Jadi host"
+
+msgctxt "UI_MENU_INET_HOST_DESC"
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
+msgstr ""
+"Memulai sesi yang diikuti temanmu lewat internet, masing-masing dengan undangannya sendiri "
+"(hingga 11 teman). Mulai sebelum masuk ke Main LAN."
+
+msgctxt "UI_MENU_INET_INVITE"
+msgid "Invite a friend"
+msgstr "Undang teman"
+
+msgctxt "UI_MENU_INET_INVITE_DESC"
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
+msgstr ""
+"Menyalin undangan untuk teman berikutnya: kirim lewat pesan pribadi. Undangan berlaku sekali, "
+"selama 15 menit."
+
+msgctxt "UI_MENU_INET_ANSWER"
+msgid "Paste a friend's response"
+msgstr "Tempel balasan teman"
+
+msgctxt "UI_MENU_INET_ANSWER_DESC"
+msgid "Copy the response your friend sent back, then press this."
+msgstr "Salin balasan yang dikirim temanmu, lalu tekan ini."
+
+msgctxt "UI_MENU_INET_JOIN"
+msgid "Join with an invitation"
+msgstr "Gabung dengan undangan"
+
+msgctxt "UI_MENU_INET_JOIN_DESC"
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
+msgstr ""
+"Salin undangan dari host, lalu tekan ini: balasanmu disalin, kirim kembali ke host. Lalu masuk ke "
+"Main LAN."
+
+msgctxt "UI_MENU_INET_STOP"
+msgid "Stop"
+msgstr "Hentikan"
+
+msgctxt "UI_MENU_INET_STOP_DESC"
+msgid "Ends the session: the friends are disconnected."
+msgstr "Mengakhiri sesi: koneksi teman-teman terputus."
+
+msgctxt "UI_MENU_INET_OFF"
+msgid "Off"
+msgstr "Mati"
+
+msgctxt "UI_MENU_INET_STARTING"
+msgid "Starting..."
+msgstr "Memulai..."
+
+#. %d: the friends connected
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_HOSTING"
+msgid "Hosting, %d connected"
+msgstr "Jadi host, %d terhubung"
+
+msgctxt "UI_MENU_INET_WAITING"
+msgid "Waiting for the host..."
+msgstr "Menunggu host..."
+
+#. %s: this PC's address on the Internet LAN (10.77.0.x)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_JOINED"
+msgid "Connected as %s"
+msgstr "Terhubung sebagai %s"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_FAILED"
+msgid "Stopped: %s"
+msgstr "Berhenti: %s"
+
+msgctxt "UI_MENU_INET_NEED_LAN"
+msgid "Turn LAN play on first, then restart the game."
+msgstr "Aktifkan Main LAN dulu, lalu mulai ulang game."
+
+#. %s: the friend's address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_INVITE"
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
+msgstr ""
+"LAN lewat internet: undangan disalin. Kirim ke temanmu (dia akan menjadi %s), lalu tempel "
+"balasannya di sini."
+
+msgctxt "UI_NOTICE_INET_RESPONSE"
+msgid "Internet LAN: response copied. Send it back to the host."
+msgstr "LAN lewat internet: balasan disalin. Kirim kembali ke host."
+
+#. %s: the friend's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_ANSWERED"
+msgid "Internet LAN: response taken, connecting to %s..."
+msgstr "LAN lewat internet: balasan diterima, menghubungkan ke %s..."
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_UP"
+msgid "Internet LAN: %s connected."
+msgstr "LAN lewat internet: %s terhubung."
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_DOWN"
+msgid "Internet LAN: %s disconnected."
+msgstr "LAN lewat internet: %s terputus."
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_BAD"
+msgid "Internet LAN: this code cannot be used (%s)."
+msgstr "LAN lewat internet: kode ini tidak bisa dipakai (%s)."
+
+#. %s: the other PC's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_NO_DIRECT"
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
+msgstr ""
+"LAN lewat internet: tidak ada koneksi langsung dengan %s. Tidak ada jaringan yang mengizinkan "
+"pihak lain masuk (router yang membatasi, atau 4G di kedua sisi): biarkan pemain lain jadi host, "
+"atau coba jaringan lain."
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_FAILED"
+msgid "Internet LAN stopped: %s."
+msgstr "LAN lewat internet berhenti: %s."
+
+msgctxt "UI_NOTICE_INET_NO_CODE"
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgstr ""
+"LAN lewat internet: clipboard tidak berisi kode. Salin kode yang dikirim kepadamu, lalu tekan ini "
+"lagi."
+
+msgctxt "UI_NOTICE_INET_FULL"
+msgid "Internet LAN: 11 friends already, the game's LAN maximum."
+msgstr "LAN lewat internet: sudah 11 teman, batas maksimum LAN di game."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Main online di browser (Cloudflare)"

@@ -4632,6 +4632,149 @@ msgid ""
 "not found\". Stop the stream and start it again, or try later."
 msgstr "在线游戏：Cloudflare 尚未发布链接的地址，好友可能会看到“找不到地址”。请停止串流后重新开始，或稍后再试。"
 
+msgctxt "UI_MENU_GROUP_INET"
+msgid "LAN over the internet"
+msgstr "通过互联网的局域网"
+
+msgctxt "UI_MENU_INET_HOST"
+msgid "Host"
+msgstr "主持"
+
+msgctxt "UI_MENU_INET_HOST_DESC"
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
+msgstr "开始一个会话，好友通过互联网加入，每人使用各自的邀请（最多 11 位好友）。请在进入局域网游戏之前开始。"
+
+msgctxt "UI_MENU_INET_INVITE"
+msgid "Invite a friend"
+msgstr "邀请好友"
+
+msgctxt "UI_MENU_INET_INVITE_DESC"
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
+msgstr "复制给下一位好友的邀请：请通过私信发送给对方。邀请只能使用一次，有效期 15 分钟。"
+
+msgctxt "UI_MENU_INET_ANSWER"
+msgid "Paste a friend's response"
+msgstr "粘贴好友的回应"
+
+msgctxt "UI_MENU_INET_ANSWER_DESC"
+msgid "Copy the response your friend sent back, then press this."
+msgstr "复制好友发回的回应，然后按此项。"
+
+msgctxt "UI_MENU_INET_JOIN"
+msgid "Join with an invitation"
+msgstr "通过邀请加入"
+
+msgctxt "UI_MENU_INET_JOIN_DESC"
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
+msgstr "复制房主的邀请，然后按此项：你的回应会被复制，请发回给房主。然后进入局域网游戏。"
+
+msgctxt "UI_MENU_INET_STOP"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "UI_MENU_INET_STOP_DESC"
+msgid "Ends the session: the friends are disconnected."
+msgstr "结束会话：好友将断开连接。"
+
+msgctxt "UI_MENU_INET_OFF"
+msgid "Off"
+msgstr "关闭"
+
+msgctxt "UI_MENU_INET_STARTING"
+msgid "Starting..."
+msgstr "正在启动…"
+
+#. %d: the friends connected
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_HOSTING"
+msgid "Hosting, %d connected"
+msgstr "主持中，已连接 %d 人"
+
+msgctxt "UI_MENU_INET_WAITING"
+msgid "Waiting for the host..."
+msgstr "正在等待房主…"
+
+#. %s: this PC's address on the Internet LAN (10.77.0.x)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_JOINED"
+msgid "Connected as %s"
+msgstr "已连接，地址为 %s"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_FAILED"
+msgid "Stopped: %s"
+msgstr "已停止：%s"
+
+msgctxt "UI_MENU_INET_NEED_LAN"
+msgid "Turn LAN play on first, then restart the game."
+msgstr "请先开启局域网游戏，然后重新启动游戏。"
+
+#. %s: the friend's address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_INVITE"
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
+msgstr "互联网局域网：邀请已复制。请发送给好友（对方将是 %s），然后在此粘贴对方的回应。"
+
+msgctxt "UI_NOTICE_INET_RESPONSE"
+msgid "Internet LAN: response copied. Send it back to the host."
+msgstr "互联网局域网：回应已复制。请发回给房主。"
+
+#. %s: the friend's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_ANSWERED"
+msgid "Internet LAN: response taken, connecting to %s..."
+msgstr "互联网局域网：已收到回应，正在连接 %s…"
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_UP"
+msgid "Internet LAN: %s connected."
+msgstr "互联网局域网：%s 已连接。"
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_DOWN"
+msgid "Internet LAN: %s disconnected."
+msgstr "互联网局域网：%s 已断开连接。"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_BAD"
+msgid "Internet LAN: this code cannot be used (%s)."
+msgstr "互联网局域网：此代码无法使用（%s）。"
+
+#. %s: the other PC's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_NO_DIRECT"
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
+msgstr "互联网局域网：无法与 %s 直接连接。双方的网络都不允许对方接入（路由器限制严格，或双方都使用 4G）：请让对方玩家主持，或尝试其他网络。"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_FAILED"
+msgid "Internet LAN stopped: %s."
+msgstr "互联网局域网已停止：%s。"
+
+msgctxt "UI_NOTICE_INET_NO_CODE"
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgstr "互联网局域网：剪贴板中没有代码。请复制收到的代码，然后再按一次。"
+
+msgctxt "UI_NOTICE_INET_FULL"
+msgid "Internet LAN: 11 friends already, the game's LAN maximum."
+msgstr "互联网局域网：已有 11 位好友，已达游戏局域网的上限。"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "浏览器在线游戏（Cloudflare）"

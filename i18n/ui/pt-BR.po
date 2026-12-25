@@ -4936,6 +4936,161 @@ msgstr ""
 "Jogo online: a Cloudflare não publicou o endereço do link, então seu amigo pode ver “endereço não "
 "encontrado”. Pare o stream e inicie de novo, ou tente mais tarde."
 
+msgctxt "UI_MENU_GROUP_INET"
+msgid "LAN over the internet"
+msgstr "LAN pela internet"
+
+msgctxt "UI_MENU_INET_HOST"
+msgid "Host"
+msgstr "Hospedar"
+
+msgctxt "UI_MENU_INET_HOST_DESC"
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
+msgstr ""
+"Inicia uma sessão em que seus amigos entram pela internet, cada um com seu próprio convite (até "
+"11 amigos). Inicie-a antes de entrar no Jogo em LAN."
+
+msgctxt "UI_MENU_INET_INVITE"
+msgid "Invite a friend"
+msgstr "Convidar um amigo"
+
+msgctxt "UI_MENU_INET_INVITE_DESC"
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
+msgstr ""
+"Copia um convite para o próximo amigo: envie para ele em uma mensagem privada. Funciona uma vez, "
+"por 15 minutos."
+
+msgctxt "UI_MENU_INET_ANSWER"
+msgid "Paste a friend's response"
+msgstr "Colar a resposta de um amigo"
+
+msgctxt "UI_MENU_INET_ANSWER_DESC"
+msgid "Copy the response your friend sent back, then press this."
+msgstr "Copie a resposta que seu amigo enviou de volta e depois pressione aqui."
+
+msgctxt "UI_MENU_INET_JOIN"
+msgid "Join with an invitation"
+msgstr "Entrar com um convite"
+
+msgctxt "UI_MENU_INET_JOIN_DESC"
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
+msgstr ""
+"Copie o convite do anfitrião e depois pressione aqui: sua resposta é copiada, envie-a de volta ao "
+"anfitrião. Depois entre no Jogo em LAN."
+
+msgctxt "UI_MENU_INET_STOP"
+msgid "Stop"
+msgstr "Parar"
+
+msgctxt "UI_MENU_INET_STOP_DESC"
+msgid "Ends the session: the friends are disconnected."
+msgstr "Encerra a sessão: os amigos são desconectados."
+
+msgctxt "UI_MENU_INET_OFF"
+msgid "Off"
+msgstr "Desativado"
+
+msgctxt "UI_MENU_INET_STARTING"
+msgid "Starting..."
+msgstr "Iniciando..."
+
+#. %d: the friends connected
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_HOSTING"
+msgid "Hosting, %d connected"
+msgstr "Anfitrião, conectados: %d"
+
+msgctxt "UI_MENU_INET_WAITING"
+msgid "Waiting for the host..."
+msgstr "Aguardando o anfitrião..."
+
+#. %s: this PC's address on the Internet LAN (10.77.0.x)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_JOINED"
+msgid "Connected as %s"
+msgstr "Conectado como %s"
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_INET_FAILED"
+msgid "Stopped: %s"
+msgstr "Parado: %s"
+
+msgctxt "UI_MENU_INET_NEED_LAN"
+msgid "Turn LAN play on first, then restart the game."
+msgstr "Ative primeiro o Jogo em LAN e depois reinicie o jogo."
+
+#. %s: the friend's address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_INVITE"
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
+msgstr ""
+"LAN pela internet: convite copiado. Envie-o ao seu amigo (ele será %s) e depois cole a resposta "
+"dele aqui."
+
+msgctxt "UI_NOTICE_INET_RESPONSE"
+msgid "Internet LAN: response copied. Send it back to the host."
+msgstr "LAN pela internet: resposta copiada. Envie-a de volta ao anfitrião."
+
+#. %s: the friend's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_ANSWERED"
+msgid "Internet LAN: response taken, connecting to %s..."
+msgstr "LAN pela internet: resposta recebida, conectando a %s..."
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_UP"
+msgid "Internet LAN: %s connected."
+msgstr "LAN pela internet: %s conectado."
+
+#. %s: an address on the Internet LAN
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_DOWN"
+msgid "Internet LAN: %s disconnected."
+msgstr "LAN pela internet: %s desconectado."
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_BAD"
+msgid "Internet LAN: this code cannot be used (%s)."
+msgstr "LAN pela internet: este código não pode ser usado (%s)."
+
+#. %s: the other PC's address
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_NO_DIRECT"
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
+msgstr ""
+"LAN pela internet: sem conexão direta com %s. Nenhuma das redes deixa a outra entrar (um roteador "
+"restritivo, ou 4G dos dois lados): deixe o outro jogador hospedar, ou tente outra rede."
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_INET_FAILED"
+msgid "Internet LAN stopped: %s."
+msgstr "LAN pela internet parada: %s."
+
+msgctxt "UI_NOTICE_INET_NO_CODE"
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgstr ""
+"LAN pela internet: a área de transferência não contém nenhum código. Copie o código que você "
+"recebeu e depois pressione aqui de novo."
+
+msgctxt "UI_NOTICE_INET_FULL"
+msgid "Internet LAN: 11 friends already, the game's LAN maximum."
+msgstr "LAN pela internet: já são 11 amigos, o máximo do jogo em LAN."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Jogo online no navegador (Cloudflare)"

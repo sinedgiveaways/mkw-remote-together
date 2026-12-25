@@ -26,6 +26,12 @@
 // MKW_LAN off (the default) keeps main's stub, a console whose network is down: every socket call -1, errno ENETDOWN,
 // IsInitialized 1, no WSAStartup, so the online menu takes its no-connection path as before (issue #63).
 //
+// The Internet LAN (ov_inet.h): while a session runs, a datagram socket created then is a loopback socket that talks
+// to MKW Together's helper only: Bind takes a virtual port (any, or this PC's session address), SendTo frames the
+// datagram for the helper with its virtual address and port, RecvFrom takes only the helper's frames for that port and
+// gives the sender's virtual address. Poll works on the loopback socket as on any other. Sockets made before the
+// session started stay on the network.
+//
 // eventfd exists only on Linux; Windows answers ENOSYS. In main only gRPC's wakeup_fd_eventfd.cc (main+0x10208c0, the
 // online services) calls EventFd*, after its availability check (main+0x1020a30); Pia never does.
 #include <stdint.h>
@@ -66,6 +72,7 @@ typedef int HostSock;
 #include "cfg.h"
 #include "host.h"
 #include "ov.h"
+#include "ov_inet.h"
 #include "platform/platform.h"
 
 // Linux errno values the game reads (its numbering on every host)
@@ -107,6 +114,8 @@ static int ev_guest(int h) { return h & 0x3f; }
 typedef struct {
     int used, nonblock, eventfd;
     HostSock s;
+    int inet;          // an Internet LAN socket (ov_inet.h)
+    uint16_t vport;    // its virtual port, network order; 0 until Bind or the first SendTo
 } Slot;
 // The table is read and written under one lock: a Poll on one thread while another opens or closes a slot sees either
 // the old socket or the new one, whole. Calls use a copy of the slot, so no call holds the lock while it waits.
@@ -180,6 +189,46 @@ static int set_nonblock(HostSock s) {
 #else
     return fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK);
 #endif
+}
+
+// ---- the Internet LAN's sockets (ov_inet.h)
+static int inet_bridge(struct sockaddr_in *to, uint8_t token[16]) {
+    uint16_t port;
+    if (!ov_inet_bridge(&port, token)) return 0;
+    memset(to, 0, sizeof *to);
+    to->sin_family = AF_INET, to->sin_port = port, to->sin_addr.s_addr = htonl(0x7f000001u);
+    return 1;
+}
+
+static int inet_control(HostSock s, uint8_t type, uint16_t vport) {
+    struct sockaddr_in to;
+    uint8_t token[16], b[OV_INET_HEADER];
+    if (!inet_bridge(&to, token)) return -1;
+    ov_inet_frame(b, token, type, vport, 0, 0);
+    return sendto(s, (const char *)b, (int)sizeof b, 0, (struct sockaddr *)&to, sizeof to) == (int)sizeof b ? 0 : -1;
+}
+
+// Gives socket fd the virtual port vport (network order; 0: the port its loopback socket has) and tells the helper.
+static int inet_bind(int fd, uint16_t vport) {
+    int r = -1;
+    plat_mutex_lock(&slots_lock);
+    Slot *sl = fd >= 0 && fd < NSOCK && slots[fd].used ? &slots[fd] : NULL;
+    if (!sl || !sl->inet) fail(G_EBADF);
+    else if (sl->vport) fail(G_EINVAL);
+    else {
+        if (!vport) {
+            struct sockaddr_in a;
+            socklen_t n = sizeof a;
+            if (!getsockname(sl->s, (struct sockaddr *)&a, &n)) vport = a.sin_port;
+        }
+        int taken = !vport;
+        for (int i = 0; i < NSOCK && !taken; i++) taken = slots[i].used && slots[i].inet && slots[i].vport == vport;
+        if (taken) fail(G_EADDRINUSE);
+        else if (inet_control(sl->s, OV_INET_REGISTER, vport) < 0) fail(G_ENETUNREACH);
+        else sl->vport = vport, r = 0;
+    }
+    plat_mutex_unlock(&slots_lock);
+    return r;
 }
 
 // FreeBSD sockaddr_in (len, family, port, addr, zero[8]) <-> the host's; only IPv4 (all main asks for)
@@ -355,8 +404,20 @@ static void ov_socket(Cpu *c) {
 #endif
     int nonblock = (type & B_SOCK_NONBLOCK) != 0;
     if (nonblock) set_nonblock(s);
+    // an Internet LAN session: on loopback, where only the helper's frames come
+    int inet = ov_inet_active() && (type & ~B_SOCK_FLAGS) == SOCK_DGRAM;
+    if (inet) {
+        struct sockaddr_in lo = {.sin_family = AF_INET};
+        lo.sin_addr.s_addr = htonl(0x7f000001u);
+        if (bind(s, (struct sockaddr *)&lo, sizeof lo) < 0) inet = 0, rt_log("socket: no loopback port for the Internet LAN");
+    }
     int fd = slot_new(s, 0, nonblock);
     if (fd < 0) host_close(s), fail(G_EMFILE);
+    else if (inet) {
+        plat_mutex_lock(&slots_lock);
+        slots[fd].inet = 1, slots[fd].vport = 0;
+        plat_mutex_unlock(&slots_lock);
+    }
     ret_x(c, (uint64_t)(int64_t)fd);
 }
 
@@ -366,13 +427,16 @@ static void ov_close(Cpu *c) {
     HostSock s = HOST_BAD;
     LAN_OR_DOWN(c);
     plat_mutex_lock(&slots_lock);   // freed before the host socket closes: no new call can take it meanwhile
-    if (fd >= 0 && fd < NSOCK && slots[fd].used) s = slots[fd].s, slots[fd].used = 0, open = 1;
+    uint16_t vport = 0;
+    if (fd >= 0 && fd < NSOCK && slots[fd].used)
+        s = slots[fd].s, vport = slots[fd].inet ? slots[fd].vport : 0, slots[fd] = (Slot){0}, open = 1;
     plat_mutex_unlock(&slots_lock);
     if (!open) {
         fail(G_EBADF);
         ret_x(c, (uint64_t)-1);
         return;
     }
+    if (vport) inet_control(s, OV_INET_CLOSE, vport);
     host_close(s);
     ret_x(c, 0);
 }
@@ -393,6 +457,12 @@ static void ov_bind(Cpu *c) {
     int r = -1;
     LAN_OR_DOWN(c);
     if (!slot_get((int)arg_x(c, 0), &sl) && !addr_in(arg_p(c, 1), (uint32_t)arg_x(c, 2), &a) && !lan_check(&a, "Bind")) {
+        if (sl.inet) {   // any address or this PC's session one; the port is the virtual port
+            if (a.sin_addr.s_addr && a.sin_addr.s_addr != ov_inet_address()) fail(G_EADDRNOTAVAIL);
+            else r = inet_bind((int)arg_x(c, 0), a.sin_port);
+            ret_x(c, (uint64_t)(int64_t)r);
+            return;
+        }
         if (!a.sin_addr.s_addr) a.sin_addr.s_addr = ov_lan_bind_address();
         r = bind(sl.s, (struct sockaddr *)&a, sizeof a);
         if (r < 0) fail(host_errno());
@@ -409,6 +479,10 @@ static void ov_setsockopt(Cpu *c) {
     uint32_t len = (uint32_t)arg_x(c, 4);
     if (slot_get((int)arg_x(c, 0), &sl)) {
         ret_x(c, (uint64_t)-1);
+        return;
+    }
+    if (sl.inet) {   // a loopback socket to the helper: broadcast, buffers and multicast mean nothing there
+        ret_x(c, 0);
         return;
     }
     if (level == B_SOL_SOCKET) {
@@ -477,6 +551,40 @@ static void ov_recvfrom(Cpu *c) {
     }
     struct sockaddr_in a;
     socklen_t alen = sizeof a;
+    if (sl.inet) {   // a frame of the helper for this socket's virtual port: the datagram and who sent it
+        static _Thread_local uint8_t frame[OV_INET_HEADER + OV_INET_MAX];
+        struct sockaddr_in bridge;
+        uint8_t token[16];
+        uint32_t rip;
+        uint16_t rport;
+#ifdef _WIN32
+        int n = recvfrom(sl.s, (char *)frame, (int)sizeof frame, hf, (struct sockaddr *)&a, &alen);
+#else
+        ssize_t n = recvfrom(sl.s, frame, sizeof frame, hf | MSG_DONTWAIT, (struct sockaddr *)&a, &alen);
+#endif
+        if (n < 0) {
+            fail(host_errno());
+            ret_x(c, (uint64_t)-1);
+            return;
+        }
+        if (!inet_bridge(&bridge, token) || a.sin_addr.s_addr != bridge.sin_addr.s_addr || a.sin_port != bridge.sin_port ||
+            !ov_inet_unframe(frame, (size_t)n, token, sl.vport, &rip, &rport)) {
+            if (hf & MSG_PEEK) recvfrom(sl.s, (char *)frame, (int)sizeof frame, 0, NULL, NULL);   // not ours: gone
+            fail(G_EAGAIN);
+            ret_x(c, (uint64_t)-1);
+            return;
+        }
+        size_t got = (size_t)n - OV_INET_HEADER, cap = (size_t)arg_x(c, 2);
+        if (got > cap) got = cap;   // a short buffer gets the start, as a datagram socket truncates
+        mem_io_begin(arg_x(c, 1), got);
+        memcpy(arg_p(c, 1), frame + OV_INET_HEADER, got);
+        mem_io_end(arg_x(c, 1), got);
+        memset(&a, 0, sizeof a);
+        a.sin_family = AF_INET, a.sin_port = rport, a.sin_addr.s_addr = rip;
+        addr_out(&a, arg_p(c, 4), arg_p(c, 5));
+        ret_x(c, (uint64_t)got);
+        return;
+    }
     // the kernel writes the datagram: on a frozen page it fails (EFAULT, WSAEFAULT) instead of faulting into the thaw
     mem_io_begin(arg_x(c, 1), arg_x(c, 2));
 #ifdef _WIN32
@@ -509,6 +617,28 @@ static void ov_sendto(Cpu *c) {
     }
     // ponytail: a datagram send does not wait on a LAN, so MSG_DONTWAIT changes nothing here
     mem_io_read(arg_x(c, 1), arg_x(c, 2));   // the kernel reads the datagram (memory.c)
+    if (sl.inet) {   // framed for the helper, which carries it to the PC of that virtual address (or every one)
+        static _Thread_local uint8_t frame[OV_INET_HEADER + OV_INET_MAX];
+        struct sockaddr_in bridge;
+        uint8_t token[16];
+        size_t len = (size_t)arg_x(c, 2);
+        int fd = (int)arg_x(c, 0);
+        if (!to) fail(G_EINVAL);
+        else if (len > OV_INET_MAX) fail(G_EMSGSIZE);
+        else if (!sl.vport && inet_bind(fd, 0) < 0) {}
+        else if (!slot_get(fd, &sl) && inet_bridge(&bridge, token)) {
+            ov_inet_frame(frame, token, OV_INET_DATA, sl.vport, to->sin_addr.s_addr, to->sin_port);
+            memcpy(frame + OV_INET_HEADER, arg_p(c, 1), len);
+            int n = sendto(sl.s, (const char *)frame, (int)(OV_INET_HEADER + len), 0, (struct sockaddr *)&bridge, sizeof bridge);
+            if (n == (int)(OV_INET_HEADER + len)) {
+                ret_x(c, (uint64_t)len);
+                return;
+            }
+            fail(n < 0 ? host_errno() : G_EIO);
+        } else fail(G_ENETUNREACH);
+        ret_x(c, (uint64_t)-1);
+        return;
+    }
     // A broadcast of the LAN lobby: also, one datagram each, to the PCs of MKW_LAN_PEERS (a virtual LAN such as
     // Tailscale carries no broadcast). Sent: the broadcast's own result may then be a failure, the lobby is reached.
     uint32_t fan[OV_LAN_PEERS_MAX];
