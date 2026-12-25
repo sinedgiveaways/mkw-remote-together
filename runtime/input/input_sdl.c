@@ -304,7 +304,7 @@ static void let_go(void) {
     plat_xchg32(&f8_held, 0);
 }
 
-// The start screen's window (ui/launcher/launcher.cpp, ui/shell/host/shell_host.cpp) never reached key_held, so a
+// The start screen's window (ui/launcher/launcher.cpp) never reached key_held, so a
 // binding's capture in its Settings > Controls saw no key at all (#1080: keyboard-only players kept the defaults). Its
 // keys and buttons count while it has the focus, with no cursor capture and no Esc opening the game's menu; e NULL
 // when it closes, so a key held then (Enter on Play) is not held in the game.

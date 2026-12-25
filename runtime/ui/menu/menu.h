@@ -63,14 +63,7 @@ typedef struct {
     int picture[4];                       // where the game's picture is in the swapchain image: x, y, w, h (bars around it)
     int hdr;                              // an HDR10 swapchain: the overlay is drawn in sRGB and composed (vk_hdr_ui.c)
     struct VmaAllocator_T *vma;           // the device's allocator (a VmaAllocator), for the plugins' overlay textures
-    int menu_only;                        // 1: independent menu redraw tick (MKW_MENU_FPS); no new game picture to blit
 } MenuTarget;
-// Independent menu refresh rate (MKW_MENU_FPS): 0 ("game"), 30 or 60. menu_fps_active: 1 on the present thread when
-// the native overlay is opaque on screen and can be redrawn at that rate independently of the game's presents.
-// menu_fps_pauses_fg: 1 while frame generation should stay paused for the independent menu rate (open or closing).
-int menu_fps_target(void);
-int menu_fps_active(void);
-int menu_fps_pauses_fg(void);
 // Lays out this frame's overlay; 1 when there is something to draw. frame: the presented frame (0 unknown). *shot: a
 // path when the test hook wants this frame's swapchain image saved, else NULL. The first open starts ImGui's Vulkan
 // back end and uploads the font. With the menu closed it costs two loads and a compare.
@@ -104,7 +97,6 @@ int plugins_overlay_gpu(void);
 // ---- what the menu asks of the platform side (gfx_window_sdl.c)
 void gfx_window_apply_settings(void);     // MKW_FULLSCREEN or MKW_WINDOW_SIZE changed: the window follows
 void gfx_window_request_close(void);      // as the window's close button: the process ends
-void gfx_window_request_to_start(void);   // Close game: the game ends the same way and the start screen comes back
 void gfx_window_request_restart(void);    // Restart game: the game ends the same way and starts again at once
 int gfx_window_monitor_size(int *w, int *h);   // pixels of the monitor the window is on; 0 when unknown
 // the 16:9 modes for exclusive fullscreen of the display the game goes fullscreen on, as MKW_FULLSCREEN_MODE values

@@ -214,20 +214,12 @@ static const CfgRow rows[] = {
     S("MENU_LANG", "language", "", "en|ja|fr|de|it|es|nl|pt|pt-BR|ru|zh-Hans|zh-Hant|ko|es-419|ca|gl|eu|pl|tr|uk|th|vi|id|ar|hi", LIVE),
     S("UPDATE_CHECK", "launcher", "1", "0|1", LIVE),
     S("UPDATE_TEST", "launcher", "0", "0|1", LIVE),   // the test channel (ui/launcher/launcher_update.cpp), at the next start
-    S("START_SCREEN", "launcher", "auto", "auto|always|skip", LIVE),   // ui/launcher/launcher.cpp console_start
     S("MODS", "launcher", "", NULL, RESTART),   // the Mods page's enabled mods, comma-separated in load order; not a menu row
     S("MODS_ACK", "launcher", "0", "0|1", LIVE),   // the player ticked the Mods page's "I understand" once
     S("MODS_PLAYED", "launcher", "", NULL, LIVE),   // the mods of the last start: a new set backs the save up first (launcher)
     S("GB_MATURE", "launcher", "obfuscate", "obfuscate|show", LIVE),   // the GameBanana tab's rated mods: blurred, or shown
                                                      // (a blurred page still names the content ratings)
     S("GAME_DIR", "launcher", "", NULL, RESTART),   // unset: beside the executable; the launcher remembers the selection there
-    // The start screen itself: the classic one (ui/launcher) or the native one (ui/shell; MKW_UI in the environment says the
-    // same and wins), and the native one's look (ui/kit kit_theme.h)
-    S("SHELL", "ui", "classic", "classic|native", RESTART),
-    S("UI_THEME", "ui", "light", NULL, LIVE),   // light, dark or mod:<folder> (ui/shell/host/shell_themes.h)
-    S("UI_CONTRAST", "ui", "normal", "low|normal|high|higher", LIVE),
-    // Refresh rate of the native in-game overlay while open (vk_backend.c present_main): "game" follows the game's presents
-    S("MENU_FPS", "ui", "game", "game|30|60", LIVE),
     // Advanced: scheduling
     S("ASYNC_PREEMPT", "performance", "1", "0|1|2", RESTART),
     S("REPLAY_ASYNC", "performance", "1", "0|1", RESTART),
@@ -316,7 +308,6 @@ static const CfgRow rows[] = {
     KS("LAN_PEERS", "language"),
     KS("PLAYER", "launcher"),
     KS("SHORTCUT_ASKED", "launcher"),
-    KS("NEWUI_ASKED", "launcher"),   // the classic start screen's card that offers the new one, answered (launcher.cpp)
     K("AB"),
     K("AB_INVERT"),
     K("ACQUIRE_GPU"),

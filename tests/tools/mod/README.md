@@ -15,7 +15,6 @@ Tests of [`tools/mod/`](../../../tools/mod/), mirrored from the source tree ([te
 | `test_import_encoding.py` | The mod importer's pipe protocol must use UTF-8, independently of Windows' active code page. |
 | `test_import_events.py` | Imported names must reach the Mods page intact, including their spaces. |
 | `test_import_tar.py` | tools/mod/import.py reads rar, 7z and tar mods with bsdtar, on Windows the one in System32 (tar.exe). |
-| `test_import_theme.py` | A mod that is only a theme of the new interface (theme.ini, or a Base16 theme.yaml) imports like any other. |
 | `test_ips.py` | tools/mod/ips.py's readers of a mod's exefs patches: good files parse, a damaged one is a PatchFailed that the import reports, never a traceback (import.py catches only PatchFailed and OSError). |
 | `test_merge_damaged.py` | A mod archive whose SARC header is cut short is served whole, like any file that is not an archive: it must not end the merge of the other mods (parse_sarc_ordered raises struct.error there, which only ValueError handlers caught). |
 | `test_merge_source.py` | The mod merger must rebuild when the same enabled mods use a different original RomFS. |

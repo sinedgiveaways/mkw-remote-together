@@ -6,8 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <algorithm>
-
 #include <SDL3/SDL.h>
 
 #include "imgui.h"
@@ -16,7 +14,6 @@
 #include "ui/glyphs/glyphs.h"
 #include "ui/menu/settings_tabs.h"
 #include "ui/menu/wheel_page.h"
-#include "ui/shell/host/shell_themes.h"
 #include "ui/launcher/libs_fetch.h"
 #include "ui/launcher/launcher_update.h"
 #include "plugin/plugin.h"
@@ -920,34 +917,14 @@ static void rows_test_builds(void) {
 #endif
 }
 
-// LAN play, the update check, the start screen and the remote players (the languages went to Screen, 25/12/2026).
+// LAN play, the update check and the remote players (the languages went to Screen, the test builds to Advanced, and
+// the start screen and interface choices went with the native interface, 25/12/2026).
 static void tab_general(float scale) {
     opt_begin("##general", scale);
     opt_toggle("MKW_LAN", UI_MENU_LAN, UI_MENU_LAN_DESC);   // sdk/ov/ov_socket.c, the lan set of recomp/patches-mkw.txt
     row_lan_network();   // sdk/ov/ov_lanaddr.c
     rows_inet();         // sdk/ov/ov_inet.c
     opt_toggle("MKW_UPDATE_CHECK", UI_MENU_UPDATE_CHECK, UI_MENU_UPDATE_CHECK_DESC);   // ui/launcher/launcher_update.cpp
-    static const UiTextId start[] = {UI_MENU_AUTO, UI_MENU_START_ALWAYS, UI_MENU_START_SKIP};
-    opt_choice("MKW_START_SCREEN", UI_MENU_START_SCREEN, start, 3, UI_MENU_START_SCREEN_DESC);   // launcher.cpp console_start
-    // the start screen and menu (cfg.c [ui] shell: classic|native; shell.h shell_switch_wanted: a start screen starts
-    // again on the other at once, the in-game menu is the other from the next frame), and the new one's look
-    // (ui/shell/host/shell_look.cpp, live), shown while the new one is chosen
-    static const UiTextId shell[] = {UI_MENU_SHELL_CLASSIC, UI_MENU_SHELL_NATIVE};
-    opt_choice("MKW_SHELL", UI_MENU_SHELL, shell, 2, UI_MENU_SHELL_DESC);
-    if (!strcmp(cfg_value("MKW_SHELL"), "native")) {
-        // the built-in two, then every mod with a theme of its own (mods/<folder>/theme.ini or theme.yaml)
-        const std::vector<shell::ThemeChoice> &mods = shell::ModThemes();
-        const int n = static_cast<int>(std::min<size_t>(mods.size(), 62)) + 2;
-        const char *vals[64] = {"light", "dark"}, *names[64] = {menu_text(UI_MENU_THEME_LIGHT), menu_text(UI_MENU_THEME_DARK)};
-        for (int i = 2; i < n; i++) vals[i] = mods[i - 2].value.c_str(), names[i] = mods[i - 2].name.c_str();
-        opt_choice_list("MKW_UI_THEME", UI_MENU_UI_THEME, vals, names, n, UI_MENU_UI_THEME_DESC, -1);
-        static const UiTextId contrast[] = {UI_MENU_CONTRAST_LOW, UI_MENU_CONTRAST_NORMAL, UI_MENU_CONTRAST_HIGH,
-                                            UI_MENU_CONTRAST_HIGHER};
-        opt_choice("MKW_UI_CONTRAST", UI_MENU_UI_CONTRAST, contrast, 4, UI_MENU_UI_CONTRAST_DESC);
-        static const char *const mfps_vals[] = {"game", "30", "60"};
-        const char *mfps_names[3] = {menu_text(UI_MENU_MENU_FPS_GAME), "30 fps", "60 fps"};
-        opt_choice_list("MKW_MENU_FPS", UI_MENU_MENU_FPS, mfps_vals, mfps_names, 3, UI_MENU_MENU_FPS_DESC, -1);
-    }
     rows_remote_play();   // its own group: last, so no row of the tab falls under its heading
     rows_stream();        // and the browser stream's, after it
     opt_end();

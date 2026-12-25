@@ -65,7 +65,6 @@
 #include "ui/menu/menu_look.h"
 #include "ui/menu/option_rows.h"
 #include "ui/menu/settings_tabs.h"
-#include "ui/shell/host/shell.h"
 
 extern "C" {
 #include "cfg.h"
@@ -110,7 +109,7 @@ static struct {
     Uint32 picked_event;            // dialogs can finish on another thread: consume their result on the UI thread
     int picking;
     int steam_art;                  // Add to Steam pressed: the library images are drawn before the next frame
-    int directory_restart;          // start this program again on Quit: another game folder, or the new interface
+    int directory_restart;          // start this program again on Quit: another game folder
     char source[1024];              // the player's copy: a folder, or a .nup file, from the dialogs
     int link_romfs;                 // 0 copy it into the game folder, 1 use it where it is
     int tools;                      // the setup tools are there
@@ -749,41 +748,6 @@ static void shortcut_card(float w) {
     }
 }
 
-// The new start screen and menu (ui/shell, mkw.ini [ui] shell = native) offered on the main page until it is tried or
-// put off; Settings, General, Interface switches between the two at any time (this program starts again on the one
-// chosen at once: shell_switch_wanted). Try it starts this program again on it.
-static bool newui_asked(void) {
-    const char *v = cfg_get("MKW_NEWUI_ASKED");
-    return (v && *v && strcmp(v, "0")) || !strcmp(cfg_value("MKW_SHELL"), "native");
-}
-
-static void newui_card(float w) {
-    card_begin(w);
-    float right = ImGui::GetCursorScreenPos().x + w - 2 * card_pad();
-    ImGui::TextUnformatted(menu_text(UI_LAUNCH_NEWUI_TITLE));
-    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + w - 2 * card_pad());
-    ImGui::TextColored(col4(LOOK_HEADING), "%s", menu_text(UI_LAUNCH_NEWUI_BODY));
-    char where[256];   // where to go back, in the menu's own words
-    snprintf(where, sizeof where, "%s > %s > %s", menu_text(UI_LAUNCH_SETTINGS), menu_text(UI_MENU_TAB_GENERAL),
-             menu_text(UI_MENU_SHELL));
-    ImGui::TextColored(col4(LOOK_DIM), "%s", where);
-    ImGui::PopTextWrapPos();
-    bool try_it = ImGui::Button(menu_text(UI_LAUNCH_NEWUI_TRY));
-    same_line_if_fits(menu_text(UI_LAUNCH_NOT_NOW), right);
-    bool later = ImGui::Button(menu_text(UI_LAUNCH_NOT_NOW));
-    card_end(LOOK_ACCENT_HOT, with_alpha(LOOK_ACCENT, 40));
-    if (!try_it && !later) return;
-    cfg_set("MKW_NEWUI_ASKED", "1");
-    if (!try_it) {
-        opt_save_soon();
-        return;
-    }
-    cfg_set("MKW_SHELL", "native");
-    if (!cfg_save()) rt_log("launcher: the new interface was chosen but mkw.ini could not be written");
-    rt_log("launcher: the new interface, starting again on it");
-    L.directory_restart = 1, L.result = LAUNCHER_QUIT;   // the same program again: main.c picks the start screen
-}
-
 
 // How the last game ended (launcher_lastrun.h), when it did not end well: a known problem with the button to its
 // issue, one an update fixes (the update's own card offers it), or an unknown error with the bug form. Close hides it.
@@ -1019,12 +983,6 @@ static void page_main(float w, float h) {
     if (uw >= 360 * s) {
         ImGui::SetCursorScreenPos(ImVec2(w - edge - uw, 40 * s));
         update_card(uw);
-        // the new interface's offer under it (or in its place), apart from the column's own cards
-        if (files && !newui_asked()) {
-            float y = ImGui::GetCursorScreenPos().y;
-            ImGui::SetCursorScreenPos(ImVec2(w - edge - uw, y > 40 * s + 1 ? y + 12 * s : y));
-            newui_card(uw);
-        }
         if (aside) {   // the shortcut's offer, when the column has no room for it
             float y = ImGui::GetCursorScreenPos().y;
             if (y > 40 * s + 1) y += 12 * s;
@@ -1650,14 +1608,11 @@ static void page_mods(float w, float h) {
     static int delete_cooldown = 0;
     if (delete_cooldown > 0) delete_cooldown--;   // no re-arm on the same double-click: rows shift up under a fast cursor
     mods_poll();
-    int listed = 0;   // a theme of the new interface alone does nothing here (mods.cpp theme_only)
-    for (int i = 0; i < mods_count(); i++) listed += !mods_at(i)->theme_only;
-    if (listed == 0) {
+    if (mods_count() == 0) {
         ImGui::TextDisabled("%s", menu_text(UI_LAUNCH_MODS_EMPTY));
     }
     for (int i = 0; i < mods_count(); i++) {
         const Mod *m = mods_at(i);
-        if (m->theme_only) continue;
         ImGui::PushID(i);   // same labels every row (checkbox title can repeat too): unique IDs per row
         bool on = m->enabled;
         if (ImGui::Checkbox(m->title, &on)) mods_toggle(m->name, on);
@@ -2127,10 +2082,6 @@ extern "C" void launcher_gb_install(const char *url) {
     }
 }
 
-// Started by Steam's Big Picture or Gaming Mode (on a Steam Deck, Bazzite): Steam marks the games it starts there with
-// SteamGamepadUI=1 (SteamTenfoot=1 before 2023), and Gaming Mode runs them under gamescope.
-static int steam_console(void) { return cfg_steam_console(); }
-
 // The last game run ended in a fatal error (logs/mkw.log, the previous run's until the next Play moves it): the start
 // screen shows its notice (launcher_lastrun.h) instead of starting a game that may stop the same way.
 static int last_run_fatal(void) {
@@ -2171,17 +2122,14 @@ static int start_screen_asked(void) {
     return asked;
 }
 
-// MKW_START_SCREEN (General tab): auto skips the start screen when Steam's Big Picture or Gaming Mode started the game,
-// as a console starts a game from its own menu (a controller-only player on Bazzite or a Steam Deck), skip always,
-// always never. It opens anyway when it has something to do or say: the game files not set up or gone from where the
-// setup left them (issue #486: a Steam Deck in Gaming Mode whose .nup was not there any more), a setup to
-// run again after an update, a code mod to build, the last run's fatal error, or View / Select held at start. Skipped,
-// it does what Play does (the mods merged, the player's profile) and the game starts.
-static int console_start(int updated, int other) {
-    if (L.shot_at || L.gb_open) return 0;
-    const char *mode = cfg_value("MKW_START_SCREEN");
-    int skip = !strcmp(mode, "skip") || (!strcmp(mode, "auto") && steam_console());
-    if (!skip) return 0;
+// RecompLauncher (RECOMPLAUNCHER=1, updates_managed_externally) is the player's start screen: ours is skipped, as
+// tools/build/recomplauncher.json's MKW_START_SCREEN=skip did before that setting went with mkw-recomp's native
+// interface (25/12/2026). It opens anyway when it has something to do or say: the game files not set up or gone from
+// where the setup left them (issue #486), a setup to run again after an update, a code mod to build, the last run's
+// fatal error, or View / Select held at start (the manifest's way to the Mods page). Skipped, it does what Play does
+// (the mods merged, the player's profile) and the game starts.
+static int launcher_start(int updated, int other) {
+    if (L.shot_at || L.gb_open || !updates_managed_externally()) return 0;
     char state[PLAT_PATH_MAX * 3];
     snprintf(state, sizeof state, "%s/setup-state.json", cfg_game_dir());
     const char *why = !rt_game_present()                                   ? "the game files are not set up"
@@ -2192,15 +2140,14 @@ static int console_start(int updated, int other) {
                     : start_screen_asked()                                 ? "View / Select held"
                                                                            : nullptr;
     if (why) {
-        rt_log("launcher: start screen shown (MKW_START_SCREEN=%s): %s", mode, why);
+        rt_log("launcher: start screen shown under RecompLauncher: %s", why);
         return 0;
     }
     mods_merge_sync(L.exe_dir);   // as Play does
     char player[PLAT_PATH_MAX * 2];
     launcher_player_dir(player, sizeof player);
     if (player[0]) mods_before_play(player);
-    rt_log("launcher: start screen skipped (MKW_START_SCREEN=%s%s): the game starts", mode,
-           steam_console() ? ", started by Steam's Big Picture or Gaming Mode" : "");
+    rt_log("launcher: start screen skipped (RecompLauncher): the game starts");
     return 1;
 }
 
@@ -2226,7 +2173,7 @@ extern "C" int launcher_run(void) {
     int updated = update_just_installed(L.exe_dir, L.updated, sizeof L.updated);
     // or the warm step's caches are for another GPU driver (setup_gpu_changed): warmed again there, with its bar
     int other = !updated && !L.shot_at && (setup_from_other_version() || setup_gpu_changed(cfg_game_dir()));
-    if (console_start(updated, other)) return LAUNCHER_PLAY;
+    if (launcher_start(updated, other)) return LAUNCHER_PLAY;
     if (!open_window()) return no_window();
     L.picked_event = SDL_RegisterEvents(1);
     ImGui::CreateContext();
@@ -2375,10 +2322,6 @@ extern "C" int launcher_run(void) {
             L.page_t0 = 0;
         ImGui::Render();
         L.save_pending = opt_save_tick(0);
-        if (shell_switch_wanted(0)) {   // the new one chosen in Settings, General, Interface: it starts here at once
-            if (!cfg_save()) rt_log("launcher: the new interface was chosen but mkw.ini could not be written");
-            L.directory_restart = 1, L.result = LAUNCHER_QUIT;
-        }
         SDL_SetRenderDrawColor(L.ren, 0, 0, 0, 255);
         SDL_RenderClear(L.ren);
         ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), L.ren);

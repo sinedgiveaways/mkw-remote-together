@@ -14,8 +14,8 @@ MKW_TEMPORAL and the game.
   "after restart" and "not available" as vk_tmp_menu_state says, and Linux's fsr4 without its library says where one
   goes instead.
 - the Screen and General tabs (tab_screen, tab_general): the game's and the menu's language rows are in Screen, after
-  the window's rows under a Language heading of their own (before Picture's), and no longer in General (the
-  maintainer, 25/12/2026).
+  the window's rows under a Language heading of their own (before Picture's), and no longer in General; General has
+  no Start screen or Interface row any more, nor the native interface's look (the maintainer, 25/12/2026).
 - the Advanced tab (tab_advanced, rows_test_builds built as on Windows): the test builds' rows (Test builds, its key,
   Forget the key) last, under a Dev heading of their own after Diagnostics' Reset, and no longer in General (the
   maintainer, 25/12/2026); where the launcher updates the game itself, neither the rows nor the heading.
@@ -299,9 +299,6 @@ def test_the_native_entry_is_named_for_the_engine(upscaler_exe: Path, engine: st
 TABS = r"""
 #include <stdio.h>
 #include <string.h>
-#include <algorithm>
-#include <string>
-#include <vector>
 
 enum UiTextId { UI_ANY, UI_MENU_GROUP_LANGUAGE, UI_MENU_GRAPHICS };
 #define X(n) static const UiTextId n = UI_ANY;
@@ -319,11 +316,7 @@ X(UI_MENU_LANGNAME_ZH_HANT) X(UI_MENU_LANGNAME_KO) X(UI_MENU_LANGNAME_ES_419) X(
 X(UI_MENU_LANGNAME_GL) X(UI_MENU_LANGNAME_EU) X(UI_MENU_LANGNAME_PL) X(UI_MENU_LANGNAME_TR) X(UI_MENU_LANGNAME_UK)
 X(UI_MENU_LANGNAME_TH) X(UI_MENU_LANGNAME_VI) X(UI_MENU_LANGNAME_ID) X(UI_MENU_LANGNAME_AR) X(UI_MENU_LANGNAME_HI)
 X(UI_MENU_MENU_LANG) X(UI_MENU_MENU_LANG_DESC) X(UI_MENU_LAN) X(UI_MENU_LAN_DESC) X(UI_MENU_UPDATE_CHECK)
-X(UI_MENU_UPDATE_CHECK_DESC) X(UI_MENU_AUTO) X(UI_MENU_START_ALWAYS) X(UI_MENU_START_SKIP) X(UI_MENU_START_SCREEN)
-X(UI_MENU_START_SCREEN_DESC) X(UI_MENU_SHELL_CLASSIC) X(UI_MENU_SHELL_NATIVE) X(UI_MENU_SHELL) X(UI_MENU_SHELL_DESC)
-X(UI_MENU_THEME_LIGHT) X(UI_MENU_THEME_DARK) X(UI_MENU_UI_THEME) X(UI_MENU_UI_THEME_DESC) X(UI_MENU_CONTRAST_LOW)
-X(UI_MENU_CONTRAST_NORMAL) X(UI_MENU_CONTRAST_HIGH) X(UI_MENU_CONTRAST_HIGHER) X(UI_MENU_UI_CONTRAST)
-X(UI_MENU_UI_CONTRAST_DESC) X(UI_MENU_MENU_FPS_GAME) X(UI_MENU_MENU_FPS) X(UI_MENU_MENU_FPS_DESC)
+X(UI_MENU_UPDATE_CHECK_DESC)
 #undef X
 
 static const char *menu_text(UiTextId) { return ""; }
@@ -350,10 +343,6 @@ static void rows_inet(void) { row("rows_inet"); }
 static void rows_test_builds(void) { row("rows_test_builds"); }
 static void rows_remote_play(void) { row("rows_remote_play"); }
 static void rows_stream(void) { row("rows_stream"); }
-namespace shell {
-struct ThemeChoice { std::string value, name; };
-static const std::vector<ThemeChoice> &ModThemes() { static std::vector<ThemeChoice> v; return v; }
-}
 
 #include "tabs.inc"
 
@@ -388,6 +377,9 @@ def test_the_languages_are_in_the_screen_tab_with_the_window(tabs: dict[str, lis
     assert screen.index("MKW_VK_PRESENT") < at
     assert screen[at + 1 : at + 4] == ["MKW_LANG", "MKW_MENU_LANG", "group picture"]
     assert general[0] == "MKW_LAN"
+    # the start screen and interface choices went with mkw-recomp's native interface (the maintainer, 25/12/2026)
+    gone = {"MKW_START_SCREEN", "MKW_SHELL", "MKW_UI_THEME", "MKW_UI_CONTRAST", "MKW_MENU_FPS"}
+    assert not gone & {row for rows in tabs.values() for row in rows}
 
 
 # The Advanced tab as written, with the test builds' rows (rows_test_builds, Windows only: built here as on Windows),

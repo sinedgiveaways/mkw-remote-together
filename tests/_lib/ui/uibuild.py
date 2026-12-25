@@ -1,15 +1,15 @@
 """Build a UI test program: one object per source, compiled in parallel and kept in build/test-cache between runs.
 
-Why: nine tests (the kit, the pages, the shell, the overlay, the rasteriser) each compiled ImGui's four .cpp files,
-the harness and the kit again in one serial compiler call, and each carried its own copy of the compiler search, the
-PNG recompression and the Windows flags (07/12/2026: ~100 lines repeated per test). An object is reused when the
+Why: nine tests (the native UI's kit, pages, shell and overlay, removed 25/12/2026, and the rasteriser) each compiled
+ImGui's four .cpp files and the harness again in one serial compiler call, and each carried its own copy of the
+compiler search and the Windows flags (07/12/2026: ~100 lines repeated per test). An object is reused when the
 compiler and its flags are the same and every file the compiler read for it (its -MMD list) has the same bytes, so a
 run after a change compiles only what it touched; the warnings a compile printed are kept with its object and
 returned on a hit too.
 
 Usage: import uibuild
-       common, log = uibuild.base(cxx)                       # ImGui, the harness and the kit
-       mine, log2 = uibuild.compile_all(cxx, uibuild.CXXFLAGS, [page.cpp, test.cpp], [*uibuild.kit_includes(), ...])
+       common, log = uibuild.compile_all(cxx, uibuild.CXXFLAGS, uibuild.harness(), uibuild.includes())
+       mine, log2 = uibuild.compile_all(cxx, uibuild.CXXFLAGS, [test.cpp], uibuild.includes())
        exe = uibuild.link(cxx, common + mine, work / "test_name")
 """
 
@@ -20,18 +20,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import shlex
 import shutil
-import struct
 import subprocess
-import zlib
 
 ROOT = Path(__file__).resolve().parents[3]
 CACHE = ROOT / "build/test-cache/ui"
 IMGUI = ROOT / "runtime/third_party/imgui"
 HARNESS = ROOT / "tests/_lib/ui"
-KIT = ROOT / "runtime/ui/kit"
 STB = ROOT / "runtime/third_party/stb"
 # Windows runners pair LLVM's clang with MSVC's STL and CRT: the STL may demand a newer Clang than the image installs
 # (STL1000 on MSVC 14.52) and the CRT deprecates fopen, strcpy and getenv, warnings the build must not have.
@@ -45,24 +41,14 @@ CXXFLAGS = ["-std=c++17", "-O1", "-ffp-contract=off", "-Wall", "-Wextra", *WINDO
 CFLAGS = ["-std=gnu11", "-O1", "-D_GNU_SOURCE", "-Wall", "-Wextra", *WINDOWS]
 
 
-def kit_includes() -> list[Path]:
-    return [IMGUI, HARNESS, *(p for p in [KIT, *sorted(KIT.rglob("*"))] if p.is_dir()), STB]
+def includes() -> list[Path]:
+    return [IMGUI, HARNESS, STB]
 
 
 def harness() -> list[Path]:
     """ImGui's four .cpp files, the rasteriser and the golden check: every UI test's base."""
     imgui = [IMGUI / f for f in ("imgui.cpp", "imgui_draw.cpp", "imgui_tables.cpp", "imgui_widgets.cpp")]
     return [*imgui, HARNESS / "raster.cpp", HARNESS / "golden.cpp"]
-
-
-def kit() -> list[Path]:
-    """The UI kit's sources, on the harness in every test of the native UI."""
-    return sorted(KIT.rglob("*.cpp"))
-
-
-def base(cxx: list[str]) -> tuple[list[Path], str]:
-    """The harness's and the kit's objects, built once with the same flags and folders for every UI test."""
-    return compile_all(cxx, CXXFLAGS, [*harness(), *kit()], kit_includes())
 
 
 def _split(var: str) -> list[str] | None:
@@ -172,72 +158,3 @@ def link(cxx: list[str], objects: list[Path], out: Path) -> Path:
 def our_warnings(log: str, mine: tuple[str, ...]) -> list[str]:
     """The warnings in the test's own files (ImGui's and other folders' own warnings are not its to chase)."""
     return [ln for ln in log.splitlines() if "warning:" in ln and any(m in ln for m in mine)]
-
-
-def recompress(png: Path) -> None:
-    """Rewrite a PNG with its pixel data deflated (the harness stores it raw); the pixels do not change."""
-    data = png.read_bytes()
-    assert data[:8] == b"\x89PNG\r\n\x1a\n", png
-    at, chunks, idat = 8, [], b""
-    while at < len(data):
-        (size,) = struct.unpack(">I", data[at : at + 4])
-        kind, body = data[at + 4 : at + 8], data[at + 8 : at + 8 + size]
-        at += 12 + size
-        if kind == b"IDAT":
-            idat += body
-        else:
-            chunks.append((kind, body))
-    packed = zlib.compress(zlib.decompress(idat), 9)
-    out = data[:8]
-    for kind, body in chunks:
-        if kind == b"IEND":
-            out += struct.pack(">I", len(packed)) + b"IDAT" + packed + struct.pack(">I", zlib.crc32(b"IDAT" + packed))
-        out += struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
-    if len(out) < len(data):
-        png.write_bytes(out)
-
-
-def run_golden(exe: Path, golden: Path, patterns: tuple[str, ...], full_var: str | None = None) -> None:
-    """Run a UI test program against its golden images (it prints "ok checks" and ends with "ok"). A failed comparison
-    leaves <name>.actual.png and <name>.diff.png in out/ beside the program. With UPDATE_GOLDEN=1 the program rewrites
-    the goldens and they are recompressed here; full_var (MKW_UI_KIT_FULL...) names a folder for every picture at
-    1920 x 1080, to look at."""
-    out_dir = exe.parent / "out"
-    out_dir.mkdir(exist_ok=True)
-    args = [str(exe), str(golden), str(out_dir)]
-    full = os.environ.get(full_var) if full_var else None
-    if full:
-        Path(full).mkdir(parents=True, exist_ok=True)
-        args = [str(exe), str(golden), full, "--full"]
-    r = subprocess.run(args, capture_output=True, text=True, timeout=600)
-    assert r.returncode == 0, f"{r.stdout}{r.stderr}\n(diff images in {full or out_dir})"
-    assert "ok checks" in r.stdout
-    assert r.stdout.strip().endswith("ok")
-    if os.environ.get("UPDATE_GOLDEN", "") not in ("", "0"):
-        for pattern in patterns:
-            for png in golden.glob(pattern):
-                recompress(png)
-
-
-def menu_text_stub() -> Path:
-    """menu_text as a switch over i18n/ui/mkw.pot's English (each entry's msgctxt is its UiTextId, its msgid a C string),
-    written once under build/test-cache so its object is reused while the template does not change."""
-    pot = ROOT / "i18n/ui/mkw.pot"
-    cases = []
-    for block in re.split(r"\n\s*\n", pot.read_text(encoding="utf-8").replace("\r\n", "\n").strip()):
-        ctx = re.search(r'^msgctxt "(\w+)"', block, re.M)
-        msgid = re.search(r"^msgid (.*?)^msgstr", block, re.M | re.S)
-        if ctx and msgid and ctx[1].startswith("UI_"):
-            cases.append(f"    case {ctx[1]}: return {msgid[1].strip()};")
-    body = "\n".join(cases)
-    text = (
-        'extern "C" {\n#include "ui_text.h"\n}\nextern "C" const char *menu_text(UiTextId id) {\n'
-        f'  switch (id) {{\n{body}\n  default: return "";\n  }}\n}}\n'
-    )
-    out = CACHE / "menu_text_stub.cpp"
-    if not out.exists() or out.read_text(encoding="utf-8") != text:
-        CACHE.mkdir(parents=True, exist_ok=True)
-        tmp = out.with_suffix(f".{os.getpid()}.tmp")
-        tmp.write_text(text, encoding="utf-8")
-        os.replace(tmp, out)
-    return out

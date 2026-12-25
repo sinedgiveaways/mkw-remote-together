@@ -47,11 +47,9 @@
 #include "host.h"
 #include "players.h"
 #include "platform/platform.h"
-#include "plugin/ui_ext.h"
 #include "sha256.h"
 #include "steam_rpt.h"
 #include "ui/launcher/launcher.h"
-#include "ui/shell/host/shell.h"
 
 #define MAX_MODULES 16
 
@@ -196,15 +194,6 @@ static void log_open(int game, const char *own) {
         rt_log("host: hardware stack protection %s for this process (flags 0x%x: strict %u, context IP check %u)",
                ssf & 1 ? "ON" : "off", ssf, (ssf >> 4) & 1, (ssf >> 2) & 1);
     else if (ss > 0) rt_log("host: hardware stack protection unknown (GetProcessMitigationPolicy error %d)", ss);
-}
-
-// The log file is given up: what this process still logs goes to stderr only. For the start screen's process once it
-// only waits for the processes it starts (play, below), so that the next start screen can open logs/launcher.log
-// (Windows refuses a second writer). The mods' threads have stopped by then (ui_ext_host_end).
-static void log_close(void) {
-    if (__atomic_exchange_n(&g_log_state, LOG_OFF, __ATOMIC_ACQ_REL) != LOG_FILE) return;
-    plat_append_close(g_log_file);
-    g_log_file = NULL;
 }
 
 static void parse_trace(void) {
@@ -841,49 +830,21 @@ static int mods_list_has(const char *list, const char *name) {
     return 0;
 }
 
-// ---- Close game: from the game back to the start screen (the native overlay's question before Quit game, ui/overlay)
-// The game is another process than the start screen, in a fresh address space (run_launcher), so going back is a
-// process again:
-//   Windows: the start screen's process waits for the game's (plat_run_again). The game ends with EXIT_TO_START; the
-//            waiting process then runs the start screen in a new process (MKW_BACK_TO_START=wait), which ends with
-//            EXIT_PLAY on Play, and the waiting process runs the game again. So one process waits for the whole
-//            session, whoever started it (Steam, a console) sees one program, and its exit code is the last game's.
-//   Linux:   the game replaced the start screen's process (execv); it replaces itself with the start screen
-//            (MKW_BACK_TO_START=1), which on Play replaces itself with the game as ever.
-// Only that exit code brings the start screen back: a crash, a fatal error and the window's close button end with
-// another one and everything ends. MKW_FROM_START=1 tells the game that a start screen started it (not --play,
-// MKW_NO_LAUNCHER=1 or another program's MKW_LAUNCHED), so that there is one to go back to.
+// ---- Restart game: the game again in a new process (the in-game menu's Restart game)
+// The game is another process than the start screen, in a fresh address space (run_launcher):
+//   Windows: the start screen's process waits for the game's (plat_run_again). A game a start screen started ends with
+//            EXIT_RESTART and the waiting process runs the game again, so one process waits for the whole session and
+//            whoever started it (Steam, a console) sees one program, whose exit code is the last game's.
+//   Linux:   the game replaces itself with the game.
+// MKW_FROM_START=1 tells the game that a start screen started it (not --play, MKW_NO_LAUNCHER=1 or another program's
+// MKW_LAUNCHED), so that there is one waiting.
 #define ENV_FROM_START "MKW_FROM_START"
-#define ENV_BACK_TO_START "MKW_BACK_TO_START"
 #define ENV_RESTARTED_FROM "MKW_RESTARTED_FROM"   // Restart game on Windows: the pid of the game before (wait_restarted_from)
-// Restart game (rt_restart_game) is the same kind of process again, with the game in place of the start screen: on
-// Windows a game a start screen started ends with EXIT_RESTART and the waiting process runs the game again; any other
-// game starts a new process with its own arguments, which waits for this one to end, and ends. On Linux the game
-// replaces itself with the game.
-enum { EXIT_TO_START = 0x6D6B7701, EXIT_PLAY = 0x6D6B7702, EXIT_RESTART = 0x6D6B7703 };   // "mkw", 1, 2 and 3: no exit
-                                                                                          // code of a crash or rt_fatal
+enum { EXIT_RESTART = 0x6D6B7703 };   // "mkw" and 3: no exit code of a crash or rt_fatal
 
 int rt_from_start_screen(void) {
     const char *e = getenv(ENV_FROM_START);
     return e && !strcmp(e, "1");
-}
-
-// The game's last call once its saves are finished and its mods said goodbye (gfx_present.c).
-void rt_back_to_start(void) {
-#ifdef _WIN32
-    // the start screen's window is another process's: Windows lets it come to the front only when the one in front
-    // (this one) allows it, as shell_host.cpp does for the game's window
-    __declspec(dllimport) int __stdcall AllowSetForegroundWindow(unsigned long process_id);   // user32
-    AllowSetForegroundWindow((unsigned long)-1);   // ASFW_ANY
-    plat_exit(EXIT_TO_START);
-#else
-    plat_setenv("MKW_LAUNCHED", "");
-    plat_setenv(ENV_FROM_START, "");
-    plat_setenv("MKW_REEXEC", "");   // memory.c's count of this game's own restarts: the next game starts at none
-    plat_setenv(ENV_BACK_TO_START, "1");
-    plat_exec_fresh();
-    plat_reexec();
-#endif
 }
 
 void rt_restart_game(void) {
@@ -917,28 +878,17 @@ static void wait_restarted_from(void) {
     if (pid) plat_wait_process(pid, 30000);
 }
 
-// Play: the game in a new process. On Windows this one waits for it and for every start screen and game after a
-// Close game or a Restart game, and ends with the last one's exit code; on Linux the first plat_run_again does not
-// come back.
+// Play: the game in a new process. On Windows this one waits for it and for every game after a Restart game, and ends
+// with the last one's exit code; on Linux the first plat_run_again does not come back.
 static _Noreturn void play(void) {
-    for (;;) {
-        plat_setenv("MKW_LAUNCHED", "1");
-        plat_setenv(ENV_FROM_START, "1");
-        int code = plat_run_again();
-        while (code == EXIT_RESTART) {
-            rt_log("launcher: the game was restarted (Restart game): the game again, in a new process");
-            code = plat_run_again();
-        }
-        if (code != EXIT_TO_START) plat_exit(code);
-        rt_log("launcher: the game was closed (Close game): the start screen again, in a new process");
-        log_close();   // the new start screen writes logs/launcher.log
-        plat_setenv("MKW_LAUNCHED", "");
-        plat_setenv(ENV_FROM_START, "");
-        plat_setenv(ENV_BACK_TO_START, "wait");
+    plat_setenv("MKW_LAUNCHED", "1");
+    plat_setenv(ENV_FROM_START, "1");
+    int code = plat_run_again();
+    while (code == EXIT_RESTART) {
+        rt_log("launcher: the game was restarted (Restart game): the game again, in a new process");
         code = plat_run_again();
-        plat_setenv(ENV_BACK_TO_START, "");
-        if (code != EXIT_PLAY) plat_exit(code);
     }
+    plat_exit(code);
 }
 
 // The start screen (ui/launcher/launcher.cpp) comes first in the player's build (no linked game code) on a plain start, and in
@@ -957,9 +907,6 @@ static int steam_command_arg(const char *arg) {
 static int want_launcher(int argc, char **argv) {
     const char *done = getenv("MKW_LAUNCHED"), *off = getenv("MKW_NO_LAUNCHER");
     if ((done && *done) || (off && !strcmp(off, "1"))) return 0;
-    // Close game (below): the start screen again, whatever Start screen in the General tab says now
-    const char *back = getenv(ENV_BACK_TO_START);
-    if (back && *back) return 1;
     int asked = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--launcher")) asked = 1;
@@ -970,12 +917,8 @@ static int want_launcher(int argc, char **argv) {
         else if (steam_command_arg(argv[i])) {
         } else return 0;   // --play, a mode, --seconds: straight in
     }
-    if (asked || !rt_game_builtin()) return 1;
-    // build/mkw on a plain start (a shortcut, the file manager) goes straight in, as the tools that run it expect; with
-    // Start screen set to Always (MKW_START_SCREEN, General tab) it opens the start screen as the player's build does.
-    // The tools keep their start with --play or MKW_NO_LAUNCHER=1 (tools/runner/launch.py sets it).
-    cfg_init();
-    return !strcmp(cfg_value("MKW_START_SCREEN"), "always");
+    // build/mkw on a plain start (a shortcut, the file manager) goes straight in, as the tools that run it expect
+    return asked || !rt_game_builtin();
 }
 
 static const char *launcher_romfs_arg;
@@ -988,7 +931,6 @@ void launcher_refresh_romfs(void) {
         romfs = portable_path(cfg_game_dir(), "MKW_ROMFS", "romfs", NULL, pp_romfs, sizeof pp_romfs,
                               rt_default_romfs);
     launcher_set_romfs(romfs ? romfs : "");
-    shell_set_romfs(romfs ? romfs : "");   // the native start screen (ui/shell) checks the same path
 }
 
 static int run_launcher(int argc, char **argv) {
@@ -1022,30 +964,12 @@ static int run_launcher(int argc, char **argv) {
     if (!exefs)
         exefs = portable_path(cfg_game_dir(), "MKW_EXEFS", "exefs", "main.npdm", pp_exefs, sizeof pp_exefs,
                               rt_default_exefs);
-    if (exefs) launcher_set_exefs(exefs), shell_set_exefs(exefs);
-    // Which start screen: the classic one (MKW_UI=classic, the default, or mkw.ini's [ui] shell;
-    // ui/launcher, as it was) or the native one (ui/shell: MKW_UI=native).
-    int native = shell_native();
-    // Close game brought the player here (above; "wait": the process that started this one runs the game on Play).
-    // Out of the environment at once: it is not for what this start screen starts (the update's new program, its own
-    // restart for another game folder).
-    const char *back_env = getenv(ENV_BACK_TO_START);
-    int back = back_env && *back_env ? (!strcmp(back_env, "wait") ? 2 : 1) : 0;
-    if (back) {
-        plat_setenv(ENV_BACK_TO_START, "");
-        rt_log("launcher: back from the game (Close game)");
-        shell_from_game();
-    }
-    // (a 1-Click link this session started with was installed or asked about before the game: not again)
-    for (int i = 1; i + 1 < argc && !back; i++)
-        if (!strcmp(argv[i], "--gb-install")) launcher_gb_install(argv[i + 1]), shell_start_page(shell_gb_install(argv[i + 1]) ? "get_mods" : "mods");
-    // the enabled mods' home items and pages (plugin/mkw_ui.h): only the native start screen draws them, so the classic
-    // one loads no mod's UI library, as before it existed
-    if (native) shell_hooks(), ui_ext_launcher_start(profile);
-    int r = native ? shell_run() : launcher_run();
-    ui_ext_host_end();   // on Windows this process waits for the game's: the mods' threads stop here
+    if (exefs) launcher_set_exefs(exefs);
+    // (a 1-Click link this session started with is installed or asked about before the game)
+    for (int i = 1; i + 1 < argc; i++)
+        if (!strcmp(argv[i], "--gb-install")) launcher_gb_install(argv[i + 1]);
+    int r = launcher_run();
     if (r != LAUNCHER_PLAY) return r == LAUNCHER_FAILED ? 70 : 0;   // 70 as rt_fatal's
-    if (back == 2) return EXIT_PLAY;   // Windows: the process waiting for this one starts the game (play)
     play();
 }
 

@@ -478,8 +478,7 @@ PlatFile *plat_fs_create(const char *path, int *err);     // a new file for writ
 int64_t plat_file_pwrite(PlatFile *f, const void *buf, uint32_t n, uint64_t off);   // bytes written, -1 on error
 int plat_file_set_size(PlatFile *f, uint64_t size);       // PLAT_FS_*
 int plat_file_fsync(PlatFile *f);                         // the file's data to the disk; 1 on success
-// ---- the native UI's file explorer (ui/pages/explorer/explorer_fs.cpp): a folder's entries with what a list shows, and the
-// drives, cards and mounts of the machine.
+// ---- a folder's entries with what a list shows (sdk/ov/ov_system.c)
 typedef struct {
     const char *name;   // no directory part; valid during the call
     int dir;            // a folder, or a link to one (it opens)
@@ -491,16 +490,6 @@ typedef struct {
 enum { PLAT_DIR_OK, PLAT_DIR_MISSING, PLAT_DIR_DENIED, PLAT_DIR_ERROR };
 // cb(entry, ctx) for each entry of dir but "." and ".."; cb returns 0 to stop. PLAT_DIR_*: why dir cannot be listed.
 int plat_dir_list(const char *dir, int (*cb)(const PlatDirEntry *e, void *ctx), void *ctx);
-enum { PLAT_VOL_FIXED, PLAT_VOL_REMOVABLE, PLAT_VOL_NETWORK, PLAT_VOL_MOUNT, PLAT_VOL_ROOT };
-typedef struct {
-    char root[1024];            // "D:\", "/run/media/deck/SD512", "/" (PLAT_PATH_MAX)
-    char label[128];            // the volume's or the card's name; "" when it has none
-    int kind;                   // PLAT_VOL_*
-    int64_t free_bytes;         // -1 when not asked (a network drive) or unknown
-} PlatVolume;
-// The drives (Windows: each letter but an empty card reader or disc drive) or the cards, USB drives and mounts
-// (Linux: /run/media/<user>/*, /run/media/*, /media/<user>/*, /media/*, /mnt/*, then /), at most cap. Their count.
-int plat_volumes(PlatVolume *out, int cap);
 int plat_temp_dir(char *out, size_t cap);                 // the user's temporary directory, no trailing separator
 int plat_exe_path(char *out, size_t cap);                 // path of the running executable; 0 on failure
 uintptr_t plat_exe_base(void);                            // where the executable is loaded

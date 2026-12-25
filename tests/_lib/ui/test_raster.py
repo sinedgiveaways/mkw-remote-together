@@ -26,9 +26,9 @@ def exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
     if not cxx:
         pytest.skip("no C++ compiler (set CXX, or install clang++ or zig)")
     work = tmp_path_factory.mktemp("ui_raster")
-    base, log = uibuild.compile_all(cxx, uibuild.CXXFLAGS, uibuild.harness(), uibuild.kit_includes())
+    base, log = uibuild.compile_all(cxx, uibuild.CXXFLAGS, uibuild.harness(), uibuild.includes())
     mine, log2 = uibuild.compile_all(cxx, uibuild.CXXFLAGS, [uibuild.HARNESS / "test_raster.cpp"],
-                                     uibuild.kit_includes())  # fmt: skip
+                                     uibuild.includes())  # fmt: skip
     # Our own files build warning-free (ImGui's own warnings are not ours to chase).
     ours = uibuild.our_warnings(log + log2, (str(uibuild.HARNESS), "test_raster.cpp"))
     assert not ours, "\n".join(ours)

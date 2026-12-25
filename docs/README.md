@@ -6,4 +6,3 @@
 | [images/](images/README.md) | The logo and the screenshots of the start screen for the README |
 | [guides/](guides/README.md) | Guides for a feature the player sets up: Steam Remote Play Together |
 | [logic-hz/](logic-hz/README.md) | Help wanted: the batches of sites to read so the game logic runs at any frame rate, how to read one and send it, and the readings so far |
-| [themes/](themes/README.md) | How to make a theme of the new interface (a mod with `theme.ini`, or a Base16 `theme.yaml`), with an example |

@@ -127,8 +127,9 @@ msgstr ""
 
 msgctxt "UI_MENU_HACK_PAD_DESC"
 msgid ""
-"Turbo and the freeze keys without a keyboard: hold this button and press ZR (RT) for turbo, ZL (LT) to "
-"freeze, R (RB) for one more frame. The game does not see the pair. Only while those hacks are on."
+"Turbo and the freeze keys without a keyboard: hold this button and press ZR (RT) for turbo, ZL "
+"(LT) to freeze, R (RB) for one more frame. The game does not see the pair. Only while those hacks "
+"are on."
 msgstr ""
 
 msgctxt "UI_MENU_HACK_PAD_MINUS"
@@ -188,8 +189,8 @@ msgstr ""
 
 msgctxt "UI_MENU_CLASSIC_VS_DESC"
 msgid ""
-"VS races after the first take place on the next course instead of the road to it, whatever the course rule. "
-"Changes take several seconds and affect races started afterward."
+"VS races after the first take place on the next course instead of the road to it, whatever the "
+"course rule. Changes take several seconds and affect races started afterward."
 msgstr ""
 
 msgctxt "UI_MENU_ANISO"
@@ -328,7 +329,9 @@ msgid "Fullscreen mode"
 msgstr ""
 
 msgctxt "UI_MENU_FULLSCREEN_MODE_DESC"
-msgid "Borderless keeps the desktop's resolution and refresh rate. A mode from the list is exclusive fullscreen: the display switches to it while the game is fullscreen and back when it leaves."
+msgid ""
+"Borderless keeps the desktop's resolution and refresh rate. A mode from the list is exclusive "
+"fullscreen: the display switches to it while the game is fullscreen and back when it leaves."
 msgstr ""
 
 msgctxt "UI_MENU_FULLSCREEN_MODE_DESKTOP"
@@ -410,9 +413,9 @@ msgstr ""
 
 msgctxt "UI_MENU_FPCAM_DESC"
 msgid ""
-"In a race, see the course from the driver's seat instead of from behind the kart, for playing with a "
-"wheel. Not in the console's game. The First-Person Camera key (Controls tab, P by default) switches it "
-"in a race."
+"In a race, see the course from the driver's seat instead of from behind the kart, for playing "
+"with a wheel. Not in the console's game. The First-Person Camera key (Controls tab, P by default) "
+"switches it in a race."
 msgstr ""
 
 msgctxt "UI_MENU_FPCAM_SHAKE"
@@ -421,8 +424,8 @@ msgstr ""
 
 msgctxt "UI_MENU_FPCAM_SHAKE_DESC"
 msgid ""
-"Keep the game's camera shakes (bumps, landings, explosions) in the first-person camera. Off by default: "
-"from the driver's seat they shake the whole view."
+"Keep the game's camera shakes (bumps, landings, explosions) in the first-person camera. Off by "
+"default: from the driver's seat they shake the whole view."
 msgstr ""
 
 msgctxt "UI_MENU_FPCAM_HEIGHT"
@@ -449,8 +452,8 @@ msgstr ""
 
 msgctxt "UI_MENU_FPCAM_PITCH_DESC"
 msgid ""
-"How much the first-person camera looks down (negative) or up: looking down a little shows the steering "
-"wheel and the front of the kart. Changes at once, in a race too."
+"How much the first-person camera looks down (negative) or up: looking down a little shows the "
+"steering wheel and the front of the kart. Changes at once, in a race too."
 msgstr ""
 
 msgctxt "UI_MENU_PRESENT"
@@ -548,9 +551,9 @@ msgstr ""
 
 msgctxt "UI_MENU_LOGIC_HZ_DESC"
 msgid ""
-"How many times a second the game updates karts, physics and timers. 60 is the console's rate; 120, "
-"144 or 240 make movement smoother on a high refresh rate screen but need a faster PC. Time trials "
-"and LAN games always run at 60."
+"How many times a second the game updates karts, physics and timers. 60 is the console's rate; "
+"120, 144 or 240 make movement smoother on a high refresh rate screen but need a faster PC. Time "
+"trials and LAN games always run at 60."
 msgstr ""
 
 msgctxt "UI_MENU_FRAMEGEN"
@@ -571,7 +574,9 @@ msgid ""
 msgstr ""
 
 msgctxt "UI_MENU_VRAM_FULL"
-msgid "Your graphics card's memory is full, so the game slows down. A lower internal resolution needs less."
+msgid ""
+"Your graphics card's memory is full, so the game slows down. A lower internal resolution needs "
+"less."
 msgstr ""
 
 msgctxt "UI_MENU_VRR"
@@ -600,8 +605,8 @@ msgstr ""
 
 msgctxt "UI_MENU_POWER_PROFILE_DESC"
 msgid ""
-"While the game runs, your system's power profile is set to Performance so the processor keeps its speed, and it "
-"goes back to yours when the game closes. Uses more battery on a laptop."
+"While the game runs, your system's power profile is set to Performance so the processor keeps its "
+"speed, and it goes back to yours when the game closes. Uses more battery on a laptop."
 msgstr ""
 
 msgctxt "UI_MENU_FG_ENGINE"
@@ -611,8 +616,8 @@ msgstr ""
 msgctxt "UI_MENU_FG_ENGINE_DESC"
 msgid ""
 "Who makes the frames between the game's own. The port's own works everywhere. NVIDIA DLSS Frame "
-"Generation (RTX 40 and 50) and AMD FSR 3.1 use the scene's depth and motion and need DLSS or FSR 3.1 "
-"upscaling on."
+"Generation (RTX 40 and 50) and AMD FSR 3.1 use the scene's depth and motion and need DLSS or FSR "
+"3.1 upscaling on."
 msgstr ""
 
 msgctxt "UI_MENU_REFLEX"
@@ -665,15 +670,16 @@ msgstr ""
 
 msgctxt "UI_MENU_FSR4_LINUX_LIBRARY"
 msgid ""
-"AMD publishes no FSR 4 for Linux. A Vulkan build of its library named amd_fidelityfx_upscaler_vk.so goes "
-"in the game folder and is used from the next start; until then FSR 3.1 runs in its place."
+"AMD publishes no FSR 4 for Linux. A Vulkan build of its library named "
+"amd_fidelityfx_upscaler_vk.so goes in the game folder and is used from the next start; until then "
+"FSR 3.1 runs in its place."
 msgstr ""
 
 msgctxt "UI_MENU_TEMPORAL_DESC"
 msgid ""
-"Renders the race at a lower resolution and rebuilds it from several frames: NVIDIA DLSS (RTX GPUs), "
-"AMD FSR 3.1 (any GPU) or AMD FSR 4 (the Radeon GPUs its library supports). Sharper and steadier edges "
-"than the game's own scaling; the HUD stays sharp."
+"Renders the race at a lower resolution and rebuilds it from several frames: NVIDIA DLSS (RTX "
+"GPUs), AMD FSR 3.1 (any GPU) or AMD FSR 4 (the Radeon GPUs its library supports). Sharper and "
+"steadier edges than the game's own scaling; the HUD stays sharp."
 msgstr ""
 
 msgctxt "UI_MENU_TEMPORAL_QUALITY"
@@ -682,8 +688,8 @@ msgstr ""
 
 msgctxt "UI_MENU_TEMPORAL_QUALITY_DESC"
 msgid ""
-"The share of the screen's resolution the race renders at: Native 100 %, Quality 67 %, Balanced "
-"58 %, Performance 50 %, Ultra performance 33 %. Applies at the next start."
+"The share of the screen's resolution the race renders at: Native 100 %, Quality 67 %, Balanced 58 "
+"%, Performance 50 %, Ultra performance 33 %. Applies at the next start."
 msgstr ""
 
 msgctxt "UI_MENU_TQ_NATIVE"
@@ -715,7 +721,8 @@ msgid "DLSS model"
 msgstr ""
 
 msgctxt "UI_MENU_DLSS_PRESET_DESC"
-msgid "NVIDIA's model DLSS uses: the default of the DLSS version next to the game, or presets J, K, L, M."
+msgid ""
+"NVIDIA's model DLSS uses: the default of the DLSS version next to the game, or presets J, K, L, M."
 msgstr ""
 
 msgctxt "UI_MENU_DLSS_PRESET_DEFAULT"
@@ -728,8 +735,8 @@ msgstr ""
 
 msgctxt "UI_MENU_CAS_DESC"
 msgid ""
-"AMD's contrast adaptive sharpening of the race after DLSS or FSR 3.1, before the HUD is drawn. Needs AI "
-"upscaling on."
+"AMD's contrast adaptive sharpening of the race after DLSS or FSR 3.1, before the HUD is drawn. "
+"Needs AI upscaling on."
 msgstr ""
 
 msgctxt "UI_MENU_CAS_SHARPNESS"
@@ -802,10 +809,10 @@ msgstr ""
 
 msgctxt "UI_MENU_HDR_TONEMAP_DESC"
 msgid ""
-"How the scene's brightness is fitted to the display in HDR. Vanilla is the game's own curve, which "
-"never goes above 1.5 times paper white. PsychoV35 is RenoDX's: the same mid-tones and colour "
-"grade, with highlights that roll off smoothly up to the display's peak. Applies after a restart, "
-"as do peak and paper white changes while it is on."
+"How the scene's brightness is fitted to the display in HDR. Vanilla is the game's own curve, "
+"which never goes above 1.5 times paper white. PsychoV35 is RenoDX's: the same mid-tones and "
+"colour grade, with highlights that roll off smoothly up to the display's peak. Applies after a "
+"restart, as do peak and paper white changes while it is on."
 msgstr ""
 
 msgctxt "UI_MENU_HDR_TONEMAP_VANILLA"
@@ -830,8 +837,8 @@ msgstr ""
 
 msgctxt "UI_MENU_HDR_PEAK_DESC"
 msgid ""
-"The brightest the game draws. Automatic uses the display's peak as Windows reports it. Applies "
-"at once."
+"The brightest the game draws. Automatic uses the display's peak as Windows reports it. Applies at "
+"once."
 msgstr ""
 
 msgctxt "UI_MENU_HDR_WHITE"
@@ -879,7 +886,9 @@ msgstr ""
 
 #. Description of Best settings for this PC.
 msgctxt "UI_MENU_AUTOSET_DESC"
-msgid "Picks the Quality preset, the internal resolution and AMD FSR 1 from your graphics card and screen. A first guess: change anything afterwards."
+msgid ""
+"Picks the Quality preset, the internal resolution and AMD FSR 1 from your graphics card and "
+"screen. A first guess: change anything afterwards."
 msgstr ""
 
 #. Puts back what Best settings for this PC changed.
@@ -929,9 +938,9 @@ msgstr ""
 
 msgctxt "UI_MENU_LAN_DESC"
 msgid ""
-"The title menu's Wireless Play becomes LAN Play, to race other PCs on the same local network "
-"(UDP ports 49152 and 35000). It only reaches local network addresses, never the internet. "
-"Applies at the next start."
+"The title menu's Wireless Play becomes LAN Play, to race other PCs on the same local network (UDP "
+"ports 49152 and 35000). It only reaches local network addresses, never the internet. Applies at "
+"the next start."
 msgstr ""
 
 msgctxt "UI_MENU_LAN_NET"
@@ -940,8 +949,8 @@ msgstr ""
 
 msgctxt "UI_MENU_LAN_NET_DESC"
 msgid ""
-"The network LAN play uses, for ZeroTier, N2N, Tailscale or a VPN: pick the one the other players are on. "
-"Automatic picks the best network by itself. Applies at the next start."
+"The network LAN play uses, for ZeroTier, N2N, Tailscale or a VPN: pick the one the other players "
+"are on. Automatic picks the best network by itself. Applies at the next start."
 msgstr ""
 
 msgctxt "UI_MENU_VOLUME"
@@ -994,8 +1003,9 @@ msgstr ""
 
 msgctxt "UI_MENU_TITLE_MUSIC_DESC"
 msgid ""
-"Original plays the game's title theme. Random picks one of the menu themes (the title's, the one without its brass "
-"opening, course selection, watch and replay) at each start. Applies at the next start."
+"Original plays the game's title theme. Random picks one of the menu themes (the title's, the one "
+"without its brass opening, course selection, watch and replay) at each start. Applies at the next "
+"start."
 msgstr ""
 
 msgctxt "UI_MENU_TITLE_MUSIC_ORIGINAL"
@@ -1019,7 +1029,9 @@ msgid "Mute"
 msgstr ""
 
 msgctxt "UI_MENU_MUTE_DESC"
-msgid "No sound. The Mute Toggle key (\\ by default, in the Controls tab) turns it on and off at any time."
+msgid ""
+"No sound. The Mute Toggle key (\\ by default, in the Controls tab) turns it on and off at any "
+"time."
 msgstr ""
 
 msgctxt "UI_MENU_SPEAKERS_DESC"
@@ -1065,7 +1077,10 @@ msgid "HD vibration (RenHDrum)"
 msgstr ""
 
 msgctxt "UI_MENU_RENHDRUM_DESC"
-msgid "Plays the game's own HD vibration on player 1's DualSense, Pro Controller, Xbox One S or Steam Controller through RenHDrum, downloaded from its official release when you turn it on. Applies at the next start."
+msgid ""
+"Plays the game's own HD vibration on player 1's DualSense, Pro Controller, Xbox One S or Steam "
+"Controller through RenHDrum, downloaded from its official release when you turn it on. Applies at "
+"the next start."
 msgstr ""
 
 msgctxt "UI_MENU_PAD_LAYOUT"
@@ -1101,7 +1116,9 @@ msgid "Keyboard and mouse"
 msgstr ""
 
 msgctxt "UI_MENU_KEYBOARD_MOUSE_DESC"
-msgid "Off: the game ignores the keyboard and the mouse (controllers only) and the mouse cursor stays free. Esc still opens this menu."
+msgid ""
+"Off: the game ignores the keyboard and the mouse (controllers only) and the mouse cursor stays "
+"free. Esc still opens this menu."
 msgstr ""
 
 msgctxt "UI_MENU_TOUCH"
@@ -1109,7 +1126,9 @@ msgid "Touch screen"
 msgstr ""
 
 msgctxt "UI_MENU_TOUCH_DESC"
-msgid "A touch screen (Steam Deck, laptops) works as the console's: the game sees your fingers on its picture."
+msgid ""
+"A touch screen (Steam Deck, laptops) works as the console's: the game sees your fingers on its "
+"picture."
 msgstr ""
 
 msgctxt "UI_MENU_MOUSE_TOUCH"
@@ -1117,7 +1136,9 @@ msgid "Mouse as touch screen"
 msgstr ""
 
 msgctxt "UI_MENU_MOUSE_TOUCH_DESC"
-msgid "The left mouse button touches the screen where the cursor is. The mouse camera is off while this is on."
+msgid ""
+"The left mouse button touches the screen where the cursor is. The mouse camera is off while this "
+"is on."
 msgstr ""
 
 msgctxt "UI_MENU_MOUSE_SENS"
@@ -1133,7 +1154,9 @@ msgid "Switch 2 controllers (Bluetooth)"
 msgstr ""
 
 msgctxt "UI_MENU_SWITCH2_DESC"
-msgid "Joy-Con 2 and Pro Controller 2 over Bluetooth. To pair one, hold its Sync button with the game open. Applies at the next start."
+msgid ""
+"Joy-Con 2 and Pro Controller 2 over Bluetooth. To pair one, hold its Sync button with the game "
+"open. Applies at the next start."
 msgstr ""
 
 msgctxt "UI_MENU_DSU"
@@ -1149,13 +1172,15 @@ msgid "Keyboard + one controller"
 msgstr ""
 
 msgctxt "UI_MENU_PAD_P2_DESC"
-msgid "On: the keyboard is player 1 and the first controller is player 2, so two players need only one controller. Off: the first controller is player 1 too."
+msgid ""
+"On: the keyboard is player 1 and the first controller is player 2, so two players need only one "
+"controller. Off: the first controller is player 1 too."
 msgstr ""
 
 msgctxt "UI_MENU_JOYCON_COMBINE_DESC"
 msgid ""
-"On: a left and a right Joy-Con paired together act as one controller. Off: each Joy-Con stays "
-"its own small controller, so two players can share the pair. Applies at the next start."
+"On: a left and a right Joy-Con paired together act as one controller. Off: each Joy-Con stays its "
+"own small controller, so two players can share the pair. Applies at the next start."
 msgstr ""
 
 msgctxt "UI_MENU_DSU_DESC"
@@ -1169,7 +1194,8 @@ msgid "Stick dead zone"
 msgstr ""
 
 msgctxt "UI_MENU_STICK_DEADZONE_DESC"
-msgid "How far a stick must tilt before it counts. Raise it if the kart drifts with the stick at rest."
+msgid ""
+"How far a stick must tilt before it counts. Raise it if the kart drifts with the stick at rest."
 msgstr ""
 
 msgctxt "UI_MENU_BUTTON_ICONS"
@@ -1225,9 +1251,8 @@ msgstr ""
 msgctxt "UI_MENU_SHORTCUT_STEAM_NOTE"
 msgid ""
 "Note: If using the Guide button, turn off 'Guide button focuses Steam' in Steam (Settings -> "
-"Controller -> Advanced Settings).\n\n"
-"On Windows, also turn off 'Allow your controller to open Game Bar' (Settings -> Gaming -> Game "
-"Bar)."
+"Controller -> Advanced Settings).\n\nOn Windows, also turn off 'Allow your controller to open "
+"Game Bar' (Settings -> Gaming -> Game Bar)."
 msgstr ""
 
 msgctxt "UI_MENU_MENU_TOUCHPAD"
@@ -1235,7 +1260,9 @@ msgid "Touchpad opens the menu"
 msgstr ""
 
 msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
-msgid "On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the touchpad does nothing."
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
 msgstr ""
 
 msgctxt "UI_MENU_MENU_ESC"
@@ -1243,7 +1270,9 @@ msgid "Esc opens the menu"
 msgstr ""
 
 msgctxt "UI_MENU_MENU_ESC_DESC"
-msgid "On: Esc opens this menu, as F1 does. Off: only F1 opens it, for front ends such as LaunchBox that quit the game with Esc. With the menu open, Esc still goes back."
+msgid ""
+"On: Esc opens this menu, as F1 does. Off: only F1 opens it, for front ends such as LaunchBox that "
+"quit the game with Esc. With the menu open, Esc still goes back."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL"
@@ -1251,7 +1280,9 @@ msgid "Racing wheel"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_DEVICE_DESC"
-msgid "The wheel playing for this player: how far it is turned, the steering the game gets, and each pedal's travel."
+msgid ""
+"The wheel playing for this player: how far it is turned, the steering the game gets, and each "
+"pedal's travel."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_LIVE"
@@ -1275,7 +1306,11 @@ msgid "no force feedback"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_NO_FFB"
-msgid "No force feedback: the steering has no weight, resistance or road feel. Usually the wheel's PC driver is missing (a wheel named by numbers, such as 44F B696, is seen as a generic controller). Thrustmaster: install PC - DRIVERS FORCE FEEDBACK from support.thrustmaster.com. Logitech: G HUB. Fanatec, MOZA: their own driver. Then restart the game."
+msgid ""
+"No force feedback: the steering has no weight, resistance or road feel. Usually the wheel's PC "
+"driver is missing (a wheel named by numbers, such as 44F B696, is seen as a generic controller). "
+"Thrustmaster: install PC - DRIVERS FORCE FEEDBACK from support.thrustmaster.com. Logitech: G HUB. "
+"Fanatec, MOZA: their own driver. Then restart the game."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_ON"
@@ -1283,7 +1318,9 @@ msgid "Steer with the wheel"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_ON_DESC"
-msgid "Reads the wheel's angle against the steering lock, with its pedals and paddles. Off: the wheel works as its controller mapping makes it, a stick and buttons."
+msgid ""
+"Reads the wheel's angle against the steering lock, with its pedals and paddles. Off: the wheel "
+"works as its controller mapping makes it, a stick and buttons."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CALIBRATE"
@@ -1291,7 +1328,9 @@ msgid "Calibrate pedals, paddles and buttons"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CALIBRATE_DESC"
-msgid "Finds which axis each pedal is, how far it travels, and which button each paddle is. Until then the pedals do nothing, so a wrong guess can never hold the accelerator down."
+msgid ""
+"Finds which axis each pedal is, how far it travels, and which button each paddle is. Until then "
+"the pedals do nothing, so a wrong guess can never hold the accelerator down."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CAL_REST"
@@ -1299,7 +1338,9 @@ msgid "Centre the wheel and take your feet off the pedals, then choose Next."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CAL_THROTTLE"
-msgid "Press the accelerator all the way down and let it up again. The wheel's buttons do nothing in the menu until the calibration ends; Skip and Cancel take the mouse, the keyboard or the D-pad."
+msgid ""
+"Press the accelerator all the way down and let it up again. The wheel's buttons do nothing in the "
+"menu until the calibration ends; Skip and Cancel take the mouse, the keyboard or the D-pad."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CAL_BRAKE"
@@ -1319,7 +1360,9 @@ msgid "Pull the left paddle and let it go."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CAL_BTN_A"
-msgid "Press the wheel button you want for accept in menus (Cross on a PlayStation wheel, A on an Xbox one)."
+msgid ""
+"Press the wheel button you want for accept in menus (Cross on a PlayStation wheel, A on an Xbox "
+"one)."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CAL_BTN_B"
@@ -1335,7 +1378,8 @@ msgid "Buttons held"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_BUTTONS_HELD_DESC"
-msgid "The number of each wheel button you hold now. The calibration asks for the ones the game needs."
+msgid ""
+"The number of each wheel button you hold now. The calibration asks for the ones the game needs."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_AXES"
@@ -1343,11 +1387,16 @@ msgid "Axes"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_AXES_DESC"
-msgid "Each axis of the wheel as it reads now, from -32768 to 32767. Press a pedal to see which axis it moves."
+msgid ""
+"Each axis of the wheel as it reads now, from -32768 to 32767. Press a pedal to see which axis it "
+"moves."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_USES"
-msgid "Accelerate and brake: the pedals. Drift: right paddle (button %s). Item: left paddle (button %s); hold the D-pad down to throw it back, up to throw it ahead. Accept: button %s. Back: button %s. Steering: the wheel; menus also take the D-pad."
+msgid ""
+"Accelerate and brake: the pedals. Drift: right paddle (button %s). Item: left paddle (button %s); "
+"hold the D-pad down to throw it back, up to throw it ahead. Accept: button %s. Back: button %s. "
+"Steering: the wheel; menus also take the D-pad."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CAL_DONE"
@@ -1355,7 +1404,9 @@ msgid "Calibrated: the pedals, paddles and buttons are saved."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CAL_NONE"
-msgid "Nothing has moved far enough yet. Watch the Axes row while you press it; Skip leaves this pedal out."
+msgid ""
+"Nothing has moved far enough yet. Watch the Axes row while you press it; Skip leaves this pedal "
+"out."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_CAL_AXIS"
@@ -1387,7 +1438,9 @@ msgid "Wheel rotation"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_RANGE_DESC"
-msgid "The rotation your wheel's driver is set to, lock to lock (Thrustmaster Control Panel, Logitech G HUB, Fanatec or MOZA software). Set the same here so the angle reads true."
+msgid ""
+"The rotation your wheel's driver is set to, lock to lock (Thrustmaster Control Panel, Logitech G "
+"HUB, Fanatec or MOZA software). Set the same here so the angle reads true."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_LOCK"
@@ -1395,7 +1448,9 @@ msgid "Steering lock"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_LOCK_DESC"
-msgid "How far you turn the wheel for the game's full steering, lock to lock. Lower is quicker; past it the soft lock pushes back."
+msgid ""
+"How far you turn the wheel for the game's full steering, lock to lock. Lower is quicker; past it "
+"the soft lock pushes back."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_DZ_IN"
@@ -1411,7 +1466,9 @@ msgid "Steering linearity"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_LINEARITY_DESC"
-msgid "1 is straight. Higher is finer around the centre and quicker towards the lock; lower is the opposite."
+msgid ""
+"1 is straight. Higher is finer around the centre and quicker towards the lock; lower is the "
+"opposite."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_INVERT"
@@ -1431,7 +1488,9 @@ msgid "Accelerator threshold"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_THROTTLE_ON_DESC"
-msgid "How far the accelerator goes down before the kart accelerates. Mario Kart's accelerator is on or off."
+msgid ""
+"How far the accelerator goes down before the kart accelerates. Mario Kart's accelerator is on or "
+"off."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_THROTTLE_PULSE"
@@ -1439,7 +1498,9 @@ msgid "Partial throttle"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_THROTTLE_PULSE_DESC"
-msgid "Part throttle presses the accelerator for that share of the time, so half travel gives about half the acceleration. Off: on or off at the threshold."
+msgid ""
+"Part throttle presses the accelerator for that share of the time, so half travel gives about half "
+"the acceleration. Off: on or off at the threshold."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_BRAKE_ON"
@@ -1523,7 +1584,9 @@ msgid "Road feel"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_FFB_ROAD_DESC"
-msgid "The slide's pull through corners and drifts, from the kart's speed and turn, read from the game's camera."
+msgid ""
+"The slide's pull through corners and drifts, from the kart's speed and turn, read from the game's "
+"camera."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_FFB_BUMPS"
@@ -1547,7 +1610,9 @@ msgid "Soft lock"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_FFB_SOFTLOCK_DESC"
-msgid "A wall at the steering lock, so a wheel set to a wider rotation stops where the game's steering does."
+msgid ""
+"A wall at the steering lock, so a wheel set to a wider rotation stops where the game's steering "
+"does."
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_FFB_INVERT"
@@ -1555,7 +1620,9 @@ msgid "Reverse force"
 msgstr ""
 
 msgctxt "UI_MENU_WHEEL_FFB_INVERT_DESC"
-msgid "The game finds the way your wheel pushes by itself, with a short nudge in the menus after it connects. Turn this on only if the soft lock pushes past the lock instead of stopping it."
+msgid ""
+"The game finds the way your wheel pushes by itself, with a short nudge in the menus after it "
+"connects. Turn this on only if the soft lock pushes past the lock instead of stopping it."
 msgstr ""
 
 msgctxt "UI_BINDS_HELP"
@@ -1615,7 +1682,9 @@ msgstr ""
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_PADS_MISSING"
-msgid "%d players need a controller each: %d connected. The keyboard only counts for player 1: to play with it and one controller, turn on Keyboard + one controller (F1, Controls)."
+msgid ""
+"%d players need a controller each: %d connected. The keyboard only counts for player 1: to play "
+"with it and one controller, turn on Keyboard + one controller (F1, Controls)."
 msgstr ""
 
 msgctxt "UI_MENU_PADS"
@@ -1628,7 +1697,10 @@ msgid "Player %d: %s"
 msgstr ""
 
 msgctxt "UI_MENU_PAD_BATTERY_DESC"
-msgid "The battery of each player's controller, as the controller reports it. Some controllers report none. A Switch 2 controller over Bluetooth reports a voltage and an Xbox controller on Linux's xone driver a level, each shown as high, medium or low."
+msgid ""
+"The battery of each player's controller, as the controller reports it. Some controllers report "
+"none. A Switch 2 controller over Bluetooth reports a voltage and an Xbox controller on Linux's "
+"xone driver a level, each shown as high, medium or low."
 msgstr ""
 
 msgctxt "UI_MENU_PADS_NONE"
@@ -1636,7 +1708,10 @@ msgid "No controller connected"
 msgstr ""
 
 msgctxt "UI_MENU_PAD_MOVE_DESC"
-msgid "Press it to trade places with the player before: this controller becomes theirs and theirs becomes this one's. Player 1's controller moves the menu. The order lasts until the game closes. On the right, the battery the controller reports, if any."
+msgid ""
+"Press it to trade places with the player before: this controller becomes theirs and theirs "
+"becomes this one's. Player 1's controller moves the menu. The order lasts until the game closes. "
+"On the right, the battery the controller reports, if any."
 msgstr ""
 
 msgctxt "UI_POWER_LOW"
@@ -2655,24 +2730,30 @@ msgid "Choose game folder"
 msgstr ""
 
 msgctxt "UI_LAUNCH_GAME_DIR_HELP"
-msgid "Choose where to install the game, or select an existing installation. The launcher reopens with that folder. Existing files are kept where they are."
+msgid ""
+"Choose where to install the game, or select an existing installation. The launcher reopens with "
+"that folder. Existing files are kept where they are."
 msgstr ""
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_GAME_DIR_INVALID"
-msgid "This game folder could not be selected. Choose a folder whose full path is at most %d UTF-8 bytes and contains no line breaks."
+msgid ""
+"This game folder could not be selected. Choose a folder whose full path is at most %d UTF-8 bytes "
+"and contains no line breaks."
 msgstr ""
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_GAME_DIR_INVALID_WIN32"
-msgid "This game folder could not be selected. On Windows, choose a folder without line breaks whose full path is at most %d UTF-16 units to leave room for the game's files."
+msgid ""
+"This game folder could not be selected. On Windows, choose a folder without line breaks whose "
+"full path is at most %d UTF-16 units to leave room for the game's files."
 msgstr ""
 
 msgctxt "UI_LAUNCH_FILES_HELP"
 msgid ""
-"The game does not come with the port: it needs your own copy of Mario Kart World 1.0.0, 1.8.0 or 1.9.0, dumped "
-"from your console (the exefs and romfs folders). The setup checks its version, builds the game "
-"code on this computer and translates the shaders."
+"The game does not come with the port: it needs your own copy of Mario Kart World 1.0.0, 1.8.0 or "
+"1.9.0, dumped from your console (the exefs and romfs folders). The setup checks its version, "
+"builds the game code on this computer and translates the shaders."
 msgstr ""
 
 msgctxt "UI_LAUNCH_NO_TOOLS"
@@ -2741,7 +2822,9 @@ msgstr ""
 
 #. %s: the build id of the player's exefs/main (hexadecimal).
 msgctxt "UI_SETUP_ERR_VERSION"
-msgid "the game is not Mario Kart World 1.0.0, 1.8.0 or 1.9.0 (build id %s): only those versions are supported"
+msgid ""
+"the game is not Mario Kart World 1.0.0, 1.8.0 or 1.9.0 (build id %s): only those versions are "
+"supported"
 msgstr ""
 
 #. %s: how many files the player's RomFS has.
@@ -2778,7 +2861,9 @@ msgstr ""
 
 #. %s: the two versions, e.g. "RomFS 1.8.0, exefs/main 1.0.0".
 msgctxt "UI_SETUP_ERR_MISMATCH"
-msgid "the game files and the program are from different versions (%s): take exefs and romfs from the same dump, with the update applied to both"
+msgid ""
+"the game files and the program are from different versions (%s): take exefs and romfs from the "
+"same dump, with the update applied to both"
 msgstr ""
 
 msgctxt "UI_LAUNCH_STEP_CHECK"
@@ -2958,7 +3043,10 @@ msgstr ""
 
 #. Shown above the GameBanana list: the project hosts no mods.
 msgctxt "UI_GB_NOTE"
-msgid "Mods are made by their authors and downloaded from GameBanana when you install them. This project is not affiliated with GameBanana or the mods' authors, and does not host, review or endorse mods. Each mod has its own license."
+msgid ""
+"Mods are made by their authors and downloaded from GameBanana when you install them. This project "
+"is not affiliated with GameBanana or the mods' authors, and does not host, review or endorse "
+"mods. Each mod has its own license."
 msgstr ""
 
 msgctxt "UI_GB_SEARCH"
@@ -3042,12 +3130,17 @@ msgstr ""
 
 #. Under an installed mod that replaces the game's graphics settings archive (general_format).
 msgctxt "UI_MOD_WARN_GRAPHICS"
-msgid "Changes the game's graphics settings: the port's own settings (resolution, quality) go on top, so this mod may do less than on a console, look worse or misbehave"
+msgid ""
+"Changes the game's graphics settings: the port's own settings (resolution, quality) go on top, so "
+"this mod may do less than on a console, look worse or misbehave"
 msgstr ""
 
 #. Above every mod install and import.
 msgctxt "UI_MOD_RISK"
-msgid "Mods are made by other people and are not tested by this project. A mod can crash the game or damage your save: read its page first, keep a copy of your save, and report a mod's problems to its author."
+msgid ""
+"Mods are made by other people and are not tested by this project. A mod can crash the game or "
+"damage your save: read its page first, keep a copy of your save, and report a mod's problems to "
+"its author."
 msgstr ""
 
 msgctxt "UI_MOD_RISK_ACK"
@@ -3056,7 +3149,9 @@ msgstr ""
 
 #. Under a mod that changes the game's code (its .ips): the game code is built with it.
 msgctxt "UI_MOD_PLUGIN"
-msgid "Native plugin: runs its own program on your computer alongside the game. Enable it only if you trust where it comes from"
+msgid ""
+"Native plugin: runs its own program on your computer alongside the game. Enable it only if you "
+"trust where it comes from"
 msgstr ""
 
 #. A mod's button beside Delete: opens the options page its plugin draws (runtime/ui/launcher/mod_page.cpp).
@@ -3075,7 +3170,9 @@ msgstr ""
 
 #. Under an installed mod that ships shaders (Shader/ files).
 msgctxt "UI_MOD_WARN_SHADERS"
-msgid "Replaces shaders: the port translates the game's shaders during the setup, so this mod may not show, or may break the picture"
+msgid ""
+"Replaces shaders: the port translates the game's shaders during the setup, so this mod may not "
+"show, or may break the picture"
 msgstr ""
 
 #. printf format: keep every %... conversion, in the same order.
@@ -3279,7 +3376,9 @@ msgstr ""
 #. Under Import a save: %s is the player's name. "Play" is the name of a folder in the save: keep it as is.
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_TOOLS_IMPORT_NOTE"
-msgid "Replaces %s's save with one from an emulator or a backup tool: choose the folder with Play inside. The current save is backed up first"
+msgid ""
+"Replaces %s's save with one from an emulator or a backup tool: choose the folder with Play "
+"inside. The current save is backed up first"
 msgstr ""
 
 #. Button of Import a save: opens a folder picker.
@@ -3455,7 +3554,8 @@ msgstr ""
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_LASTRUN_KNOWN"
-msgid "The last game stopped with a known problem, followed in issue #%d. No need to report it again."
+msgid ""
+"The last game stopped with a known problem, followed in issue #%d. No need to report it again."
 msgstr ""
 
 #. printf format: keep every %... conversion, in the same order.
@@ -3464,7 +3564,8 @@ msgid "The last game stopped with a problem that %s fixes. Update to get the fix
 msgstr ""
 
 msgctxt "UI_LAUNCH_LASTRUN_CRASH"
-msgid "The last game stopped with an error. Reporting it with logs/mkw.log attached helps to fix it."
+msgid ""
+"The last game stopped with an error. Reporting it with logs/mkw.log attached helps to fix it."
 msgstr ""
 
 #. printf format: keep every %... conversion, in the same order.
@@ -3507,8 +3608,8 @@ msgstr ""
 msgctxt "UI_MENU_TEST_KEY_DESC"
 msgid ""
 "Copy the key, then select this row: it is taken from the clipboard, which is then emptied, and "
-"kept encrypted for this Windows account next to the program. It is never shown, logged or put "
-"in the diagnostic. Select it again with another key to replace it."
+"kept encrypted for this Windows account next to the program. It is never shown, logged or put in "
+"the diagnostic. Select it again with another key to replace it."
 msgstr ""
 
 msgctxt "UI_MENU_TEST_KEY_NONE"
@@ -3577,24 +3678,8 @@ msgstr ""
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_SETUP_ERR_SPACE"
 msgid ""
-"not enough free space: the setup needs %s. Free some space, or choose \"Use it where it is\" for the RomFS, which needs no copy"
-msgstr ""
-
-msgctxt "UI_MENU_START_SCREEN"
-msgid "Start screen"
-msgstr ""
-
-msgctxt "UI_MENU_START_SCREEN_DESC"
-msgid ""
-"Automatic skips it when the game starts from Steam's Big Picture or Gaming Mode, as on a console. It still opens when the game files need setting up, after an error, or when you hold View / Select (Minus) at start."
-msgstr ""
-
-msgctxt "UI_MENU_START_ALWAYS"
-msgid "Always"
-msgstr ""
-
-msgctxt "UI_MENU_START_SKIP"
-msgid "Skip"
+"not enough free space: the setup needs %s. Free some space, or choose \"Use it where it is\" for "
+"the RomFS, which needs no copy"
 msgstr ""
 
 msgctxt "UI_LAUNCH_FILES_GONE"
@@ -3604,7 +3689,8 @@ msgstr ""
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_FILES_GONE_HELP"
 msgid ""
-"The setup left the game files at %s and they are not there now. If they are on a card or a drive, connect it; if you moved them, set the game up again below and pick where they are now."
+"The setup left the game files at %s and they are not there now. If they are on a card or a drive, "
+"connect it; if you moved them, set the game up again below and pick where they are now."
 msgstr ""
 
 msgctxt "UI_LAUNCH_FOUND"
@@ -3654,12 +3740,16 @@ msgstr ""
 
 msgctxt "UI_LAUNCH_GPU_HELP"
 msgid ""
-"The game needs Vulkan 1.3. On AMD and Intel that is Mesa 22.0 or newer, newer than Debian 11 and Ubuntu 20.04 ship; on NVIDIA, its driver 510 or newer. Some older graphics cards cannot have it at all. The setup can run now: the game starts once the driver is updated."
+"The game needs Vulkan 1.3. On AMD and Intel that is Mesa 22.0 or newer, newer than Debian 11 and "
+"Ubuntu 20.04 ship; on NVIDIA, its driver 510 or newer. Some older graphics cards cannot have it "
+"at all. The setup can run now: the game starts once the driver is updated."
 msgstr ""
 
 msgctxt "UI_LAUNCH_GPU_HELP_WIN"
 msgid ""
-"The game needs Vulkan 1.3: install the latest driver from your graphics card's maker (AMD, Intel or NVIDIA; on NVIDIA, 510 or newer). Some older graphics cards cannot have it at all. The setup can run now: the game starts once the driver is updated."
+"The game needs Vulkan 1.3: install the latest driver from your graphics card's maker (AMD, Intel "
+"or NVIDIA; on NVIDIA, 510 or newer). Some older graphics cards cannot have it at all. The setup "
+"can run now: the game starts once the driver is updated."
 msgstr ""
 
 msgctxt "UI_BROWSE_USE"
@@ -3672,236 +3762,6 @@ msgstr ""
 
 msgctxt "UI_BROWSE_UNREADABLE"
 msgid "This folder cannot be read"
-msgstr ""
-
-#. The native start screen: the About page's title, in the header and where a page links to it
-msgctxt "UI_PAGE_ABOUT"
-msgid "About"
-msgstr ""
-
-#. A button that ends a page's work and goes back (the game files setup, once it has finished)
-msgctxt "UI_PAGE_DONE"
-msgid "Done"
-msgstr ""
-
-#. The first start's heading on the game files page, over the words that say what the setup needs
-msgctxt "UI_SETUP_WELCOME"
-msgid "Welcome"
-msgstr ""
-
-#. The Profiles page: the button that changes a profile's name (it opens the on-screen keyboard)
-msgctxt "UI_PLAYER_RENAME"
-msgid "Rename"
-msgstr ""
-
-#. The About page: this is a fan project and has none of the game's files
-msgctxt "UI_ABOUT_NOT_AFFILIATED"
-msgid "A fan project, not affiliated with or endorsed by the makers of the game. It contains none of the game's files."
-msgstr ""
-
-#. The About page: the heading over the list of the licences of what the program is made of
-msgctxt "UI_ABOUT_LICENCES"
-msgid "Licences"
-msgstr ""
-
-#. The About page: the button that opens the folder with the licence texts that come with the program
-msgctxt "UI_ABOUT_LICENCE_FILES"
-msgid "Open the licence texts"
-msgstr ""
-
-#. The About page: the heading over who made what
-msgctxt "UI_ABOUT_CREDITS"
-msgid "Credits"
-msgstr ""
-
-#. The About page: who made the recompilation this program is built on (the repository's own name stays as it is)
-msgctxt "UI_ABOUT_CREDIT_RECOMP"
-msgid "Built on mkw-recomp, the static recompilation of Mario Kart World by Adria and its contributors (MIT)"
-msgstr ""
-
-#. The About page: where the look of this start screen comes from
-msgctxt "UI_ABOUT_CREDIT_UI"
-msgid "The look of this screen: UI ported from MKWMP (MIT)"
-msgstr ""
-
-#. The What's new page: opens the list of every release on the project's web page
-msgctxt "UI_WHATS_NEW_ALL"
-msgid "All releases"
-msgstr ""
-
-#. The What's new page: the mark on the card of the version in use (a small pill, keep it short)
-msgctxt "UI_WHATS_NEW_THIS"
-msgid "This version"
-msgstr ""
-
-#. The What's new page: in place of a release's date, for a version that was never published (a build in testing)
-msgctxt "UI_WHATS_NEW_UNRELEASED"
-msgid "Not released"
-msgstr ""
-
-#. The What's new page: the mark on a release published as a test version (a small pill, keep it short)
-msgctxt "UI_WHATS_NEW_PRERELEASE"
-msgid "Pre-release"
-msgstr ""
-
-#. The What's new page: beside a spinner while the release notes are fetched for the first time
-msgctxt "UI_WHATS_NEW_LOADING"
-msgid "Getting the release notes…"
-msgstr ""
-
-#. The What's new page: no release notes could be read (offline, and none were kept from an earlier visit)
-msgctxt "UI_WHATS_NEW_EMPTY"
-msgid "No release notes yet. They are fetched from the project's releases the next time this computer is online."
-msgstr ""
-
-#. The native Mods page: the filter that shows every installed mod (a small button, keep it short)
-msgctxt "UI_MODS_FILTER_ALL"
-msgid "All"
-msgstr ""
-
-#. The native Mods page: the filter that shows the mods with a newer file (a small button)
-msgctxt "UI_MODS_FILTER_UPDATES"
-msgid "Updates"
-msgstr ""
-
-#. The native Mods page: the list when the chosen filter shows no mod
-msgctxt "UI_MODS_FILTER_NONE"
-msgid "No mods here."
-msgstr ""
-
-#. The native Mods page: under the list and under a mod's switch
-msgctxt "UI_MODS_RESTART"
-msgid "Changes count the next time the game starts."
-msgstr ""
-
-#. The native Mods page: the mark of a mod that is a theme of the new interface (beside "Code")
-msgctxt "UI_MODS_THEME"
-msgid "Theme"
-msgstr ""
-
-#. The native Mods page: under a theme mod's switch (on: it is the theme in use, applied at once)
-msgctxt "UI_MODS_THEME_NOW"
-msgid "Turned on, it is the interface's theme, at once."
-msgstr ""
-
-#. The native Mods page: the button on a mod's line that installs its newer file
-msgctxt "UI_MODS_UPDATE"
-msgid "Update"
-msgstr ""
-
-#. The native Mods page: the mark of a mod that runs code or changes the game's code (a small pill)
-msgctxt "UI_MODS_CODE"
-msgid "Code"
-msgstr ""
-
-#. The native Mods page: the hint of the button that turns the focused mod on or off
-msgctxt "UI_MODS_HINT_TOGGLE"
-msgid "On / Off"
-msgstr ""
-
-#. The native Mods page: the hint of the button that turns every mod off
-msgctxt "UI_MODS_ALL_OFF"
-msgid "Turn All Off"
-msgstr ""
-
-#. The native Mods page: the hint of the button that turns back on the mods Turn All Off turned off
-msgctxt "UI_MODS_ALL_ON"
-msgid "Turn All Back On"
-msgstr ""
-
-#. A mod's details: the label of its switch
-msgctxt "UI_MODS_ENABLED"
-msgid "Turned On"
-msgstr ""
-
-#. A mod's details: the heading over what it ships
-msgctxt "UI_MODS_ABOUT"
-msgid "About This Mod"
-msgstr ""
-
-#. A mod's details: the row that says what the mod ships (game files, code)
-msgctxt "UI_MODS_CONTENTS"
-msgid "Contents"
-msgstr ""
-
-#. The home's tile that opens the Mods page to find and install mods
-msgctxt "UI_HOME_GET_MODS"
-msgid "Get Mods"
-msgstr ""
-
-#. The home: a mark on the Play and Game files tiles when the game can start (keep it short)
-msgctxt "UI_HOME_READY"
-msgid "Ready"
-msgstr ""
-
-#. The home: the Game files tile's mark when the files are missing or gone (keep it short)
-msgctxt "UI_HOME_ATTENTION"
-msgid "Needs attention"
-msgstr ""
-
-#. The home: the mark on the update's tile (keep it short)
-msgctxt "UI_HOME_NEW"
-msgid "New"
-msgstr ""
-
-#. The home's dock: leaves fullscreen (the other state of Fullscreen)
-msgctxt "UI_HOME_WINDOW"
-msgid "Window"
-msgstr ""
-
-#. A notice under a mod's name when its code crashed in the start screen
-msgctxt "UI_SHELL_MOD_FAULT"
-msgid "This mod stopped working, so its pages were closed."
-msgstr ""
-
-#. The Get Mods page's mod page: the heading over a mod's files
-msgctxt "UI_GB_FILES"
-msgid "Files"
-msgstr ""
-
-#. The Get Mods page's mod page: the heading over a mod's description
-msgctxt "UI_GB_DESCRIPTION"
-msgid "Description"
-msgstr ""
-
-#. The Get Mods page: the button to the previous page of mods, and the enlarged picture's
-msgctxt "UI_GB_PREV"
-msgid "Previous"
-msgstr ""
-
-#. The Get Mods page: the button to the next page of mods, and the enlarged picture's
-msgctxt "UI_GB_NEXT"
-msgid "Next"
-msgstr ""
-
-#. The Get Mods page: under a mature mod's pictures when they are blurred
-msgctxt "UI_GB_BLURRED"
-msgid "The pictures are blurred: GameBanana marks this mod as mature."
-msgstr ""
-
-#. The Get Mods page: the label of the order the mods are listed in
-msgctxt "UI_GB_SORT"
-msgid "Sort By"
-msgstr ""
-
-#. The Get Mods page: the title of the card shown while a mod's file downloads
-msgctxt "UI_GB_DOWNLOADING"
-msgid "Downloading"
-msgstr ""
-
-#. The Get Mods page: the title of the card shown while a downloaded mod is put in the game
-msgctxt "UI_GB_INSTALLING"
-msgid "Installing the Mod"
-msgstr ""
-
-#. The Get Mods page: the notice when a mod was installed
-msgctxt "UI_GB_INSTALLED"
-msgid "Mod installed"
-msgstr ""
-
-#. The Get Mods page: the notice when a mod was not installed
-msgctxt "UI_GB_FAILED"
-msgid "The mod was not installed"
 msgstr ""
 
 #. The Get Mods page: the category that shows only GameBanana's sounds (music and voices), listed with its mods and heard before installing
@@ -3944,360 +3804,9 @@ msgctxt "UI_GB_PREVIEW_FAILED"
 msgid "The preview could not be played"
 msgstr ""
 
-#. The in-game overlay: the first tab, with the game's picture, Continue and Quit game
-msgctxt "UI_OVERLAY_GAME"
-msgid "Game"
-msgstr ""
-
-#. The in-game overlay's Game tab: the title on the tile that shows the game's picture; pressing it closes the overlay
-msgctxt "UI_OVERLAY_BACK_TO_GAME"
-msgid "Back to the Game"
-msgstr ""
-
-#. The in-game overlay's Game tab: the small mark on the tile with the game's picture (the game is running)
-msgctxt "UI_OVERLAY_IN_GAME"
-msgid "In game"
-msgstr ""
-
-#. The in-game overlay: the line under the question "Quit game", before the game closes
-msgctxt "UI_OVERLAY_QUIT_BODY"
-msgid "Progress since the last save is lost."
-msgstr ""
-
-#. The in-game overlay's Mods tab: over the list of mods, which cannot be changed while the game runs
-msgctxt "UI_OVERLAY_MODS_NOTE"
-msgid "Mods are turned on and off on the start screen."
-msgstr ""
-
-#. The in-game overlay's question "Quit game": the button that ends the game only, the start screen comes back
-msgctxt "UI_OVERLAY_CLOSE_GAME"
-msgid "Close game"
-msgstr ""
-
-#. The same question: the button that ends everything, the game and the start screen (the whole program)
-msgctxt "UI_OVERLAY_QUIT_APP"
-msgid "Quit application"
-msgstr ""
-
 #. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
 msgctxt "UI_OVERLAY_RESTART_BODY"
 msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
-msgstr ""
-
-#. A card over the page when a mod's link could not be opened in the browser: its title, over the address
-msgctxt "UI_SHELL_URL_TITLE"
-msgid "Open this address in a browser"
-msgstr ""
-
-#. The same card: the button that copies the address
-msgctxt "UI_SHELL_URL_COPY"
-msgid "Copy the address"
-msgstr ""
-
-#. The file explorer: the button that opens the folder above
-msgctxt "UI_EXPL_UP"
-msgid "Up"
-msgstr ""
-
-#. The file explorer: the button that opens the path typed in the box beside it
-msgctxt "UI_EXPL_GO"
-msgid "Go"
-msgstr ""
-
-#. The file explorer: the on-screen keyboard's title when a path is typed
-msgctxt "UI_EXPL_PATH_TITLE"
-msgid "Go to a folder"
-msgstr ""
-
-#. The file explorer: the heading of the quick places at the left (home, Downloads, drives)
-msgctxt "UI_EXPL_PLACES"
-msgid "Places"
-msgstr ""
-
-#. The file explorer: the list's column of names
-msgctxt "UI_EXPL_COL_NAME"
-msgid "Name"
-msgstr ""
-
-#. The file explorer: the list's column of the date a file last changed
-msgctxt "UI_EXPL_COL_MODIFIED"
-msgid "Modified"
-msgstr ""
-
-#. The file explorer: the list's column of sizes
-msgctxt "UI_EXPL_COL_SIZE"
-msgid "Size"
-msgstr ""
-
-#. The file explorer: the button that shows the open folder in the system's own file manager (Windows Explorer, Dolphin, Files...)
-msgctxt "UI_EXPL_OPEN_SYSTEM"
-msgid "Open in file manager"
-msgstr ""
-
-#. The file explorer, a mod's files: a folder with nothing in it
-msgctxt "UI_EXPL_EMPTY_FOLDER"
-msgid "This folder is empty"
-msgstr ""
-
-#. The file explorer: nothing listed, %d hidden entries or files that cannot be picked here; Y is the controller button
-msgctxt "UI_EXPL_EMPTY_HIDDEN"
-msgid "%d items are hidden: Y shows them"
-msgstr ""
-
-#. The file explorer: a folder the system does not let the program list
-msgctxt "UI_EXPL_DENIED"
-msgid "You do not have permission to open this folder"
-msgstr ""
-
-#. The file explorer: the open folder was deleted or its drive taken out
-msgctxt "UI_EXPL_MISSING"
-msgid "This folder is not there any more"
-msgstr ""
-
-#. The file explorer: a typed path that does not exist (%s: the path)
-msgctxt "UI_EXPL_NOT_FOUND"
-msgid "Not found: %s"
-msgstr ""
-
-#. The file explorer: a folder with too many entries (%d: how many are listed)
-msgctxt "UI_EXPL_TRUNCATED"
-msgid "Only the first %d items are shown"
-msgstr ""
-
-#. The file explorer, when a folder is asked for and a file was pressed
-msgctxt "UI_EXPL_FOLDER_ONLY"
-msgid "Pick a folder: open it, then use this folder"
-msgstr ""
-
-#. The file explorer's places: the user's home folder
-msgctxt "UI_EXPL_HOME"
-msgid "Home"
-msgstr ""
-
-#. The file explorer's places: the Downloads folder
-msgctxt "UI_EXPL_DOWNLOADS"
-msgid "Downloads"
-msgstr ""
-
-#. The file explorer's places: the Desktop folder
-msgctxt "UI_EXPL_DESKTOP"
-msgid "Desktop"
-msgstr ""
-
-#. The file explorer's places: the Documents folder
-msgctxt "UI_EXPL_DOCUMENTS"
-msgid "Documents"
-msgstr ""
-
-#. The file explorer's places: a Steam library's games folder
-msgctxt "UI_EXPL_STEAM"
-msgid "Steam library"
-msgstr ""
-
-#. The file explorer's places: the root of a Linux file system (/)
-msgctxt "UI_EXPL_ROOT"
-msgid "File system"
-msgstr ""
-
-#. The file explorer's places: every drive and card of the machine
-msgctxt "UI_EXPL_COMPUTER"
-msgid "This computer"
-msgstr ""
-
-#. The file explorer's places: a drive without a name (%s: its letter, C:)
-msgctxt "UI_EXPL_DRIVE"
-msgid "Drive %s"
-msgstr ""
-
-#. The file explorer's places: an SD card or a USB drive without a name
-msgctxt "UI_EXPL_REMOVABLE"
-msgid "Removable drive"
-msgstr ""
-
-#. The file explorer's places: a network drive (%s: its letter)
-msgctxt "UI_EXPL_NETWORK"
-msgid "Network drive %s"
-msgstr ""
-
-#. The file explorer's places: a drive's free space (%s: 187.4 GB)
-msgctxt "UI_EXPL_FREE"
-msgid "%s free"
-msgstr ""
-
-#. The file explorer's hint bar: LB jumps to the places
-msgctxt "UI_EXPL_HINT_PLACES"
-msgid "Places"
-msgstr ""
-
-#. The file explorer's hint bar: RB jumps to the list
-msgctxt "UI_EXPL_HINT_LIST"
-msgid "List"
-msgstr ""
-
-#. The file explorer's hint bar: Y lists hidden files and files that cannot be picked
-msgctxt "UI_EXPL_HINT_ALL"
-msgid "Show all"
-msgstr ""
-
-#. The file explorer's hint bar: Y hides them again
-msgctxt "UI_EXPL_HINT_FEWER"
-msgid "Show fewer"
-msgstr ""
-
-#. The file explorer's hint bar: X picks the open folder
-msgctxt "UI_EXPL_HINT_USE"
-msgid "Use folder"
-msgstr ""
-
-#. The file explorer's hint bar: Start opens the folder in the system's file manager
-msgctxt "UI_EXPL_HINT_SYSTEM"
-msgid "File manager"
-msgstr ""
-
-#. The file explorer's footer when a mod archive is picked
-msgctxt "UI_EXPL_NOTE_ZIP"
-msgid "A mod archive: a .zip, .rar or .7z file."
-msgstr ""
-
-#. The file explorer's footer when a mod folder is picked (romfs, exefs, plugin are folder names: not translated)
-msgctxt "UI_EXPL_NOTE_FOLDER"
-msgid "A mod's folder: the one with romfs, exefs or plugin inside."
-msgstr ""
-
-#. The file explorer's footer when the player's copy of the game is picked (exefs, romfs: folder names)
-msgctxt "UI_EXPL_NOTE_GAME"
-msgid "A .nup or .nx file, or the folder that holds exefs and romfs. It is read where it is and sent nowhere."
-msgstr ""
-
-#. The file explorer's footer when a mod's files are shown
-msgctxt "UI_EXPL_NOTE_CONTENT"
-msgid "This mod's files, as they are on your disk."
-msgstr ""
-
-#. A mod's details: its version, as GameBanana gives it
-msgctxt "UI_MODS_VERSION"
-msgid "Version"
-msgstr ""
-
-#. A mod's details: its GameBanana category (Tracks, Karts...)
-msgctxt "UI_MODS_CATEGORY"
-msgid "Category"
-msgstr ""
-
-#. A mod's details: the GameBanana file that was installed
-msgctxt "UI_MODS_INSTALLED_FILE"
-msgid "Installed file"
-msgstr ""
-
-#. A mod's details: the date it was installed
-msgctxt "UI_MODS_INSTALLED_ON"
-msgid "Installed on"
-msgstr ""
-
-#. A mod's details: how many people liked it on GameBanana
-msgctxt "UI_MODS_LIKES"
-msgid "Likes"
-msgstr ""
-
-#. A mod's details: how many times it was downloaded from GameBanana
-msgctxt "UI_MODS_DOWNLOADS"
-msgid "Downloads"
-msgstr ""
-
-#. A mod's details: how many times its GameBanana page was seen
-msgctxt "UI_MODS_VIEWS"
-msgid "Views"
-msgstr ""
-
-#. Settings, General: which start screen and in-game menu are used
-msgctxt "UI_MENU_SHELL"
-msgid "Interface"
-msgstr ""
-
-msgctxt "UI_MENU_SHELL_DESC"
-msgid ""
-"Classic is the start screen and menu you know. New is a controller-first design, still a preview: try it and "
-"tell us what you think. Changes at once."
-msgstr ""
-
-msgctxt "UI_MENU_SHELL_CLASSIC"
-msgid "Classic"
-msgstr ""
-
-msgctxt "UI_MENU_SHELL_NATIVE"
-msgid "New (preview)"
-msgstr ""
-
-#. Settings, General: the new interface's colours
-msgctxt "UI_MENU_UI_THEME"
-msgid "Theme"
-msgstr ""
-
-msgctxt "UI_MENU_UI_THEME_DESC"
-msgid "The colours and shapes of the new interface. A mod can bring its own theme (theme.ini, or a Base16 theme.yaml)."
-msgstr ""
-
-msgctxt "UI_MENU_THEME_LIGHT"
-msgid "Light"
-msgstr ""
-
-msgctxt "UI_MENU_THEME_DARK"
-msgid "Dark"
-msgstr ""
-
-#. Settings, General: how strongly the new interface sets text apart from its background
-msgctxt "UI_MENU_UI_CONTRAST"
-msgid "Contrast"
-msgstr ""
-
-msgctxt "UI_MENU_UI_CONTRAST_DESC"
-msgid "How strongly the new interface sets text and edges apart from the background."
-msgstr ""
-
-msgctxt "UI_MENU_CONTRAST_LOW"
-msgid "Low"
-msgstr ""
-
-msgctxt "UI_MENU_CONTRAST_NORMAL"
-msgid "Normal"
-msgstr ""
-
-msgctxt "UI_MENU_CONTRAST_HIGH"
-msgid "High"
-msgstr ""
-
-msgctxt "UI_MENU_CONTRAST_HIGHER"
-msgid "Higher"
-msgstr ""
-
-#. Settings, General: refresh rate of the new in-game menu independent of the game's frame rate
-msgctxt "UI_MENU_MENU_FPS"
-msgid "Menu frame rate"
-msgstr ""
-
-msgctxt "UI_MENU_MENU_FPS_DESC"
-msgid ""
-"Refresh rate of the new in-game menu while it is open, independent of the game's frame rate. \"Same as game\" "
-"draws the menu only when the game presents a frame."
-msgstr ""
-
-msgctxt "UI_MENU_MENU_FPS_GAME"
-msgid "Same as game"
-msgstr ""
-
-#. The classic start screen's card that offers the new interface
-msgctxt "UI_LAUNCH_NEWUI_TITLE"
-msgid "Try the new interface"
-msgstr ""
-
-msgctxt "UI_LAUNCH_NEWUI_BODY"
-msgid ""
-"A new start screen and in-game menu, made for controllers. It is a preview: you can go back to this one at any "
-"time."
-msgstr ""
-
-msgctxt "UI_LAUNCH_NEWUI_TRY"
-msgid "Try it"
 msgstr ""
 
 #. A product name: keep it as Steam shows it in your language.
@@ -4458,8 +3967,8 @@ msgstr ""
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_STREAM_LINK"
 msgid ""
-"Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick local "
-"multiplayer again."
+"Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
+"local multiplayer again."
 msgstr ""
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
@@ -4482,8 +3991,8 @@ msgstr ""
 
 msgctxt "UI_NOTICE_STREAM_NO_DNS"
 msgid ""
-"Online play: Cloudflare has not published the link's address, so your friend may see \"address not "
-"found\". Stop the stream and start it again, or try later."
+"Online play: Cloudflare has not published the link's address, so your friend may see \"address "
+"not found\". Stop the stream and start it again, or try later."
 msgstr ""
 
 msgctxt "UI_MENU_GROUP_INET"
@@ -4495,7 +4004,9 @@ msgid "Host"
 msgstr ""
 
 msgctxt "UI_MENU_INET_HOST_DESC"
-msgid "Starts a session your friends join over the internet, each with an invitation of their own (up to 11 friends). Start it before entering LAN Play."
+msgid ""
+"Starts a session your friends join over the internet, each with an invitation of their own (up to "
+"11 friends). Start it before entering LAN Play."
 msgstr ""
 
 msgctxt "UI_MENU_INET_INVITE"
@@ -4503,7 +4014,9 @@ msgid "Invite a friend"
 msgstr ""
 
 msgctxt "UI_MENU_INET_INVITE_DESC"
-msgid "Copies an invitation for the next friend: send it to them in a private message. It works once, for 15 minutes."
+msgid ""
+"Copies an invitation for the next friend: send it to them in a private message. It works once, "
+"for 15 minutes."
 msgstr ""
 
 msgctxt "UI_MENU_INET_ANSWER"
@@ -4519,7 +4032,9 @@ msgid "Join with an invitation"
 msgstr ""
 
 msgctxt "UI_MENU_INET_JOIN_DESC"
-msgid "Copy the host's invitation, then press this: your response is copied, send it back to the host. Then enter LAN Play."
+msgid ""
+"Copy the host's invitation, then press this: your response is copied, send it back to the host. "
+"Then enter LAN Play."
 msgstr ""
 
 msgctxt "UI_MENU_INET_STOP"
@@ -4567,7 +4082,9 @@ msgstr ""
 #. %s: the friend's address on the Internet LAN
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_INET_INVITE"
-msgid "Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their response here."
+msgid ""
+"Internet LAN: invitation copied. Send it to your friend (they will be %s), then paste their "
+"response here."
 msgstr ""
 
 msgctxt "UI_NOTICE_INET_RESPONSE"
@@ -4601,7 +4118,9 @@ msgstr ""
 #. %s: the other PC's address
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_INET_NO_DIRECT"
-msgid "Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive router, or 4G on both sides): let the other player host, or try another network."
+msgid ""
+"Internet LAN: no direct connection with %s. Neither network lets the other in (a restrictive "
+"router, or 4G on both sides): let the other player host, or try another network."
 msgstr ""
 
 #. %s: why, in English
@@ -4611,7 +4130,8 @@ msgid "Internet LAN stopped: %s."
 msgstr ""
 
 msgctxt "UI_NOTICE_INET_NO_CODE"
-msgid "Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
+msgid ""
+"Internet LAN: the clipboard holds no code. Copy the code you were sent, then press this again."
 msgstr ""
 
 msgctxt "UI_NOTICE_INET_FULL"
@@ -4675,7 +4195,9 @@ msgid "Pick the mode again to start the race."
 msgstr ""
 
 msgctxt "UI_NOTICE_RPT_INVITE_READY"
-msgid "Steam's invite list is open: once your friends have joined, pick the mode again (with more players for them)."
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
 msgstr ""
 
 msgctxt "UI_MENU_STREAM_RES"
@@ -4691,7 +4213,9 @@ msgid "Stream bit rate"
 msgstr ""
 
 msgctxt "UI_MENU_STREAM_KBPS_DESC"
-msgid "Your upload for each friend (three friends: three times this). Lower it if the picture stutters or freezes."
+msgid ""
+"Your upload for each friend (three friends: three times this). Lower it if the picture stutters "
+"or freezes."
 msgstr ""
 
 msgctxt "UI_MENU_STREAM_FPS"
@@ -4699,7 +4223,9 @@ msgid "Stream frames per second"
 msgstr ""
 
 msgctxt "UI_MENU_STREAM_FPS_DESC"
-msgid "60 is smoother where the game runs at 60, and needs about twice the bit rate for the same sharpness."
+msgid ""
+"60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
+"sharpness."
 msgstr ""
 
 #. Boot prewarm progress screen in the game window (#1166)
@@ -4722,5 +4248,7 @@ msgid "Building pipelines (%u / %u)"
 msgstr ""
 
 msgctxt "UI_PREWARM_NOTE"
-msgid "The first start and the first start after a driver update build the graphics; later starts are faster. Closing the window is safe."
+msgid ""
+"The first start and the first start after a driver update build the graphics; later starts are "
+"faster. Closing the window is safe."
 msgstr ""

@@ -32,7 +32,6 @@ extern "C" {
 #include "plugin/plugin.h"
 #include "ui/menu/menu.h"
 #include "ui/menu/text_entry.h"
-#include "ui/overlay/overlay.h"
 void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 void vk_queue_lock(void);
 void vk_queue_unlock(void);
@@ -410,12 +409,7 @@ static int stage(Tex *t) {
 // plugin's sRGB page cannot show), at the size the drawings asked for at most. Its image is made here, before the
 // layout, so the drawings get its handle; gfx_present.c fills it in this present's command buffer.
 static void picture_frame(const MenuTarget *mt) {
-    if (mt->menu_only) {
-        // Menu-only redraw (MKW_MENU_FPS): no new game frame to blit; keep the previously captured image as-is.
-        P.copy = 0;
-        return;
-    }
-    int want = overlay_picture_height(mt->picture[3]);   // the runtime's own overlay shows it too (ui/overlay)
+    int want = 0;
     for (int i = 0, n = g_n.load(); i < n; i++) {
         int p = g_draws[i].picture.load(std::memory_order_relaxed);
         if (p > want && g_draws[i].shown.load(std::memory_order_relaxed) && !g_draws[i].dead.load(std::memory_order_relaxed)) want = p;
@@ -628,18 +622,6 @@ static VkDescriptorSet tex_ds(uint32_t handle) {
     plat_mutex_unlock(&g_tex_lock);
     return ds;
 }
-
-// The runtime's own overlay (ui/overlay), while it lays out its frame: the game's picture this present fills, as
-// ImGui's texture id with its size (0: none this frame), and the id of a plugin's texture a mod's page names there.
-extern "C" uint64_t plugins_overlay_picture_id(uint32_t *w, uint32_t *h) {
-    if ((!P.copy && !P.ready) || !P.g.ds) return 0;
-    *w = P.w, *h = P.h;
-    return (uint64_t)(ImTextureID)P.g.ds;
-}
-extern "C" int plugins_overlay_picture_ready(void) {
-    return P.ready && P.g.img != VK_NULL_HANDLE && P.g.ds != VK_NULL_HANDLE;
-}
-extern "C" uint64_t plugins_overlay_texture_id(uint32_t handle) { return (uint64_t)(ImTextureID)tex_ds(handle); }
 
 // ---- drawing
 static ImDrawList *g_dl;     // the list of the drawing being called

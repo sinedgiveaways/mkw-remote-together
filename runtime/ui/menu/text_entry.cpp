@@ -3,11 +3,9 @@
 // at once (swkbd_sdl.c), so the player could not type a number at all.
 //
 // The guest thread that called ShowKeyboard posts the request and sleeps on g_cond (its virtual core given up by
-// swkbd.c); the present path draws it and hands the answer back. Two front ends draw: the native overlay (ui/overlay)
-// takes the request with text_entry_pending and shows the UI kit's number pad, or its keyboard for a request for text,
-// answering with text_entry_answer; when it did not draw (MKW_UI=classic, or its fonts could not be made) the keypad
-// below is laid out in the menu overlay's ImGui frame (menu.cpp gives it the window's input and the gamepad while it
-// is up), and a request for text, which it cannot draw, is handed back unanswered. A request no frame picks up within
+// swkbd.c); the present path draws it and hands the answer back: the keypad below is laid out in the menu overlay's
+// ImGui frame (menu.cpp gives it the window's input and the gamepad while it is up). A request for text, which it
+// cannot draw, is handed back unanswered. A request no frame picks up within
 // 3 s (no window: probes, a headless run) is withdrawn and the caller answers it as before.
 //
 // Controls of the classic keypad: D-pad or stick and A on the keys; B deletes a digit, or cancels when there is none;
@@ -39,10 +37,8 @@ static int g_cond_ok;
 static std::atomic<int> g_state;    // ST_*; the request's fields below belong to the present path while ST_WAITING
 static std::atomic<int> g_drawn;    // a frame laid the request out
 static std::atomic<int> g_opened;   // went up since text_entry_opened last asked
-static std::atomic<int> g_native;   // the native overlay draws: a request for text has a keyboard
 static int g_focus;                 // the first layout puts the cursor on a key
 static int g_result;
-static unsigned g_serial;           // of the request waiting (under g_lock)
 
 static char g_prompt[TEXT_ENTRY_PROMPT_BYTES];
 static char g_digits[TEXT_ENTRY_TEXT_BYTES];   // the text: digits alone for TEXT_ENTRY_DIGITS, g_n of them
@@ -59,12 +55,9 @@ static void copy_text(char *dst, size_t cap, const char *src) {
     dst[n] = 0;
 }
 
-extern "C" void text_entry_native(int on) { g_native.store(on != 0, std::memory_order_relaxed); }
-extern "C" int text_entry_has_keyboard(void) { return g_native.load(std::memory_order_relaxed); }
-
 extern "C" int text_entry_ask(int kind, const char *prompt, const char *initial, int min_len, int max_len, int password,
                               char *out, size_t cap) {
-    if (kind != TEXT_ENTRY_DIGITS && !text_entry_has_keyboard()) return -1;   // the classic keypad has digits alone
+    if (kind != TEXT_ENTRY_DIGITS) return -1;   // the keypad has digits alone
     plat_mutex_lock(&g_lock);
     if (!g_cond_ok) plat_cond_init(&g_cond), g_cond_ok = 1;
     snprintf(g_prompt, sizeof g_prompt, "%s", prompt ? prompt : "");
@@ -81,7 +74,6 @@ extern "C" int text_entry_ask(int kind, const char *prompt, const char *initial,
     } else {
         copy_text(g_digits, sizeof g_digits, initial ? initial : "");
     }
-    g_serial++;
     g_focus = 1;
     g_drawn.store(0);
     g_opened.store(1);
@@ -109,34 +101,6 @@ extern "C" int text_entry_keypad(const char *prompt, const char *initial, int mi
 
 extern "C" int text_entry_up(void) { return g_state.load(std::memory_order_relaxed) == ST_WAITING; }
 extern "C" int text_entry_opened(void) { return g_opened.exchange(0); }
-
-// ---- the native front end (ui/overlay): the request copied out under the lock, the answer copied in. The thread that
-// asked holds g_lock but while it sleeps on g_cond, so neither waits longer than its wake-up.
-extern "C" int text_entry_pending(TextEntryAsk *ask) {
-    if (!text_entry_up()) return 0;
-    plat_mutex_lock(&g_lock);
-    int up = g_state.load() == ST_WAITING;
-    if (up) {
-        g_drawn.store(1);
-        ask->serial = g_serial;
-        ask->kind = g_kind, ask->min_len = g_min, ask->max_len = g_max, ask->password = g_password;
-        memcpy(ask->prompt, g_prompt, sizeof g_prompt);
-        memcpy(ask->text, g_digits, sizeof g_digits);
-    }
-    plat_mutex_unlock(&g_lock);
-    return up;
-}
-
-extern "C" void text_entry_answer(unsigned serial, int confirmed, const char *text) {
-    plat_mutex_lock(&g_lock);
-    if (g_state.load() == ST_WAITING && serial == g_serial) {
-        copy_text(g_digits, sizeof g_digits, confirmed && text ? text : "");
-        g_result = confirmed ? 1 : 0;
-        g_state.store(ST_DONE);
-        plat_cond_broadcast(&g_cond);
-    }
-    plat_mutex_unlock(&g_lock);
-}
 
 // MKW_KEYPAD_TEST=<frame>: at that presented frame a thread of the runtime asks for a 6-digit code, as a game's code
 // request does, and logs the answer: the pad tried with a controller (tools/run/vpad.py) without a game that asks.
@@ -197,7 +161,7 @@ static bool key(const char *label, ImVec2 size, bool enabled, bool focus) {
 
 extern "C" void text_entry_draw(float width, float height, float scale) {
     if (!text_entry_up()) return;
-    if (g_kind != TEXT_ENTRY_DIGITS) {   // text, and the native overlay that has the keyboard did not draw
+    if (g_kind != TEXT_ENTRY_DIGITS) {   // text: no keyboard to draw it
         finish(-1);
         return;
     }

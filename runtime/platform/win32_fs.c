@@ -200,7 +200,7 @@ int plat_file_list(const char *dir, const char *ext, int (*cb)(const char *name,
 }
 
 
-// ---- the file explorer's listing and volumes
+// ---- a folder's listing (plat_dir_list)
 
 int plat_dir_list(const char *dir, int (*cb)(const PlatDirEntry *e, void *ctx), void *ctx) {
     wchar_t wd[WPATH], pat[WPATH + 4];
@@ -233,37 +233,4 @@ int plat_dir_list(const char *dir, int (*cb)(const PlatDirEntry *e, void *ctx), 
     } while (FindNextFileW(h, &fd));
     FindClose(h);
     return PLAT_DIR_OK;
-}
-
-int plat_volumes(PlatVolume *out, int cap) {
-    int n = 0;
-    DWORD drives = GetLogicalDrives();
-    // no "insert a disk" box for an empty card reader or disc drive
-    UINT old_mode = SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX);
-    for (int i = 0; i < 26 && n < cap; i++) {
-        if (!(drives & (1u << i))) continue;
-        wchar_t root[4] = {(wchar_t)(L'A' + i), L':', L'\\', 0};
-        UINT type = GetDriveTypeW(root);
-        if (type == DRIVE_NO_ROOT_DIR || type == DRIVE_UNKNOWN) continue;
-        PlatVolume *v = &out[n];
-        memset(v, 0, sizeof *v);
-        snprintf(v->root, sizeof v->root, "%c:\\", 'A' + i);
-        v->kind = type == DRIVE_REMOVABLE ? PLAT_VOL_REMOVABLE : type == DRIVE_REMOTE ? PLAT_VOL_NETWORK : PLAT_VOL_FIXED;
-        v->free_bytes = -1;
-        if (type == DRIVE_REMOTE) {   // never asked: a server that is gone answers after seconds
-            n++;
-            continue;
-        }
-        wchar_t label[128];
-        if (!GetVolumeInformationW(root, label, 128, NULL, NULL, NULL, NULL, 0)) {
-            if (type == DRIVE_CDROM || type == DRIVE_REMOVABLE) continue;   // nothing in it
-            label[0] = 0;
-        }
-        WideCharToMultiByte(CP_UTF8, 0, label, -1, v->label, sizeof v->label, NULL, NULL);
-        ULARGE_INTEGER avail;
-        if (GetDiskFreeSpaceExW(root, &avail, NULL, NULL)) v->free_bytes = (int64_t)avail.QuadPart;
-        n++;
-    }
-    SetErrorMode(old_mode);
-    return n;
 }

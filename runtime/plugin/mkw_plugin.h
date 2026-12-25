@@ -409,8 +409,8 @@ typedef struct MkwPluginApi {
 
     // ---- named extensions (no version of their own in MKW_PLUGIN_API_VERSION: there when size reaches it)
     // The table of the extension name at version or newer (an extension only grows, as this table), NULL when this
-    // runtime has none: "ui" is mkw_ui.h's MkwUiApi (pages, tabs, home items and toasts drawn by the runtime). The
-    // table is this plugin's and stays valid until the process ends. Any thread, from mkw_plugin_init on.
+    // runtime has none. MKW Together has none: the "ui" extension (mkw-recomp's mkw_ui.h, drawn by its native
+    // interface) is not here, so a plugin that asks for it gets NULL. Any thread, from mkw_plugin_init on.
     const void *(*extension)(const char *name, uint32_t version);
 
     // ---- version 7 (check size before use: a version 6 runtime ends at extension)
