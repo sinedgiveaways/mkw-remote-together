@@ -248,8 +248,8 @@ Le jeu est diffusé dans le navigateur de tes amis par un lien Cloudflare. **Tes
 - Sous Linux Wayland, si les invités voient « Steam not launched with -pipewire », lancez Steam avec
   `steam -pipewire`. (Ce build ne fournit que le zip Windows.)
 - **Mises à jour :** l'écran d'accueil propose les nouvelles versions publiées dans ce dépôt
-  (`sinedgiveaways/mkw-remote-together`) et les installe. **Paramètres > Menu > Check for updates** désactive la
-  vérification.
+  (`sinedgiveaways/mkw-remote-together`) et les installe. **Paramètres > Avancé > Dev > Rechercher les mises à jour**
+  désactive la vérification.
 
 ### État des tests
 

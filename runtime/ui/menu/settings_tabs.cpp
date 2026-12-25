@@ -888,12 +888,16 @@ static void rows_inet(void) {
     if (!idle && opt_button("##inet_stop", UI_MENU_INET_STOP, UI_MENU_INET_STOP_DESC)) ov_inet_stop();
 }
 
-// The test channel (ui/launcher/launcher_update.h): Windows only, not under RecompLauncher. The key is taken from the
-// clipboard, which is emptied then: no text field, and the key is never shown (from Orbitals Together, 22/12/2026).
-static void rows_test_builds(void) {
-#ifdef _WIN32
+// Advanced's Dev rows: the update check, then the test channel (ui/launcher/launcher_update.h), Windows only. Not under
+// RecompLauncher. The key is taken from the clipboard, which is emptied then: no text field, and the key is never
+// shown (from Orbitals Together, 22/12/2026).
+static void rows_updates(void) {
+    // RecompLauncher updates the game itself (launcher_update.cpp): neither row nor the heading there
     if (updates_managed_externally()) return;
-    opt_group(UI_MENU_GROUP_DEV);   // here, so no empty heading where the rows are not offered
+    opt_group(UI_MENU_GROUP_DEV);
+    // the update check, from General (the maintainer, 25/12/2026); ui/launcher/launcher_update.cpp
+    opt_toggle("MKW_UPDATE_CHECK", UI_MENU_UPDATE_CHECK, UI_MENU_UPDATE_CHECK_DESC);
+#ifdef _WIN32
     opt_toggle("MKW_UPDATE_TEST", UI_MENU_UPDATE_TEST, UI_MENU_UPDATE_TEST_DESC);
     if (!cfg_bool("MKW_UPDATE_TEST")) return;
     static UiTextId said;   // what the last paste did, shown 3 s
@@ -917,7 +921,7 @@ static void rows_test_builds(void) {
 #endif
 }
 
-// LAN play, the update check and the remote players (the languages went to Screen, the test builds to Advanced, and
+// LAN play and the remote players (the languages went to Screen, the update check and the test builds to Advanced, and
 // the start screen and interface choices went with the native interface, 25/12/2026).
 static void tab_general(float scale) {
     opt_begin("##general", scale);
@@ -925,7 +929,6 @@ static void tab_general(float scale) {
     opt_toggle("MKW_LAN", UI_MENU_LAN, UI_MENU_LAN_DESC);   // sdk/ov/ov_socket.c, the lan set of recomp/patches-mkw.txt
     row_lan_network();   // sdk/ov/ov_lanaddr.c
     rows_inet();         // sdk/ov/ov_inet.c
-    opt_toggle("MKW_UPDATE_CHECK", UI_MENU_UPDATE_CHECK, UI_MENU_UPDATE_CHECK_DESC);   // ui/launcher/launcher_update.cpp
     rows_remote_play();   // its own group: last, so no row of the tab falls under its heading
     rows_stream();        // and the browser stream's, after it
     opt_end();
@@ -1051,9 +1054,9 @@ static void tab_advanced(float scale) {
         action_done(copy_note, sysinfo_text(text, sizeof text) > 0 && plat_clipboard_set(text));
     }
     bool ask = opt_button("##reset", UI_MENU_RESET, UI_MENU_RESET_DESC);
-    // the test builds' rows, last under a Dev heading of their own (from General: the maintainer, 25/12/2026), after
-    // Reset so that button stays under Diagnostics
-    rows_test_builds();
+    // the update check and the test builds' rows, last under a Dev heading of their own (from General: the maintainer,
+    // 25/12/2026), after Reset so that button stays under Diagnostics
+    rows_updates();
     opt_end();
     if (opt_sinking()) {   // a plugin's page asks the player itself, then settings_confirm_reset
         if (ask) opt_sink_refuse();

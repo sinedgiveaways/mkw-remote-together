@@ -240,7 +240,7 @@ The game is streamed to your friends' browsers through a Cloudflare link. **Your
 - On Linux under Wayland, if guests see "Steam not launched with -pipewire", start Steam with `steam -pipewire`.
   (This build only ships the Windows zip.)
 - **Updates:** the start screen offers new releases published in this repository
-  (`sinedgiveaways/mkw-remote-together`) and installs them. **Settings > Menu > Check for updates** turns the check
+  (`sinedgiveaways/mkw-remote-together`) and installs them. **Settings > Advanced > Dev > Check for updates** turns the check
   off.
 
 ### Test status

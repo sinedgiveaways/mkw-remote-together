@@ -17,15 +17,17 @@ MKW_TEMPORAL and the game.
   the window's rows under a Language heading of their own (before Picture's), and no longer in General; General has
   no Start screen or Interface row any more, nor the native interface's look, and starts with a LAN heading over LAN
   play and its network row (the maintainer, 25/12/2026).
-- the Advanced tab (tab_advanced, rows_test_builds built as on Windows): the test builds' rows (Test builds, its key,
-  Forget the key) last, under a Dev heading of their own after Diagnostics' Reset, and no longer in General (the
-  maintainer, 25/12/2026); where the launcher updates the game itself, neither the rows nor the heading.
+- the Advanced tab (tab_advanced, rows_updates built as on Windows and as on Linux): the update check and the test
+  builds' rows (Test builds, its key, Forget the key; Windows only) last, under a Dev heading of their own after
+  Diagnostics' Reset, and no longer in General (the maintainer, 25/12/2026); where the launcher updates the game itself,
+  neither the rows nor the heading.
 
 Usage: uv run pytest tests/runtime/ui/menu/test_settings_tabs.py
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import sys
 
@@ -316,8 +318,7 @@ X(UI_MENU_LANGNAME_PT) X(UI_MENU_LANGNAME_PT_BR) X(UI_MENU_LANGNAME_RU) X(UI_MEN
 X(UI_MENU_LANGNAME_ZH_HANT) X(UI_MENU_LANGNAME_KO) X(UI_MENU_LANGNAME_ES_419) X(UI_MENU_LANGNAME_CA)
 X(UI_MENU_LANGNAME_GL) X(UI_MENU_LANGNAME_EU) X(UI_MENU_LANGNAME_PL) X(UI_MENU_LANGNAME_TR) X(UI_MENU_LANGNAME_UK)
 X(UI_MENU_LANGNAME_TH) X(UI_MENU_LANGNAME_VI) X(UI_MENU_LANGNAME_ID) X(UI_MENU_LANGNAME_AR) X(UI_MENU_LANGNAME_HI)
-X(UI_MENU_MENU_LANG) X(UI_MENU_MENU_LANG_DESC) X(UI_MENU_LAN) X(UI_MENU_LAN_DESC) X(UI_MENU_UPDATE_CHECK)
-X(UI_MENU_UPDATE_CHECK_DESC)
+X(UI_MENU_MENU_LANG) X(UI_MENU_MENU_LANG_DESC) X(UI_MENU_LAN) X(UI_MENU_LAN_DESC)
 #undef X
 
 static const char *menu_text(UiTextId) { return ""; }
@@ -344,7 +345,7 @@ static void row_game_lang(void) { row("MKW_LANG"); }
 static void hdr_rows(void) { row("hdr_rows"); }
 static void row_lan_network(void) { row("MKW_LAN_IP"); }
 static void rows_inet(void) { row("rows_inet"); }
-static void rows_test_builds(void) { row("rows_test_builds"); }
+static void rows_updates(void) { row("rows_updates"); }
 static void rows_remote_play(void) { row("rows_remote_play"); }
 static void rows_stream(void) { row("rows_stream"); }
 
@@ -464,7 +465,7 @@ static void CloseCurrentPopup() {}
 static void EndPopup() {}
 }
 
-#ifndef _WIN32
+#if defined(AS_WINDOWS) && !defined(_WIN32)
 #define _WIN32 1   // the test builds' rows exist on Windows only: the cut as the Windows build sees it
 #endif
 #include "advanced.inc"
@@ -477,21 +478,38 @@ int main(int argc, char **argv) {
 """
 
 
-@pytest.fixture(scope="module")
-def advanced_exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
+def advanced_build(tmp_path_factory: pytest.TempPathFactory, windows: bool) -> Path:
     names = ("struct ActionNote {", "static const char *action_value(", "static void action_done(")
-    names += ("static void rows_test_builds(", "static void tab_advanced(")
+    names += ("static void rows_updates(", "static void tab_advanced(")
     cuts = {
         "advanced.inc": "".join(srccut.function(SOURCE, n) + (";\n" if n.startswith("struct") else "") for n in names)
     }
     flags = ("-x", "c++", "-std=c++17", "-Wall", "-Werror", "-Wno-unused-function", "-I", str(UI_TEXT.parent))
+    flags += ("-DAS_WINDOWS",) if windows else ()
     return srccut.build(tmp_path_factory.mktemp("settings_advanced"), ADVANCED, cuts, flags=flags)
+
+
+@pytest.fixture(scope="module")
+def advanced_exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return advanced_build(tmp_path_factory, True)
+
+
+@pytest.fixture(scope="module")
+def advanced_linux_exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    if os.name == "nt":
+        pytest.skip("the Windows build always has the test builds' rows")
+    return advanced_build(tmp_path_factory, False)
 
 
 def test_the_test_builds_rows_are_last_in_advanced_under_dev(advanced_exe: Path, tabs: dict[str, list[str]]) -> None:
     rows = lines(advanced_exe)
-    assert rows[-5:] == ["group dev", "MKW_UPDATE_TEST", "##test_key", "##test_key_forget", "end"]
+    dev = ["group dev", "MKW_UPDATE_CHECK", "MKW_UPDATE_TEST", "##test_key", "##test_key_forget", "end"]
+    assert rows[-6:] == dev  # the update check first, from General too (the maintainer, 25/12/2026)
     assert rows.index("group diag") < rows.index("##reset") < rows.index("group dev")  # Reset stays under Diagnostics
-    assert "rows_test_builds" not in tabs["general"]  # the maintainer, 25/12/2026
+    assert not {"rows_updates", "MKW_UPDATE_CHECK"} & set(tabs["general"])  # the maintainer, 25/12/2026
     # where the launcher updates the game itself, no rows and no empty Dev heading
-    assert "group dev" not in lines(advanced_exe, "managed")
+    assert not {"group dev", "MKW_UPDATE_CHECK"} & set(lines(advanced_exe, "managed"))
+
+
+def test_on_linux_dev_holds_the_update_check_alone(advanced_linux_exe: Path) -> None:
+    assert lines(advanced_linux_exe)[-3:] == ["group dev", "MKW_UPDATE_CHECK", "end"]
