@@ -270,6 +270,18 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
      projet Antigravity ; `mkw-analysis` `analysis-data` contenait 0 asset au 25/12/2026 (cohérent avec le nettoyage
      consigné dans la PR #17).
 
+**Décisions du mainteneur sur ces recommandations (25/12/2026, notées par Kiro)** :
+1. **Oui** : les parties reprises d'Orbitals Together (GPL-3.0 depuis le 17/11/2026) sont publiées sous MIT ici par leur
+   seul auteur. Vérifié : tous les commits de ces fichiers dans Orbitals depuis le 17/11 sont du mainteneur (écrits
+   avec Kiro), sans contributeur extérieur. Ligne ajoutée dans `docs/project/research.md` (#sources), et
+   `Copyright (c) 2026 sinedgiveaways (MKW Together)` dans `LICENSE`, à côté de celui d'Adrià.
+2. **Non** : pas de report du son automatique ni du retour au 60 dans Orbitals pour l'instant.
+3. Pas de décision demandée : `dll/` reste (choix du mainteneur au déménagement du code).
+4. **D'accord** pour la description « Mario Kart World sur PC avec Steam Remote Play Together et le jeu en ligne par
+   navigateur » et des topics (`mario-kart-world`, `remote-play-together`, `recompilation`, `steam`,
+   `browser-streaming`). La connexion GitHub de Kiro n'a pas le droit de modifier les réglages du dépôt (403) : à faire
+   par le mainteneur (roue dentée « About » de la page du dépôt). Les images restent à la racine (le README s'en sert).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
