@@ -896,6 +896,7 @@ static void rows_inet(void) {
 static void rows_test_builds(void) {
 #ifdef _WIN32
     if (updates_managed_externally()) return;
+    opt_group(UI_MENU_GROUP_DEV);   // here, so no empty heading where the rows are not offered
     opt_toggle("MKW_UPDATE_TEST", UI_MENU_UPDATE_TEST, UI_MENU_UPDATE_TEST_DESC);
     if (!cfg_bool("MKW_UPDATE_TEST")) return;
     static UiTextId said;   // what the last paste did, shown 3 s
@@ -926,7 +927,6 @@ static void tab_general(float scale) {
     row_lan_network();   // sdk/ov/ov_lanaddr.c
     rows_inet();         // sdk/ov/ov_inet.c
     opt_toggle("MKW_UPDATE_CHECK", UI_MENU_UPDATE_CHECK, UI_MENU_UPDATE_CHECK_DESC);   // ui/launcher/launcher_update.cpp
-    rows_test_builds();
     static const UiTextId start[] = {UI_MENU_AUTO, UI_MENU_START_ALWAYS, UI_MENU_START_SKIP};
     opt_choice("MKW_START_SCREEN", UI_MENU_START_SCREEN, start, 3, UI_MENU_START_SCREEN_DESC);   // launcher.cpp console_start
     // the start screen and menu (cfg.c [ui] shell: classic|native; shell.h shell_switch_wanted: a start screen starts
@@ -1073,6 +1073,9 @@ static void tab_advanced(float scale) {
         action_done(copy_note, sysinfo_text(text, sizeof text) > 0 && plat_clipboard_set(text));
     }
     bool ask = opt_button("##reset", UI_MENU_RESET, UI_MENU_RESET_DESC);
+    // the test builds' rows, last under a Dev heading of their own (from General: the maintainer, 25/12/2026), after
+    // Reset so that button stays under Diagnostics
+    rows_test_builds();
     opt_end();
     if (opt_sinking()) {   // a plugin's page asks the player itself, then settings_confirm_reset
         if (ask) opt_sink_refuse();

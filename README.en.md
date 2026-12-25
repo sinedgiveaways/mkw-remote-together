@@ -78,7 +78,7 @@ is in this repository (see [Repository contents](#repository-contents)).
   display, touch screen support, a shader prewarm progress window, shorter hitches at the start of cups, the race
   ground fixed on NVIDIA cards, and Classic VS. races on 1.9.0 again.
 - **When GitHub limits update checks**, **Check now** says when to try again.
-- **Test builds** (Settings > General): the option that gets the maintainer's test builds, with a key. Off by
+- **Test builds** (Settings > Advanced > Dev): the option that gets the maintainer's test builds, with a key. Off by
   default, it changes nothing without a key.
 
 0.11 installs itself from 0.10 (the start screen offers it). The update prepares again what changed in the game: this

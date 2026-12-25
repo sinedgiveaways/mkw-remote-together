@@ -2263,6 +2263,11 @@ msgctxt "UI_MENU_GROUP_DIAG"
 msgid "Diagnostics"
 msgstr "진단"
 
+#. Settings, Advanced: the heading over the test builds' rows (short for developer; keep it short)
+msgctxt "UI_MENU_GROUP_DEV"
+msgid "Dev"
+msgstr "Dev"
+
 msgctxt "UI_MENU_ASYNC_PREEMPT"
 msgid "Virtual core preemption"
 msgstr "가상 코어 선점"

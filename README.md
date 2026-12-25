@@ -79,7 +79,7 @@ La v0.12 s'installe toute seule depuis la v0.11 (l'écran d'accueil la propose).
   et le choix de l'écran, l'écran tactile, une fenêtre de préparation des shaders, moins d'à-coups au départ des
   coupes, le sol des courses corrigé sur les cartes NVIDIA, et les courses VS. classiques de nouveau en 1.9.0.
 - **Quand GitHub limite les vérifications** de mise à jour, **Check now** indique l'heure où réessayer.
-- **Test builds** (Paramètres > Général) : l'option qui reçoit les builds de test du mainteneur, avec une clé.
+- **Test builds** (Paramètres > Avancé > Dev) : l'option qui reçoit les builds de test du mainteneur, avec une clé.
   Désactivée par défaut, elle ne change rien sans clé.
 
 La v0.11 s'installe depuis la v0.10 (l'écran d'accueil la propose). La mise à jour prépare de nouveau ce qui a changé

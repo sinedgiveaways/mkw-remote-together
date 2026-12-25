@@ -1,5 +1,5 @@
-"""The game language row, the presentation note, the upscaler row and the language rows' tab of the settings menu
-(runtime/ui/menu/settings_tabs.cpp), cut from the real source (the language row with ui_text_lang,
+"""The game language row, the presentation note, the upscaler row and where the language and test builds' rows are in
+the settings menu (runtime/ui/menu/settings_tabs.cpp), cut from the real source (the language row with ui_text_lang,
 runtime/gfx/nvn/host/ui_text.c) and built as C++ without ImGui: the rows' values are what reaches MKW_LANG,
 MKW_TEMPORAL and the game.
 
@@ -16,6 +16,9 @@ MKW_TEMPORAL and the game.
 - the Screen and General tabs (tab_screen, tab_general): the game's and the menu's language rows are in Screen, after
   the window's rows under a Language heading of their own (before Picture's), and no longer in General (the
   maintainer, 25/12/2026).
+- the Advanced tab (tab_advanced, rows_test_builds built as on Windows): the test builds' rows (Test builds, its key,
+  Forget the key) last, under a Dev heading of their own after Diagnostics' Reset, and no longer in General (the
+  maintainer, 25/12/2026); where the launcher updates the game itself, neither the rows nor the heading.
 
 Usage: uv run pytest tests/runtime/ui/menu/test_settings_tabs.py
 """
@@ -385,3 +388,114 @@ def test_the_languages_are_in_the_screen_tab_with_the_window(tabs: dict[str, lis
     assert screen.index("MKW_VK_PRESENT") < at
     assert screen[at + 1 : at + 4] == ["MKW_LANG", "MKW_MENU_LANG", "group picture"]
     assert general[0] == "MKW_LAN"
+
+
+# The Advanced tab as written, with the test builds' rows (rows_test_builds, Windows only: built here as on Windows),
+# each row printed in order; the confirmation popup's ImGui calls are stubs that draw nothing
+ADVANCED = r"""
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+#include "ui_text.h"
+
+const char *menu_text(UiTextId) { return ""; }
+#define PLAT_PATH_MAX 260
+enum { TEST_KEY_REFUSED = 2 };
+static bool managed;
+static void row(const char *k) { puts(k); }
+static void opt_begin(const char *id, float) { printf("begin %s\n", id); }
+static void opt_end(void) { puts("end"); }
+static void opt_text(UiTextId, bool) {}
+static void opt_group(UiTextId id) {
+    row(id == UI_MENU_GROUP_DEV ? "group dev" : id == UI_MENU_GROUP_DIAG ? "group diag" : "group");
+}
+static void opt_toggle(const char *k, UiTextId, UiTextId, bool = false) { row(k); }
+static void opt_choice(const char *k, UiTextId, const UiTextId *, int, UiTextId, const char * = nullptr) { row(k); }
+static void opt_slider(const char *k, UiTextId, float, float, UiTextId, float, const char *) { row(k); }
+static bool opt_button(const char *id, UiTextId, UiTextId, const char * = "") { row(id); return false; }
+static void opt_disable_next(UiTextId) {}
+static bool opt_sinking(void) { return false; }
+static void opt_sink_refuse(void) {}
+static void opt_focus_key(const char *) {}
+static void row_set_or_not(const char *k, UiTextId, UiTextId, const char *) { row(k); }
+static bool validation_layer_present(void) { return true; }
+static bool cfg_bool(const char *) { return true; }
+static bool sysinfo_log_folder(char *dir, size_t cap) { snprintf(dir, cap, "."); return true; }
+static bool plat_open_folder(const char *) { return true; }
+static int sysinfo_text(char *, size_t) { return 0; }
+static bool plat_clipboard_set(const char *) { return true; }
+static uint64_t plat_now_ns(void) { return 0; }
+static void reset_all(void) {}
+static bool updates_managed_externally(void) { return managed; }
+static bool update_test_key_saved(void) { return true; }
+static int update_test_key_status(void) { return 0; }
+static int update_test_key_set(const char *) { return 0; }
+static void update_test_key_forget(void) {}
+static char *SDL_GetClipboardText(void) { return nullptr; }
+static void SDL_SetClipboardText(const char *) {}
+static void SDL_free(void *) {}
+static void rt_log(const char *, ...) {}
+static bool g_modal;
+
+struct ImVec2 { float x, y; ImVec2(float a = 0, float b = 0) : x(a), y(b) {} };
+enum { ImGuiCond_Always, ImGuiWindowFlags_NoDecoration = 1, ImGuiWindowFlags_AlwaysAutoResize = 2 };
+enum { ImGuiKey_Escape, ImGuiKey_GamepadFaceRight };
+namespace ImGui {
+struct Viewport { ImVec2 GetCenter() const { return {}; } };
+struct Style { ImVec2 FramePadding; };
+}
+using ImGuiStyle = ImGui::Style;
+namespace ImGui {
+static void OpenPopup(const char *) {}
+static Viewport viewport;
+static Style style;
+static Viewport *GetMainViewport() { return &viewport; }
+static void SetNextWindowPos(ImVec2, int, ImVec2) {}
+static bool BeginPopupModal(const char *, bool *, int) { return false; }
+static void TextUnformatted(const char *) {}
+static void Spacing() {}
+static const Style &GetStyle() { return style; }
+static ImVec2 CalcTextSize(const char *) { return {}; }
+static bool Button(const char *, ImVec2) { return false; }
+static bool IsWindowAppearing() { return false; }
+static void SetItemDefaultFocus() {}
+static void SameLine() {}
+static bool IsKeyPressed(int, bool) { return false; }
+static void CloseCurrentPopup() {}
+static void EndPopup() {}
+}
+
+#ifndef _WIN32
+#define _WIN32 1   // the test builds' rows exist on Windows only: the cut as the Windows build sees it
+#endif
+#include "advanced.inc"
+
+int main(int argc, char **argv) {
+    managed = argc > 1;   // under RecompLauncher, which updates the game itself
+    tab_advanced(1.0f);
+    return 0;
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def advanced_exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    names = ("struct ActionNote {", "static const char *action_value(", "static void action_done(")
+    names += ("static void rows_test_builds(", "static void tab_advanced(")
+    cuts = {
+        "advanced.inc": "".join(srccut.function(SOURCE, n) + (";\n" if n.startswith("struct") else "") for n in names)
+    }
+    flags = ("-x", "c++", "-std=c++17", "-Wall", "-Werror", "-Wno-unused-function", "-I", str(UI_TEXT.parent))
+    return srccut.build(tmp_path_factory.mktemp("settings_advanced"), ADVANCED, cuts, flags=flags)
+
+
+def test_the_test_builds_rows_are_last_in_advanced_under_dev(advanced_exe: Path, tabs: dict[str, list[str]]) -> None:
+    rows = lines(advanced_exe)
+    assert rows[-5:] == ["group dev", "MKW_UPDATE_TEST", "##test_key", "##test_key_forget", "end"]
+    assert rows.index("group diag") < rows.index("##reset") < rows.index("group dev")  # Reset stays under Diagnostics
+    assert "rows_test_builds" not in tabs["general"]  # the maintainer, 25/12/2026
+    # where the launcher updates the game itself, no rows and no empty Dev heading
+    assert "group dev" not in lines(advanced_exe, "managed")
