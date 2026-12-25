@@ -277,6 +277,7 @@ static const char k_page[] =
 "#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative;overflow:hidden}"
 "canvas{width:100%;height:100%;object-fit:contain;background:#000}"
 "#stats{position:absolute;top:10px;right:12px;background:rgba(0,0,0,.65);padding:5px 9px;border-radius:6px;font:12px ui-monospace,monospace;color:#cbd5e1;pointer-events:none;display:none}"
+"#sndHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(37,99,235,.92);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;font-size:15px;pointer-events:none;text-align:center}"
 "#hint{position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.65);padding:6px 10px;border-radius:6px;font-size:12px;color:#cbd5e1;pointer-events:none}"
 "#touchUI{position:absolute;inset:0;pointer-events:none;display:none}"
 ".tstk{position:absolute;left:22px;bottom:22px;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}"
@@ -295,7 +296,7 @@ static const char k_page[] =
 "<button id='btnTouch' class='sec'>Touch controls</button><button id='btnFs' class='sec'>Full screen</button>"
 "<button id='btnStats' class='sec'>Stats</button>"
 "<span id='stat'>Connecting...</span></div>"
-"<div id='stage'><canvas id='cv' width='1280' height='720'></canvas><div id='stats'></div>"
+"<div id='stage'><canvas id='cv' width='1280' height='720'></canvas><div id='stats'></div><div id='sndHint'>Click or touch the picture to turn the sound on</div>"
 "<div id='hint'>Gamepad (automatic) or keyboard: WASD stick, arrows right stick, J/K/U/I = A/B/Y/X, Q/E = L/R, 1/3 = ZL/ZR, Enter = +, Backspace = -</div>"
 "<div id='touchUI'><div id='tStick' class='tstk'><div class='tknob'></div></div>"
 "<div id='tStickR' class='tstk'><div class='tknob'></div></div><div id='tBtns'>"
@@ -321,9 +322,20 @@ static const char k_page[] =
 "addEventListener('keyup',e=>{keys[e.code]=0;});"
 "document.getElementById('btnFs').onclick=()=>{const st=document.getElementById('stage');"
 "if(!document.fullscreenElement)(st.requestFullscreen||st.webkitRequestFullscreen).call(st);else document.exitFullscreen();};"
-"document.getElementById('btnAudio').onclick=async()=>{if(!actx)actx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});"
-"if(actx.state==='suspended')await actx.resume();audioOn=!audioOn;"
-"document.getElementById('btnAudio').textContent='Sound: '+(audioOn?'on':'off');nextPlay=0;};"
+"async function setAudio(on){if(on&&!actx)actx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});"
+"if(on&&actx.state==='suspended')try{await actx.resume();}catch(_){}"
+// on only once the browser lets the sound play: before a gesture it keeps the context suspended
+"audioOn=on&&actx.state==='running';soundDone=soundDone||audioOn||!on;"
+"document.getElementById('btnAudio').textContent='Sound: '+(audioOn?'on':'off');nextPlay=0;"
+"document.getElementById('sndHint').style.display=soundDone?'none':'block';}"
+"document.getElementById('btnAudio').onclick=()=>setAudio(!audioOn);"
+// the sound comes on at the first click, touch or key on the page that the browser counts as a gesture: browsers play
+// nothing before one, and friends did not see the Sound button (24/12/2026). A touch counts when the finger lifts, not
+// when it lands (the first version listened to pointerdown, and on a phone the sound stayed off), and a gamepad button
+// never counts: until the sound plays, a notice in the picture asks for a click or a touch. Each gesture tries again
+// until the browser runs the sound; the Sound button itself toggles it as before.
+"let soundDone=false;const firstGesture=e=>{if(soundDone||(e.target&&e.target.id==='btnAudio'))return;setAudio(true);};"
+"['pointerup','click','touchend','keydown'].forEach(n=>addEventListener(n,firstGesture,true));"
 // the video decoder for the codec the host names (type 8: "vp8", or "avc1..." as an Annex B stream); a key frame first
 "function makeVdec(c){if(vdec)try{vdec.close()}catch(_){}needKf=true;vcodec=c;"
 "vdec=new VideoDecoder({output:f=>{const w=f.displayWidth,h=f.displayHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}"
@@ -352,7 +364,7 @@ static const char k_page[] =
 "else if(t===5){pl[u[1]]=u[2];showPl();}else if(t===6){delete pl[u[1]];showPl();}"
 "else if(t===7){lastRtt=Math.max(1,Math.round(performance.now()-dv.getFloat64(1,true)));"
 "statsEl.textContent=lastRtt+' ms \u00b7 '+fpsRx+' fps \u00b7 '+(dv.getUint32(9,true)/1000).toFixed(1)+' Mb/s \u00b7 '+dv.getUint16(15,true)+'p \u00b7 '+(vcodec==='vp8'?'VP8':'H.264');}"
-"else if(t===8){makeVdec(new TextDecoder().decode(u.subarray(3,3+u[2])));}"
+"else if(t===8){lagN=0;makeVdec(new TextDecoder().decode(u.subarray(3,3+u[2])));}"
 "else if(t===4){statEl.textContent='The game has no free player: every player already has a controller, or three friends are in';}}"
 "function connect(){if(ws){ws.close();ws=null;}lagN=0;"
 "if(!('VideoDecoder'in window)){statEl.textContent='This browser cannot decode the stream: use Chrome, Edge or Firefox';return;}"
@@ -850,6 +862,15 @@ static void encoder_main(void *arg) {
         if (!ready || !any_active()) continue;
         StreamQuality q = quality();
         int want = !h264_off && all_decode_h264() ? 2 : 1;
+        // a new size chosen in F1 > General: 60 a second is tried again for the browsers that fell behind (at 720p
+        // Firefox keeps up where it did not at 1080p; the owner's test of 24/12/2026 stayed at 30 after going down)
+        static int asked_w, asked_h;
+        if (asked_w && (q.w != asked_w || q.h != asked_h)) {
+            int had = 0;
+            for (int i = 0; i < MAX_CLIENTS; i++) had |= g_cl[i].slow, g_cl[i].slow = 0;
+            if (had && q.fps == 60) rt_log("stream: %dx%d chosen: 60 frames a second tried again", q.w, q.h);
+        }
+        asked_w = q.w, asked_h = q.h;
         if (q.fps == 60 && any_slow()) q.fps = 30;
         // a browser joined (its page starts on VP8 and must hear the codec) or said what it decodes, a new size or frame
         // rate, or a failed encoder: a new encoder, its first picture a key frame

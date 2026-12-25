@@ -3839,17 +3839,20 @@ msgstr ""
 
 msgctxt "UI_MENU_UPDATE_TEST"
 msgid "Test builds"
-msgstr ""
+msgstr "Bản dựng thử nghiệm"
 
 msgctxt "UI_MENU_UPDATE_TEST_DESC"
 msgid ""
 "Also offers the maintainer's test builds as updates, before they are final. They need the test "
 "builds key below. Checked at the next start of the launcher."
 msgstr ""
+"Đề xuất cả các bản dựng thử nghiệm của người duy trì làm bản cập nhật, trước khi chúng hoàn "
+"thiện. Cần khóa bản dựng thử nghiệm bên dưới. Được kiểm tra ở lần khởi động trình khởi chạy tiếp "
+"theo."
 
 msgctxt "UI_MENU_TEST_KEY"
 msgid "Test builds key"
-msgstr ""
+msgstr "Khóa bản dựng thử nghiệm"
 
 msgctxt "UI_MENU_TEST_KEY_DESC"
 msgid ""
@@ -3857,30 +3860,33 @@ msgid ""
 "kept encrypted for this Windows account next to the program. It is never shown, logged or put in "
 "the diagnostic. Select it again with another key to replace it."
 msgstr ""
+"Sao chép khóa, rồi chọn hàng này: khóa được lấy từ bảng tạm, sau đó bảng tạm được xóa, và khóa "
+"được lưu mã hóa cho tài khoản Windows này bên cạnh chương trình. Khóa không bao giờ được hiển "
+"thị, ghi vào nhật ký hay đưa vào chẩn đoán. Chọn lại với một khóa khác để thay thế."
 
 msgctxt "UI_MENU_TEST_KEY_NONE"
 msgid "not set"
-msgstr ""
+msgstr "chưa đặt"
 
 msgctxt "UI_MENU_TEST_KEY_SAVED"
 msgid "saved"
-msgstr ""
+msgstr "đã lưu"
 
 msgctxt "UI_MENU_TEST_KEY_REFUSED"
 msgid "refused by GitHub"
-msgstr ""
+msgstr "bị GitHub từ chối"
 
 msgctxt "UI_MENU_TEST_KEY_NOT_KEY"
 msgid "no key in the clipboard"
-msgstr ""
+msgstr "không có khóa trong bảng tạm"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET"
 msgid "Forget the key"
-msgstr ""
+msgstr "Quên khóa"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
-msgstr ""
+msgstr "Xóa khóa đã lưu: khi đó chỉ các bản phát hành chính thức được đề xuất."
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
@@ -4713,83 +4719,87 @@ msgstr "Thử ngay"
 #. A product name: keep it as Steam shows it in your language.
 msgctxt "UI_MENU_GROUP_RPT"
 msgid "Steam Remote Play Together"
-msgstr ""
+msgstr "Steam Remote Play Together"
 
 msgctxt "UI_MENU_RPT_INVITE"
 msgid "Invite friends"
-msgstr ""
+msgstr "Mời bạn bè"
 
 msgctxt "UI_MENU_RPT_INVITE_DESC"
 msgid ""
 "Opens Remote Play Together in the Steam overlay. Friends who join see and hear the game; each "
 "one's controller, or keyboard, becomes the next free player."
 msgstr ""
+"Mở Remote Play Together trong lớp phủ Steam. Bạn bè tham gia sẽ thấy và nghe game; tay cầm hoặc "
+"bàn phím của mỗi người trở thành người chơi trống tiếp theo."
 
 msgctxt "UI_MENU_RPT_LINK"
 msgid "Copy guest link"
-msgstr ""
+msgstr "Sao chép liên kết khách"
 
 msgctxt "UI_MENU_RPT_LINK_DESC"
 msgid ""
 "Copies a link that lets anyone join from a browser or the Steam Link app, without being your "
 "Steam friend."
 msgstr ""
+"Sao chép một liên kết cho phép bất kỳ ai tham gia từ trình duyệt hoặc ứng dụng Steam Link, không "
+"cần là bạn Steam của bạn."
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CONNECTED"
 msgid "%d connected"
-msgstr ""
+msgstr "%d đã kết nối"
 
 msgctxt "UI_MENU_RPT_NO_OVERLAY"
 msgid "no Steam overlay"
-msgstr ""
+msgstr "không có lớp phủ Steam"
 
 msgctxt "UI_MENU_RPT_WAITING"
 msgid "waiting for Steam"
-msgstr ""
+msgstr "đang chờ Steam"
 
 #. steam_appid and mkw.ini are a setting and a file name: keep them.
 msgctxt "UI_MENU_RPT_NEED_APPID"
 msgid "Needs steam_appid in mkw.ini"
-msgstr ""
+msgstr "Cần steam_appid trong mkw.ini"
 
 msgctxt "UI_MENU_RPT_AT_START"
 msgid "Starts with the game"
-msgstr ""
+msgstr "Khởi động cùng game"
 
 msgctxt "UI_MENU_RPT_FAILED"
 msgid "Steam is not available: see the log"
-msgstr ""
+msgstr "Steam không khả dụng: xem nhật ký"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_JOINED"
 msgid "%s joined Remote Play Together"
-msgstr ""
+msgstr "%s đã tham gia Remote Play Together"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_LEFT"
 msgid "%s left Remote Play Together"
-msgstr ""
+msgstr "%s đã rời Remote Play Together"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_PAD"
 msgid "A Remote Play guest's controller is player %d"
-msgstr ""
+msgstr "Tay cầm của một khách Remote Play là người chơi %d"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_KEYBOARD"
 msgid "%s plays on the keyboard as player %d"
-msgstr ""
+msgstr "%s chơi bằng bàn phím với vai trò người chơi %d"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_FULL"
 msgid "%s: no free player for the keyboard"
-msgstr ""
+msgstr "%s: không còn người chơi trống cho bàn phím"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_FAILED"
 msgid "Remote Play Together is off: %s"
-msgstr ""
+msgstr "Remote Play Together đã tắt: %s"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_INVITE"
@@ -4797,32 +4807,38 @@ msgid ""
 "%d players need a controller each: %d connected. Steam's invite list is open: once your friends' "
 "controllers are in, pick the mode again."
 msgstr ""
+"%d người chơi, mỗi người cần một tay cầm: đã kết nối %d. Danh sách mời của Steam đang mở: khi tay "
+"cầm của bạn bè đã vào, hãy chọn lại chế độ."
 
 msgctxt "UI_NOTICE_RPT_NO_OVERLAY"
 msgid ""
 "The Steam overlay did not open: start the game from Steam, or send a guest link (menu > Game)."
 msgstr ""
+"Lớp phủ Steam không mở được: hãy khởi động game từ Steam, hoặc gửi liên kết khách (menu > Trò "
+"chơi)."
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CHOICE"
 msgid "Local multiplayer for %d players: %d controllers connected. How do the other players join?"
 msgstr ""
+"Chơi nhiều người tại chỗ cho %d người: đã kết nối %d tay cầm. Những người chơi khác tham gia bằng "
+"cách nào?"
 
 msgctxt "UI_MENU_RPT_CHOICE_LOCAL"
 msgid "Local players (connect more controllers)"
-msgstr ""
+msgstr "Người chơi tại chỗ (kết nối thêm tay cầm)"
 
 msgctxt "UI_MENU_RPT_CHOICE_STEAM"
 msgid "Steam Remote Play Together (invite friends)"
-msgstr ""
+msgstr "Steam Remote Play Together (mời bạn bè)"
 
 msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
 msgid "Friend in a browser (copy a link)"
-msgstr ""
+msgstr "Bạn bè qua trình duyệt (sao chép liên kết)"
 
 msgctxt "UI_MENU_RPT_APPID"
 msgid "Steam App ID"
-msgstr ""
+msgstr "Steam App ID"
 
 msgctxt "UI_MENU_RPT_APPID_DESC"
 msgid ""
@@ -4830,23 +4846,27 @@ msgid ""
 "start mkw (\"C:\\...\\mkw.exe\" %command%), so any Steam game you own with Remote Play Together "
 "works. Another number: steam_appid in mkw.ini. Takes effect at the next start."
 msgstr ""
+"Game Steam mà mkw chạy dưới danh nghĩa để dùng Remote Play Together. Tự động: game có tùy chọn "
+"khởi chạy mở mkw (\"C:\\...\\mkw.exe\" %command%), nên bất kỳ game Steam nào bạn sở hữu có Remote "
+"Play Together đều dùng được. Số khác: steam_appid trong mkw.ini. Áp dụng ở lần khởi động tiếp "
+"theo."
 
 msgctxt "UI_MENU_RPT_APPID_OFF"
 msgid "Off"
-msgstr ""
+msgstr "Tắt"
 
 msgctxt "UI_MENU_RPT_APPID_AUTO"
 msgid "Automatic (the game Steam started)"
-msgstr ""
+msgstr "Tự động (game mà Steam đã khởi động)"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_APPID_CUSTOM"
 msgid "%s (mkw.ini)"
-msgstr ""
+msgstr "%s (mkw.ini)"
 
 msgctxt "UI_MENU_RPT_APPID_ADD"
 msgid "Enter a Steam App ID"
-msgstr ""
+msgstr "Nhập một Steam App ID"
 
 msgctxt "UI_MENU_RPT_APPID_ADD_DESC"
 msgid ""
@@ -4855,14 +4875,18 @@ msgid ""
 "press Enter or A. mkw runs as that game from the next start, and the Steam App ID row above keeps "
 "it in its list (steam_appids in mkw.ini). Backspace deletes a digit."
 msgstr ""
+"Nhập App ID của một game Steam bạn sở hữu có Remote Play Together bằng các phím số trên bàn phím "
+"(đó là số trong địa chỉ cửa hàng của game, store.steampowered.com/app/<number>/), rồi nhấn Enter "
+"hoặc A. mkw chạy dưới danh nghĩa game đó từ lần khởi động tiếp theo, và hàng Steam App ID ở trên "
+"giữ nó trong danh sách (steam_appids trong mkw.ini). Backspace xóa một chữ số."
 
 msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
 msgid "type the number"
-msgstr ""
+msgstr "nhập số"
 
 msgctxt "UI_NOTICE_STREAM_STARTING"
 msgid "Online play: making a link for your friend (Cloudflare)…"
-msgstr ""
+msgstr "Chơi trực tuyến: đang tạo liên kết cho bạn của bạn (Cloudflare)…"
 
 #. %s: the link (https://...trycloudflare.com)
 #. printf format: keep every %... conversion, in the same order.
@@ -4871,38 +4895,42 @@ msgid ""
 "Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
 "local multiplayer again."
 msgstr ""
+"Chơi trực tuyến: đã sao chép liên kết, hãy gửi cho bạn bè (tối đa 3 người): %s. Khi họ đã vào, "
+"hãy chọn lại chơi nhiều người tại chỗ."
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
 msgid "Your friend joined from their browser as a player."
-msgstr ""
+msgstr "Bạn của bạn đã tham gia từ trình duyệt với vai trò người chơi."
 
 msgctxt "UI_NOTICE_STREAM_LEFT"
 msgid "Your friend left the browser stream."
-msgstr ""
+msgstr "Bạn của bạn đã rời luồng trình duyệt."
 
 msgctxt "UI_NOTICE_STREAM_FULL"
 msgid "Your friend could not join: every player already has a controller."
-msgstr ""
+msgstr "Bạn của bạn không thể tham gia: mọi người chơi đều đã có tay cầm."
 
 #. %s: why, in English
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_STREAM_FAILED"
 msgid "Online play is not available: %s."
-msgstr ""
+msgstr "Chơi trực tuyến không khả dụng: %s."
 
 msgctxt "UI_NOTICE_STREAM_NO_DNS"
 msgid ""
 "Online play: Cloudflare has not published the link's address, so your friend may see \"address "
 "not found\". Stop the stream and start it again, or try later."
 msgstr ""
+"Chơi trực tuyến: Cloudflare chưa công bố địa chỉ của liên kết, nên bạn của bạn có thể thấy "
+"\"không tìm thấy địa chỉ\". Hãy dừng luồng rồi bắt đầu lại, hoặc thử lại sau."
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
-msgstr ""
+msgstr "Chơi trực tuyến qua trình duyệt (Cloudflare)"
 
 msgctxt "UI_MENU_STREAM_START"
 msgid "Start and copy the link"
-msgstr ""
+msgstr "Bắt đầu và sao chép liên kết"
 
 msgctxt "UI_MENU_STREAM_START_DESC"
 msgid ""
@@ -4910,34 +4938,37 @@ msgid ""
 "gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
 "start downloads cloudflared (55 MB)."
 msgstr ""
+"Truyền game đến trình duyệt của một người bạn qua liên kết Cloudflare, được sao chép vào bảng "
+"tạm; tay cầm, bàn phím hoặc điều khiển cảm ứng của họ là người chơi tiếp theo. Sau đó chọn chơi "
+"nhiều người tại chỗ. Lần khởi động đầu tiên sẽ tải cloudflared (55 MB)."
 
 msgctxt "UI_MENU_STREAM_STOP"
 msgid "Stop"
-msgstr ""
+msgstr "Dừng"
 
 msgctxt "UI_MENU_STREAM_STOP_DESC"
 msgid "Ends the stream and its link: your friend is disconnected."
-msgstr ""
+msgstr "Kết thúc luồng và liên kết của nó: bạn của bạn bị ngắt kết nối."
 
 msgctxt "UI_MENU_STREAM_OFF"
 msgid "off"
-msgstr ""
+msgstr "tắt"
 
 msgctxt "UI_MENU_STREAM_STARTING"
 msgid "starting…"
-msgstr ""
+msgstr "đang khởi động…"
 
 msgctxt "UI_MENU_STREAM_READY"
 msgid "link ready"
-msgstr ""
+msgstr "liên kết đã sẵn sàng"
 
 msgctxt "UI_MENU_STREAM_PLAYING"
 msgid "friend connected"
-msgstr ""
+msgstr "bạn bè đã kết nối"
 
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
-msgstr ""
+msgstr "thất bại (xem nhật ký)"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CHOICE_READY"

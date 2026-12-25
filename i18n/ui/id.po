@@ -3856,17 +3856,19 @@ msgstr ""
 
 msgctxt "UI_MENU_UPDATE_TEST"
 msgid "Test builds"
-msgstr ""
+msgstr "Build uji"
 
 msgctxt "UI_MENU_UPDATE_TEST_DESC"
 msgid ""
 "Also offers the maintainer's test builds as updates, before they are final. They need the test "
 "builds key below. Checked at the next start of the launcher."
 msgstr ""
+"Juga menawarkan build uji dari pengelola sebagai pembaruan, sebelum versi finalnya. Perlu kunci "
+"build uji di bawah. Diperiksa saat launcher dimulai berikutnya."
 
 msgctxt "UI_MENU_TEST_KEY"
 msgid "Test builds key"
-msgstr ""
+msgstr "Kunci build uji"
 
 msgctxt "UI_MENU_TEST_KEY_DESC"
 msgid ""
@@ -3874,30 +3876,33 @@ msgid ""
 "kept encrypted for this Windows account next to the program. It is never shown, logged or put in "
 "the diagnostic. Select it again with another key to replace it."
 msgstr ""
+"Salin kuncinya, lalu pilih baris ini: kunci diambil dari clipboard, yang lalu dikosongkan, dan "
+"disimpan terenkripsi untuk akun Windows ini di samping program. Kunci tidak pernah ditampilkan, "
+"dicatat di log, atau dimasukkan ke diagnostik. Pilih lagi dengan kunci lain untuk menggantinya."
 
 msgctxt "UI_MENU_TEST_KEY_NONE"
 msgid "not set"
-msgstr ""
+msgstr "belum diatur"
 
 msgctxt "UI_MENU_TEST_KEY_SAVED"
 msgid "saved"
-msgstr ""
+msgstr "tersimpan"
 
 msgctxt "UI_MENU_TEST_KEY_REFUSED"
 msgid "refused by GitHub"
-msgstr ""
+msgstr "ditolak oleh GitHub"
 
 msgctxt "UI_MENU_TEST_KEY_NOT_KEY"
 msgid "no key in the clipboard"
-msgstr ""
+msgstr "tidak ada kunci di clipboard"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET"
 msgid "Forget the key"
-msgstr ""
+msgstr "Lupakan kunci"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
-msgstr ""
+msgstr "Menghapus kunci yang tersimpan: lalu hanya rilis final yang ditawarkan."
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
@@ -4733,83 +4738,87 @@ msgstr "Coba"
 #. A product name: keep it as Steam shows it in your language.
 msgctxt "UI_MENU_GROUP_RPT"
 msgid "Steam Remote Play Together"
-msgstr ""
+msgstr "Steam Remote Play Together"
 
 msgctxt "UI_MENU_RPT_INVITE"
 msgid "Invite friends"
-msgstr ""
+msgstr "Undang teman"
 
 msgctxt "UI_MENU_RPT_INVITE_DESC"
 msgid ""
 "Opens Remote Play Together in the Steam overlay. Friends who join see and hear the game; each "
 "one's controller, or keyboard, becomes the next free player."
 msgstr ""
+"Membuka Remote Play Together di overlay Steam. Teman yang bergabung melihat dan mendengar game; "
+"kontroler atau keyboard masing-masing menjadi pemain kosong berikutnya."
 
 msgctxt "UI_MENU_RPT_LINK"
 msgid "Copy guest link"
-msgstr ""
+msgstr "Salin tautan tamu"
 
 msgctxt "UI_MENU_RPT_LINK_DESC"
 msgid ""
 "Copies a link that lets anyone join from a browser or the Steam Link app, without being your "
 "Steam friend."
 msgstr ""
+"Menyalin tautan yang memungkinkan siapa pun bergabung dari browser atau aplikasi Steam Link, "
+"tanpa harus jadi teman Steam-mu."
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CONNECTED"
 msgid "%d connected"
-msgstr ""
+msgstr "%d terhubung"
 
 msgctxt "UI_MENU_RPT_NO_OVERLAY"
 msgid "no Steam overlay"
-msgstr ""
+msgstr "tidak ada overlay Steam"
 
 msgctxt "UI_MENU_RPT_WAITING"
 msgid "waiting for Steam"
-msgstr ""
+msgstr "menunggu Steam"
 
 #. steam_appid and mkw.ini are a setting and a file name: keep them.
 msgctxt "UI_MENU_RPT_NEED_APPID"
 msgid "Needs steam_appid in mkw.ini"
-msgstr ""
+msgstr "Perlu steam_appid di mkw.ini"
 
 msgctxt "UI_MENU_RPT_AT_START"
 msgid "Starts with the game"
-msgstr ""
+msgstr "Dimulai bersama game"
 
 msgctxt "UI_MENU_RPT_FAILED"
 msgid "Steam is not available: see the log"
-msgstr ""
+msgstr "Steam tidak tersedia: lihat log"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_JOINED"
 msgid "%s joined Remote Play Together"
-msgstr ""
+msgstr "%s bergabung ke Remote Play Together"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_LEFT"
 msgid "%s left Remote Play Together"
-msgstr ""
+msgstr "%s keluar dari Remote Play Together"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_PAD"
 msgid "A Remote Play guest's controller is player %d"
-msgstr ""
+msgstr "Kontroler tamu Remote Play adalah pemain %d"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_KEYBOARD"
 msgid "%s plays on the keyboard as player %d"
-msgstr ""
+msgstr "%s bermain dengan keyboard sebagai pemain %d"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_FULL"
 msgid "%s: no free player for the keyboard"
-msgstr ""
+msgstr "%s: tidak ada pemain kosong untuk keyboard"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_FAILED"
 msgid "Remote Play Together is off: %s"
-msgstr ""
+msgstr "Remote Play Together mati: %s"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_INVITE"
@@ -4817,32 +4826,34 @@ msgid ""
 "%d players need a controller each: %d connected. Steam's invite list is open: once your friends' "
 "controllers are in, pick the mode again."
 msgstr ""
+"%d pemain masing-masing perlu kontroler: %d terhubung. Daftar undangan Steam terbuka: setelah "
+"kontroler temanmu masuk, pilih mode lagi."
 
 msgctxt "UI_NOTICE_RPT_NO_OVERLAY"
 msgid ""
 "The Steam overlay did not open: start the game from Steam, or send a guest link (menu > Game)."
-msgstr ""
+msgstr "Overlay Steam tidak terbuka: mulai game dari Steam, atau kirim tautan tamu (menu > Game)."
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CHOICE"
 msgid "Local multiplayer for %d players: %d controllers connected. How do the other players join?"
-msgstr ""
+msgstr "Multipemain lokal untuk %d pemain: %d kontroler terhubung. Bagaimana pemain lain bergabung?"
 
 msgctxt "UI_MENU_RPT_CHOICE_LOCAL"
 msgid "Local players (connect more controllers)"
-msgstr ""
+msgstr "Pemain lokal (hubungkan kontroler lain)"
 
 msgctxt "UI_MENU_RPT_CHOICE_STEAM"
 msgid "Steam Remote Play Together (invite friends)"
-msgstr ""
+msgstr "Steam Remote Play Together (undang teman)"
 
 msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
 msgid "Friend in a browser (copy a link)"
-msgstr ""
+msgstr "Teman di browser (salin tautan)"
 
 msgctxt "UI_MENU_RPT_APPID"
 msgid "Steam App ID"
-msgstr ""
+msgstr "Steam App ID"
 
 msgctxt "UI_MENU_RPT_APPID_DESC"
 msgid ""
@@ -4850,23 +4861,26 @@ msgid ""
 "start mkw (\"C:\\...\\mkw.exe\" %command%), so any Steam game you own with Remote Play Together "
 "works. Another number: steam_appid in mkw.ini. Takes effect at the next start."
 msgstr ""
+"Game Steam yang dipakai mkw untuk Remote Play Together. Otomatis: game yang opsi peluncurannya "
+"memulai mkw (\"C:\\...\\mkw.exe\" %command%), jadi game Steam apa pun milikmu yang punya Remote "
+"Play Together bisa dipakai. Nomor lain: steam_appid di mkw.ini. Berlaku saat mulai berikutnya."
 
 msgctxt "UI_MENU_RPT_APPID_OFF"
 msgid "Off"
-msgstr ""
+msgstr "Mati"
 
 msgctxt "UI_MENU_RPT_APPID_AUTO"
 msgid "Automatic (the game Steam started)"
-msgstr ""
+msgstr "Otomatis (game yang dimulai Steam)"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_APPID_CUSTOM"
 msgid "%s (mkw.ini)"
-msgstr ""
+msgstr "%s (mkw.ini)"
 
 msgctxt "UI_MENU_RPT_APPID_ADD"
 msgid "Enter a Steam App ID"
-msgstr ""
+msgstr "Masukkan Steam App ID"
 
 msgctxt "UI_MENU_RPT_APPID_ADD_DESC"
 msgid ""
@@ -4875,14 +4889,18 @@ msgid ""
 "press Enter or A. mkw runs as that game from the next start, and the Steam App ID row above keeps "
 "it in its list (steam_appids in mkw.ini). Backspace deletes a digit."
 msgstr ""
+"Ketik App ID game Steam milikmu yang punya Remote Play Together dengan tombol angka keyboard (itu "
+"nomor di alamat toko game tersebut, store.steampowered.com/app/<number>/), lalu tekan Enter atau "
+"A. mkw berjalan sebagai game itu mulai saat mulai berikutnya, dan baris Steam App ID di atas "
+"menyimpannya di daftarnya (steam_appids di mkw.ini). Backspace menghapus satu digit."
 
 msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
 msgid "type the number"
-msgstr ""
+msgstr "ketik nomornya"
 
 msgctxt "UI_NOTICE_STREAM_STARTING"
 msgid "Online play: making a link for your friend (Cloudflare)…"
-msgstr ""
+msgstr "Main online: membuat tautan untuk temanmu (Cloudflare)…"
 
 #. %s: the link (https://...trycloudflare.com)
 #. printf format: keep every %... conversion, in the same order.
@@ -4891,38 +4909,42 @@ msgid ""
 "Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
 "local multiplayer again."
 msgstr ""
+"Main online: tautan disalin, kirim ke teman-temanmu (maksimal 3): %s. Setelah mereka bergabung, "
+"pilih multipemain lokal lagi."
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
 msgid "Your friend joined from their browser as a player."
-msgstr ""
+msgstr "Temanmu bergabung dari browser-nya sebagai pemain."
 
 msgctxt "UI_NOTICE_STREAM_LEFT"
 msgid "Your friend left the browser stream."
-msgstr ""
+msgstr "Temanmu keluar dari siaran browser."
 
 msgctxt "UI_NOTICE_STREAM_FULL"
 msgid "Your friend could not join: every player already has a controller."
-msgstr ""
+msgstr "Temanmu tidak bisa bergabung: setiap pemain sudah punya kontroler."
 
 #. %s: why, in English
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_STREAM_FAILED"
 msgid "Online play is not available: %s."
-msgstr ""
+msgstr "Main online tidak tersedia: %s."
 
 msgctxt "UI_NOTICE_STREAM_NO_DNS"
 msgid ""
 "Online play: Cloudflare has not published the link's address, so your friend may see \"address "
 "not found\". Stop the stream and start it again, or try later."
 msgstr ""
+"Main online: Cloudflare belum memublikasikan alamat tautan, jadi temanmu mungkin melihat \"alamat "
+"tidak ditemukan\". Hentikan siaran lalu mulai lagi, atau coba nanti."
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
-msgstr ""
+msgstr "Main online di browser (Cloudflare)"
 
 msgctxt "UI_MENU_STREAM_START"
 msgid "Start and copy the link"
-msgstr ""
+msgstr "Mulai dan salin tautan"
 
 msgctxt "UI_MENU_STREAM_START_DESC"
 msgid ""
@@ -4930,34 +4952,37 @@ msgid ""
 "gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
 "start downloads cloudflared (55 MB)."
 msgstr ""
+"Menyiarkan game ke browser teman lewat tautan Cloudflare yang disalin ke clipboard; gamepad, "
+"keyboard, atau kontrol sentuhnya menjadi pemain berikutnya. Lalu pilih multipemain lokal. Saat "
+"pertama dimulai, cloudflared (55 MB) diunduh."
 
 msgctxt "UI_MENU_STREAM_STOP"
 msgid "Stop"
-msgstr ""
+msgstr "Hentikan"
 
 msgctxt "UI_MENU_STREAM_STOP_DESC"
 msgid "Ends the stream and its link: your friend is disconnected."
-msgstr ""
+msgstr "Mengakhiri siaran dan tautannya: koneksi temanmu terputus."
 
 msgctxt "UI_MENU_STREAM_OFF"
 msgid "off"
-msgstr ""
+msgstr "mati"
 
 msgctxt "UI_MENU_STREAM_STARTING"
 msgid "starting…"
-msgstr ""
+msgstr "memulai…"
 
 msgctxt "UI_MENU_STREAM_READY"
 msgid "link ready"
-msgstr ""
+msgstr "tautan siap"
 
 msgctxt "UI_MENU_STREAM_PLAYING"
 msgid "friend connected"
-msgstr ""
+msgstr "teman terhubung"
 
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
-msgstr ""
+msgstr "gagal (lihat log)"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CHOICE_READY"

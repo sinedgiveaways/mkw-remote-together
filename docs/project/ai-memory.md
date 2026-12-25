@@ -36,8 +36,35 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 - Supprimer quand plus aucune piste ouverte n'en a besoin :
   `gh api -X DELETE repos/sinedgiveaways/mkw-analysis/releases/assets/<id>`.
 - Ne jamais déposer de données du jeu dans un dépôt public, ni dans git (règle d'AGENTS.md).
+- **Consigne du mainteneur (25/12/2026)** : après chaque analyse, supprimer de la release le log (ou l'archive) dont la
+  suite n'a plus besoin, une fois ses conclusions notées ici. Garder seulement ce qui sert encore à une piste ouverte.
 
 ## Repères historiques vérifiables
+
+- **25/12/2026 — `test-c96e08f` essayé (mainteneur ; log `mkw.7z` de 00:01, supprimé après analyse)** : en-tête
+  « MKW Together 0.12-5-gc96e08fe » ; Firefox 1080p60 décroche puis 30 ; en passant à 900p, « 60 frames a second tried
+  again », puis 720p60 tenu (file ≤ 2) ; revenu en 1080p60, décroche à nouveau et repasse à 30, comme prévu. Lien
+  prêt en 5,8 s, nom résolu 1 s après. Le son automatique et les traductions ne se voient pas dans le log (jeu en
+  français) : confirmé ensuite par le mainteneur, **traductions bonnes, son automatique non**. Cause : le geste écouté
+  était `pointerdown`, qu'un navigateur ne compte pas pour un toucher (seulement quand le doigt se lève), et un bouton
+  de manette ne compte jamais. Corrigé (`5608ab8`) : `pointerup`, `click`, `touchend`, `keydown`, réessayé à chaque
+  geste jusqu'à ce que le son tourne vraiment, et une notice dans l'image (« Click or touch the picture to turn the
+  sound on ») tant qu'il est coupé. Build de test `test-5608ab8`. Validé par le mainteneur (« c'est bon ») ; PR #17 fusionnée.
+
+- **24/12/2026 — Première vraie session Steam Remote Play Together relevée dans un log (mainteneur, v0.12, RTX 4080 ;
+  `mkw-analysis`, `mkw.7z` de 23:28)** : App ID 1118310 ; le multijoueur local a ouvert la liste d'invitation, un
+  invité (le compte du mainteneur sur un autre PC) a rejoint, sa manette est devenue le joueur 2 (avec vibration),
+  jeu à 59-60 images/s pendant environ 2 min, départ propre ; aucune erreur. Puis le navigateur : **Firefox 720p60**
+  tient le 60 (file ≤ 13), **Firefox 1080p60** décroche et passe à 30 sans retard, **Chrome 1080p60** tient le 60
+  (file ≤ 2). Ce log vient de la v0.12, pas de `test-c96e08f` : les améliorations de la PR #17 n'y sont pas encore.
+
+- **24/12/2026 — Améliorations 1 à 4 choisies par le mainteneur (Kiro, PR #17, branche `feat/stream-sound-60-i18n`)** :
+  (1) un changement de résolution relance le 60 images/s pour un navigateur passé à 30 ; (2) le son de la page de
+  l'ami s'active à son premier toucher, clic ou touche (pas sur le bouton Sound lui-même) ; (3) les 537 textes
+  propres à MKW Together traduits dans les 23 langues (traductions par IA, à faire relire ; conversions printf
+  vérifiées) ; (4) l'en-tête du log et l'info système disent « MKW Together » (logrow.py et classify.py lisent les
+  deux). Les autres « MKW Recomp » visibles (À propos, version sur l'écran d'accueil, nom Vulkan, schéma d'URL des
+  mods) restent : non demandés. CI verte sur `c96e08f`, build de test `test-c96e08f`. **Non vérifié en jeu.**
 
 - **24/12/2026 — v0.12 publiée par Kiro** (le mainteneur : « tu as tous les accès pour le faire »). Code de `main` =
   `test-c5e4b90` essayé par le mainteneur (seule la mémoire diffère). PR #15 (CHANGELOG `## 0.12`), tag `v0.12` sur

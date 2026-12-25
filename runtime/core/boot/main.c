@@ -187,7 +187,7 @@ static void log_open(int game, const char *own) {
     // the port's version as git describe gave it at build time (tools/build/build.py port_version): "-dirty" or a
     // commit no release has tells a report from a build with local changes (#88 on 11/11/2026: a log line of a
     // transcoder that is in no commit)
-    rt_log("log: %s (MKW Recomp %s)", g_log_path, rt_port_version);
+    rt_log("log: %s (MKW Together %s)", g_log_path, rt_port_version);   // tools/github/logrow.py reads it
     PlatThread *wer = plat_thread_new(log_crash_record, NULL, "crash record");
     if (wer) plat_thread_detach(wer);
     unsigned ssf = 0;   // Windows 0xC0000409/0xD exits: is hardware stack protection on (platform.h)

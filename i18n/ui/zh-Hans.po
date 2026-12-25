@@ -3610,17 +3610,17 @@ msgstr "启动时向 GitHub 查询此移植版的新版本，并在开始画面�
 
 msgctxt "UI_MENU_UPDATE_TEST"
 msgid "Test builds"
-msgstr ""
+msgstr "测试版本"
 
 msgctxt "UI_MENU_UPDATE_TEST_DESC"
 msgid ""
 "Also offers the maintainer's test builds as updates, before they are final. They need the test "
 "builds key below. Checked at the next start of the launcher."
-msgstr ""
+msgstr "同时将维护者尚未正式发布的测试版本作为更新提供。需要下方的测试版本密钥。在下次启动启动器时检查。"
 
 msgctxt "UI_MENU_TEST_KEY"
 msgid "Test builds key"
-msgstr ""
+msgstr "测试版本密钥"
 
 msgctxt "UI_MENU_TEST_KEY_DESC"
 msgid ""
@@ -3628,30 +3628,31 @@ msgid ""
 "kept encrypted for this Windows account next to the program. It is never shown, logged or put in "
 "the diagnostic. Select it again with another key to replace it."
 msgstr ""
+"复制密钥，然后选择此行：密钥将从剪贴板读取，随后清空剪贴板，并针对此 Windows 账户加密保存在程序旁。密钥绝不会被显示、写入日志或放入诊断信息。如需替换，请用另一个密钥再次选择此行。"
 
 msgctxt "UI_MENU_TEST_KEY_NONE"
 msgid "not set"
-msgstr ""
+msgstr "未设置"
 
 msgctxt "UI_MENU_TEST_KEY_SAVED"
 msgid "saved"
-msgstr ""
+msgstr "已保存"
 
 msgctxt "UI_MENU_TEST_KEY_REFUSED"
 msgid "refused by GitHub"
-msgstr ""
+msgstr "被 GitHub 拒绝"
 
 msgctxt "UI_MENU_TEST_KEY_NOT_KEY"
 msgid "no key in the clipboard"
-msgstr ""
+msgstr "剪贴板中没有密钥"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET"
 msgid "Forget the key"
-msgstr ""
+msgstr "清除密钥"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
-msgstr ""
+msgstr "删除已保存的密钥：之后只提供正式版本。"
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
@@ -4615,11 +4616,11 @@ msgctxt "UI_NOTICE_STREAM_LINK"
 msgid ""
 "Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
 "local multiplayer again."
-msgstr ""
+msgstr "在线游戏：链接已复制，请发送给好友（最多 3 人）：%s。好友加入后，请再次选择本地多人游戏。"
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
 msgid "Your friend joined from their browser as a player."
-msgstr ""
+msgstr "你的好友已从浏览器以玩家身份加入。"
 
 msgctxt "UI_NOTICE_STREAM_LEFT"
 msgid "Your friend left the browser stream."
@@ -4627,7 +4628,7 @@ msgstr "你的好友已离开浏览器串流。"
 
 msgctxt "UI_NOTICE_STREAM_FULL"
 msgid "Your friend could not join: every player already has a controller."
-msgstr ""
+msgstr "你的好友无法加入：每位玩家都已有控制器。"
 
 #. %s: why, in English
 #. printf format: keep every %... conversion, in the same order.
@@ -4639,7 +4640,7 @@ msgctxt "UI_NOTICE_STREAM_NO_DNS"
 msgid ""
 "Online play: Cloudflare has not published the link's address, so your friend may see \"address "
 "not found\". Stop the stream and start it again, or try later."
-msgstr ""
+msgstr "在线游戏：Cloudflare 尚未发布链接的地址，好友可能会看到“找不到地址”。请停止串流后重新开始，或稍后再试。"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
@@ -4655,6 +4656,8 @@ msgid ""
 "gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
 "start downloads cloudflared (55 MB)."
 msgstr ""
+"通过已复制到剪贴板的 Cloudflare 链接，将游戏串流到好友的浏览器；好友的手柄、键盘或触控操作将成为下一位玩家。然后选择本地多人游戏。首次开始时会下载 cloudflared（55 "
+"MB）。"
 
 msgctxt "UI_MENU_STREAM_STOP"
 msgid "Stop"

@@ -153,3 +153,69 @@ def test_a_decoder_behind_skips_to_a_key_frame_then_asks_for_30(node: str, tmp_p
     assert out["decoded"] == ["key", "key", "key"]  # only the key frames after each lag
     assert out["cKf"] == 6
     assert out["sent"] == ['{"type":"kf"}'] * 3 + ['{"type":"slow"}']
+
+
+SOUND = """
+const listeners = {}, els = {};
+globalThis.addEventListener = (n, f) => { (listeners[n] = listeners[n] || []).push(f); };
+globalThis.document = {getElementById: id => els[id] || (els[id] = {id, textContent: '', style: {}})};
+let refusals = REFUSALS;  // how many gestures the browser does not count before one it does
+globalThis.AudioContext = class {
+    constructor() { this.state = 'suspended'; }
+    async resume() { if (refusals > 0) { refusals--; return; } this.state = 'running'; }
+};
+let actx = null, audioOn = false, nextPlay = 0;
+%s
+%s
+%s
+%s
+%s
+(async () => {
+    const out = [];
+    const fire = async (name, target) => { for (const f of listeners[name] || []) f({target}); await new Promise(r => setTimeout(r, 0)); };
+    for (const [name, id] of STEPS) {
+        if (id === 'btnAudio') await els.btnAudio.onclick(); else await fire(name, {id});
+        out.push([audioOn, els.btnAudio.textContent, els.sndHint ? els.sndHint.style.display : '']);
+    }
+    console.log(JSON.stringify(out));
+})();
+"""
+
+
+def sound_steps(node: str, tmp_path: Path, steps: list[tuple[str, str]], refusals: int = 0) -> list:
+    script = page_script()
+    parts = [statement(script, s) for s in ("async function setAudio(", "document.getElementById('btnAudio').onclick=",
+                                             "let soundDone=false;", "const firstGesture=",
+                                             "['pointerup','click','touchend','keydown'].forEach(")]  # fmt: skip
+    js = (SOUND % tuple(parts)).replace("STEPS", json.dumps(steps)).replace("REFUSALS", str(refusals))
+    f = tmp_path / "sound.js"
+    f.write_text(js, encoding="utf-8")
+    return json.loads(subprocess.run([node, str(f)], capture_output=True, text=True, check=True).stdout)
+
+
+def test_a_touch_turns_the_sound_on_when_the_finger_lifts(node: str, tmp_path: Path) -> None:
+    # 25/12/2026: on a phone the sound stayed off; a touch counts as a gesture at pointerup, not pointerdown
+    assert sound_steps(node, tmp_path, [["pointerdown", "cv"], ["pointerup", "cv"]]) == [
+        [False, "", ""],
+        [True, "Sound: on", "none"],
+    ]
+
+
+def test_a_refused_gesture_keeps_the_notice_and_the_next_one_tries_again(node: str, tmp_path: Path) -> None:
+    out = sound_steps(node, tmp_path, [["click", "cv"], ["keydown", "cv"]], refusals=1)
+    assert out[0] == [False, "Sound: off", "block"]  # the browser kept it suspended: not shown as on
+    assert out[1] == [True, "Sound: on", "none"]
+
+
+def test_the_sound_button_still_toggles(node: str, tmp_path: Path) -> None:
+    out = sound_steps(node, tmp_path, [["click", "btnAudio"], ["click", "btnAudio"], ["click", "cv"]])
+    assert [o[0] for o in out] == [True, False, False]  # turned off by the button: a later click leaves it off
+
+
+def test_the_page_asks_for_a_click_or_a_touch() -> None:
+    assert "<div id='sndHint'>Click or touch the picture to turn the sound on</div>" in page_html()
+
+
+def test_a_new_codec_resets_the_skip_count() -> None:
+    # after the host tries 60 again (a new size), three skips are needed again before "slow"
+    assert "else if(t===8){lagN=0;makeVdec(" in page_script()

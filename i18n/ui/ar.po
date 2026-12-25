@@ -3788,17 +3788,19 @@ msgstr ""
 
 msgctxt "UI_MENU_UPDATE_TEST"
 msgid "Test builds"
-msgstr ""
+msgstr "إصدارات تجريبية"
 
 msgctxt "UI_MENU_UPDATE_TEST_DESC"
 msgid ""
 "Also offers the maintainer's test builds as updates, before they are final. They need the test "
 "builds key below. Checked at the next start of the launcher."
 msgstr ""
+"يعرض أيضًا الإصدارات التجريبية من المطوّر كتحديثات قبل أن تصبح نهائية. تحتاج إلى مفتاح الإصدارات "
+"التجريبية أدناه. يُتحقق منها عند التشغيل التالي للمشغل."
 
 msgctxt "UI_MENU_TEST_KEY"
 msgid "Test builds key"
-msgstr ""
+msgstr "مفتاح الإصدارات التجريبية"
 
 msgctxt "UI_MENU_TEST_KEY_DESC"
 msgid ""
@@ -3806,30 +3808,33 @@ msgid ""
 "kept encrypted for this Windows account next to the program. It is never shown, logged or put in "
 "the diagnostic. Select it again with another key to replace it."
 msgstr ""
+"انسخ المفتاح، ثم اختر هذا السطر: يُؤخذ من الحافظة التي تُفرغ بعد ذلك، ويُحفظ مشفرًا لحساب Windows "
+"هذا بجانب البرنامج. لا يُعرض أبدًا ولا يُكتب في السجل ولا يُضاف إلى التشخيص. اختره مرة أخرى "
+"بمفتاح آخر لاستبداله."
 
 msgctxt "UI_MENU_TEST_KEY_NONE"
 msgid "not set"
-msgstr ""
+msgstr "غير محدد"
 
 msgctxt "UI_MENU_TEST_KEY_SAVED"
 msgid "saved"
-msgstr ""
+msgstr "محفوظ"
 
 msgctxt "UI_MENU_TEST_KEY_REFUSED"
 msgid "refused by GitHub"
-msgstr ""
+msgstr "رفضه GitHub"
 
 msgctxt "UI_MENU_TEST_KEY_NOT_KEY"
 msgid "no key in the clipboard"
-msgstr ""
+msgstr "لا يوجد مفتاح في الحافظة"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET"
 msgid "Forget the key"
-msgstr ""
+msgstr "نسيان المفتاح"
 
 msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
-msgstr ""
+msgstr "يحذف المفتاح المحفوظ: لن تُعرض بعدها إلا الإصدارات النهائية."
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
@@ -4656,83 +4661,86 @@ msgstr "جرّبها"
 #. A product name: keep it as Steam shows it in your language.
 msgctxt "UI_MENU_GROUP_RPT"
 msgid "Steam Remote Play Together"
-msgstr ""
+msgstr "Steam Remote Play Together"
 
 msgctxt "UI_MENU_RPT_INVITE"
 msgid "Invite friends"
-msgstr ""
+msgstr "دعوة الأصدقاء"
 
 msgctxt "UI_MENU_RPT_INVITE_DESC"
 msgid ""
 "Opens Remote Play Together in the Steam overlay. Friends who join see and hear the game; each "
 "one's controller, or keyboard, becomes the next free player."
 msgstr ""
+"يفتح Remote Play Together في واجهة Steam. يرى الأصدقاء المنضمون اللعبة ويسمعونها؛ ويصبح ذراع "
+"التحكم أو لوحة المفاتيح لكل منهم اللاعب الحر التالي."
 
 msgctxt "UI_MENU_RPT_LINK"
 msgid "Copy guest link"
-msgstr ""
+msgstr "نسخ رابط الضيف"
 
 msgctxt "UI_MENU_RPT_LINK_DESC"
 msgid ""
 "Copies a link that lets anyone join from a browser or the Steam Link app, without being your "
 "Steam friend."
 msgstr ""
+"ينسخ رابطًا يتيح لأي شخص الانضمام من متصفح أو من تطبيق Steam Link، دون أن يكون صديقك على Steam."
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CONNECTED"
 msgid "%d connected"
-msgstr ""
+msgstr "%d متصل"
 
 msgctxt "UI_MENU_RPT_NO_OVERLAY"
 msgid "no Steam overlay"
-msgstr ""
+msgstr "لا توجد واجهة Steam"
 
 msgctxt "UI_MENU_RPT_WAITING"
 msgid "waiting for Steam"
-msgstr ""
+msgstr "في انتظار Steam"
 
 #. steam_appid and mkw.ini are a setting and a file name: keep them.
 msgctxt "UI_MENU_RPT_NEED_APPID"
 msgid "Needs steam_appid in mkw.ini"
-msgstr ""
+msgstr "يحتاج إلى steam_appid في mkw.ini"
 
 msgctxt "UI_MENU_RPT_AT_START"
 msgid "Starts with the game"
-msgstr ""
+msgstr "يبدأ مع اللعبة"
 
 msgctxt "UI_MENU_RPT_FAILED"
 msgid "Steam is not available: see the log"
-msgstr ""
+msgstr "Steam غير متاح: راجع السجل"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_JOINED"
 msgid "%s joined Remote Play Together"
-msgstr ""
+msgstr "انضم %s إلى Remote Play Together"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_LEFT"
 msgid "%s left Remote Play Together"
-msgstr ""
+msgstr "غادر %s Remote Play Together"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_PAD"
 msgid "A Remote Play guest's controller is player %d"
-msgstr ""
+msgstr "ذراع تحكم ضيف Remote Play هو اللاعب %d"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_KEYBOARD"
 msgid "%s plays on the keyboard as player %d"
-msgstr ""
+msgstr "يلعب %s على لوحة المفاتيح كاللاعب %d"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_FULL"
 msgid "%s: no free player for the keyboard"
-msgstr ""
+msgstr "%s: لا يوجد لاعب حر للوحة المفاتيح"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_FAILED"
 msgid "Remote Play Together is off: %s"
-msgstr ""
+msgstr "Remote Play Together متوقف: %s"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_RPT_INVITE"
@@ -4740,32 +4748,34 @@ msgid ""
 "%d players need a controller each: %d connected. Steam's invite list is open: once your friends' "
 "controllers are in, pick the mode again."
 msgstr ""
+"يحتاج %d لاعبين إلى ذراع تحكم لكل منهم: %d متصل. قائمة دعوات Steam مفتوحة: بعد اتصال أذرع تحكم "
+"أصدقائك، اختر الوضع من جديد."
 
 msgctxt "UI_NOTICE_RPT_NO_OVERLAY"
 msgid ""
 "The Steam overlay did not open: start the game from Steam, or send a guest link (menu > Game)."
-msgstr ""
+msgstr "لم تُفتح واجهة Steam: شغّل اللعبة من Steam، أو أرسل رابط ضيف (القائمة > اللعبة)."
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CHOICE"
 msgid "Local multiplayer for %d players: %d controllers connected. How do the other players join?"
-msgstr ""
+msgstr "لعب جماعي محلي لـ %d لاعبين: %d أذرع تحكم متصلة. كيف ينضم اللاعبون الآخرون؟"
 
 msgctxt "UI_MENU_RPT_CHOICE_LOCAL"
 msgid "Local players (connect more controllers)"
-msgstr ""
+msgstr "لاعبون محليون (وصّل المزيد من أذرع التحكم)"
 
 msgctxt "UI_MENU_RPT_CHOICE_STEAM"
 msgid "Steam Remote Play Together (invite friends)"
-msgstr ""
+msgstr "Steam Remote Play Together (دعوة الأصدقاء)"
 
 msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
 msgid "Friend in a browser (copy a link)"
-msgstr ""
+msgstr "صديق في متصفح (نسخ رابط)"
 
 msgctxt "UI_MENU_RPT_APPID"
 msgid "Steam App ID"
-msgstr ""
+msgstr "Steam App ID"
 
 msgctxt "UI_MENU_RPT_APPID_DESC"
 msgid ""
@@ -4773,23 +4783,26 @@ msgid ""
 "start mkw (\"C:\\...\\mkw.exe\" %command%), so any Steam game you own with Remote Play Together "
 "works. Another number: steam_appid in mkw.ini. Takes effect at the next start."
 msgstr ""
+"لعبة Steam التي يعمل mkw باسمها في Remote Play Together. تلقائي: اللعبة التي تشغّل خيارات تشغيلها "
+"mkw (\"C:\\...\\mkw.exe\" %command%)، فتعمل أي لعبة Steam تملكها تدعم Remote Play Together. رقم "
+"آخر: steam_appid في mkw.ini. يسري عند التشغيل التالي."
 
 msgctxt "UI_MENU_RPT_APPID_OFF"
 msgid "Off"
-msgstr ""
+msgstr "إيقاف"
 
 msgctxt "UI_MENU_RPT_APPID_AUTO"
 msgid "Automatic (the game Steam started)"
-msgstr ""
+msgstr "تلقائي (اللعبة التي شغّلها Steam)"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_APPID_CUSTOM"
 msgid "%s (mkw.ini)"
-msgstr ""
+msgstr "%s (mkw.ini)"
 
 msgctxt "UI_MENU_RPT_APPID_ADD"
 msgid "Enter a Steam App ID"
-msgstr ""
+msgstr "إدخال Steam App ID"
 
 msgctxt "UI_MENU_RPT_APPID_ADD_DESC"
 msgid ""
@@ -4798,14 +4811,18 @@ msgid ""
 "press Enter or A. mkw runs as that game from the next start, and the Steam App ID row above keeps "
 "it in its list (steam_appids in mkw.ini). Backspace deletes a digit."
 msgstr ""
+"اكتب App ID للعبة Steam تملكها وتدعم Remote Play Together بمفاتيح الأرقام في لوحة المفاتيح (وهو "
+"الرقم في عنوان صفحة اللعبة في المتجر، store.steampowered.com/app/<number>/)، ثم اضغط Enter أو A. "
+"يعمل mkw باسم تلك اللعبة من التشغيل التالي، ويحتفظ بها سطر Steam App ID أعلاه في قائمته "
+"(steam_appids في mkw.ini). يحذف Backspace رقمًا."
 
 msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
 msgid "type the number"
-msgstr ""
+msgstr "اكتب الرقم"
 
 msgctxt "UI_NOTICE_STREAM_STARTING"
 msgid "Online play: making a link for your friend (Cloudflare)…"
-msgstr ""
+msgstr "اللعب عبر الإنترنت: جار إنشاء رابط لصديقك (Cloudflare)…"
 
 #. %s: the link (https://...trycloudflare.com)
 #. printf format: keep every %... conversion, in the same order.
@@ -4814,38 +4831,42 @@ msgid ""
 "Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
 "local multiplayer again."
 msgstr ""
+"اللعب عبر الإنترنت: نُسخ الرابط، أرسله إلى أصدقائك (حتى 3): %s. بعد انضمامهم، اختر اللعب الجماعي "
+"المحلي من جديد."
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
 msgid "Your friend joined from their browser as a player."
-msgstr ""
+msgstr "انضم صديقك من متصفحه كلاعب."
 
 msgctxt "UI_NOTICE_STREAM_LEFT"
 msgid "Your friend left the browser stream."
-msgstr ""
+msgstr "غادر صديقك البث في المتصفح."
 
 msgctxt "UI_NOTICE_STREAM_FULL"
 msgid "Your friend could not join: every player already has a controller."
-msgstr ""
+msgstr "تعذر على صديقك الانضمام: لكل لاعب ذراع تحكم بالفعل."
 
 #. %s: why, in English
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_STREAM_FAILED"
 msgid "Online play is not available: %s."
-msgstr ""
+msgstr "اللعب عبر الإنترنت غير متاح: %s."
 
 msgctxt "UI_NOTICE_STREAM_NO_DNS"
 msgid ""
 "Online play: Cloudflare has not published the link's address, so your friend may see \"address "
 "not found\". Stop the stream and start it again, or try later."
 msgstr ""
+"اللعب عبر الإنترنت: لم ينشر Cloudflare عنوان الرابط، فقد يرى صديقك \"العنوان غير موجود\". أوقف "
+"البث وابدأه من جديد، أو حاول لاحقًا."
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
-msgstr ""
+msgstr "اللعب عبر الإنترنت في المتصفح (Cloudflare)"
 
 msgctxt "UI_MENU_STREAM_START"
 msgid "Start and copy the link"
-msgstr ""
+msgstr "بدء ونسخ الرابط"
 
 msgctxt "UI_MENU_STREAM_START_DESC"
 msgid ""
@@ -4853,81 +4874,83 @@ msgid ""
 "gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
 "start downloads cloudflared (55 MB)."
 msgstr ""
+"يبث اللعبة إلى متصفح صديق عبر رابط Cloudflare يُنسخ إلى الحافظة؛ وتصبح يد التحكم أو لوحة المفاتيح "
+"أو اللمس لديه اللاعب التالي. ثم اختر اللعب الجماعي المحلي. أول تشغيل ينزّل cloudflared (55 MB)."
 
 msgctxt "UI_MENU_STREAM_STOP"
 msgid "Stop"
-msgstr ""
+msgstr "إيقاف"
 
 msgctxt "UI_MENU_STREAM_STOP_DESC"
 msgid "Ends the stream and its link: your friend is disconnected."
-msgstr ""
+msgstr "ينهي البث ورابطه: يُقطع اتصال صديقك."
 
 msgctxt "UI_MENU_STREAM_OFF"
 msgid "off"
-msgstr ""
+msgstr "متوقف"
 
 msgctxt "UI_MENU_STREAM_STARTING"
 msgid "starting…"
-msgstr ""
+msgstr "جار البدء…"
 
 msgctxt "UI_MENU_STREAM_READY"
 msgid "link ready"
-msgstr ""
+msgstr "الرابط جاهز"
 
 msgctxt "UI_MENU_STREAM_PLAYING"
 msgid "friend connected"
-msgstr ""
+msgstr "الصديق متصل"
 
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
-msgstr ""
+msgstr "فشل (راجع السجل)"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_RPT_CHOICE_READY"
 msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
-msgstr ""
+msgstr "لعب جماعي محلي لـ %d لاعبين: %d أذرع تحكم متصلة. العب الآن أم ادعُ أصدقاء؟"
 
 msgctxt "UI_MENU_RPT_CHOICE_PLAY"
 msgid "Play with the connected controllers"
-msgstr ""
+msgstr "العب بأذرع التحكم المتصلة"
 
 msgctxt "UI_NOTICE_RPT_AGAIN"
 msgid "Pick the mode again to start the race."
-msgstr ""
+msgstr "اختر الوضع من جديد لبدء السباق."
 
 msgctxt "UI_NOTICE_RPT_INVITE_READY"
 msgid ""
 "Steam's invite list is open: once your friends have joined, pick the mode again (with more "
 "players for them)."
-msgstr ""
+msgstr "قائمة دعوات Steam مفتوحة: بعد انضمام أصدقائك، اختر الوضع من جديد (مع لاعبين إضافيين لهم)."
 
 msgctxt "UI_MENU_STREAM_RES"
 msgid "Stream resolution"
-msgstr ""
+msgstr "دقة البث"
 
 msgctxt "UI_MENU_STREAM_RES_DESC"
 msgid "The size of the picture your friends see. Higher is sharper but needs a higher bit rate."
-msgstr ""
+msgstr "حجم الصورة التي يراها أصدقاؤك. الأعلى أوضح لكنه يحتاج إلى معدل بت أعلى."
 
 msgctxt "UI_MENU_STREAM_KBPS"
 msgid "Stream bit rate"
-msgstr ""
+msgstr "معدل بت البث"
 
 msgctxt "UI_MENU_STREAM_KBPS_DESC"
 msgid ""
 "Your upload for each friend (three friends: three times this). Lower it if the picture stutters "
 "or freezes."
-msgstr ""
+msgstr "الرفع لديك لكل صديق (ثلاثة أصدقاء: ثلاثة أضعاف ذلك). اخفضه إذا تقطعت الصورة أو تجمدت."
 
 msgctxt "UI_MENU_STREAM_FPS"
 msgid "Stream frames per second"
-msgstr ""
+msgstr "إطارات البث في الثانية"
 
 msgctxt "UI_MENU_STREAM_FPS_DESC"
 msgid ""
 "60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
 "sharpness."
-msgstr ""
+msgstr "60 أكثر سلاسة حيث تعمل اللعبة بـ 60، ويحتاج إلى قرابة ضعف معدل البت للوضوح نفسه."
 
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"

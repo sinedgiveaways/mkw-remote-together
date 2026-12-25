@@ -59,3 +59,9 @@ def test_row_takes_the_first_fatal_and_the_os_from_the_path():
     )
     assert (r["os"], r["error"]) == ("steamdeck", "FATAL: vk: device lost")
     assert logrow.os_of("/home/ana/mkw.log") == "linux"
+
+
+def test_row_reads_mkw_togethers_log_header():
+    # MKW Together's logs name it since 0.13 ("MKW Recomp" before): the version is read from both
+    r = logrow.row("[host] log: C:\\Users\\a\\mkw-together/logs/mkw.log (MKW Together 0.12-3-gabc1234)\n")
+    assert r["version"] == "0.12-3-gabc1234"
