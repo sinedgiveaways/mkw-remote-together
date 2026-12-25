@@ -120,10 +120,10 @@ def test_limit_shared_across_commands_until_reset(tmp_path, monkeypatch, capsys)
         assert out.startswith(f"error {args[0]} GitHub rate limit") and local in out
     assert len(calls) == 1
     monkeypatch.setenv("MKWRECOMP_GITHUB_TOKEN", TOKEN)
-    run(monkeypatch, "check", "--version", "0.1.0", "--game", tmp_path)
+    run(monkeypatch, "check", "--version", "0.1.0", "--os", "linux", "--game", tmp_path)
     monkeypatch.delenv("MKWRECOMP_GITHUB_TOKEN")
     monkeypatch.setattr(update.time, "time", lambda: NOW + 90)
-    run(monkeypatch, "check", "--version", "0.1.0", "--game", tmp_path)
+    run(monkeypatch, "check", "--version", "0.1.0", "--os", "linux", "--game", tmp_path)
     assert len(calls) == 3
 
 
