@@ -9,4 +9,5 @@ sets the language. At 1280 x 720, compressed with `pngquant` and `oxipng`; the g
 |---|---|
 | `launcher-main.png` | The main page once the game is set up, with the link to the project's GitHub page at the lower right (first by @ViniciusStanula, from #70) |
 | `launcher-files.png` | The Game files page before the setup, cropped to its content |
+| `modes.svg`, `modes.fr.svg` | The ways to play (solo, up to 4 on one PC, LAN, LAN over the internet), in English and French, drawn by `tools/docs/modes_diagram.py` |
 | `logo.svg` | The repo's logo, the same chequered flag as `mkw.exe`'s icon, drawn by `tools/build/icon.py docs/images/logo.svg` |
