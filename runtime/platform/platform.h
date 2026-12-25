@@ -551,6 +551,10 @@ typedef struct PlatHandlers PlatHandlers;
 PlatHandlers *plat_handlers_save(void);
 int plat_handlers_restore(PlatHandlers *h);
 
+// Reads the file of the library (or executable) that holds code into memory, on a thread of its own: its pages come
+// from the disk now, in order, and not one by one the first time each is run. They stay reclaimable (file cache).
+void plat_lib_read_ahead(const void *code);
+
 // ---- power profile: the system's power profile ("performance", "power-saver") held while the process runs, released
 // when it ends (Linux: power-profiles-daemon's HoldProfile, linux_power.c). 1 when held; why gets the daemon and its
 // cookie, or the reason it could not. Windows: 0 (the process opts out of power throttling instead, win32.c).
