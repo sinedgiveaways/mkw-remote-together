@@ -4,6 +4,42 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 0.14
+
+MKW Together 0.14: in online play in a browser **each friend's browser gets its own quality**: one that cannot keep up
+goes down alone, the others keep the quality you chose; and **the game's rumble reaches the friends**, on an Xbox
+controller in Chrome or Edge and on an Android phone with the touch controls. 0.13 offers the update on its start
+screen.
+
+### Changes
+
+- **One quality per browser**: each friend's browser has its own encoder, at its own frame rate and size, H.264 or VP8
+  as it decodes, and a rate that follows its own connection. A browser that falls behind (Firefox at 1080p and 60, a
+  phone) goes down alone, one step at a time: 60 to 30 frames a second, then one resolution lower down to 480p. The
+  others keep F1 > General's quality; a new resolution chosen there starts every browser again from it. Two friends
+  on the same browser (two controllers) share its picture.
+- **Rumble for the friends in a browser**: the game's rumble for their player plays on their controller (Xbox
+  controllers and those seen as one, in Chrome and Edge) or, with the touch controls, as an Android phone's vibration.
+  PlayStation controllers do not rumble from a page in Chrome on Windows, and Firefox does not let a page rumble a
+  controller.
+- A controller refused because every player is taken shows the "no free player" notice once, not every 2 seconds.
+- `logs/mkw.log` has a line per browser every 10 s (its size, frame rate, step, codec, rate, round trip).
+
+### Tested
+
+- Played by the owner on Windows with an RTX 4080 (25/12/2026), test build `test-c6654bc`: players 2 and 3 in Chrome
+  and Firefox held 1080p at 60 while player 4 on an Android phone went to 30 alone; browsers leaving and coming back
+  without disturbing the others. Rumble (`test-a53b619`): an Xbox controller in Chrome and an Android phone vibrated, a
+  DualSense (USB) did not.
+- The notice shown once: checked by a test, not played.
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- With Firefox, choose 720p for 60 frames a second: at 1080p its decoder falls behind and its stream goes to 30.
+- Each browser takes one session of the graphics card's H.264 encoder (three at most); without one, VP8 takes the
+  processor once per browser.
+
 ## 0.13
 
 MKW Together 0.13: in online play in a browser the **friend's sound comes on by itself** at their first click or touch,
