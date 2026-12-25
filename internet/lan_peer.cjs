@@ -9,6 +9,9 @@
 //   invite            (host) make an invitation for the next friend
 //   answer <code>     (host) a friend's response
 //   join <code>       (guest) the host's invitation
+//   game <id>         first: this PC's game, "<MKW Together version>/<game version>/<enabled mods' hash>" (ov_inet.c);
+//                     each code carries it and the other side refuses a code of another game: the LAN races of two
+//                     versions or mods do not match
 // Lines on stdout, each "MKI <what> ...":
 //   ready <port> <token> <address>   the loopback port and token the game's sockets talk to, and this PC's address
 //   invitation <address> <code>      (host) the code to send to a friend, who will be <address>
@@ -35,6 +38,23 @@ let rtc = null, me = 0, closed = false;
 
 function say(...words) { if (!closed) process.stdout.write('MKI ' + words.join(' ') + '\n'); }
 function warn(text) { process.stderr.write('lan-peer: ' + text + '\n'); }
+
+// ---- the game both sides run (the game line)
+let gameId = '';
+const GAME_ID = /^[A-Za-z0-9._+-]{1,40}\/[0-9.]{1,12}\/[0-9a-f]{1,16}$/;
+function setGame(id) {
+    if (gameId || !GAME_ID.test(id || '')) return say('error', gameId ? 'game-already-set' : 'bad-game-line');
+    gameId = id;
+}
+// '' when the code's game is this PC's; else why not, the other side named by who ("the host", "the friend")
+function otherGame(o, who) {
+    if (typeof o.g !== 'string' || !GAME_ID.test(o.g)) return `made by an older MKW Together: ${who} should update it`;
+    if (o.g === gameId) return '';
+    const [ta, ga] = o.g.split('/'), [tb, gb] = gameId.split('/');
+    if (ta !== tb) return `${who} runs MKW Together ${ta}, this PC ${tb}: use the same version`;
+    if (ga !== gb) return `${who} runs the game ${ga}, this PC ${gb}: use the same version`;
+    return `${who} has other mods on: turn on the same mods`;
+}
 
 function pack(obj) { return zlib.deflateRawSync(Buffer.from(JSON.stringify(obj))).toString('base64url'); }
 function unpack(code, want) {
@@ -133,7 +153,7 @@ async function invite() {
     watch(addr, p, p.pc.createDataChannel('mkw-lan', { unordered: true, maxRetransmits: 0 }));
     try {
         const d = await gathered(p.pc);
-        say('invitation', R.ipText(addr), pack({ v: 1, app: 'mkw-lan', type: d.type, sdp: d.sdp, id: p.id, until: p.until, ip: addr }));
+        say('invitation', R.ipText(addr), pack({ v: 1, app: 'mkw-lan', type: d.type, sdp: d.sdp, id: p.id, until: p.until, ip: addr, g: gameId }));
     } catch (e) {
         peers.delete(addr);
         say('error', e.message.replace(/\s+/g, '-'));
@@ -146,6 +166,8 @@ function answer(code) {
     for (const [addr, p] of peers) {
         if (p.id !== o.id || p.until !== o.until) continue;
         if (p.answered) return say('bad-code', 'already-used');
+        const other = otherGame(o, 'the friend');   // the invitation stays open for a response of this game
+        if (other) return say('bad-code', other.replace(/\s+/g, '-'));
         p.answered = true;
         p.pc.setRemoteDescription(o.sdp, o.type);
         return say('answered', R.ipText(addr));
@@ -159,6 +181,8 @@ async function join(code) {
     if (joined) return say('bad-code', 'already-joined');
     let o;
     try { o = unpack(code, 'offer'); } catch (e) { return say('bad-code', e.message.replace(/\s+/g, '-')); }
+    const other = otherGame(o, 'the host');
+    if (other) return say('bad-code', other.replace(/\s+/g, '-'));
     joined = true, me = o.ip;
     const p = { pc: newConnection(), up: false };
     peers.set(R.HOST, p);
@@ -171,7 +195,7 @@ async function join(code) {
     try {
         const d = await gathered(p.pc);
         say('ready', sock.address().port, token.toString('hex'), R.ipText(me));
-        say('response', pack({ v: 1, app: 'mkw-lan', type: d.type, sdp: d.sdp, id: o.id, until: o.until }));
+        say('response', pack({ v: 1, app: 'mkw-lan', type: d.type, sdp: d.sdp, id: o.id, until: o.until, g: gameId }));
     } catch (e) {
         say('error', e.message.replace(/\s+/g, '-'));
     }
@@ -194,7 +218,9 @@ async function main() {
     const rl = readline.createInterface({ input: process.stdin, terminal: false });
     rl.on('line', line => {
         const [what, arg] = line.trim().split(/\s+/, 2);
-        if (role === 'host' && what === 'invite') invite();
+        if (what === 'game') setGame(arg);
+        else if (!gameId && what !== 'quit') say('error', 'no-game-line');   // the game says which game first
+        else if (role === 'host' && what === 'invite') invite();
         else if (role === 'host' && what === 'answer') answer(arg || '');
         else if (role === 'guest' && what === 'join') join(arg || '');
         else if (what === 'quit') quit();

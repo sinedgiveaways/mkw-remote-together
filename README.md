@@ -146,7 +146,9 @@ ni serveur. Le Jeu en LAN doit être activé sur chaque PC (étape 1 ci-dessus).
 3. L'hôte copie la réponse et choisit **Coller la réponse d'un ami**. Un message dit quand l'ami est connecté.
 4. Tout le monde entre dans **Jeu en LAN** depuis le menu titre.
 
-Windows peut demander d'autoriser `node.exe` (l'aide du dossier `internet`) à utiliser le réseau : acceptez. Chaque
+Tous les PC doivent avoir la même version de MKW Together, la même version du jeu et les mêmes mods activés : sinon
+l'invitation ou la réponse est refusée, et le message dit ce qui diffère. Windows peut demander d'autoriser `node.exe`
+(l'aide du dossier `internet`) à utiliser le réseau : acceptez. Chaque
 PC se relie directement à celui de l'hôte ; un serveur STUN public sert seulement à connaître l'adresse de chaque PC,
 et aucune donnée de jeu n'y passe. Quand aucun des deux réseaux ne laisse entrer l'autre (box restrictive, ou 4G des
 deux côtés), le jeu le dit : laissez l'autre joueur héberger, ou essayez un autre réseau.

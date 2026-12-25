@@ -1,6 +1,7 @@
 """runtime/sdk/ov/ov_inet.c and ov_inet.h, cut from the real source against stubs: the helper's lines read (ready
 gives the bridge and this PC's address, the codes go to the clipboard and never to the log, friends counted up and
-down), a damaged ready line stops the session, a code from the clipboard is checked before it goes to the helper, and
+down), the helper's first line says which game this PC runs (MKW Together's version, the game's, the mods' hash: the
+codes carry it, internet/lan_peer.cjs refuses another game's), a damaged ready line stops the session, a code from the clipboard is checked before it goes to the helper, and
 ov_inet_frame writes the same 29 bytes as internet/lan_route.cjs's local().
 
 Why: the game's sockets go through the helper on loopback; one byte off in the frame and no datagram reaches the
@@ -46,9 +47,19 @@ static void rt_log(const char *fmt, ...) {
     printf("log %s\n", b);
 }
 static int ov_lan(void) { return 1; }
+typedef struct { const char *display; } RtVersion;
+static const RtVersion *rt_version(void) { static const RtVersion v = {"1.9.0"}; return &v; }
+static const char rt_port_version[] = "v0.15-2 (test)";
+static const char *mods = "Rainbow,Karts";
+static const char *cfg_get(const char *k) { return !strcmp(k, "MKW_MODS") ? mods : NULL; }
 static int sent;
 int ov_inet_proc_start(const char *role, char *why, size_t cap) { (void)why, (void)cap; printf("start %s\n", role); return 0; }
-int ov_inet_proc_send(const char *line) { printf("send %.24s %zu\n", line, strlen(line)); sent++; return 0; }
+int ov_inet_proc_send(const char *line) {
+    if (!strncmp(line, "game ", 5)) printf("send %s\n", line);   // the first line: no code in it
+    else printf("send %.24s %zu\n", line, strlen(line));
+    sent++;
+    return 0;
+}
 void ov_inet_proc_stop(void) { printf("stop\n"); }
 
 #include "pieces.inc"
@@ -112,6 +123,14 @@ def out(tmp_path_factory: pytest.TempPathFactory) -> list[str]:
     return srccut.run(exe).stdout.splitlines()
 
 
+def test_the_first_line_says_which_game(out: list[str]) -> None:
+    # FNV-1a of "Rainbow,Karts"; the version's space and parentheses made the helper's characters
+    h = 2166136261
+    for c in b"Rainbow,Karts":
+        h = ((h ^ c) * 16777619) & 0xFFFFFFFF
+    assert out[1] == f"send game v0.15-2__test_/1.9.0/{h:08x}"  # right after the start, before any code
+
+
 def test_ready_gives_the_bridge_and_the_address(out: list[str]) -> None:
     assert "start host" in out and "active 0" in out  # nothing goes through the helper before ready
     assert "state 2 active 1 port 40000 tok 00ff addr 10.77.0.1" in out
@@ -128,7 +147,7 @@ def test_friends_are_counted(out: list[str]) -> None:
 
 
 def test_a_bad_clipboard_is_not_sent_a_good_one_is(out: list[str]) -> None:
-    sends = [x for x in out if x.startswith("send ")]
+    sends = [x for x in out if x.startswith("send ") and not x.startswith("send game ")]
     assert sends[0] == "send answer AAAAAAAAAAAAAAAAA 127"  # "answer " + 120 characters
     assert any(x.startswith("notice N9:") for x in out)  # the bad one: no code in the clipboard
     assert any(x.startswith("notice N8:") for x in out)  # 11 friends already

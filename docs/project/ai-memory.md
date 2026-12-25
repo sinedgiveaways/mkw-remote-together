@@ -407,6 +407,11 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Tests : `tests/runtime/core/hacks/test_lock.py` (chaque cause), `test_freeze.py` (gel lâché, pause gardée).
 - À vérifier en jeu : seul, le turbo marche ; une deuxième manette ou un ami dans un navigateur le coupe et grise
   l'onglet Cheat.
+- Même branche, étape 2 : **vérification de version** dans les codes du LAN par internet. Le jeu envoie d'abord à l'aide
+  `game <MKW Together>/<version du jeu>/<hash FNV-1a de MKW_MODS>` (`ov_inet.c` `game_line`) ; chaque code le porte
+  (`g`), l'ami refuse une invitation d'un autre jeu, l'hôte une réponse d'un autre jeu ou sans `g` (MKW Together plus
+  ancien) ; le message dit quoi (version, version du jeu, mods). Tests : `tests/internet/test_lan_peer.py`,
+  `tests/runtime/sdk/ov/test_ov_inet.py`.
 
 ## Transmettre une découverte
 

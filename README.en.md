@@ -145,7 +145,9 @@ server. LAN play must be on on each PC (step 1 above).
 3. The host copies the response and picks **Paste a friend's response**. A notice says when the friend is connected.
 4. Everyone enters **LAN Play** from the title menu.
 
-Windows may ask to let `node.exe` (the helper in the `internet` folder) use the network: allow it. Each PC connects
+Every PC needs the same MKW Together version, the same game version and the same mods on: otherwise the invitation or
+the response is refused, and the notice says what differs. Windows may ask to let `node.exe` (the helper in the
+`internet` folder) use the network: allow it. Each PC connects
 directly to the host's; a public STUN server only tells each PC its own address, and no game data goes through it.
 When neither network lets the other in (a restrictive router, or 4G on both sides), the game says so: let the other
 player host, or try another network.
