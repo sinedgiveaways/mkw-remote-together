@@ -49,7 +49,7 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   était `pointerdown`, qu'un navigateur ne compte pas pour un toucher (seulement quand le doigt se lève), et un bouton
   de manette ne compte jamais. Corrigé (`5608ab8`) : `pointerup`, `click`, `touchend`, `keydown`, réessayé à chaque
   geste jusqu'à ce que le son tourne vraiment, et une notice dans l'image (« Click or touch the picture to turn the
-  sound on ») tant qu'il est coupé. Build de test `test-5608ab8`.
+  sound on ») tant qu'il est coupé. Build de test `test-5608ab8`. Validé par le mainteneur (« c'est bon ») ; PR #17 fusionnée.
 
 - **24/12/2026 — Première vraie session Steam Remote Play Together relevée dans un log (mainteneur, v0.12, RTX 4080 ;
   `mkw-analysis`, `mkw.7z` de 23:28)** : App ID 1118310 ; le multijoueur local a ouvert la liste d'invitation, un
