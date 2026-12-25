@@ -42,6 +42,13 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **25/12/2026 — Le mode LAN marche sous Windows (mainteneur, deux PCs, v0.14)** : `MKW_LAN` activé sur les deux,
+  « Réseau LAN » automatique ; la salle de l'un vue et rejointe par l'autre, course jouée. Il marche aussi **mélangé**
+  avec Steam Remote Play Together et/ou le jeu par navigateur dans la même partie. Premier essai sous Windows (avant :
+  Linux seulement). Pas de log demandé. Piste suivante discutée : le LAN par internet d'Orbitals (aide WebRTC,
+  `internet/game-peer.cjs`), qui interroge un serveur STUN de Google (`stun.l.google.com`) : à confronter à la règle
+  « No online services here » d'AGENTS.md avant tout portage.
+
 - **25/12/2026 — v0.14 publiée par Kiro** (demande du mainteneur, qui ne veut pas le retrait de Discord dans les
   notes). PR #26 (CHANGELOG `## 0.14`), tag `v0.14` sur `f2a8f11`, run Release 51720349936, brouillon publié par
   l'API, une seule release v0.14, téléchargements vérifiés, `update.py check --version 0.13` propose `v0.14`. README
