@@ -4234,6 +4234,11 @@ msgstr ""
 "اللعب عبر الإنترنت: لم ينشر Cloudflare عنوان الرابط، فقد يرى صديقك \"العنوان غير موجود\". أوقف "
 "البث وابدأه من جديد، أو حاول لاحقًا."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN عبر الإنترنت"

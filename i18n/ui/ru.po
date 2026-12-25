@@ -4307,6 +4307,11 @@ msgstr ""
 "Сетевая игра: Cloudflare не опубликовал адрес ссылки, поэтому друг может увидеть «адрес не "
 "найден». Остановите трансляцию и запустите её снова или попробуйте позже."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN через интернет"

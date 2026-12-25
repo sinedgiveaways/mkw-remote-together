@@ -4339,6 +4339,11 @@ msgstr ""
 "Juego en línea: Cloudflare no publicó la dirección del enlace, así que tu amigo puede ver "
 "«dirección no encontrada». Detén el stream y vuelve a iniciarlo, o inténtalo más tarde."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN por internet"

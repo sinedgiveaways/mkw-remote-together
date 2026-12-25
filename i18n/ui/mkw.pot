@@ -3995,6 +3995,11 @@ msgid ""
 "not found\". Stop the stream and start it again, or try later."
 msgstr ""
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr ""
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr ""

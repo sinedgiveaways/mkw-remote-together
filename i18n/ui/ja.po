@@ -4081,6 +4081,11 @@ msgid ""
 msgstr ""
 "オンラインプレイ：Cloudflareがリンクのアドレスを公開していないため、フレンドに「アドレスが見つかりません」と表示されることがあります。配信を停止してもう一度開始するか、しばらくしてからお試しください。"
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "インターネット経由のLAN"

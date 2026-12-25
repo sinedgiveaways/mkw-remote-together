@@ -4312,6 +4312,11 @@ msgstr ""
 "Gra online: Cloudflare nie opublikował adresu linku, więc znajomy może zobaczyć „nie znaleziono "
 "adresu”. Zatrzymaj stream i uruchom go ponownie albo spróbuj później."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN przez internet"

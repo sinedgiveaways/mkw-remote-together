@@ -4300,6 +4300,11 @@ msgstr ""
 "Çevrimiçi oyun: Cloudflare bağlantının adresini yayımlamadı, bu yüzden arkadaşın \"adres "
 "bulunamadı\" görebilir. Yayını durdurup yeniden başlat ya da daha sonra dene."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "İnternet üzerinden LAN"

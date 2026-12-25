@@ -4232,6 +4232,11 @@ msgstr ""
 "เล่นออนไลน์: Cloudflare ยังไม่ได้เผยแพร่ที่อยู่ของลิงก์ เพื่อนของคุณจึงอาจเห็น \"ไม่พบที่อยู่\" "
 "หยุดสตรีมแล้วเริ่มใหม่ หรือลองอีกครั้งภายหลัง"
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN ผ่านอินเทอร์เน็ต"

@@ -4362,6 +4362,11 @@ msgstr ""
 "Lineako jokoa: Cloudflare-k ez du estekaren helbidea argitaratu, beraz zure lagunak «ez da "
 "helbidea aurkitu» ikus dezake. Gelditu streama eta hasi berriro, edo saiatu geroago."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN internet bidez"

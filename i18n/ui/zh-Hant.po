@@ -4035,6 +4035,11 @@ msgid ""
 "not found\". Stop the stream and start it again, or try later."
 msgstr "線上遊戲：Cloudflare 尚未發布連結的位址，好友可能會看到「找不到位址」。請停止串流後重新開始，或稍後再試。"
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "區域網路"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "透過網際網路的區域網路"

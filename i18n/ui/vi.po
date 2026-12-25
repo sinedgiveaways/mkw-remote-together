@@ -4295,6 +4295,11 @@ msgstr ""
 "Chơi trực tuyến: Cloudflare chưa công bố địa chỉ của liên kết, nên bạn của bạn có thể thấy "
 "\"không tìm thấy địa chỉ\". Hãy dừng luồng rồi bắt đầu lại, hoặc thử lại sau."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN qua internet"

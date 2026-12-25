@@ -4312,6 +4312,11 @@ msgstr ""
 "Xogo en liña: Cloudflare non publicou o enderezo da ligazón, así que o teu amigo pode ver "
 "«enderezo non atopado». Detén o stream e iníciao de novo, ou téntao máis tarde."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN por internet"

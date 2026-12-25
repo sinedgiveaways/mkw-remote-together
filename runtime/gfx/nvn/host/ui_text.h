@@ -388,6 +388,7 @@ typedef enum {
     UI_NOTICE_STREAM_FULL, UI_NOTICE_STREAM_FAILED,
     // the link's name still does not resolve a minute after the tunnel registered (Cloudflare has not published it)
     UI_NOTICE_STREAM_NO_DNS,
+    UI_MENU_GROUP_LAN,   // the General tab's heading over LAN play and its network row
     // the Internet LAN (sdk/ov/ov_inet.c, settings_tabs.cpp rows_inet): its group, buttons, states and notices
     UI_MENU_GROUP_INET, UI_MENU_INET_HOST, UI_MENU_INET_HOST_DESC, UI_MENU_INET_INVITE, UI_MENU_INET_INVITE_DESC,
     UI_MENU_INET_ANSWER, UI_MENU_INET_ANSWER_DESC, UI_MENU_INET_JOIN, UI_MENU_INET_JOIN_DESC, UI_MENU_INET_STOP,

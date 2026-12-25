@@ -4308,6 +4308,11 @@ msgstr ""
 "Main online: Cloudflare belum memublikasikan alamat tautan, jadi temanmu mungkin melihat \"alamat "
 "tidak ditemukan\". Hentikan siaran lalu mulai lagi, atau coba nanti."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN lewat internet"

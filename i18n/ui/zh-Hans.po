@@ -4032,6 +4032,11 @@ msgid ""
 "not found\". Stop the stream and start it again, or try later."
 msgstr "在线游戏：Cloudflare 尚未发布链接的地址，好友可能会看到“找不到地址”。请停止串流后重新开始，或稍后再试。"
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "局域网"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "通过互联网的局域网"

@@ -921,6 +921,7 @@ static void rows_test_builds(void) {
 // the start screen and interface choices went with the native interface, 25/12/2026).
 static void tab_general(float scale) {
     opt_begin("##general", scale);
+    opt_group(UI_MENU_GROUP_LAN);   // its own heading, as LAN over the internet's below (the maintainer, 25/12/2026)
     opt_toggle("MKW_LAN", UI_MENU_LAN, UI_MENU_LAN_DESC);   // sdk/ov/ov_socket.c, the lan set of recomp/patches-mkw.txt
     row_lan_network();   // sdk/ov/ov_lanaddr.c
     rows_inet();         // sdk/ov/ov_inet.c

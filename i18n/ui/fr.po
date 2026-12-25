@@ -4356,6 +4356,11 @@ msgstr ""
 "Partie en ligne : Cloudflare n'a pas publié l'adresse du lien, votre ami risque de voir « adresse "
 "introuvable ». Arrêtez le flux et relancez-le, ou réessayez plus tard."
 
+#. Settings, General: the heading over LAN play and the LAN network row (keep it short)
+msgctxt "UI_MENU_GROUP_LAN"
+msgid "LAN"
+msgstr "LAN"
+
 msgctxt "UI_MENU_GROUP_INET"
 msgid "LAN over the internet"
 msgstr "LAN par internet"

@@ -15,7 +15,8 @@ MKW_TEMPORAL and the game.
   goes instead.
 - the Screen and General tabs (tab_screen, tab_general): the game's and the menu's language rows are in Screen, after
   the window's rows under a Language heading of their own (before Picture's), and no longer in General; General has
-  no Start screen or Interface row any more, nor the native interface's look (the maintainer, 25/12/2026).
+  no Start screen or Interface row any more, nor the native interface's look, and starts with a LAN heading over LAN
+  play and its network row (the maintainer, 25/12/2026).
 - the Advanced tab (tab_advanced, rows_test_builds built as on Windows): the test builds' rows (Test builds, its key,
   Forget the key) last, under a Dev heading of their own after Diagnostics' Reset, and no longer in General (the
   maintainer, 25/12/2026); where the launcher updates the game itself, neither the rows nor the heading.
@@ -300,7 +301,7 @@ TABS = r"""
 #include <stdio.h>
 #include <string.h>
 
-enum UiTextId { UI_ANY, UI_MENU_GROUP_LANGUAGE, UI_MENU_GRAPHICS };
+enum UiTextId { UI_ANY, UI_MENU_GROUP_LANGUAGE, UI_MENU_GRAPHICS, UI_MENU_GROUP_LAN };
 #define X(n) static const UiTextId n = UI_ANY;
 X(UI_MENU_FULLSCREEN) X(UI_MENU_FULLSCREEN_DESC) X(UI_MENU_PRESENT_MAILBOX) X(UI_MENU_PRESENT_VSYNC)
 X(UI_MENU_PRESENT_IMMEDIATE) X(UI_MENU_PRESENT) X(UI_MENU_PRESENT_DESC) X(UI_MENU_PICTURE_FIT_KEEP)
@@ -326,7 +327,10 @@ static void row(const char *k) { puts(k); }
 static void opt_begin(const char *id, float) { printf("begin %s\n", id); }
 static void opt_end(void) { puts("end"); }
 static void opt_group(UiTextId id) {
-    row(id == UI_MENU_GROUP_LANGUAGE ? "group language" : id == UI_MENU_GRAPHICS ? "group picture" : "group");
+    row(id == UI_MENU_GROUP_LANGUAGE ? "group language"
+        : id == UI_MENU_GRAPHICS     ? "group picture"
+        : id == UI_MENU_GROUP_LAN    ? "group lan"
+                                     : "group");
 }
 static void opt_toggle(const char *k, UiTextId, UiTextId) { row(k); }
 static void opt_choice(const char *k, UiTextId, const UiTextId *, int, UiTextId, const char * = nullptr) { row(k); }
@@ -376,7 +380,7 @@ def test_the_languages_are_in_the_screen_tab_with_the_window(tabs: dict[str, lis
     at = screen.index("group language")
     assert screen.index("MKW_VK_PRESENT") < at
     assert screen[at + 1 : at + 4] == ["MKW_LANG", "MKW_MENU_LANG", "group picture"]
-    assert general[0] == "MKW_LAN"
+    assert general[:3] == ["group lan", "MKW_LAN", "MKW_LAN_IP"]  # under a LAN heading (the maintainer, 25/12/2026)
     # the start screen and interface choices went with mkw-recomp's native interface (the maintainer, 25/12/2026)
     gone = {"MKW_START_SCREEN", "MKW_SHELL", "MKW_UI_THEME", "MKW_UI_CONTRAST", "MKW_MENU_FPS"}
     assert not gone & {row for rows in tabs.values() for row in rows}
