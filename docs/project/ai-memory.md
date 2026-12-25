@@ -396,7 +396,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Cheats en solo seulement (25/12/2026, branche `feat/cheats-solo-only`)
 
-- Statut : **corrigé à vérifier** (tests sans le jeu).
+- Statut : **vérifié** par le mainteneur (build test-e0e72db, 25/12/2026), avec l'étape 2 ci-dessous.
 - Demande du mainteneur : les cheats ne marchent qu'en solo. « Pas solo » (`core/hacks/lock.c` `hacks_solo`) : une
   deuxième manette, le Jeu en LAN activé, une session de LAN par internet, un invité Steam Remote Play Together ou un
   ami dans un navigateur. Alors toutes les lignes de l'onglet Cheat sont grisées (« Solo uniquement… ») et sans effet ;
@@ -405,8 +405,6 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Ce qui agit au démarrage (même hasard, tout débloquer, Directement à, l'archive des coupes classiques) ne regarde
   que le LAN et le LAN par internet (`hacks_solo_at_start`) : les manettes ne sont pas encore lues.
 - Tests : `tests/runtime/core/hacks/test_lock.py` (chaque cause), `test_freeze.py` (gel lâché, pause gardée).
-- À vérifier en jeu : seul, le turbo marche ; une deuxième manette ou un ami dans un navigateur le coupe et grise
-  l'onglet Cheat.
 - Même branche, étape 2 : **vérification de version** dans les codes du LAN par internet. Le jeu envoie d'abord à l'aide
   `game <MKW Together>/<version du jeu>/<hash FNV-1a de MKW_MODS>` (`ov_inet.c` `game_line`) ; chaque code le porte
   (`g`), l'ami refuse une invitation d'un autre jeu, l'hôte une réponse d'un autre jeu ou sans `g` (MKW Together plus
