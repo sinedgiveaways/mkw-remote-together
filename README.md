@@ -1,139 +1,66 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.15</h1>
+# MKW Together
 
-<p align="center">
-  <b>Français</b> · <a href="README.en.md">English</a>
-</p>
+**Français** · [English](README.en.md)
 
-<p align="center">
-  <b>Mario Kart World sur PC avec Steam Remote Play Together, pour jouer en écran partagé avec des amis à distance.</b>
-</p>
+**Mario Kart World sur PC, avec vos amis : en écran partagé, avec Steam Remote Play Together, dans le navigateur d'un
+ami, ou en LAN, aussi par internet.**
 
-<p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64.zip"><b>⬇ Télécharger : MKW Together v0.15 (Windows x64, zip)</b></a>
-</p>
+MKW Together est une recompilation statique de Mario Kart World (Nintendo Switch 2) pour Windows : le code du jeu est
+recompilé pour PC à partir de **votre propre copie du jeu**, et le rendu passe par Vulkan. Il n'y a ni émulateur, ni
+fichier du jeu dans ce dépôt.
 
-<p align="center">
-  Processeur sans AVX2 (AMD FX, Intel avant Haswell) : <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64-noavx2.zip">version -noavx2</a>
-</p>
+- Version actuelle : **0.15**
+- Jeu pris en charge : **Mario Kart World 1.0.0, 1.8.0 ou 1.9.0**
+- Système : Windows 10 ou 11, 64 bits
+
+Ce dépôt contient les builds publiés et tout le code source de chaque version : tout le monde peut le forker pour
+l'améliorer (voir la partie 10). Le développement, les builds de test et les signalements de bugs se font aussi ici.
 
 ---
 
-> **Rien du jeu n'est inclus.** Il faut votre propre copie de Mario Kart World, extraite de votre propre console
-> (`exefs/` et `romfs/`, ou un fichier `.nup` / `.nx`). Version 1.0.0, 1.8.0 ou 1.9.0.
+## Sommaire
 
-## Nouveautés de la v0.15
+1. [Ce qu'il vous faut](#1-ce-quil-vous-faut)
+2. [Télécharger le build](#2-télécharger-le-build)
+3. [Installer et préparer le jeu](#3-installer-et-préparer-le-jeu)
+4. [Fonctionnalités](#4-fonctionnalités)
+5. [Jouer en LAN, aussi par internet](#5-jouer-en-lan-aussi-par-internet)
+6. [Partie locale avec des amis à distance : Steam Remote Play Together](#6-partie-locale-avec-des-amis-à-distance--steam-remote-play-together)
+7. [Partie en ligne dans un navigateur](#7-partie-en-ligne-dans-un-navigateur)
+8. [Le menu F1](#8-le-menu-f1)
+9. [En cas de problème](#9-en-cas-de-problème)
+10. [Forker et améliorer le projet](#10-forker-et-améliorer-le-projet)
+11. [Notes de version](#11-notes-de-version)
 
-- **Le LAN par internet** : jouez en LAN avec vos amis où qu'ils soient, directement de PC à PC, jusqu'à 12 PC (24
-  joueurs). L'hôte envoie une invitation à chaque ami, l'ami renvoie une réponse, puis tout le monde entre dans Jeu en
-  LAN (F1 > Multiplayer > LAN par internet). Aucun serveur entre vous. Windows seulement pour l'instant.
-- **Le menu F1 réorganisé** : l'onglet Général devient **Multiplayer** (avec un titre LAN), les langues passent dans
-  **Écran**, la recherche de mises à jour et les builds de test dans **Avancé > Dev**, et l'onglet Astuces devient
-  **Cheat**.
+---
 
-La v0.15 s'installe toute seule depuis la v0.14 (l'écran d'accueil la propose).
+## 1. Ce qu'il vous faut
 
-## Nouveautés de la v0.14
+- Un PC sous **Windows 10 ou 11 (64 bits)**, avec un processeur x86-64 qui a l'**AVX2** (sans AVX2 : le zip
+  `-noavx2`, voir la partie 2).
+- Une **carte graphique compatible Vulkan 1.3** (NVIDIA, AMD ou Intel récente) avec ses derniers pilotes.
+- Environ **30 Go d'espace libre**, et 16 Go de mémoire conseillés.
+- **Votre propre copie de Mario Kart World, en version 1.0.0, 1.8.0 ou 1.9.0**, extraite de votre console :
+  - soit un fichier **`.nup`** ou **`.nx`** ;
+  - soit les dossiers **`exefs`** et **`romfs`**.
 
-- **Une qualité par navigateur** dans le jeu en ligne : un ami dont le navigateur ne suit pas (Firefox en 1080p à 60,
-  un téléphone) descend seul, d'abord à 30 images par seconde puis à une résolution plus basse ; les autres gardent
-  la qualité choisie. Deux amis sur le même navigateur partagent son image.
-- **Les vibrations chez les amis** : la manette d'un ami vibre avec le jeu (manettes Xbox, dans Chrome ou Edge), ou
-  son téléphone Android avec les commandes tactiles. Les manettes PlayStation et Firefox ne le permettent pas.
+  Le jeu n'est pas fourni et ne le sera jamais : vous devez posséder le jeu et l'extraire vous-même.
+- Pour jouer avec des amis par Steam : **Steam** installé et connecté (partie 6). La partie dans un navigateur et le
+  LAN par internet ne demandent rien de plus (parties 5 et 7).
 
-La v0.14 s'installe toute seule depuis la v0.13 (l'écran d'accueil la propose).
+## 2. Télécharger le build
 
-## Nouveautés de la v0.13
+1. Téléchargez **[mkw-together-v0.15-windows-x64.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64.zip)**
+   (environ 250 Mo), ou depuis la page des versions :
+   **[Releases](https://github.com/sinedgiveaways/mkw-remote-together/releases/latest)**.
+   Processeur sans AVX2 (AMD FX, Intel avant Haswell) :
+   **[mkw-together-v0.15-windows-x64-noavx2.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64-noavx2.zip)**.
+2. Décompressez-le, par exemple dans `C:\Users\<vous>\Downloads\`. Le zip crée un dossier **`mkw-together`**, qui
+   sera le dossier du jeu. Évitez `C:\Program Files` : le programme écrit ses fichiers dans son propre dossier.
 
-- **Le son de l'ami s'active tout seul** à son premier clic ou toucher sur la page. Tant qu'il est coupé, un message
-  dans l'image le lui demande (un bouton de manette ne suffit pas pour le navigateur).
-- **Changer de résolution relance le 60 images par seconde** pour un navigateur qui était passé à 30 (Firefox en
-  1080p, puis 720p).
-- **Les textes de MKW Together dans toutes les langues** des menus (traductions automatiques : les corrections des
-  joueurs sont les bienvenues).
-- **« MKW Together » à l'écran** : page À propos, version du menu F1 et de l'écran d'accueil, fenêtres d'erreur, et
-  dans le log.
-
-La v0.13 s'installe toute seule depuis la v0.12 (l'écran d'accueil la propose).
-
-## Nouveautés de la v0.12
-
-Le **jeu en ligne dans un navigateur** reçoit les corrections faites pour Orbitals Together :
-
-- **L'image est encodée par la carte graphique** (H.264) quand le navigateur de chaque ami sait la décoder : le
-  processeur travaille moins. Sinon, VP8 comme avant.
-- **Le débit suit la connexion** de l'ami le plus lent : il baisse quand elle ralentit et remonte ensuite. Le réglage
-  « Bit rate » devient le maximum.
-- **ZL, ZR et le stick droit** sur l'écran tactile d'un smartphone, et les manettes que le navigateur reconnaît mal
-  (Firefox, certaines manettes DirectInput) ont leurs gâchettes et leur stick droit.
-- **Un navigateur qui ne suit pas** rattrape son retard, puis le flux passe à 30 images par seconde tant qu'il est là.
-  Avec Firefox, choisissez le **720p** pour avoir 60 images par seconde.
-- **Le lien arrive quand Cloudflare est prêt**, et une notice prévient si son adresse n'est toujours pas publiée une
-  minute après.
-- Un bouton **Stats** sur la page de l'ami (temps de réponse, images par seconde, débit, codec).
-- Le log ne contient plus le lien du navigateur ni le lien invité Steam.
-
-La v0.12 s'installe toute seule depuis la v0.11 (l'écran d'accueil la propose).
-
-## Nouveautés de la v0.11
-
-- **Basé sur mkw-recomp 0.1.27** (au lieu de 0.1.23), la dernière version reprise : MKW Together continue maintenant
-  seul. Entre autres : des volumes séparés pour la musique, les effets et les voix, AMD FSR 4, le plein écran exclusif
-  et le choix de l'écran, l'écran tactile, une fenêtre de préparation des shaders, moins d'à-coups au départ des
-  coupes, le sol des courses corrigé sur les cartes NVIDIA, et les courses VS. classiques de nouveau en 1.9.0.
-- **Quand GitHub limite les vérifications** de mise à jour, **Check now** indique l'heure où réessayer.
-- **Test builds** (Paramètres > Avancé > Dev) : l'option qui reçoit les builds de test du mainteneur, avec une clé.
-  Désactivée par défaut, elle ne change rien sans clé.
-
-La v0.11 s'installe depuis la v0.10 (l'écran d'accueil la propose). La mise à jour prépare de nouveau ce qui a changé
-dans le jeu : cela peut prendre un moment.
-
-## Nouveautés de la v0.10
-
-- **Basé sur mkw-recomp 0.1.23** (au lieu de 0.1.15) : **Mario Kart World 1.9.0**, la fin du plantage silencieux au
-  démarrage sous Windows 11 et de la fuite mémoire de la 1.8.0, le setup qui ne s'arrête plus sur `spec.py failed`,
-  les corrections AMD, un écran partagé plus rapide, DLSS et FSR 3.1, le HDR, les volants, et d'autres langues. Le
-  détail : les versions 0.1.16 à 0.1.23 dans le [CHANGELOG](CHANGELOG.md).
-- **Même avec une manette par joueur**, le multijoueur local demande comment les autres rejoignent : jouer avec les
-  manettes branchées, Steam Remote Play Together ou un ami dans un navigateur. Choisis ensuite de nouveau le mode pour
-  lancer la course.
-- **Qualité du flux navigateur** (`F1` > Multiplayer) : résolution (480p à 1080p), débit (2 à 12 Mb/s) et 30 ou 60 images
-  par seconde, modifiables pendant la partie.
-- **Plus de bouton « Ajouter à Steam »** : un raccourci « jeu non-Steam » ne reçoit pas les manettes des invités.
-- **Un zip pour les processeurs sans AVX2** (`-noavx2`), qui se met à jour avec le même paquet.
-
-La v0.10 s'installe depuis la v0.9 (l'écran d'accueil la propose). La mise à jour prépare de nouveau ce qui a changé
-dans le jeu : cela peut prendre un moment.
-
-## Nouveautés de la v0.9
-
-- **Jeu en ligne dans un navigateur** : tes amis rejoignent ta partie depuis Chrome, Edge ou Firefox avec un simple
-  lien, sans Steam ni le jeu. Voir [Jouer en ligne dans un navigateur](#jouer-en-ligne-dans-un-navigateur).
-- Jusqu'à **3 amis** sur le même lien (joueurs 2 à 4), et **chaque manette** branchée chez un ami compte comme un joueur.
-- Steam Remote Play Together et le navigateur **dans la même partie** (par exemple joueur 2 par Steam, joueur 3 par le
-  navigateur).
-- Le choix **« Ami dans un navigateur (copier un lien) »** dans la question du multijoueur local.
-
-La v0.9 s'installe toute seule depuis la v0.8 (l'écran d'accueil la propose), sans refaire **Set up**.
-
-## Nouveautés de la v0.8
-
-- Le programme s'appelle maintenant **`mkw-together.exe`**, dans un dossier `mkw-together/`.
-- **Mises à jour automatiques** depuis ce dépôt : l'écran d'accueil propose les nouvelles versions de MKW Together et
-  les installe.
-- Plus de fenêtres noires (consoles) au démarrage.
-
-> **Vous aviez la v0.7 ?** Installez la dernière version à la main une fois : la v0.7 ne cherche pas ses mises à
-> jour dans ce dépôt et ne la proposera pas. Dézippez-la dans un **nouveau dossier** et refaites **Set up**,
-> puis changez le chemin dans les options de lancement Steam (`mkw-together.exe`, voir plus bas). Ensuite, les
-> versions suivantes s'installeront toutes seules.
-
-## Contenu du zip
-
-Le zip (`mkw-together-v0.15-windows-x64.zip`, 250 Mo, [Release v0.15](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.15)) contient le dossier `mkw-together/` avec les éléments
-ci-dessous. Les quatre DLL sont aussi dans le dossier [`dll/`](dll/) de ce dépôt : si l'une manque à côté de
-`mkw-together.exe`, copiez-la depuis ce dossier.
+Le dossier contient :
 
 | Fichier | Rôle |
 |---|---|
@@ -143,163 +70,267 @@ ci-dessous. Les quatre DLL sont aussi dans le dossier [`dll/`](dll/) de ce dép�
 | `setup/` | les outils qui préparent le jeu sur votre machine |
 | `internet/` | le LAN par internet : son aide (Node.js et node-datachannel) |
 
-SHA-256 de `steam_api64.dll` : `e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d`
-(c'est le fichier officiel de Valve, vérifiable avec `certutil -hashfile steam_api64.dll SHA256`).
+Ne déplacez rien à l'intérieur. Les quatre DLL sont aussi dans le dossier [`dll/`](dll/) de ce dépôt : si l'une manque
+à côté de `mkw-together.exe`, copiez-la depuis ce dossier.
 
-## Comment ça marche
+## 3. Installer et préparer le jeu
 
-Remote Play Together est la fonction de Steam qui diffuse la fenêtre et le son du jeu à vos amis. Leurs manettes
-(ou claviers) deviennent les joueurs 2, 3, 4… du jeu en écran partagé, jusqu'à 8 joueurs selon le mode. Ils n'ont
-besoin que de Steam, de l'application Steam Link, ou d'un navigateur avec un lien invité : **pas du jeu**.
+La préparation se fait **une seule fois**, sur votre PC, depuis l'écran d'accueil.
 
-Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui supporte Remote Play Together
-(par défaut RetroArch, App ID `1118310`, gratuit). Vos amis voient donc le nom de ce jeu dans Steam.
+1. Lancez **`mkw-together.exe`**. L'écran d'accueil s'ouvre.
+2. Ouvrez **Fichiers du jeu** et choisissez votre copie du jeu (le fichier `.nup` / `.nx`, ou le dossier qui contient
+   `exefs` et `romfs`).
+3. Appuyez sur **Set up**. Le code du jeu est recompilé pour votre PC et ses shaders traduits pour votre carte
+   graphique : la première préparation est longue.
+4. Quand c'est fini, revenez à l'écran d'accueil et appuyez sur **Jouer**.
 
-### Ce qu'il faut
+Pendant le jeu, **F1** ouvre le menu des paramètres (partie 8). Les versions suivantes s'installent toutes seules :
+l'écran d'accueil propose chaque nouvelle version et l'installe.
 
-- Windows 10 ou 11 x64, processeur x86-64 avec AVX2 (sans AVX2 : le zip `-noavx2`), GPU Vulkan 1.3, environ 30 Go libres, 16 Go de RAM conseillés.
-- Steam installé, lancé et connecté sur le PC qui fait tourner le jeu (l'hôte).
-- Un jeu de votre bibliothèque avec Remote Play Together installé dans Steam (par exemple Streets of Rage 4, ou
-  RetroArch qui est gratuit).
-- Votre dump de Mario Kart World.
+## 4. Fonctionnalités
 
-### Installation
+### Jouer ensemble
+- **Écran partagé** avec une manette par joueur sur le même PC, jusqu'à 4 joueurs.
+- **Steam Remote Play Together** : vos amis rejoignent la partie locale depuis Steam, sans avoir le jeu (partie 6).
+- **Partie en ligne dans un navigateur** : jusqu'à 3 amis jouent depuis un simple lien, avec leur manette, leur
+  clavier ou l'écran tactile de leur téléphone ; une qualité par navigateur, et les vibrations chez eux (partie 7).
+- **Jeu en LAN** entre les PC d'un même réseau, et **LAN par internet** entre des PC sur des réseaux différents,
+  jusqu'à 12 PC (24 joueurs), sans VPN ni serveur (partie 5).
+- Tout se mélange : un joueur par Steam et un autre dans un navigateur dans la même partie, et une partie en LAN avec
+  des joueurs à distance sur chaque PC.
 
-1. Téléchargez le zip depuis ce [lien de téléchargement](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64.zip) et dézippez-le dans un dossier.
-2. Lancez `mkw-together.exe`, ouvrez **Fichiers du jeu**, choisissez votre dump puis appuyez sur **Set up**.
-   La première préparation est longue (le jeu est compilé sur votre machine). Ensuite, **Jouer**.
+### Manettes
+- **Manettes Xbox et PlayStation**, les manettes Switch 2 en Bluetooth, les Joy-Con associés, le clavier et la
+  souris, l'écran tactile, et les volants.
+- Vibrations, détection de mouvements (aussi depuis un serveur DSU), disposition des boutons et icônes du menu
+  adaptées à chaque manette.
 
-### Activer Remote Play Together
+### Image
+- **Mise à l'échelle IA** (NVIDIA DLSS, AMD FSR 3.1 et FSR 4), **génération d'images**, AMD FSR 1, **HDR** quand
+  Windows est en HDR.
+- **Écrans larges** : 21:9, 32:9 et 48:9 (trois écrans), et la **caméra à la première personne**.
+- Résolution interne, qualité des textures et des ombres pour les cartes graphiques moins puissantes.
 
-`steam_api64.dll` est déjà à côté de `mkw-together.exe` : il n'y a rien à télécharger.
+### Confort
+- **24 langues** pour les menus, et les langues du jeu.
+- **Mises à jour automatiques** : l'écran d'accueil propose la nouvelle version et l'installe.
+- **Mods** : la page Mods de l'écran d'accueil, et l'installation en un clic depuis GameBanana.
+- L'onglet **Cheat** : turbo, passer les vidéos, tout débloquer, Grand Prix et courses VS classiques.
 
-1. **L'App ID : le jeu Steam de votre choix.** mkw-together se fait passer auprès de Steam pour un jeu de votre
-   bibliothèque. Vous pouvez choisir **n'importe quel jeu que vous possédez**, du moment que sa page Steam indique
-   « Remote Play Together ». L'App ID est le numéro dans l'adresse de sa page du magasin :
-   `store.steampowered.com/app/<numéro>/`. Vos amis verront le nom de ce jeu dans Steam.
+## 5. Jouer en LAN, aussi par internet
 
-   Exemple avec **Streets of Rage 4** (App ID `985890`), qui fonctionne bien avec les manettes de l'hôte et des
-   invités. Dans `mkw.ini` (à côté de `mkw-together.exe`) :
+### Sur les PC du même réseau
+
+Chaque joueur joue sur son propre PC, avec son écran et sa manette. MKW Together doit être installé sur chaque PC
+(partie 3), et les PC doivent être sur le même réseau local (même box).
+
+1. Sur chaque PC, activez **F1 > Multiplayer > Jeu en LAN**, puis redémarrez le jeu.
+2. Dans le menu titre, **Jeu sans fil** devient **Jeu en LAN** : les PC du réseau s'y trouvent comme des consoles.
+
+Si Windows demande si MKW Together peut utiliser le réseau, autorisez-le sur les réseaux privés. Le jeu utilise les
+ports UDP 49152 et 35000, et n'atteint que des adresses du réseau local. **Réseau LAN** choisit le réseau quand le PC
+en a plusieurs (un VPN comme Tailscale, Hamachi ou Radmin VPN par exemple).
+
+### Par internet
+
+La même chose entre des PC sur des réseaux différents, **jusqu'à 12 PC** (l'hôte et 11 amis, 24 joueurs), sans VPN
+ni serveur. Le Jeu en LAN doit être activé sur chaque PC (étape 1 ci-dessus).
+
+1. L'hôte choisit **F1 > Multiplayer > LAN par internet > Héberger**, puis **Inviter un ami** : l'invitation est
+   copiée. Il l'envoie à son ami en privé (un message direct). Une invitation sert une fois, pendant 15 minutes : une
+   par ami.
+2. L'ami copie l'invitation et choisit **Rejoindre avec une invitation** : sa réponse est copiée. Il la renvoie à
+   l'hôte.
+3. L'hôte copie la réponse et choisit **Coller la réponse d'un ami**. Un message dit quand l'ami est connecté.
+4. Tout le monde entre dans **Jeu en LAN** depuis le menu titre.
+
+Windows peut demander d'autoriser `node.exe` (l'aide du dossier `internet`) à utiliser le réseau : acceptez. Chaque
+PC se relie directement à celui de l'hôte ; un serveur STUN public sert seulement à connaître l'adresse de chaque PC,
+et aucune donnée de jeu n'y passe. Quand aucun des deux réseaux ne laisse entrer l'autre (box restrictive, ou 4G des
+deux côtés), le jeu le dit : laissez l'autre joueur héberger, ou essayez un autre réseau.
+
+## 6. Partie locale avec des amis à distance : Steam Remote Play Together
+
+Steam diffuse l'image et le son du jeu à vos amis, et leurs manettes (ou claviers) deviennent les joueurs 2, 3, 4.
+**Vos amis n'ont pas besoin du jeu**, seulement de Steam, de l'application Steam Link, ou d'un navigateur avec un lien
+invité.
+
+Le jeu se présente à Steam comme un jeu de votre bibliothèque qui prend en charge Remote Play Together : par défaut
+**RetroArch** (App ID `1118310`, gratuit). Vos amis voient donc le nom de ce jeu dans Steam.
+
+### Une seule fois : la configuration
+
+1. **Le jeu Steam qui sert d'identité.** N'importe quel jeu que vous possédez convient, du moment que sa page Steam
+   indique « Remote Play Together ». Son App ID est le numéro dans l'adresse de sa page du magasin
+   (`store.steampowered.com/app/<numéro>/`). Installez-le dans Steam. RetroArch (`1118310`, gratuit) et Streets of
+   Rage 4 (`985890`) fonctionnent bien avec les manettes de l'hôte et des invités.
+2. **Son App ID dans le jeu** : **F1 > Multiplayer > Steam Remote Play Together > ID d'application Steam**
+   (**Saisir un ID d'application Steam** pour un autre numéro), ou dans `mkw.ini`, à côté de `mkw-together.exe` :
 
    ```ini
    [steam]
    steam_appid = 985890
    ```
 
-   RetroArch (`1118310`, gratuit) fonctionne aussi. Le même réglage existe dans le menu : `F1` > Multiplayer > Steam
-   Remote Play Together > Steam App ID (pris en compte au démarrage suivant). **Enter a Steam App ID** permet d'y
-   taper un autre numéro.
+   Le jeu lit l'App ID au démarrage : redémarrez-le après un changement.
+3. **Lancer depuis Steam**, pour que les manettes de vos amis arrivent dans le jeu : dans votre bibliothèque, clic
+   droit sur ce jeu > **Propriétés** > **Général** > **Options de lancement**, puis écrivez le chemin de
+   `mkw-together.exe` entre guillemets, suivi de `%command%` :
 
-2. **Lancer depuis Steam** (nécessaire pour que les manettes de vos amis arrivent dans le jeu) :
-   - installez dans Steam le jeu choisi à l'étape 1 (ici Streets of Rage 4) ;
-   - clic droit sur ce jeu > Propriétés > Général > Options de lancement, puis saisissez le chemin de `mkw-together.exe` entre
-     guillemets suivi de `%command%`, par exemple :
+   ```
+   "C:\Users\<vous>\Downloads\mkw-together\mkw-together.exe" %command%
+   ```
 
-     ```
-     "C:\Users\vous\Downloads\mkw-together\mkw-together.exe" %command%
-     ```
+   Pour retrouver le vrai jeu, videz les options de lancement. Lancé depuis son dossier, ou par un raccourci « jeu
+   non-Steam », le jeu accepte les invitations mais ne reçoit pas les manettes des invités.
 
-   - appuyez sur Jouer sur ce jeu dans Steam. Pour retrouver le vrai jeu, videz les options de lancement.
+### À chaque partie
 
-   Lancé directement depuis son dossier, le jeu accepte les invitations, mais Steam ne lui donne pas les manettes
-   des invités. Un raccourci « jeu non-Steam » ne fonctionne pas non plus.
+1. Appuyez sur **Jouer** sur ce jeu dans Steam.
+2. Choisissez le **multijoueur local** : le jeu demande comment les autres joueurs rejoignent. Choisissez **Steam Remote
+   Play Together** et invitez vos amis (ou **F1 > Multiplayer > Steam Remote Play Together > Inviter des amis**, ou
+   **Copier le lien invité** pour un ami sans compte ami).
+3. Quand vos amis ont rejoint et appuyé sur un bouton de leur manette, choisissez de nouveau le mode.
 
-3. **Inviter.** Dans le jeu, menu `F1` > Multiplayer > **Steam Remote Play Together** :
-   - **Invite friends** ouvre la liste d'invitation de Steam ;
-   - **Copy guest link** copie un lien à envoyer à n'importe qui (navigateur ou Steam Link, sans compte ami).
+- Les invités ne peuvent pas ouvrir le menu (`Esc`, `F1`, `F10`, `F11` restent à l'hôte). Un invité sans manette
+  obtient un joueur à la première touche pressée.
+- Les réglages Steam Input du jeu choisi changent le résultat.
+- Dans `logs\mkw.log`, la ligne `steam: running as App ID ...; Remote Play Together ready` confirme que tout est prêt.
+  Le guide détaillé : [docs/guides/remote-play.md](docs/guides/remote-play.md).
 
-   En choisissant le multijoueur local (2 à 4 joueurs), le jeu demande comment les autres joueurs rejoignent, même
-   quand chaque joueur a déjà une manette, et peut ouvrir la liste d'invitation. Quand les invités ont rejoint et
-   appuyé sur un bouton de leur manette, choisissez de nouveau le mode.
+## 7. Partie en ligne dans un navigateur
 
-Dans `logs/mkw.log`, la ligne `steam: running as App ID ...; Remote Play Together ready` confirme que tout est prêt.
+Le jeu est diffusé dans le navigateur de vos amis par un lien Cloudflare. **Vos amis n'ont besoin que d'un
+navigateur** (Chrome, Edge ou Firefox, aussi sur téléphone) : ni Steam, ni le jeu. De votre côté, rien à régler : pas
+de port à ouvrir.
 
-## Jouer en ligne dans un navigateur
-
-Le jeu est diffusé dans le navigateur de tes amis par un lien Cloudflare. **Tes amis n'ont besoin que d'un navigateur**
-(Chrome, Edge ou Firefox, aussi sur téléphone) : ni Steam, ni le jeu. De ton côté, rien à régler : pas de port à ouvrir.
-
-1. Dans la partie, menu `F1` > Multiplayer > **Partie en ligne dans un navigateur (Cloudflare)** > **Démarrer et copier le
-   lien**. Ou choisis le multijoueur local, puis **Ami dans un navigateur (copier un lien)**. La
-   première fois, `cloudflared.exe` (55 Mo, le programme officiel de Cloudflare, vérifié) est téléchargé à côté de
-   `mkw-together.exe`.
+1. **F1 > Multiplayer > Partie en ligne dans un navigateur (Cloudflare) > Démarrer et copier le lien**, ou choisissez
+   le multijoueur local, puis **Ami dans un navigateur (copier un lien)**. La première fois, `cloudflared.exe` (55 Mo,
+   le programme officiel de Cloudflare, vérifié) est téléchargé à côté de `mkw-together.exe`.
 2. Quelques secondes plus tard, un message dit que le lien est copié : une adresse `https://<mots>.trycloudflare.com`.
-   **Envoie-la à tes amis** (Discord, messagerie…), jusqu'à 3 amis sur le même lien.
-3. Chaque ami ouvre le lien et appuie sur **Sound: on**. Sa manette, son clavier ou les commandes tactiles de son
-   téléphone deviennent un joueur, et sa page affiche lequel (« Connected as player 2 »). Un message te prévient quand
-   il est là.
-4. Choisis le **multijoueur local** pour le nombre de joueurs : tes amis comptent comme des manettes branchées.
+   **Envoyez-la à vos amis**, jusqu'à 3 sur le même lien.
+3. Chaque ami ouvre le lien. Son son s'active à son premier clic ou toucher. Sa manette, son clavier ou les commandes
+   tactiles de son téléphone deviennent un joueur, et sa page affiche lequel. Un message vous prévient quand il est là.
+4. Choisissez le **multijoueur local** pour le nombre de joueurs : vos amis comptent comme des manettes branchées.
 
 - **Clavier de l'ami** : WASD pour le stick, flèches pour le stick droit, J/K/U/I = A/B/Y/X, Q/E = L/R, 1/3 = ZL/ZR,
-  Entrée = +, Retour arrière = -.
-- **Un ami avec plusieurs manettes** : chaque manette branchée chez lui (3 au maximum) prend un joueur dès qu'on appuie
-  sur un de ses boutons, et libère sa place 2 secondes après avoir été débranchée.
-- **Avec Steam Remote Play Together** : les 2 marchent dans la même partie, chacun prend le joueur libre suivant.
-  4 joueurs en tout.
-- **Qualité** (`F1` > Multiplayer, sous le flux) : résolution 480p, 720p, 900p ou 1080p, débit de 2 à 12 Mb/s, 30 ou 60
-  images par seconde. Par défaut 720p, 4,5 Mb/s, 30 images par seconde. Chaque ami prend ce débit sur ton envoi
-  (4,5 Mb/s pour 3 amis : environ 13,5 Mb/s). Si l'image saccade chez eux, baisse d'abord le débit.
-- **Le lien est la clé** : toute personne qui l'a peut rejoindre tant que le flux tourne. `F1` > Multiplayer > **Arrêter**
-  l'arrête, quitter le jeu aussi.
-- Windows seulement.
+  Entrée = +, Retour arrière = -. Chaque manette branchée chez un ami (3 au maximum) prend un joueur.
+- **Qualité** (F1 > Multiplayer, sous le flux) : 480p à 1080p, 2 à 12 Mb/s, 30 ou 60 images par seconde ; par défaut
+  720p, 4,5 Mb/s, 30 images par seconde. Chaque navigateur a sa propre qualité : un ami dont le navigateur ne suit pas
+  descend seul. Avec Firefox, choisissez le 720p pour 60 images par seconde. Le bouton **Stats** de la page affiche le
+  délai, les images par seconde et le débit.
+- **Vibrations** : la manette d'un ami vibre avec le jeu (manettes Xbox dans Chrome ou Edge), ou son téléphone
+  Android avec les commandes tactiles.
+- **Le lien est la clé** : toute personne qui l'a peut rejoindre tant que le flux tourne. **F1 > Multiplayer >
+  Arrêter** y met fin, quitter le jeu aussi.
 
-### Bon à savoir
+## 8. Le menu F1
 
-- Les invités ne peuvent pas ouvrir le menu (`Esc`, `F1`, `F10`, `F11` restent à l'hôte).
-- Un invité sans manette obtient un joueur à la première touche pressée (WASD, Espace, Maj…).
-- Les réglages Steam Input du jeu choisi comme App ID changent le résultat. RetroArch (`1118310`) et
-  Streets of Rage 4 (`985890`) ont fonctionné pour les manettes de l'hôte et des invités.
-- Le jeu lit l'App ID au démarrage : un changement demande un redémarrage.
-- Sous Linux Wayland, si les invités voient « Steam not launched with -pipewire », lancez Steam avec
-  `steam -pipewire`. (Ce build ne fournit que le zip Windows.)
-- **Mises à jour :** l'écran d'accueil propose les nouvelles versions publiées dans ce dépôt
-  (`sinedgiveaways/mkw-remote-together`) et les installe. **Paramètres > Avancé > Dev > Rechercher les mises à jour**
-  désactive la vérification.
+Ouvrez le menu avec **F1**. Chaque réglage part de ce que fait la console ; les réglages plus légers sont pour les PC
+moins puissants. La ligne sous chaque réglage dit ce qu'il fait et quand il s'applique.
 
-### État des tests
-
-Le support de Remote Play Together a été testé contre la bibliothèque Steam 1.65 et une simulation de Steam
-(démarrage, invités qui arrivent et partent, manette d'invité en joueur 2, clavier d'invité en joueur 3, lien
-invité, erreurs). La documentation du projet indique qu'une vraie session avec des amis via Steam n'avait pas
-encore été faite au moment de son écriture.
-
-### Vérifier le build
-
-Les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v0.15`. SHA-256 :
-`3b21d53c7e2f4b0fbf223dc649ade2e9174c1f9fc3cf280e3bd959e7f1d7a3b5` (`mkw-together-v0.15-windows-x64.zip`) et
-`511fad3f1755f935eb9ca187917c329ab4d0cbc13b5e614db0a4c7642b2e7e7f` (`-noavx2`). Vérifiable avec
-`certutil -hashfile <zip> SHA256` et `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`
-(la v0.10 : `--repo sinedgiveaways/mkw-recomp`). Documentation détaillée :
-[`docs/guides/remote-play.md`](docs/guides/remote-play.md).
-
-La v0.7 (`MKW-remote-together-v0.7-windows-x64.zip`, avec `mkw.exe`) reste disponible dans sa
-[Release](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.7).
-
-
-## Contenu du dépôt
-
-Ce dépôt contient à la fois la page des joueurs, les releases et tout le code de MKW Together (depuis le 24/12/2026 ;
-avant, le code était dans le fork `sinedgiveaways/mkw-recomp`).
-
-| Élément | Rôle |
+| Onglet | Ce qu'on y trouve |
 |---|---|
-| `README.md`, `README.en.md`, `logo.jpg`, `background.jpg` | Cette page, en français et en anglais, et ses images |
-| `dll/` | Les DLL du zip, à copier à la main si l'une manque |
-| `recomp/`, `runtime/`, `sm86/`, `third_party/` | Le code : la recompilation du jeu, le runtime qui remplace la console, la traduction des shaders, le code d'autres projets |
-| `internet/` | Le LAN par internet : l'aide qui relie directement les PC des amis à celui de l'hôte (WebRTC) |
-| `tools/`, `tests/`, `i18n/`, `docs/` | Les outils (build, setup, mises à jour), les tests, les textes des menus traduits et la documentation (pour les développeurs : [ARCHITECTURE.md](ARCHITECTURE.md) et [tools/build/](tools/build/README.md)) |
-| `.github/` | Les workflows : builds, releases, builds de test |
-| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.kiro/` | Les consignes des assistants IA |
-| `ARCHITECTURE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE` | L'architecture, les règles de contribution, les notes de version et la licence (MIT) |
-| `Makefile`, `pyproject.toml`, `uv.lock`, `.gitattributes`, `.gitignore` | La configuration du build et de Python |
+| **Écran** | plein écran, taille de la fenêtre, carte graphique, présentation ; **Langue** (du jeu et du menu) ; **Image** : forme et format de l'image, position de l'ATH, caméra à la première personne, HDR |
+| **Graphismes** | filtrage et qualité des textures, distance des détails, ombres, résolution interne, mise à l'échelle (FSR 1, DLSS, FSR 3.1, FSR 4), images par seconde, génération d'images, NVIDIA Reflex, AMD Anti-Lag 2, indicateur de performances (F10) |
+| **Son** | volumes (musique, effets, voix), haut-parleurs, muet en arrière-plan |
+| **Commandes** | manettes, disposition et icônes des boutons, vibrations, mouvements, DSU, clavier et souris, écran tactile, réaffectation des touches |
+| **Multiplayer** | **LAN** : Jeu en LAN, Réseau LAN ; **LAN par internet** ; **Steam Remote Play Together** ; **Partie en ligne dans un navigateur** |
+| **Avancé** | réglages de dépannage du moteur ; **Diagnostic** : ouvrir le dossier des journaux, copier les infos système, réinitialiser ; **Dev** : rechercher les mises à jour, builds de test |
+| **Cheat** | turbo, passer les vidéos, tout débloquer, aller directement au contre-la-montre ou à la balade libre, Grand Prix et courses VS classiques |
 
-## Origine du projet
+## 9. En cas de problème
+
+Ouvrez une [issue](https://github.com/sinedgiveaways/mkw-remote-together/issues) et joignez les journaux du dossier
+`logs` du jeu (**F1 > Avancé > Ouvrir le dossier des journaux**) :
+
+- `mkw.log` (le jeu) et `launcher.log` (l'écran d'accueil) ;
+- `setup.log` (la préparation) ;
+- `inet.log` pour le LAN par internet.
+
+**F1 > Avancé > Copier les infos système** copie une description de votre PC et de son pilote graphique à coller dans
+l'issue. Quand la dernière partie s'est mal terminée, l'écran d'accueil le dit, avec un bouton vers le problème connu
+ou le formulaire de bug. Dites ce que vous faisiez, et ajoutez une capture ou une vidéo si possible.
+
+## 10. Forker et améliorer le projet
+
+Tout le monde peut **forker** ce dépôt (bouton **Fork** en haut de la page), modifier le code et publier sa propre
+version, dans le respect de la licence MIT.
+
+- **Le code source** est dans ce dépôt :
+
+  | Élément | Rôle |
+  |---|---|
+  | `recomp/`, `runtime/`, `sm86/`, `third_party/` | la recompilation du jeu, le runtime qui remplace la console, la traduction des shaders, le code d'autres projets |
+  | `internet/` | le LAN par internet : l'aide qui relie directement les PC des amis à celui de l'hôte (WebRTC) |
+  | `tools/`, `tests/`, `i18n/`, `docs/` | les outils (build, préparation, mises à jour), les tests, les textes traduits des menus, la documentation |
+  | `dll/` | les DLL du zip, à copier à la main si l'une manque |
+  | `.github/` | les workflows : CI, builds de test, releases |
+  | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.kiro/` | les consignes des assistants IA |
+  | `ARCHITECTURE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE` | l'architecture, les règles de contribution, les notes de version, la licence |
+  | `Makefile`, `pyproject.toml`, `uv.lock`, `.gitattributes`, `.gitignore` | la configuration du build et de Python |
+  | `README.md`, `README.en.md`, `logo.jpg`, `background.jpg` | cette page, en français et en anglais, et ses images |
+
+- **Construire le build Windows dans votre fork** : onglet **Actions** > **Release** > **Run workflow** (les zips
+  restent en artefacts). En local, sous Linux : `uv run tools/build/windeps.py`, puis
+  `uv run tools/build/build.py --target windows --dist --runtime-only`, `uv run tools/build/dist.py --target windows`,
+  `uv run tools/build/steamlib.py --target windows` et `uv run tools/build/release.py --target windows --version 0.15`.
+  Le détail : [tools/build/](tools/build/README.md).
+- **Avant de modifier**, lisez [AGENTS.md](AGENTS.md) et [CONTRIBUTING.md](CONTRIBUTING.md) : pas d'émulation, **aucun
+  fichier du jeu dans git**, licences compatibles MIT uniquement, comportement de la console par défaut, et un test
+  pour chaque correction. [ARCHITECTURE.md](ARCHITECTURE.md) décrit l'organisation du code et
+  [docs/project/roadmap.md](docs/project/roadmap.md) ce qui reste à faire.
+- **Proposer une amélioration ici** : ouvrez une pull request depuis votre fork. Les améliorations retenues sont
+  testées dans un build de test avant d'être publiées.
+- Les assistants IA partagent [AGENTS.md](AGENTS.md) et [docs/project/ai-memory.md](docs/project/ai-memory.md).
+  Claude Code → [CLAUDE.md](CLAUDE.md) · Gemini CLI → [GEMINI.md](GEMINI.md) · Kiro → [.kiro/](.kiro/).
+
+**Vérifier un build** : les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v0.15`. SHA-256 :
+`3b21d53c7e2f4b0fbf223dc649ade2e9174c1f9fc3cf280e3bd959e7f1d7a3b5` (`mkw-together-v0.15-windows-x64.zip`) et
+`511fad3f1755f935eb9ca187917c329ab4d0cbc13b5e614db0a4c7642b2e7e7f` (`-noavx2`), vérifiables avec
+`certutil -hashfile <zip> SHA256` et `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`.
+`steam_api64.dll` est le fichier officiel de Valve, SHA-256
+`e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d`.
+
+---
+
+## 11. Notes de version
+
+Ce que chaque version a ajouté ou corrigé, de la plus récente à la plus ancienne. Les notes complètes, avec ce qui a
+été testé et les problèmes connus, sont dans [CHANGELOG.md](CHANGELOG.md) (en anglais).
+
+- **0.15** (25/12/2026) : le **LAN par internet**, jusqu'à 12 PC (24 joueurs), directement de PC à PC ; le menu F1
+  réorganisé (onglets **Multiplayer** et **Cheat**, langues dans Écran, mises à jour et builds de test dans Avancé >
+  Dev).
+- **0.14** (25/12/2026) : **une qualité par navigateur** dans la partie en ligne (un ami qui ne suit pas descend
+  seul), et **les vibrations chez les amis** (manettes Xbox dans Chrome ou Edge, téléphones Android).
+- **0.13** (25/12/2026) : le son de l'ami s'active tout seul, changer de résolution relance le 60 images par seconde,
+  les textes de MKW Together dans toutes les langues, et « MKW Together » à l'écran.
+- **0.12** (24/12/2026) : la partie dans un navigateur reçoit les corrections d'Orbitals Together : image encodée par
+  la carte graphique (H.264), débit qui suit la connexion, ZL/ZR et stick droit tactiles, bouton **Stats**.
+- **0.11** (24/12/2026) : basé sur **mkw-recomp 0.1.27**, la dernière version reprise : volumes séparés, AMD FSR 4,
+  plein écran exclusif, écran tactile, moins d'à-coups au départ des coupes. Les builds de test, avec une clé.
+- **0.10** (04/12/2026) : basé sur mkw-recomp 0.1.23 : **Mario Kart World 1.9.0**, DLSS et FSR 3.1, HDR, volants ;
+  la qualité du flux navigateur réglable, et un zip pour les processeurs sans AVX2.
+- **0.9** (28/11/2026) : **partie en ligne dans un navigateur** : jusqu'à 3 amis depuis un simple lien, aussi avec
+  Steam Remote Play Together dans la même partie.
+- **0.8** (27/11/2026) : le programme devient `mkw-together.exe`, et les **mises à jour automatiques** depuis ce
+  dépôt. Vous aviez la v0.7 ? Installez la dernière version à la main une fois, dans un nouveau dossier, refaites
+  **Set up** et changez le chemin dans les options de lancement Steam.
+- **0.7** (27/11/2026) : première version : Steam Remote Play Together pour Mario Kart World sur PC
+  ([Release](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.7), avec `mkw.exe`).
+
+---
+
+## Licence et origine
+
+MKW Together est un logiciel libre sous **licence MIT** (voir [LICENSE](LICENSE)). Le code source de chaque version est
+dans ce dépôt, au tag du même nom (par exemple `v0.15`).
 
 MKW Together est développé par sinedgiveaways avec l'aide de l'assistant IA Kiro. Le projet est parti du travail
 d'adriadam10 et de ses contributeurs, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (recompilation statique
 de Mario Kart World, licence MIT), repris jusqu'à sa version 0.1.27. Depuis la v0.11, MKW Together évolue seul ; tout
-son code est dans ce dépôt (voir [Contenu du dépôt](#contenu-du-dépôt)).
+son code est dans ce dépôt (depuis le 24/12/2026 ; avant, il était dans le fork `sinedgiveaways/mkw-recomp`).
 
----
-
-*English version: [README.en.md](README.en.md).*
+Mario Kart World est la propriété de Nintendo. Ce projet n'est ni affilié ni approuvé par Nintendo, Valve ou
+Cloudflare. Aucune donnée du jeu n'est distribuée : vous devez posséder le jeu.

@@ -1,7 +1,7 @@
 # dll/
 
 Les quatre DLL du zip Windows, pour un joueur à qui l'une manque à côté de `mkw-together.exe` (voir le
-[README](../README.md#contenu-du-zip)). Les releases les contiennent déjà ; `tools/build/windeps.py` et
+[README](../README.md#2-télécharger-le-build)). Les releases les contiennent déjà ; `tools/build/windeps.py` et
 `tools/build/steamlib.py` les construisent ou les téléchargent (sha256 épinglé) pour chaque build.
 
 | Fichier | Rôle |
