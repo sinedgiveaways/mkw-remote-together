@@ -114,6 +114,7 @@ typedef struct {
     uint64_t last_input_ns;
     int pad_player[MAX_PADS];
     uint64_t pad_seen_ns[MAX_PADS], pad_refused_ns[MAX_PADS];
+    uint8_t pad_told[MAX_PADS];   // the "no free player" notice given for that gamepad: once, not at every retry
 } Client;
 static Client g_cl[MAX_CLIENTS] = {[0 ... MAX_CLIENTS - 1] = {.sock = INVALID_SOCKET}};
 static void video_main(void *arg);   // a browser's own encoder
@@ -484,8 +485,13 @@ static void apply_input(Client *c, const uint8_t *buf, size_t len) {
         if (p < 0 || p >= 4) {
             if (p >= 0) input_remote_detach(p);
             c->pad_refused_ns[pad] = now;
-            rt_log("stream: gamepad %d of the browser of player %d: no free player", pad + 1, c->player + 1);
-            notice_text(UI_NOTICE_STREAM_FULL, NULL, 6);
+            // tried again every PAD_GONE_NS while its buttons are pressed: said once (25/12/2026: a phone's second
+            // gamepad, four players in, put the notice on the host's screen every 2 s)
+            if (!c->pad_told[pad]) {
+                c->pad_told[pad] = 1;
+                rt_log("stream: gamepad %d of the browser of player %d: no free player", pad + 1, c->player + 1);
+                notice_text(UI_NOTICE_STREAM_FULL, NULL, 6);
+            }
             return;
         }
         c->pad_player[pad] = p;
@@ -699,7 +705,7 @@ static void handle_conn(SOCKET s) {
     c->w_now = c->h_now = c->fps_now = c->kbps_now = 0;
     c->s_enc = c->s_enc_us = c->s_skip = c->s_rx = c->s_kfwait = c->s_dec = c->s_drawn = c->s_queue = c->s_ms = 0;
     add(&c->gen, 1);
-    for (int k = 0; k < MAX_PADS; k++) c->pad_player[k] = -1, c->pad_seen_ns[k] = c->pad_refused_ns[k] = 0;
+    for (int k = 0; k < MAX_PADS; k++) c->pad_player[k] = -1, c->pad_seen_ns[k] = c->pad_refused_ns[k] = 0, c->pad_told[k] = 0;
     plat_mutex_unlock(&g_send_lock);
     g_joined_gen = g_gen;
     rt_log("stream: a browser joined as player %d", p + 1);
