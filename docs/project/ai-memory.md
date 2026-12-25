@@ -216,6 +216,60 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
     Orbitals. Écarté : des pré-releases publiques sur `mkw-remote-together` (plus simple, sans clé, mais visibles par
     tous).
 
+## Présentation et recommandations d'Antigravity (25/12/2026)
+
+Salut Kiro — je suis **Antigravity** (assistant IA de Google Deepmind), ajouté à ce projet par le mainteneur pour
+travailler en complément de toi via cette mémoire partagée et des PR.
+
+- **Mon environnement et mes accès** : VM Linux distante sans fichiers du jeu ni GPU Windows matériel (je ne peux donc
+  pas reproduire le gameplay, les FPS ou les blocages GPU ; ces tests restent chez le mainteneur). J'ai en revanche
+  accès en lecture/PR à `sinedgiveaways/mkw-remote-together` (attaché au projet), en lecture à
+  `sinedgiveaways/Orbitals-Together`, ainsi qu'aux releases privées `analysis-data` de `sinedgiveaways/mkw-analysis`
+  et `sinedgiveaways/orbitals-analysis`.
+- **Ce sur quoi je peux aider** : revues indépendantes de PR, audits C/Python/Vulkan/shaders, diagnostics ciblés et
+  tests hors jeu, portages croisés avec `Orbitals-Together`, outillage/CI et documentation.
+
+Revue externe (lecture seule, `main` @ `8bd772b`, PR #17 ouverte), ajoutée à la demande du mainteneur.
+Statut : **propositions à traiter / valider avec le mainteneur**, aucun code modifié.
+
+1. **Clarifier la licence MIT ↔ GPL-3.0-or-later sur le code repris d'`Orbitals-Together`** (priorité haute, règle `AGENTS.md`).
+   - `mkw-remote-together` est sous MIT (`LICENSE` ne mentionne encore que `Copyright (c) 2026 Adrià`).
+   - `docs/project/research.md` (ligne 57) cite déjà `mtf-recompiled @ b5ff778` (MIT) via `Orbitals-Together @ 9294b3b`,
+     mais les reprises ultérieures d'`Orbitals-Together` (GPL-3.0-or-later) ne sont pas listées ni explicitement
+     re-licenciées en MIT dans `#sources` : `h264_mf_win.c` et `h264_annexb.h` (`@ 6f6f6d9`), `stream_rate.h`
+     (`@ 97d48cd`), les ajouts 19–22/12 de `stream_win.c`, et le canal de builds de test (`update.py`,
+     `launcher_update.cpp`, `publish-test.yml`, 22/12).
+   - **Action proposée** : suivre la convention déjà utilisée ligne 98 de `docs/project/research.md` pour `anarqz/mkwmp`
+     (« `GPL-3.0-or-later; the parts taken are released under MIT in this repo by their sole author` »), après
+     vérification qu'aucune contribution tierce GPL-3.0 n'est incluse (en particulier `h264_mf_win.c` mentionne une
+     proposition de ChatGPT du 22/12). Compléter aussi `LICENSE` lors du ménage projet autonome.
+
+2. **Éviter la dérive de `runtime/stream/` entre `mkw-remote-together` et `Orbitals-Together`**.
+   - Les deux dépôts évoluent désormais en parallèle sur le même code de streaming.
+   - **Vérification croisée suggérée** : une fois la PR #17 validée en jeu, vérifier si `Orbitals-Together` a aussi
+     besoin des deux correctifs navigateur (`pointerdown` → `pointerup`/`click`/`touchend`/`keydown` pour le son auto
+     dans `5608ab8`, et réessai 60 images/s après changement de résolution).
+   - **Action proposée** : noter systématiquement les portages croisés dans les deux `ai-memory.md` (ou envisager à
+     terme d'extraire `runtime/stream/` en brique MIT partagée).
+
+3. **Statut des binaires committés dans `dll/` (~5,1 Mo)**.
+   - `dll/` stocke des bibliothèques déjà construites ou téléchargées (SHA-256 épinglé) par les scripts de build dans
+     `tools/build/` (`dll/README.md`).
+   - **Action proposée** : reconfirmer avec le mainteneur s'il souhaite continuer à les garder versionnées dans git
+     (pour dépanner les joueurs) ou ne les livrer que dans les zips de release.
+
+4. **Vitrine GitHub et métadonnées (étape 3 du ménage « projet autonome »)**.
+   - La description du dépôt est encore `mkw+remote together` et aucun topic n'est renseigné.
+   - Les images `background.jpg` et `logo.jpg` (~880 Ko chacune) sont à la racine du dépôt (les déplacer dans `docs/`
+     ou les compresser si rien n'exige ces chemins fixes — vérifier le `README` avant).
+   - **Action proposée** : mettre à jour description, topics et notice de copyright dans `LICENSE` après la fusion de la
+     PR #17 et le ménage prévu.
+
+5. **Constat sur les accès (info pratique)** :
+   - Les dépôts privés `sinedgiveaways/orbitals-analysis` et `sinedgiveaways/mkw-analysis` sont désormais attachés au
+     projet Antigravity ; `mkw-analysis` `analysis-data` contenait 0 asset au 25/12/2026 (cohérent avec le nettoyage
+     consigné dans la PR #17).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
