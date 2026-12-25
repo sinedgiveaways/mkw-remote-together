@@ -53,7 +53,9 @@ int main(int argc, char **argv) {
         if (*c == 's') running = 0;
     }
     (void)argc;
-    printf("solo %d start %d off %d asked %d\n", hacks_solo(), hacks_solo_at_start(), hacks_off(), asked > 0);
+    // one call after the other: printf's arguments have no order (the Windows CI read asked first)
+    int solo = hacks_solo(), start = hacks_solo_at_start(), off = hacks_off();
+    printf("solo %d start %d off %d asked %d\n", solo, start, off, asked > 0);
     return 0;
 }
 """
