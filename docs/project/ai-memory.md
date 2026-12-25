@@ -42,6 +42,15 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **25/12/2026 — Vibrations pour les amis dans le navigateur (Kiro, PR #24, choix du mainteneur)** : `input_rumble`
+  passe la vibration d'un joueur distant au flux (`input_remote_rumble_set`, posé au démarrage du flux) ; le flux la
+  note et l'envoie depuis son thread d'encodage (message type 9 : manette, moteur lourd et léger, durée), jamais
+  depuis le thread du jeu. La page la joue sur la manette de l'ami (`vibrationActuator` dans Chrome et Edge,
+  `hapticActuators` dans Firefox) ou, avec les commandes tactiles et sans manette, par la vibration du téléphone (sans
+  force réglable ; à partir de 15 %). Les invités Remote Play avec une manette vibraient déjà (manette virtuelle de
+  Steam). Tests : `tests/runtime/input/test_input_remote_rumble.py`, la page avec Node. CI verte sur `464735d`, build
+  de test `test-464735d`. **Non vérifié en jeu.** Inconnu : Firefox ne fait peut-être vibrer que derrière un réglage.
+
 - **25/12/2026 — Discord Rich Presence retirée (Kiro, PR #23, décision du mainteneur)** : elle affichait l'application
   Discord de l'amont (nom et icône de mkw-recomp). Supprimés : `runtime/core/presence/` (dont les noms de circuits lus
   pour elle), la ligne « Discord status » des réglages et ses textes (24 langues), `MKW_DISCORD` / `MKW_DISCORD_APP`,
