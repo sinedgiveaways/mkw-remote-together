@@ -425,7 +425,7 @@ static void plugin_problem(const Plugin *p, const char *what) {
     char msg[512];
     snprintf(msg, sizeof msg, "The mod \"%s\" did not start (%s): %s.\nThe game goes on without it.", p->mod_name,
              p->file, what);
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "mkw-recomp", msg, NULL);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "MKW Together", msg, NULL);
 }
 
 static int load_one(const char *name, void *ctx) {

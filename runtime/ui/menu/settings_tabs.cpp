@@ -565,7 +565,7 @@ static void tab_graphics(float scale) {
     }
     {   // who makes those frames (gfx/vk/device/vk_framegen.c, gfx/vk/exec/vk_temporal.c), live
         static const char *const vals[] = {"flow", "dlss", "fsr3"};
-        const char *names[3] = {"MKW Recomp", "NVIDIA DLSS", "AMD FSR 3.1"};
+        const char *names[3] = {"MKW Together", "NVIDIA DLSS", "AMD FSR 3.1"};   // the port's own engine first
         opt_choice_list("MKW_FG_ENGINE", UI_MENU_FG_ENGINE, vals, names, 3, UI_MENU_FG_ENGINE_DESC);
         libs_sync();
         bool dlss = !strcmp(cfg_value("MKW_FG_ENGINE"), "dlss");

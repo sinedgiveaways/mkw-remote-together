@@ -342,8 +342,8 @@ msgstr "no se pudieron guardar los ajustes"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_MENU_VERSION"
-msgid "MKW Recomp %s, game %s"
-msgstr "MKW Recomp %s, juego %s"
+msgid "MKW Together %s, game %s"
+msgstr "MKW Together %s, juego %s"
 
 msgctxt "UI_MENU_FULLSCREEN"
 msgid "Fullscreen"
@@ -3584,7 +3584,7 @@ msgctxt "UI_LAUNCH_INFO_VERSION"
 msgid "Game version"
 msgstr "Versión del juego"
 
-#. What a setup installed: label; the value is MKW Recomp and its version.
+#. What a setup installed: label; the value is MKW Together and its version.
 msgctxt "UI_LAUNCH_INFO_PORT"
 msgid "Set up by"
 msgstr "Preparado por"

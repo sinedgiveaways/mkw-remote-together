@@ -335,7 +335,7 @@ int shell_run(void) {
         // the game would close with an error about its files or the graphics card, neither the reason
         fprintf(stderr, "mkw-recomp: %s\n", H.no_window);
         SDL_Quit(); // its SIGTERM handler too: the box blocks, and a process stopped from outside must end
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "mkw-recomp", H.no_window, nullptr);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "MKW Together", H.no_window, nullptr);
         return LAUNCHER_FAILED;
     }
     ImGui::CreateContext();

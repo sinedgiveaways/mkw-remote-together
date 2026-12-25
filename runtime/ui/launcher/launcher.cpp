@@ -1370,7 +1370,7 @@ static void setup_steps(const SetupState &st, bool ready, float act_h) {
 // copy it came from and the game folder), with the folder's buttons.
 static void files_summary(const SetupState &st, float act_h) {
     char port[64];
-    snprintf(port, sizeof port, "MKW Recomp %s", L.setup_port);
+    snprintf(port, sizeof port, "MKW Together %s", L.setup_port);
     const struct {
         UiTextId label;
         const char *value;
@@ -2214,7 +2214,7 @@ static int no_window(void) {
     }
     fprintf(stderr, "mkw-recomp: %s\n", L.no_window);
     SDL_Quit();   // its SIGTERM handler too: the box blocks, and a process stopped from outside must end
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "mkw-recomp", L.no_window, nullptr);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "MKW Together", L.no_window, nullptr);
     return LAUNCHER_FAILED;
 }
 
@@ -2260,7 +2260,7 @@ extern "C" int launcher_run(void) {
         const char *appimage = getenv("APPIMAGE");   // Linux: the AppImage, not the mounted copy inside it
         if (appimage && *appimage) snprintf(exe, sizeof exe, "%s", appimage);
         else if (!plat_exe_path(exe, sizeof exe)) exe[0] = 0;
-        if (exe[0] && !plat_url_scheme("mkw-recomp", "MKW Recomp mods", exe, "--gb-install"))
+        if (exe[0] && !plat_url_scheme("mkw-recomp", "MKW Together mods", exe, "--gb-install"))
             rt_log("launcher: the mkw-recomp: links (GameBanana 1-Click) could not be registered");
     }
     if ((updated || other) && L.tools && plat_file_exists(state)) {
