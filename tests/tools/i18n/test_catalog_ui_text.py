@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT / "tools/i18n"))
 import catalog  # noqa: E402
 
 CONV = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[a-zA-Z%]")
-# the maintainer's names, the same in every language (25/12/2026): the Cheat and Multiplayers tabs, Advanced's Dev
-SAME = {"UI_MENU_TAB_HACKS": "Cheat", "UI_MENU_TAB_GENERAL": "Multiplayers", "UI_MENU_GROUP_DEV": "Dev"}
+# the maintainer's names, the same in every language (25/12/2026): the Cheat and Multiplayer tabs, Advanced's Dev
+SAME = {"UI_MENU_TAB_HACKS": "Cheat", "UI_MENU_TAB_GENERAL": "Multiplayer", "UI_MENU_GROUP_DEV": "Dev"}
 SWKBD_MAX = 9  # the software keyboard's DEFAULT_NAME, in UTF-16 units
 
 

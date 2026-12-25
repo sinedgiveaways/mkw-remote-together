@@ -94,7 +94,7 @@ dans le jeu : cela peut prendre un moment.
 - **Même avec une manette par joueur**, le multijoueur local demande comment les autres rejoignent : jouer avec les
   manettes branchées, Steam Remote Play Together ou un ami dans un navigateur. Choisis ensuite de nouveau le mode pour
   lancer la course.
-- **Qualité du flux navigateur** (`F1` > Multiplayers) : résolution (480p à 1080p), débit (2 à 12 Mb/s) et 30 ou 60 images
+- **Qualité du flux navigateur** (`F1` > Multiplayer) : résolution (480p à 1080p), débit (2 à 12 Mb/s) et 30 ou 60 images
   par seconde, modifiables pendant la partie.
 - **Plus de bouton « Ajouter à Steam »** : un raccourci « jeu non-Steam » ne reçoit pas les manettes des invités.
 - **Un zip pour les processeurs sans AVX2** (`-noavx2`), qui se met à jour avec le même paquet.
@@ -181,7 +181,7 @@ Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui
    steam_appid = 985890
    ```
 
-   RetroArch (`1118310`, gratuit) fonctionne aussi. Le même réglage existe dans le menu : `F1` > Multiplayers > Steam
+   RetroArch (`1118310`, gratuit) fonctionne aussi. Le même réglage existe dans le menu : `F1` > Multiplayer > Steam
    Remote Play Together > Steam App ID (pris en compte au démarrage suivant). **Enter a Steam App ID** permet d'y
    taper un autre numéro.
 
@@ -199,7 +199,7 @@ Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui
    Lancé directement depuis son dossier, le jeu accepte les invitations, mais Steam ne lui donne pas les manettes
    des invités. Un raccourci « jeu non-Steam » ne fonctionne pas non plus.
 
-3. **Inviter.** Dans le jeu, menu `F1` > Multiplayers > **Steam Remote Play Together** :
+3. **Inviter.** Dans le jeu, menu `F1` > Multiplayer > **Steam Remote Play Together** :
    - **Invite friends** ouvre la liste d'invitation de Steam ;
    - **Copy guest link** copie un lien à envoyer à n'importe qui (navigateur ou Steam Link, sans compte ami).
 
@@ -214,7 +214,7 @@ Dans `logs/mkw.log`, la ligne `steam: running as App ID ...; Remote Play Togethe
 Le jeu est diffusé dans le navigateur de tes amis par un lien Cloudflare. **Tes amis n'ont besoin que d'un navigateur**
 (Chrome, Edge ou Firefox, aussi sur téléphone) : ni Steam, ni le jeu. De ton côté, rien à régler : pas de port à ouvrir.
 
-1. Dans la partie, menu `F1` > Multiplayers > **Partie en ligne dans un navigateur (Cloudflare)** > **Démarrer et copier le
+1. Dans la partie, menu `F1` > Multiplayer > **Partie en ligne dans un navigateur (Cloudflare)** > **Démarrer et copier le
    lien**. Ou choisis le multijoueur local, puis **Ami dans un navigateur (copier un lien)**. La
    première fois, `cloudflared.exe` (55 Mo, le programme officiel de Cloudflare, vérifié) est téléchargé à côté de
    `mkw-together.exe`.
@@ -231,10 +231,10 @@ Le jeu est diffusé dans le navigateur de tes amis par un lien Cloudflare. **Tes
   sur un de ses boutons, et libère sa place 2 secondes après avoir été débranchée.
 - **Avec Steam Remote Play Together** : les 2 marchent dans la même partie, chacun prend le joueur libre suivant.
   4 joueurs en tout.
-- **Qualité** (`F1` > Multiplayers, sous le flux) : résolution 480p, 720p, 900p ou 1080p, débit de 2 à 12 Mb/s, 30 ou 60
+- **Qualité** (`F1` > Multiplayer, sous le flux) : résolution 480p, 720p, 900p ou 1080p, débit de 2 à 12 Mb/s, 30 ou 60
   images par seconde. Par défaut 720p, 4,5 Mb/s, 30 images par seconde. Chaque ami prend ce débit sur ton envoi
   (4,5 Mb/s pour 3 amis : environ 13,5 Mb/s). Si l'image saccade chez eux, baisse d'abord le débit.
-- **Le lien est la clé** : toute personne qui l'a peut rejoindre tant que le flux tourne. `F1` > Multiplayers > **Arrêter**
+- **Le lien est la clé** : toute personne qui l'a peut rejoindre tant que le flux tourne. `F1` > Multiplayer > **Arrêter**
   l'arrête, quitter le jeu aussi.
 - Windows seulement.
 

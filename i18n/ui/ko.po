@@ -33,10 +33,10 @@ msgid "Screen"
 msgstr "화면"
 
 #. The settings tab with LAN play, LAN over the internet, Steam Remote Play Together and the browser stream:
-#. "Multiplayers" in every language (the maintainer, 25/12/2026)
+#. "Multiplayer" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_GENERAL"
-msgid "Multiplayers"
-msgstr "Multiplayers"
+msgid "Multiplayer"
+msgstr "Multiplayer"
 
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
@@ -4110,7 +4110,7 @@ msgstr ""
 "온라인 플레이: Cloudflare가 링크의 주소를 아직 게시하지 않아 친구에게 \"주소를 찾을 수 없음\"이 표시될 수 있습니다. 스트림을 중지하고 다시 시작하거나 나중에 "
 "다시 시도하세요."
 
-#. Settings, Multiplayers: the heading over LAN play and the LAN network row (keep it short)
+#. Settings, Multiplayer: the heading over LAN play and the LAN network row (keep it short)
 msgctxt "UI_MENU_GROUP_LAN"
 msgid "LAN"
 msgstr "LAN"

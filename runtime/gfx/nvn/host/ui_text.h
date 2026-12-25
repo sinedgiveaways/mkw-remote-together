@@ -362,7 +362,7 @@ typedef enum {
     UI_GB_PREVIEW_PAUSED, UI_GB_PREVIEW_LOADING, UI_GB_PREVIEW_FAILED,
     // the line under the question before Restart game
     UI_OVERLAY_RESTART_BODY,
-    // Steam Remote Play Together (steam/steam_rpt.c), the Multiplayers tab's group: the buttons; CONNECTED "%d connected" (the
+    // Steam Remote Play Together (steam/steam_rpt.c), the Multiplayer tab's group: the buttons; CONNECTED "%d connected" (the
     // guests) beside Invite; the notes of a greyed-out group (no App ID, the start screen, Steam not available)
     UI_MENU_GROUP_RPT, UI_MENU_RPT_INVITE, UI_MENU_RPT_INVITE_DESC, UI_MENU_RPT_LINK, UI_MENU_RPT_LINK_DESC,
     UI_MENU_RPT_CONNECTED, UI_MENU_RPT_NO_OVERLAY, UI_MENU_RPT_WAITING,
@@ -377,7 +377,7 @@ typedef enum {
     // local multiplayer with too few controllers and Steam ready (steam_invite = ask, menu_choice): the question
     // CHOICE "%d ... %d" (players, controllers) and its buttons; BROWSER: MKW Together's browser stream (stream/)
     UI_MENU_RPT_CHOICE, UI_MENU_RPT_CHOICE_LOCAL, UI_MENU_RPT_CHOICE_STEAM, UI_MENU_RPT_CHOICE_BROWSER,
-    // the Multiplayers tab's App ID row (steam_appid): its values off and auto (the game Steam started); CUSTOM "%s" (a number
+    // the Multiplayer tab's App ID row (steam_appid): its values off and auto (the game Steam started); CUSTOM "%s" (a number
     // from mkw.ini that the list lacks)
     UI_MENU_RPT_APPID, UI_MENU_RPT_APPID_DESC, UI_MENU_RPT_APPID_OFF, UI_MENU_RPT_APPID_AUTO, UI_MENU_RPT_APPID_CUSTOM,
     // the row under it that takes a typed App ID (opt_digits; steam_appids keeps them for the list): label, description,
@@ -388,7 +388,7 @@ typedef enum {
     UI_NOTICE_STREAM_FULL, UI_NOTICE_STREAM_FAILED,
     // the link's name still does not resolve a minute after the tunnel registered (Cloudflare has not published it)
     UI_NOTICE_STREAM_NO_DNS,
-    UI_MENU_GROUP_LAN,   // the Multiplayers tab's heading over LAN play and its network row
+    UI_MENU_GROUP_LAN,   // the Multiplayer tab's heading over LAN play and its network row
     // the Internet LAN (sdk/ov/ov_inet.c, settings_tabs.cpp rows_inet): its group, buttons, states and notices
     UI_MENU_GROUP_INET, UI_MENU_INET_HOST, UI_MENU_INET_HOST_DESC, UI_MENU_INET_INVITE, UI_MENU_INET_INVITE_DESC,
     UI_MENU_INET_ANSWER, UI_MENU_INET_ANSWER_DESC, UI_MENU_INET_JOIN, UI_MENU_INET_JOIN_DESC, UI_MENU_INET_STOP,
@@ -396,7 +396,7 @@ typedef enum {
     UI_MENU_INET_JOINED, UI_MENU_INET_FAILED, UI_MENU_INET_NEED_LAN, UI_NOTICE_INET_INVITE, UI_NOTICE_INET_RESPONSE,
     UI_NOTICE_INET_ANSWERED, UI_NOTICE_INET_UP, UI_NOTICE_INET_DOWN, UI_NOTICE_INET_BAD, UI_NOTICE_INET_NO_DIRECT,
     UI_NOTICE_INET_FAILED, UI_NOTICE_INET_NO_CODE, UI_NOTICE_INET_FULL,
-    // its rows in the Multiplayers tab: the group, Start / copy the link with its state, Stop
+    // its rows in the Multiplayer tab: the group, Start / copy the link with its state, Stop
     UI_MENU_GROUP_STREAM, UI_MENU_STREAM_START, UI_MENU_STREAM_START_DESC, UI_MENU_STREAM_STOP, UI_MENU_STREAM_STOP_DESC,
     UI_MENU_STREAM_OFF, UI_MENU_STREAM_STARTING, UI_MENU_STREAM_READY, UI_MENU_STREAM_PLAYING, UI_MENU_STREAM_FAILED,
     // the same question with a controller for every player (MKW Together): READY "%d ... %d" (players, controllers),

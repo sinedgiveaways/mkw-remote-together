@@ -33,10 +33,10 @@ msgid "Screen"
 msgstr "स्क्रीन"
 
 #. The settings tab with LAN play, LAN over the internet, Steam Remote Play Together and the browser stream:
-#. "Multiplayers" in every language (the maintainer, 25/12/2026)
+#. "Multiplayer" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_GENERAL"
-msgid "Multiplayers"
-msgstr "Multiplayers"
+msgid "Multiplayer"
+msgstr "Multiplayer"
 
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
@@ -4283,7 +4283,7 @@ msgstr ""
 "ऑनलाइन खेल: Cloudflare ने लिंक का पता प्रकाशित नहीं किया, इसलिए आपके दोस्त को \"पता नहीं मिला\" "
 "दिख सकता है। स्ट्रीम रोककर फिर शुरू करें, या बाद में कोशिश करें।"
 
-#. Settings, Multiplayers: the heading over LAN play and the LAN network row (keep it short)
+#. Settings, Multiplayer: the heading over LAN play and the LAN network row (keep it short)
 msgctxt "UI_MENU_GROUP_LAN"
 msgid "LAN"
 msgstr "LAN"

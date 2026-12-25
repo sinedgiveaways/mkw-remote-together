@@ -33,9 +33,9 @@ msgid "Screen"
 msgstr ""
 
 #. The settings tab with LAN play, LAN over the internet, Steam Remote Play Together and the browser stream:
-#. "Multiplayers" in every language (the maintainer, 25/12/2026)
+#. "Multiplayer" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_GENERAL"
-msgid "Multiplayers"
+msgid "Multiplayer"
 msgstr ""
 
 msgctxt "UI_MENU_TAB_SOUND"
@@ -3997,7 +3997,7 @@ msgid ""
 "not found\". Stop the stream and start it again, or try later."
 msgstr ""
 
-#. Settings, Multiplayers: the heading over LAN play and the LAN network row (keep it short)
+#. Settings, Multiplayer: the heading over LAN play and the LAN network row (keep it short)
 msgctxt "UI_MENU_GROUP_LAN"
 msgid "LAN"
 msgstr ""

@@ -1,6 +1,6 @@
 // Online play in a browser (runtime/stream/stream_win.c): the game's picture and sound stream to a friend's browser
 // through a Cloudflare quick tunnel, and each browser's gamepad, keyboard or touch controls drive the first player
-// without a controller (players 2 to 4 with one local controller: up to three browsers). F1 > Multiplayers > Online play in a browser starts it
+// without a controller (players 2 to 4 with one local controller: up to three browsers). F1 > Multiplayer > Online play in a browser starts it
 // (ui/menu/settings_tabs.cpp); Steam Remote Play Together stays as it was (steam/steam_rpt.c).
 // Windows only; elsewhere (linux_stream.c) every call says it is off.
 #pragma once
