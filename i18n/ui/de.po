@@ -3933,18 +3933,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "Entfernt den gespeicherten Schlüssel: Dann werden nur finale Versionen angeboten."
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Discord-Status"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr ""
-"Solange das Spiel läuft, zeigt dein Discord-Profil, dass du spielst, wie lange und ob du gerade "
-"ein Rennen fährst oder in den Menüs bist. Deine Discord-Freunde sehen es ebenfalls."
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "Profile"

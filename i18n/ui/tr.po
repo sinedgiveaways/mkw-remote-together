@@ -3897,18 +3897,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "Kayıtlı anahtarı siler: bundan sonra yalnızca son sürümler sunulur."
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Discord durumu"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr ""
-"Oyun açıkken Discord profilin oynadığını, ne kadar süredir oynadığını ve yarışta mı yoksa "
-"menülerde mi olduğunu gösterir. Discord arkadaşların da bunu görür."
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "Profiller"

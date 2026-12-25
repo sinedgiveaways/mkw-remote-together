@@ -3878,18 +3878,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "सहेजी गई कुंजी हटाता है: फिर सिर्फ़ फ़ाइनल रिलीज़ दिखाई जाती हैं।"
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Discord स्टेटस"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr ""
-"गेम चलने के दौरान आपकी Discord प्रोफ़ाइल दिखाती है कि आप खेल रहे हैं, कितनी देर से, और रेस में "
-"हैं या मेन्यू में। आपके Discord दोस्त भी यह देखते हैं।"
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "प्रोफ़ाइल"

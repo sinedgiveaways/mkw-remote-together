@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "runtime/core/boot/fps_auto.c"
 HOST_H = "runtime/core/base/host.h"
-HEAD_BEGIN, HEAD_END = "#define FPS_AUTO_MAX 4", "int probe_discord(void);"
+HEAD_BEGIN, HEAD_END = "#define FPS_AUTO_MAX 4", "int probe_dsu(void);"
 
 HARNESS = r"""
 #include <stdio.h>

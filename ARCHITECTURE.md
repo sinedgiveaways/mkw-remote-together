@@ -77,7 +77,7 @@ which starts `tools/prepare/prepare.py` as a child process and reads one event p
 `main()` (`runtime/core/boot/main.c`) decides launcher or game, claims the address space at the guest addresses
 (re-executing itself if something sits there), then calls `rt_boot()` (`boot.c`):
 
-1. check `main.npdm` (priority, core, stack), start Discord presence;
+1. check `main.npdm` (priority, core, stack);
 2. start a prewarm thread that loads pipelines in parallel;
 3. load native mod plugins (`runtime/plugin/`);
 4. load every module: decompress segments into guest memory, apply relocations, seal the data;

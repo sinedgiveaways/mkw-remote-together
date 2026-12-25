@@ -3888,18 +3888,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "Xóa khóa đã lưu: khi đó chỉ các bản phát hành chính thức được đề xuất."
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Trạng thái Discord"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr ""
-"Trong khi game chạy, hồ sơ Discord của bạn cho thấy bạn đang chơi, đã bao lâu, và bạn đang đua "
-"hay đang ở menu. Bạn bè Discord của bạn cũng thấy điều đó."
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "Hồ sơ"

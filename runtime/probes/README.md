@@ -1,8 +1,8 @@
 # runtime/probes
 
 Self-tests of each subsystem, one command-line option each (`build/mkw --probe-…`). They come from totk-pc-recomp
-except `texpre_probe.c`, `fg_probe.c`, `fps_probe.c`, `merge_probe.c`, `spill_probe.c`, `share_probe.c`, `discord_probe.c`, `clk_probe.c` and `dsu_probe.c`.
-except `texpre_probe.c`, `fg_probe.c`, `fps_probe.c`, `merge_probe.c`, `spill_probe.c`, `discord_probe.c`, `clk_probe.c`, `dsu_probe.c`, `pads_probe.c` and `wheel_probe.c`.
+except `texpre_probe.c`, `fg_probe.c`, `fps_probe.c`, `merge_probe.c`, `spill_probe.c`, `share_probe.c`, `clk_probe.c` and `dsu_probe.c`.
+except `texpre_probe.c`, `fg_probe.c`, `fps_probe.c`, `merge_probe.c`, `spill_probe.c`, `clk_probe.c`, `dsu_probe.c`, `pads_probe.c` and `wheel_probe.c`.
 
 | File | Option | What it checks |
 |---|---|---|
@@ -11,7 +11,6 @@ except `texpre_probe.c`, `fg_probe.c`, `fps_probe.c`, `merge_probe.c`, `spill_pr
 | `cfg_probe.c` | `--probe-cfg` | Reading the `.ini`, environment variables and a missing file (`cfg.c`) |
 | `plugin_probe.c` | `--probe-plugin` | MKW's own: a mod's native plugin (`runtime/plugin`) loaded as at start, its override by name reached through main's PLT and chained to the runtime's handler, its override by address reached by an indirect call and running the game's original; run by `tools/plugin/probe.sh`, which builds the plugin |
 | `fg_probe.c` | `--probe-framegen` | MKW's own: frame generation's passes (`vk_framegen.c`) on two pictures in `MKW_FG_PROBE` (from `tools/imagen/fg_check.py`), the frame halfway and the vectors of each level written back, and its GPU time |
-| `discord_probe.c` | `--probe-discord` | MKW's own: Discord Rich Presence (`core/presence`) against the Discord running on this machine: connects, shows each phase a few seconds, clears it |
 | `dsu_probe.c` | `--probe-dsu` | MKW's own: the Cemuhook / DSU motion client (`input/dsu.c`) against a fake server on the loopback: the request's header and CRC, the axes and units in the Switch frame, the fusion turning a quarter turn a second, a bad CRC ignored, the samples back after the server quits and starts again, `MKW_DSU=0` live; with `MKW_DSU_SERVER` set, against that server instead |
 | `pads_probe.c` | `--probe-pads` | MKW's own: which gamepad is which player (`input/input.c`) with four virtual gamepads: each button reaches its player only, `input_pad_swap` trades two of them live, a player without one gets it, player 1 keeps the keyboard with `MKW_PAD_P2`; a controller Steam Input hides (#882) is no player's and its gyro feeds player 1; the touchpad opens and closes the menu unless `MKW_MENU_TOUCHPAD=0` |
 | `fps_probe.c` | `--probe-fps` | MKW's own: `MKW_FPS=auto`'s controller (`fps_auto.c`) on synthetic frame times: the interval each steady frame time settles on with no changes after, a loading hitch, a return to 60, stalls slower than any interval, runs of late frames the pacer catches up (no game time lost: 60 stays), frames now and then a whole period late (game time lost: up to 30), single hitches and a 1 s freeze (no change), 35 ms frames (20 fps at full speed, not 30 at 0.95x) and a load's long frames out of a race (the race starts at 30 at most) |

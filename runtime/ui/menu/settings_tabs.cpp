@@ -895,7 +895,6 @@ static void tab_general(float scale) {
         const char *mfps_names[3] = {menu_text(UI_MENU_MENU_FPS_GAME), "30 fps", "60 fps"};
         opt_choice_list("MKW_MENU_FPS", UI_MENU_MENU_FPS, mfps_vals, mfps_names, 3, UI_MENU_MENU_FPS_DESC, -1);
     }
-    opt_toggle("MKW_DISCORD", UI_MENU_DISCORD, UI_MENU_DISCORD_DESC);   // core/presence/presence.c
     rows_remote_play();   // its own group: last, so no row of the tab falls under its heading
     rows_stream();        // and the browser stream's, after it
     opt_end();

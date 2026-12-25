@@ -3901,18 +3901,6 @@ msgctxt "UI_MENU_TEST_KEY_FORGET_DESC"
 msgid "Removes the saved key: only final releases are offered then."
 msgstr "Удаляет сохранённый ключ: после этого предлагаются только финальные выпуски."
 
-msgctxt "UI_MENU_DISCORD"
-msgid "Discord status"
-msgstr "Статус в Discord"
-
-msgctxt "UI_MENU_DISCORD_DESC"
-msgid ""
-"While the game runs, your Discord profile shows that you are playing, for how long, and whether "
-"you are racing or in the menus. Your Discord friends see it too."
-msgstr ""
-"Пока игра запущена, ваш профиль Discord показывает, что вы играете, как давно и находитесь ли вы "
-"в гонке или в меню. Ваши друзья в Discord тоже это видят."
-
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
 msgstr "Профили"
