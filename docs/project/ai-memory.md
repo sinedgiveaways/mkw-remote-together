@@ -50,7 +50,12 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   jusqu'à 480 lignes, débit réduit avec la surface). Changer la taille dans F1 repart du haut pour tous. Deux amis sur
   le même navigateur partagent son image (réponse au mainteneur). Log : `stream: captured` et, par navigateur,
   `stream: player N:` toutes les 10 s. Coût : une session NVENC par navigateur (3 au plus), VP8 = processeur ×
-  navigateurs. CI verte sur `c6654bc`, build de test `test-c6654bc`. **Non vérifié en jeu.**
+  navigateurs. CI verte sur `c6654bc`, build de test `test-c6654bc`. **Essai du mainteneur (25/12/2026, log `mkw.7z` de
+  03:44, supprimé après analyse)** : joueurs 2 et 3 sur Chrome et Firefox, joueur 4 sur Chrome Android. Les joueurs
+  2 et 3 tiennent 1080p60 (niveau 0) ; le téléphone décroche et **passe seul** à 1080p30 (niveau 1). Départs et
+  retours des joueurs 4 puis 2 sans gêner les autres ; aucune image perdue côté hôte. À 4 joueurs le jeu lui-même
+  tourne à 30 (écran partagé). Défaut corrigé ensuite : une deuxième manette du téléphone, refusée faute de place,
+  remettait la notice « no free player » toutes les 2 s ; maintenant une fois par manette. PR #25 fusionnée.
 
 - **25/12/2026 — Vibrations pour les amis dans le navigateur (Kiro, PR #24, choix du mainteneur)** : `input_rumble`
   passe la vibration d'un joueur distant au flux (`input_remote_rumble_set`, posé au démarrage du flux) ; le flux la
