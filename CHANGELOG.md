@@ -4,6 +4,44 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 0.13
+
+MKW Together 0.13: in online play in a browser the **friend's sound comes on by itself** at their first click or touch,
+and **60 frames a second is tried again** after a new resolution; MKW Together's own texts are now in **every
+language** of the menus, and the screens and the log say **MKW Together**. 0.12 offers the update on its start screen.
+
+### Changes
+
+- **The friend's sound comes on at their first click or touch** on the page (or key), instead of waiting for the
+  Sound button many did not see. Until it plays, a notice in the picture asks for a click or a touch: a browser plays
+  no sound before one, and a gamepad button does not count. The Sound button still turns it off and on.
+- **A new resolution tries 60 frames a second again**: a browser that could not keep up (Firefox at 1080p) stayed at
+  30 until it reconnected, even after choosing 720p.
+- **MKW Together's texts in every language**: the Test builds rows, the browser stream's rows and notices and, in
+  Arabic, Hindi, Indonesian and Vietnamese, the Remote Play Together ones were in English (537 texts, machine
+  translations: corrections from players of each language are welcome).
+- **MKW Together on the screens**: the About page, the version beside the F1 menu's title, the start screen's
+  version (Home, Game files, What's new), our own frame generation engine (beside NVIDIA DLSS and AMD FSR 3.1), the
+  error windows and the name Windows shows before a GameBanana one-click install. The About page keeps the credit
+  and licence of mkw-recomp, which MKW Together started from.
+- `logs/mkw.log` and the system info name MKW Together.
+- The licence: the parts taken from Orbitals Together are under MIT here (by their author), and `LICENSE` names
+  MKW Together's author beside mkw-recomp's.
+
+### Tested
+
+- Played by the owner on Windows with an RTX 4080 and a friend in a browser (24-25/12/2026), test builds
+  `test-c96e08f` and `test-5608ab8`: the sound coming on at the first touch on a phone and at a click on a PC with a
+  gamepad, Firefox back to 60 at 720p after falling to 30 at 1080p, the texts in another language than French.
+- The new names: the About, Game files and What's new pages drawn by the CI's UI tests; the build with them
+  (`test-effc9e8`) was not played before this release.
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- With Firefox, choose 720p for 60 frames a second: at 1080p its decoder falls behind and the stream goes to 30.
+- H.264 was not tried on an Intel GPU; an encoder error there falls back to VP8.
+
 ## 0.12
 
 MKW Together 0.12: **online play in a browser** gets the fixes Orbitals Together's stream had: the picture **encoded by
