@@ -89,6 +89,8 @@ new release and installs it.
 
 ## 4. Features
 
+![Ways to play: solo, up to 4 on one PC, LAN, LAN over the internet](docs/images/modes.svg)
+
 ### Playing together
 - **Split screen** with one controller per player on the same PC, up to 4 players.
 - **Steam Remote Play Together**: your friends join the local game from Steam, without owning the game (part 6).

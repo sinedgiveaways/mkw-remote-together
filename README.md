@@ -89,6 +89,8 @@ l'écran d'accueil propose chaque nouvelle version et l'installe.
 
 ## 4. Fonctionnalités
 
+![Les façons de jouer : solo, jusqu'à 4 sur un PC, LAN, LAN par internet](docs/images/modes.fr.svg)
+
 ### Jouer ensemble
 - **Écran partagé** avec une manette par joueur sur le même PC, jusqu'à 4 joueurs.
 - **Steam Remote Play Together** : vos amis rejoignent la partie locale depuis Steam, sans avoir le jeu (partie 6).
