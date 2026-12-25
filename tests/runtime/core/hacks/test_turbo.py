@@ -30,6 +30,7 @@ static int g_speed = 4;
 static uint64_t g_real_ticks = 1000;
 
 static int hacks_locked(void) { return 0; }
+static int hacks_off(void) { return hacks_locked(); }
 static const char *cfg_value(const char *k) { return !strcmp(k, "MKW_TURBO") ? g_mode : ""; }
 static int cfg_int(const char *k) { return !strcmp(k, "MKW_TURBO_SPEED") ? g_speed : 1; }
 static int input_hack_key(int k) { (void)k; return 0; }

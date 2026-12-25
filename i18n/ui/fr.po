@@ -71,6 +71,15 @@ msgctxt "UI_MENU_HACKS_LOCKED"
 msgid "Off while a mod locks it."
 msgstr "Désactivé tant qu'un mod le verrouille."
 
+#. Settings, Cheat: under a greyed-out cheat while someone else is in the game (keep it short)
+msgctxt "UI_MENU_HACKS_SOLO"
+msgid ""
+"Solo only: off while another player is in the game (a second controller, LAN, Remote Play or a "
+"browser)."
+msgstr ""
+"Solo uniquement : désactivé quand un autre joueur est dans la partie (deuxième manette, LAN, "
+"Remote Play ou navigateur)."
+
 msgctxt "UI_MENU_TURBO"
 msgid "Turbo"
 msgstr "Turbo"

@@ -394,6 +394,20 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Gardé : sous RecompLauncher (`RECOMPLAUNCHER=1`), l'écran d'accueil est toujours sauté comme avec l'ancien
   `MKW_START_SCREEN=skip` du manifeste (`launcher_start`), sauf configuration à faire, erreur ou View / Select tenu.
 
+## Cheats en solo seulement (25/12/2026, branche `feat/cheats-solo-only`)
+
+- Statut : **corrigé à vérifier** (tests sans le jeu).
+- Demande du mainteneur : les cheats ne marchent qu'en solo. « Pas solo » (`core/hacks/lock.c` `hacks_solo`) : une
+  deuxième manette, le Jeu en LAN activé, une session de LAN par internet, un invité Steam Remote Play Together ou un
+  ami dans un navigateur. Alors toutes les lignes de l'onglet Cheat sont grisées (« Solo uniquement… ») et sans effet ;
+  elles reviennent quand on est de nouveau seul. La pause F5 et les gels demandés par un plugin ne sont pas des cheats
+  et restent (`freeze.c` `let_go` ne lâche que le gel des touches F3/F4).
+- Ce qui agit au démarrage (même hasard, tout débloquer, Directement à, l'archive des coupes classiques) ne regarde
+  que le LAN et le LAN par internet (`hacks_solo_at_start`) : les manettes ne sont pas encore lues.
+- Tests : `tests/runtime/core/hacks/test_lock.py` (chaque cause), `test_freeze.py` (gel lâché, pause gardée).
+- À vérifier en jeu : seul, le turbo marche ; une deuxième manette ou un ami dans un navigateur le coupe et grise
+  l'onglet Cheat.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

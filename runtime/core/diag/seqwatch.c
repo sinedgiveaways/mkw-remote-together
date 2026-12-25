@@ -48,6 +48,7 @@
 #include "cap.h"
 #include "cfg.h"
 #include "gamelib.h"
+#include "hacks.h"
 #include "host.h"
 #include "input.h"
 #include "nvn_api.h"
@@ -124,7 +125,7 @@ static int node_index(const char *name) {
 void seqwatch_init(void) {
     // MKW_QUICK_RACE's presses wait for phases (input.c): the watch goes on for it and off where it arrives
     const char *on = cfg_get("MKW_SEQ_WATCH"), *quick = cfg_value("MKW_QUICK_RACE");
-    int quick_on = strcmp(quick, "off") != 0;
+    int quick_on = strcmp(quick, "off") != 0 && hacks_solo_at_start();   // solo only (core/hacks/lock.c)
     if ((!on || !*on || *on == '0') && !quick_on) return;
     // Each version's own table: another's offsets would watch unrelated code (1.8.0 had none, so MKW_SEQ_EXIT
     // never ended its runs; 13/11/2026)

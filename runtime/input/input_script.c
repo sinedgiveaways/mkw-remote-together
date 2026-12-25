@@ -171,7 +171,7 @@ static void script_load_quick(const char *mode) {
 static void script_load(void) {
     script_state = 1;
     const char *path = cfg_get("MKW_INPUT_SCRIPT"), *quick = cfg_value("MKW_QUICK_RACE");
-    if ((!path || !*path) && strcmp(quick, "off")) {
+    if ((!path || !*path) && strcmp(quick, "off") && hacks_solo_at_start()) {   // solo only (core/hacks/lock.c)
         script_load_quick(quick);
         return;
     }

@@ -38,7 +38,7 @@ int skip_opening_playing(void) {
 void skip_file_opened(const char *path) {
     if (!is_opening(path)) return;   // the path first: every guest file open comes here
     atomic_store_explicit(&opening_at, kern_now_ns(), memory_order_relaxed);
-    if (!cfg_bool("MKW_SKIP_MOVIES")) return;
+    if (!cfg_bool("MKW_SKIP_MOVIES") || hacks_off()) return;   // solo only (lock.c)
     atomic_store_explicit(&since, frame_step_ticks() + 1, memory_order_relaxed);
     rt_log("skip: %s opened: pressing A until it ends (MKW_SKIP_MOVIES)", path);
 }

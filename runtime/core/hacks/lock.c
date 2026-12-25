@@ -11,11 +11,44 @@
 #include "cfg.h"
 #include "hacks.h"
 #include "host.h"
+#include "input.h"
 #include "mkw_plugin.h"
+#include "sdk/ov/ov_inet.h"
+#include "steam/steam_rpt.h"
+#include "stream/stream.h"
 
 static _Atomic int locked;
 
 int hacks_locked(void) { return atomic_load_explicit(&locked, memory_order_relaxed); }
+
+// The cheats work in solo only (the maintainer, 25/12/2026): one player on this PC and nobody else in the game. Not
+// solo: LAN play on (another PC may join), an Internet LAN session, a Steam Remote Play Together guest, a friend in a
+// browser, or a second player's controller (input_player_mask counts the guests' controllers and the browsers'
+// players too). The controllers are asked only once input runs: before, there is no second one, and asking would
+// start them from whatever thread calls (the save's file, the boot's random entropy).
+static int solo_now(int players) {
+    if (cfg_bool("MKW_LAN") || ov_inet_active()) return 0;
+    if (!players) return 1;
+    if (steam_rpt_guests() > 0 || webplay_clients() > 0) return 0;
+    return !input_gamepads_running() || input_player_mask() == 1;
+}
+
+static void solo_log(int solo, int players) {
+    static _Atomic int last = -1;
+    if (players && atomic_exchange(&last, solo) != solo)
+        rt_log("hacks: %s", solo ? "solo: the cheats work again" : "not solo (a second player, LAN or a remote "
+                                                                     "player): the cheats are off");
+}
+
+int hacks_solo(void) {
+    int solo = solo_now(1);
+    solo_log(solo, 1);
+    return solo;
+}
+
+int hacks_solo_at_start(void) { return solo_now(0); }
+
+int hacks_off(void) { return hacks_locked() || !hacks_solo(); }
 
 int hacks_lock(int on) {
     int was = atomic_exchange(&locked, on != 0);   // a frozen game runs again at its next present (freeze.c)
