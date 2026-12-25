@@ -367,6 +367,10 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   Menu F1 > Général > « LAN par internet ». Windows seulement (Linux : message).
 - Tests : `tests/internet` (routage ; un hôte et deux amis de bout en bout avec node-datachannel, aussi dans la CI),
   `tests/runtime/sdk/ov/test_ov_inet.py`.
+- Vérifié aussi (mainteneur, 25/12/2026, v0.15) : deux PC du **même réseau local** reliés par le LAN par internet,
+  sans problème (les candidats ICE locaux ne sont pas filtrés : ils se joignent par le réseau local). Le LAN classique
+  et le LAN par internet ne se mélangent pas sur un PC (en session, ses sockets ne passent que par l'aide) : pour
+  deux PC chez soi et un ami à distance, les trois rejoignent la session internet de l'hôte.
 - Prochain test : plus de deux PC (ami à ami par l'hôte), Linux non fait.
   Sans connexion directe possible (4G des deux côtés, box restrictive), le jeu le dit : pas de relais prévu.
 
