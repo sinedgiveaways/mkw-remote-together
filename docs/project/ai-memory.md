@@ -59,7 +59,9 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   non : Chrome ne lui donne aucun actionneur (`kind: none`, id « DualSense Wireless Controller (STANDARD GAMEPAD Vendor:
   054c »), donc rien à jouer côté page. Limite du navigateur, pas du flux ; à essayer en USB (Chrome n'expose peut-être
   la vibration de la DualSense qu'en filaire). WebHID pourrait la piloter directement, mais demande une autorisation à
-  l'ami et un protocole par manette : non fait.
+  l'ami et un protocole par manette : non fait. Confirmé ensuite : la DualSense était **déjà en USB**, donc Chrome sous
+  Windows ne l'expose pas du tout. **Décision du mainteneur : on oublie la vibration des manettes PlayStation** (pas
+  assez importante pour WebHID). PR #24 fusionnée (Xbox et téléphones).
 
 - **25/12/2026 — Discord Rich Presence retirée (Kiro, PR #23, décision du mainteneur)** : elle affichait l'application
   Discord de l'amont (nom et icône de mkw-recomp). Supprimés : `runtime/core/presence/` (dont les noms de circuits lus
