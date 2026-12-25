@@ -41,6 +41,15 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
+- **25/12/2026 — « MKW Together » à la place de « MKW Recomp » à l'écran (Kiro, PR #20, demande du mainteneur)** :
+  titre de la page À propos, ligne de version du menu F1 (24 langues), version sur Accueil / Fichiers du jeu /
+  Nouveautés, moteur de génération d'images maison, titres des fenêtres d'erreur, libellé Windows de l'installation
+  en un clic GameBanana. Gardés : le schéma de lien `mkw-recomp:` (GameBanana l'utilise), le crédit et la licence de
+  mkw-recomp dans À propos, le nom Vulkan, l'app id Linux, les dossiers. Images de référence des tests régénérées avec
+  le clang 22 de zig (`CXX="python -m ziglang c++"`, le clang 15 du bac à sable ne connaît pas `#embed`) : seulement
+  celles qui montrent le nom. Description du dépôt mise par le mainteneur (topics non visibles au 25/12). Build de
+  test `test-effc9e8`. **Non vérifié en jeu.**
+
 - **25/12/2026 — `test-c96e08f` essayé (mainteneur ; log `mkw.7z` de 00:01, supprimé après analyse)** : en-tête
   « MKW Together 0.12-5-gc96e08fe » ; Firefox 1080p60 décroche puis 30 ; en passant à 900p, « 60 frames a second tried
   again », puis 720p60 tenu (file ≤ 2) ; revenu en 1080p60, décroche à nouveau et repasse à 30, comme prévu. Lien
