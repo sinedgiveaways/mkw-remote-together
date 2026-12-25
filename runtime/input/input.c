@@ -1382,6 +1382,10 @@ void input_remote_pad(int player, uint32_t buttons, int lx, int ly, int rx, int 
     plat_mutex_unlock(&lock);
 }
 
+static InputRemoteRumble remote_rumble;   // input_remote_rumble_set's, read by input_rumble
+
+void input_remote_rumble_set(InputRemoteRumble fn) { __atomic_store_n(&remote_rumble, fn, __ATOMIC_RELEASE); }
+
 void input_remote_key(int player, int key, int down) {
     if (player <= 0 || player >= INPUT_MAX_PLAYERS || key <= KEY_NONE || key >= KEY_COUNT) return;
     if (key >= KEY_MOUSE_L && key <= KEY_MOUSE_X2) return;   // keys only: a guest's mouse drives nothing here
@@ -1538,6 +1542,15 @@ int input_rumble(int player, uint16_t low, uint16_t high, uint32_t ms) {
     static int triggers = -1;
     static unsigned seen;
     if (triggers < 0 || seen != cfg_version()) seen = cfg_version(), triggers = input_rumble_triggers_enabled();
+    // a remote player (the browser stream's): its rumble goes to the friend's browser, which plays it on their gamepad
+    // or, on a phone, as the phone's vibration
+    InputRemoteRumble fn = __atomic_load_n(&remote_rumble, __ATOMIC_ACQUIRE);
+    if (fn && player > 0 && player < INPUT_MAX_PLAYERS) {
+        plat_mutex_lock(&lock);
+        int remote = remote_on[player];
+        plat_mutex_unlock(&lock);
+        if (remote) return fn(player, low, high, ms);
+    }
     if (thread_on()) {   // the pads' thread sends it: SDL is not called here (the game's thread asks, every 50 ms a player)
         int p = player <= 0 ? 0 : player;
         if (p >= INPUT_MAX_PLAYERS || wheel_owns_rumble(p)) return 0;   // the wheel's force feedback plays it (wheel_vibration)

@@ -94,7 +94,11 @@ enum { MAX_PADS = 3 };
 typedef struct {
     SOCKET sock;
     int used, active, player, wait_kf;
-    volatile int h264, rtt_ms, fps_rx, slow;   // slow: its decoder falls behind at 60 a second (its "slow" message)
+    volatile int h264, rtt_ms, fps_rx, slow;
+    // the game's rumble for this browser's gamepads (pad 0: also the phone's vibration), sent by the encoder thread
+    // (stream_rumble only notes it: the game's thread must not wait on a socket); rum_dirty: a bit per pad to send
+    uint16_t rum_low[MAX_PADS], rum_high[MAX_PADS], rum_ms[MAX_PADS];
+    volatile int rum_dirty;   // slow: its decoder falls behind at 60 a second (its "slow" message)
     int rtt_rest;
     uint64_t last_input_ns;
     int pad_player[MAX_PADS];
@@ -349,6 +353,27 @@ static const char k_page[] =
 "ad.close();const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);const now=actx.currentTime;"
 "if(nextPlay<now||nextPlay>now+0.12)nextPlay=now+0.015;src.start(nextPlay);nextPlay+=buf.duration;},error:e=>console.error(e)});"
 "adec.configure({codec:'opus',sampleRate:48000,numberOfChannels:2});}}"
+// the game's rumble (type 9: pad, heavy and light motors 0-65535, ms; 0 stops) on that gamepad, the same order as
+// readInput sends them: vibrationActuator (Chrome, Edge), else hapticActuators (Firefox, behind a setting); pad 0 with
+// the touch controls shown and no gamepad: the phone's vibration, which has no strength (on from 15 %). The game sends
+// a change up to every 10 ms and renews every 50 ms, and each playEffect cuts the one before: an effect starts again
+// only 150 ms after the last one or for a change of a quarter, so it is felt (the first version, 25/12/2026: the
+// phone vibrated, no gamepad did). rd: what happened, reported to the host every 10 s ("rumble" message, its log)
+"const rp=[{},{},{}],rd={rx:0,play:0,ok:0,cut:0,err:0,e:'',kind:'',id:''};"
+"function rumble(k,lo,hi,ms){rd.rx++;const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(g=>g&&g.connected).slice(0,3)[k];"
+"const s=lo/65535,w=hi/65535,on=ms>0&&(s>0||w>0),t=performance.now(),p=rp[k]||{};try{"
+"if(gp){const a=gp.vibrationActuator,h=gp.hapticActuators&&gp.hapticActuators[0];rd.id=String(gp.id).slice(0,60);"
+"rd.kind=a&&a.playEffect?'vibrationActuator':h&&h.pulse?'hapticActuators':'none';"
+"if(!on){if(p.on){p.on=false;if(a&&a.reset){const r=a.reset();if(r&&r.catch)r.catch(()=>{});}else if(h&&h.pulse)h.pulse(0,0);}return;}"
+"if(p.on&&t-p.at<150&&Math.abs(s-p.s)<0.25&&Math.abs(w-p.w)<0.25)return;"
+"p.on=true;p.at=t;p.s=s;p.w=w;rp[k]=p;rd.play++;"
+"if(a&&a.playEffect){const r=a.playEffect('dual-rumble',{startDelay:0,duration:Math.max(ms,200),strongMagnitude:s,weakMagnitude:w});"
+"if(r&&r.then)r.then(v=>{if(v==='preempted')rd.cut++;else rd.ok++;},e=>{rd.err++;rd.e=String(e&&e.name||e).slice(0,40);});}"
+"else if(h&&h.pulse)h.pulse(Math.max(s,w),Math.max(ms,200));return;}"
+"rd.kind='phone';if(k===0&&showTouch&&navigator.vibrate)navigator.vibrate(on&&Math.max(s,w)>=0.15?ms:0);}"
+"catch(e){rd.err++;rd.e=String(e&&e.name||e).slice(0,40);}}"
+"setInterval(()=>{if(!rd.rx||!ws||ws.readyState!==1)return;ws.send(JSON.stringify(Object.assign({type:'rumble'},rd)));"
+"rd.rx=rd.play=rd.ok=rd.cut=rd.err=0;},10000);"
 "function onMedia(ab){const u=new Uint8Array(ab),dv=new DataView(ab),t=u[0];"
 "if(t===1){const kf=(u[1]&1)===1,ts=dv.getUint32(6,true)*1000;if(!vdec||vdec.state!=='configured')return;cRx++;"
 // a decoder behind by more than 20 frames (a third of a second at 60) skips to the next key frame, asked for at once;
@@ -364,6 +389,7 @@ static const char k_page[] =
 "else if(t===5){pl[u[1]]=u[2];showPl();}else if(t===6){delete pl[u[1]];showPl();}"
 "else if(t===7){lastRtt=Math.max(1,Math.round(performance.now()-dv.getFloat64(1,true)));"
 "statsEl.textContent=lastRtt+' ms \u00b7 '+fpsRx+' fps \u00b7 '+(dv.getUint32(9,true)/1000).toFixed(1)+' Mb/s \u00b7 '+dv.getUint16(15,true)+'p \u00b7 '+(vcodec==='vp8'?'VP8':'H.264');}"
+"else if(t===9){rumble(u[1],dv.getUint16(2,true),dv.getUint16(4,true),dv.getUint16(6,true));}"
 "else if(t===8){lagN=0;makeVdec(new TextDecoder().decode(u.subarray(3,3+u[2])));}"
 "else if(t===4){statEl.textContent='The game has no free player: every player already has a controller, or three friends are in';}}"
 "function connect(){if(ws){ws.close();ws=null;}lagN=0;"
@@ -549,6 +575,15 @@ static void client_main(void *arg) {
                 rt_log("stream: the browser of player %d falls behind at 60 frames a second: 30 while it is in",
                        c->player + 1);
             }
+            if (strstr((const char *)buf, "\"type\":\"rumble\"")) {   // the page's rumble report, every 10 s
+                char line[300];
+                size_t n = 0;
+                for (const char *q = (const char *)buf; *q && n < sizeof line - 1; q++)   // printable ASCII only
+                    if (*q >= 32 && *q < 127) line[n++] = *q;
+                line[n] = 0;
+                rt_log("stream: the browser of player %d: rumble %s", c->player + 1, line);
+                continue;
+            }
             if (strstr((const char *)buf, "\"caps\"")) {   // what the page's VideoDecoder takes
                 c->h264 = strstr((const char *)buf, "\"h264\":1") != NULL;
                 add(&g_clients_gen, 1);
@@ -651,7 +686,7 @@ static void handle_conn(SOCKET s) {
     }
     plat_mutex_lock(&g_send_lock);
     c->sock = s, c->active = 1, c->player = p, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
-    c->h264 = c->slow = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0;
+    c->h264 = c->slow = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0, c->rum_dirty = 0;
     add(&g_clients_gen, 1);
     for (int k = 0; k < MAX_PADS; k++) c->pad_player[k] = -1, c->pad_seen_ns[k] = c->pad_refused_ns[k] = 0;
     g_force_kf = 1;
@@ -813,6 +848,37 @@ static void h264_send(void *user, int key, const uint8_t *data, size_t size) {
     send_video(key, hs->w, hs->h, data, size, 1);
 }
 
+// input_rumble's hook (input_remote_rumble_set): the player's browser and gamepad, the request noted for the encoder
+// thread. 0 when no browser has that player (a Remote Play guest's keyboard).
+static int stream_rumble(int player, uint16_t low, uint16_t high, uint32_t ms) {
+    for (int i = 0; i < MAX_CLIENTS; i++) {
+        Client *c = &g_cl[i];
+        if (!c->active) continue;
+        for (int k = 0; k < MAX_PADS; k++) {
+            if ((k ? c->pad_player[k] : c->player) != player) continue;
+            c->rum_low[k] = low, c->rum_high[k] = high, c->rum_ms[k] = (uint16_t)(ms > 65535 ? 65535 : ms);
+            __atomic_fetch_or(&c->rum_dirty, 1 << k, __ATOMIC_RELEASE);
+            plat_event_set(&g_wake);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Type 9 to each browser with a rumble noted: the pad, the heavy and light motors (0-65535) and how long (ms; 0 stops).
+static void send_rumbles(void) {
+    for (int i = 0; i < MAX_CLIENTS; i++) {
+        Client *c = &g_cl[i];
+        int dirty = __atomic_exchange_n(&c->rum_dirty, 0, __ATOMIC_ACQUIRE);
+        for (int k = 0; dirty && c->active && k < MAX_PADS; k++) {
+            if (!(dirty & 1 << k)) continue;
+            uint8_t m[8] = {9, (uint8_t)k};
+            memcpy(m + 2, &c->rum_low[k], 2), memcpy(m + 4, &c->rum_high[k], 2), memcpy(m + 6, &c->rum_ms[k], 2);
+            ws_send_to(c, 0x2, m, sizeof m);
+        }
+    }
+}
+
 static void encoder_main(void *arg) {
     (void)arg;
     vpx_codec_ctx_t vpx;
@@ -832,6 +898,7 @@ static void encoder_main(void *arg) {
     float frame[OPUS_FRAME * 2];
     while (g_running) {
         plat_event_wait_ns(&g_wake, 10000000ull);
+        send_rumbles();
         // sound: every whole 20 ms the ring holds
         for (;;) {
             plat_mutex_lock(&g_in_lock);
@@ -1230,6 +1297,7 @@ static void start_main(void *arg) {
     if (!ensure_cloudflared(cf, 1100)) return;
     if (!open_server()) { fail("no local port for the stream"); return; }
     g_running = 1;
+    input_remote_rumble_set(stream_rumble);   // the browsers' players rumble on the friends' side
     if (!plat_thread_spawn(server_main, NULL, "stream server", 0) ||
         !plat_thread_spawn(encoder_main, NULL, "stream encoder", 0) || !start_tunnel(cf)) {
         g_running = 0;
