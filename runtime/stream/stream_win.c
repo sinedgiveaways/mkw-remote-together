@@ -354,14 +354,26 @@ static const char k_page[] =
 "if(nextPlay<now||nextPlay>now+0.12)nextPlay=now+0.015;src.start(nextPlay);nextPlay+=buf.duration;},error:e=>console.error(e)});"
 "adec.configure({codec:'opus',sampleRate:48000,numberOfChannels:2});}}"
 // the game's rumble (type 9: pad, heavy and light motors 0-65535, ms; 0 stops) on that gamepad, the same order as
-// readInput sends them: vibrationActuator (Chrome, Edge), else hapticActuators (Firefox); pad 0 with the touch controls
-// shown and no gamepad: the phone's vibration, which has no strength (on from 15 %)
-"function rumble(k,lo,hi,ms){const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(g=>g&&g.connected).slice(0,3)[k];"
-"const s=lo/65535,w=hi/65535,on=ms>0&&(s>0||w>0);try{"
-"if(gp){const a=gp.vibrationActuator,h=gp.hapticActuators&&gp.hapticActuators[0];"
-"if(a&&a.playEffect){const r=on?a.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:s,weakMagnitude:w}):a.reset&&a.reset();if(r&&r.catch)r.catch(()=>{});}"
-"else if(h&&h.pulse)h.pulse(on?Math.max(s,w):0,on?ms:0);return;}"
-"if(k===0&&showTouch&&navigator.vibrate)navigator.vibrate(on&&Math.max(s,w)>=0.15?ms:0);}catch(_){}}"
+// readInput sends them: vibrationActuator (Chrome, Edge), else hapticActuators (Firefox, behind a setting); pad 0 with
+// the touch controls shown and no gamepad: the phone's vibration, which has no strength (on from 15 %). The game sends
+// a change up to every 10 ms and renews every 50 ms, and each playEffect cuts the one before: an effect starts again
+// only 150 ms after the last one or for a change of a quarter, so it is felt (the first version, 25/12/2026: the
+// phone vibrated, no gamepad did). rd: what happened, reported to the host every 10 s ("rumble" message, its log)
+"const rp=[{},{},{}],rd={rx:0,play:0,ok:0,cut:0,err:0,e:'',kind:'',id:''};"
+"function rumble(k,lo,hi,ms){rd.rx++;const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(g=>g&&g.connected).slice(0,3)[k];"
+"const s=lo/65535,w=hi/65535,on=ms>0&&(s>0||w>0),t=performance.now(),p=rp[k]||{};try{"
+"if(gp){const a=gp.vibrationActuator,h=gp.hapticActuators&&gp.hapticActuators[0];rd.id=String(gp.id).slice(0,60);"
+"rd.kind=a&&a.playEffect?'vibrationActuator':h&&h.pulse?'hapticActuators':'none';"
+"if(!on){if(p.on){p.on=false;if(a&&a.reset){const r=a.reset();if(r&&r.catch)r.catch(()=>{});}else if(h&&h.pulse)h.pulse(0,0);}return;}"
+"if(p.on&&t-p.at<150&&Math.abs(s-p.s)<0.25&&Math.abs(w-p.w)<0.25)return;"
+"p.on=true;p.at=t;p.s=s;p.w=w;rp[k]=p;rd.play++;"
+"if(a&&a.playEffect){const r=a.playEffect('dual-rumble',{startDelay:0,duration:Math.max(ms,200),strongMagnitude:s,weakMagnitude:w});"
+"if(r&&r.then)r.then(v=>{if(v==='preempted')rd.cut++;else rd.ok++;},e=>{rd.err++;rd.e=String(e&&e.name||e).slice(0,40);});}"
+"else if(h&&h.pulse)h.pulse(Math.max(s,w),Math.max(ms,200));return;}"
+"rd.kind='phone';if(k===0&&showTouch&&navigator.vibrate)navigator.vibrate(on&&Math.max(s,w)>=0.15?ms:0);}"
+"catch(e){rd.err++;rd.e=String(e&&e.name||e).slice(0,40);}}"
+"setInterval(()=>{if(!rd.rx||!ws||ws.readyState!==1)return;ws.send(JSON.stringify(Object.assign({type:'rumble'},rd)));"
+"rd.rx=rd.play=rd.ok=rd.cut=rd.err=0;},10000);"
 "function onMedia(ab){const u=new Uint8Array(ab),dv=new DataView(ab),t=u[0];"
 "if(t===1){const kf=(u[1]&1)===1,ts=dv.getUint32(6,true)*1000;if(!vdec||vdec.state!=='configured')return;cRx++;"
 // a decoder behind by more than 20 frames (a third of a second at 60) skips to the next key frame, asked for at once;
@@ -562,6 +574,15 @@ static void client_main(void *arg) {
                 add(&g_clients_gen, 1);
                 rt_log("stream: the browser of player %d falls behind at 60 frames a second: 30 while it is in",
                        c->player + 1);
+            }
+            if (strstr((const char *)buf, "\"type\":\"rumble\"")) {   // the page's rumble report, every 10 s
+                char line[300];
+                size_t n = 0;
+                for (const char *q = (const char *)buf; *q && n < sizeof line - 1; q++)   // printable ASCII only
+                    if (*q >= 32 && *q < 127) line[n++] = *q;
+                line[n] = 0;
+                rt_log("stream: the browser of player %d: rumble %s", c->player + 1, line);
+                continue;
             }
             if (strstr((const char *)buf, "\"caps\"")) {   // what the page's VideoDecoder takes
                 c->h264 = strstr((const char *)buf, "\"h264\":1") != NULL;

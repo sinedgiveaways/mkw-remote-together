@@ -234,13 +234,15 @@ Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {
     getGamepads: () => pads.map(p => p === 'chrome' ? chrome : p === 'firefox' ? firefox : null),
     vibrate: ms => calls.push(['vibrate', ms])}});
 %s
+%s
 for (const [k, lo, hi, ms] of STEPS) rumble(k, lo, hi, ms);
 console.log(JSON.stringify(calls));
 """
 
 
 def rumble_calls(node: str, tmp_path: Path, pads: list, steps: list, show_touch: bool = False) -> list:
-    js = RUMBLE % statement(page_script(), "function rumble(")
+    script = page_script()
+    js = RUMBLE % (statement(script, "const rp="), statement(script, "function rumble("))
     js = js.replace("PADS", json.dumps(pads)).replace("SHOW_TOUCH", json.dumps(show_touch))
     js = js.replace("STEPS", json.dumps(steps))
     f = tmp_path / "rumble.js"
@@ -275,3 +277,16 @@ def test_the_page_plays_type_9() -> None:
     assert (
         "else if(t===9){rumble(u[1],dv.getUint16(2,true),dv.getUint16(4,true),dv.getUint16(6,true));}" in page_script()
     )
+
+
+def test_renewals_do_not_restart_the_effect(node: str, tmp_path: Path) -> None:
+    # the game renews every 50 ms and changes up to every 10 ms; each playEffect cuts the last one: the same strength
+    # within 150 ms is not played again (25/12/2026: no gamepad vibrated), a change of a quarter is
+    steps = [[0, 65535, 0, 250]] * 5 + [[0, 65535, 3000, 250]] + [[0, 10000, 0, 250]]
+    out = rumble_calls(node, tmp_path, ["chrome"], steps)
+    assert out == [["play", "dual-rumble", 250, 1.0, 0.0], ["play", "dual-rumble", 250, 0.15, 0.0]]
+
+
+def test_the_page_reports_its_rumble_to_the_host() -> None:
+    script = page_script()
+    assert "ws.send(JSON.stringify(Object.assign({type:'rumble'},rd)));" in script

@@ -50,7 +50,10 @@ How it flows:
 - The game's rumble for a browser's player (`input_rumble` hands it to `stream_rumble` through
   `input_remote_rumble_set`) goes to that browser (type 9: the pad, the heavy and light motors, how long), sent by the
   encoder thread so the game never waits on a socket. The page plays it on that gamepad (`vibrationActuator` in Chrome
-  and Edge, `hapticActuators` in Firefox), or, with the touch controls and no gamepad, as the phone's vibration.
+  and Edge, `hapticActuators` in Firefox, which has it only behind a setting), or, with the touch controls and no
+  gamepad, as the phone's vibration. An effect starts again only 150 ms after the last or for a change of a quarter
+  (each one cuts the one before), and every 10 s the page reports what it did: `stream: the browser of player N:
+  rumble {...}` in the log (messages received, effects played, completed, cut, failed and why, the actuator, the pad).
 - A gamepad the browser maps as non-standard (Firefox, some DirectInput pads) gives its triggers as axes resting at -1:
   the page reads them as ZL and ZR and takes the sticks from the other axes.
 - A browser sends each of its gamepads (3 at most): the first one, with the keyboard and touch controls, is the
