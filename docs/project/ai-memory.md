@@ -19,8 +19,9 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
     mainteneur compte l'archiver puis le supprimer. Les attestations de la v0.10 y sont.
   - `sinedgiveaways/mkw-analysis`, **privé** : diagnostics, captures et fichiers tirés du jeu, sur la release
     `analysis-data` (voir « Échanger des données »).
-- **Version publiée** : MKW Together 0.12 (24/12/2026) : les corrections du jeu par navigateur reprises d'Orbitals,
-  sur la base de la 0.11 (mkw-recomp 0.1.27). Paquet normal et `-noavx2`. Détail dans [CHANGELOG.md](../../CHANGELOG.md).
+- **Version publiée** : MKW Together 0.13 (25/12/2026) : son automatique chez l'ami, retour au 60 après un changement
+  de résolution, textes dans toutes les langues, « MKW Together » à l'écran. Paquet normal et `-noavx2`. Détail dans
+  [CHANGELOG.md](../../CHANGELOG.md).
 - **Travail ouvert** : [roadmap](roadmap.md). Aucune issue ouverte sur `mkw-remote-together` au 14/12/2026.
 - **Branches** de l'ancien fork non reprises (accord du mainteneur, 24/12) : `mkw-together-v0.1.22-base`, `-clean`,
   `-test`, `steam-remote-play`, `steam-rpt*`, étapes dépassées par `mkw-together`.
@@ -40,6 +41,11 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   suite n'a plus besoin, une fois ses conclusions notées ici. Garder seulement ce qui sert encore à une piste ouverte.
 
 ## Repères historiques vérifiables
+
+- **25/12/2026 — v0.13 publiée par Kiro** (demande du mainteneur). PR #20 (noms) fusionnée avant, sans essai en jeu de
+  `test-effc9e8` (dit dans les notes). PR #21 (CHANGELOG `## 0.13`), tag `v0.13` sur `13b8044`, run Release
+  51699681073, brouillon publié par l'API, une seule release v0.13, téléchargements vérifiés, `update.py check
+  --version 0.12` propose `v0.13`. README FR/EN mis à jour.
 
 - **25/12/2026 — « MKW Together » à la place de « MKW Recomp » à l'écran (Kiro, PR #20, demande du mainteneur)** :
   titre de la page À propos, ligne de version du menu F1 (24 langues), version sur Accueil / Fichiers du jeu /
