@@ -49,7 +49,12 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   `hapticActuators` dans Firefox) ou, avec les commandes tactiles et sans manette, par la vibration du téléphone (sans
   force réglable ; à partir de 15 %). Les invités Remote Play avec une manette vibraient déjà (manette virtuelle de
   Steam). Tests : `tests/runtime/input/test_input_remote_rumble.py`, la page avec Node. CI verte sur `464735d`, build
-  de test `test-464735d`. **Non vérifié en jeu.** Inconnu : Firefox ne fait peut-être vibrer que derrière un réglage.
+  de test `test-464735d`. Essai du mainteneur : **le téléphone vibre, aucune manette** (Chrome ni Firefox). Firefox :
+  vibration des manettes derrière un réglage, pas de notre ressort. Chrome : piste, chaque `playEffect` coupe le
+  précédent et le jeu renouvelle toutes les 50 ms (changements jusqu'à toutes les 10 ms). Corrigé (`a53b619`) : un
+  effet ne repart qu'après 150 ms ou pour un écart d'un quart ; la page envoie toutes les 10 s un compte rendu (log
+  `stream: the browser of player N: rumble {...}` : reçus, joués, finis, coupés, erreurs, actionneur, manette).
+  Build de test `test-a53b619`. À vérifier avec Chrome et le log.
 
 - **25/12/2026 — Discord Rich Presence retirée (Kiro, PR #23, décision du mainteneur)** : elle affichait l'application
   Discord de l'amont (nom et icône de mkw-recomp). Supprimés : `runtime/core/presence/` (dont les noms de circuits lus
