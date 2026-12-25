@@ -372,7 +372,10 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Menu F1 réorganisé, nouvelle interface retirée (25/12/2026, branche `feat/menu-languages-in-display`)
 
-- Statut : **corrigé à vérifier** (tests sans le jeu ; build de test au top du mainteneur, plusieurs changements d'abord).
+- Statut : **vérifié** par le mainteneur (build test-0a33d9a, 25/12/2026), avec la suite : titre « LAN » en tête de
+  l'onglet Général renommé « Multiplayer », « Rechercher les mises à jour » en tête d'Avancé > Dev, onglet « Astuces »
+  renommé « Cheat » ; « Cheat », « Multiplayer » et « Dev » identiques dans toutes les langues
+  (`tests/tools/i18n/test_catalog_ui_text.py` SAME).
 - Demandes du mainteneur : « Langue du jeu » et « Langue du menu » dans Écran sous un titre « Langue » ; « Builds de
   test », sa clé et « Oublier la clé » à la fin d'Avancé sous un titre « Dev » ; « Écran de démarrage » et « Interface »
   retirés, avec tout ce qui ne servait qu'à la nouvelle interface de mkw-recomp (« cela nous est totalement inutile »).
@@ -386,8 +389,6 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   keys » dans le log, sans effet).
 - Gardé : sous RecompLauncher (`RECOMPLAUNCHER=1`), l'écran d'accueil est toujours sauté comme avec l'ancien
   `MKW_START_SCREEN=skip` du manifeste (`launcher_start`), sauf configuration à faire, erreur ou View / Select tenu.
-- À vérifier en jeu : l'écran d'accueil classique, le menu F1 (Écran, Général, Avancé), le pavé numérique d'un code,
-  Redémarrer le jeu.
 
 ## Transmettre une découverte
 
