@@ -6,7 +6,7 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
 > Lis AGENTS.md et docs/project/ai-memory.md. Vérifie la branche, le commit et les sources utiles.
 > Résume en français ce qui est établi pour ma demande. Après vérification, consigne toute découverte durable.
 
-## Où on en est (24/12/2026)
+## Où on en est (25/12/2026)
 
 À relire en premier par l'IA qui prend le relais ; mettre à jour quand un point change.
 
@@ -19,9 +19,9 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
     mainteneur compte l'archiver puis le supprimer. Les attestations de la v0.10 y sont.
   - `sinedgiveaways/mkw-analysis`, **privé** : diagnostics, captures et fichiers tirés du jeu, sur la release
     `analysis-data` (voir « Échanger des données »).
-- **Version publiée** : MKW Together 0.14 (25/12/2026) : une qualité par navigateur, vibrations chez les amis du
-  navigateur (Xbox et Android), et le retrait de Discord (pas dans les notes, à la demande du mainteneur). Paquet
-  normal et `-noavx2`. Détail dans [CHANGELOG.md](../../CHANGELOG.md).
+- **Version publiée** : MKW Together 0.15 (25/12/2026) : LAN par internet (jusqu'à 12 PC) et menu F1 réorganisé
+  (Multiplayer, Cheat, Langue, Dev). Tag `v0.15` sur `f04ab9f8`, zips SHA-256 `3b21d53c…` et `511fad3f…` (-noavx2).
+  Le retrait de la nouvelle interface de mkw-recomp n'est pas dans les notes, à la demande du mainteneur.
 - **Travail ouvert** : [roadmap](roadmap.md). Aucune issue ouverte sur `mkw-remote-together` au 14/12/2026.
 - **Branches** de l'ancien fork non reprises (accord du mainteneur, 24/12) : `mkw-together-v0.1.22-base`, `-clean`,
   `-test`, `steam-remote-play`, `steam-rpt*`, étapes dépassées par `mkw-together`.
