@@ -19,9 +19,9 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
     mainteneur compte l'archiver puis le supprimer. Les attestations de la v0.10 y sont.
   - `sinedgiveaways/mkw-analysis`, **privé** : diagnostics, captures et fichiers tirés du jeu, sur la release
     `analysis-data` (voir « Échanger des données »).
-- **Version publiée** : MKW Together 0.13 (25/12/2026) : son automatique chez l'ami, retour au 60 après un changement
-  de résolution, textes dans toutes les langues, « MKW Together » à l'écran. Paquet normal et `-noavx2`. Détail dans
-  [CHANGELOG.md](../../CHANGELOG.md).
+- **Version publiée** : MKW Together 0.14 (25/12/2026) : une qualité par navigateur, vibrations chez les amis du
+  navigateur (Xbox et Android), et le retrait de Discord (pas dans les notes, à la demande du mainteneur). Paquet
+  normal et `-noavx2`. Détail dans [CHANGELOG.md](../../CHANGELOG.md).
 - **Travail ouvert** : [roadmap](roadmap.md). Aucune issue ouverte sur `mkw-remote-together` au 14/12/2026.
 - **Branches** de l'ancien fork non reprises (accord du mainteneur, 24/12) : `mkw-together-v0.1.22-base`, `-clean`,
   `-test`, `steam-remote-play`, `steam-rpt*`, étapes dépassées par `mkw-together`.
@@ -41,6 +41,11 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
   suite n'a plus besoin, une fois ses conclusions notées ici. Garder seulement ce qui sert encore à une piste ouverte.
 
 ## Repères historiques vérifiables
+
+- **25/12/2026 — v0.14 publiée par Kiro** (demande du mainteneur, qui ne veut pas le retrait de Discord dans les
+  notes). PR #26 (CHANGELOG `## 0.14`), tag `v0.14` sur `f2a8f11`, run Release 51720349936, brouillon publié par
+  l'API, une seule release v0.14, téléchargements vérifiés, `update.py check --version 0.13` propose `v0.14`. README
+  FR/EN mis à jour.
 
 - **25/12/2026 — Une qualité par navigateur, automatique (Kiro, PR #25, choix 1 du mainteneur)** : un encodeur par
   navigateur, chacun sur son thread (`video_main`) ; l'image est capturée une fois (5 tampons partagés avec compteur de

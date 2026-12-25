@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.jpg" width="320" alt="MKW Together"></p>
 
-<h1 align="center">MKW Together v0.13</h1>
+<h1 align="center">MKW Together v0.14</h1>
 
 <p align="center">
   <b>Français</b> · <a href="README.en.md">English</a>
@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.13/mkw-together-v0.13-windows-x64.zip"><b>⬇ Télécharger : MKW Together v0.13 (Windows x64, zip)</b></a>
+  <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.14/mkw-together-v0.14-windows-x64.zip"><b>⬇ Télécharger : MKW Together v0.14 (Windows x64, zip)</b></a>
 </p>
 
 <p align="center">
-  Processeur sans AVX2 (AMD FX, Intel avant Haswell) : <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.13/mkw-together-v0.13-windows-x64-noavx2.zip">version -noavx2</a>
+  Processeur sans AVX2 (AMD FX, Intel avant Haswell) : <a href="https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.14/mkw-together-v0.14-windows-x64-noavx2.zip">version -noavx2</a>
 </p>
 
 ---
@@ -29,6 +29,16 @@ son code est dans ce dépôt (voir [Contenu du dépôt](#contenu-du-dépôt)).
 
 > **Rien du jeu n'est inclus.** Il faut votre propre copie de Mario Kart World, extraite de votre propre console
 > (`exefs/` et `romfs/`, ou un fichier `.nup` / `.nx`). Version 1.0.0, 1.8.0 ou 1.9.0.
+
+## Nouveautés de la v0.14
+
+- **Une qualité par navigateur** dans le jeu en ligne : un ami dont le navigateur ne suit pas (Firefox en 1080p à 60,
+  un téléphone) descend seul, d'abord à 30 images par seconde puis à une résolution plus basse ; les autres gardent
+  la qualité choisie. Deux amis sur le même navigateur partagent son image.
+- **Les vibrations chez les amis** : la manette d'un ami vibre avec le jeu (manettes Xbox, dans Chrome ou Edge), ou
+  son téléphone Android avec les commandes tactiles. Les manettes PlayStation et Firefox ne le permettent pas.
+
+La v0.14 s'installe toute seule depuis la v0.13 (l'écran d'accueil la propose).
 
 ## Nouveautés de la v0.13
 
@@ -117,7 +127,7 @@ La v0.9 s'installe toute seule depuis la v0.8 (l'écran d'accueil la propose), s
 
 ## Contenu du zip
 
-Le zip (`mkw-together-v0.13-windows-x64.zip`, 220 Mo, [Release v0.13](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.13)) contient le dossier `mkw-together/` avec les éléments
+Le zip (`mkw-together-v0.14-windows-x64.zip`, 220 Mo, [Release v0.14](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.14)) contient le dossier `mkw-together/` avec les éléments
 ci-dessous. Les quatre DLL sont aussi dans le dossier [`dll/`](dll/) de ce dépôt : si l'une manque à côté de
 `mkw-together.exe`, copiez-la depuis ce dossier.
 
@@ -150,7 +160,7 @@ Le jeu se déclare à Steam sous l'identité d'un jeu de votre bibliothèque qui
 
 ### Installation
 
-1. Téléchargez le zip depuis ce [lien de téléchargement](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.13/mkw-together-v0.13-windows-x64.zip) et dézippez-le dans un dossier.
+1. Téléchargez le zip depuis ce [lien de téléchargement](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.14/mkw-together-v0.14-windows-x64.zip) et dézippez-le dans un dossier.
 2. Lancez `mkw-together.exe`, ouvrez **Fichiers du jeu**, choisissez votre dump puis appuyez sur **Set up**.
    La première préparation est longue (le jeu est compilé sur votre machine). Ensuite, **Jouer**.
 
@@ -250,9 +260,9 @@ encore été faite au moment de son écriture.
 
 ### Vérifier le build
 
-Les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v0.13`. SHA-256 :
-`cdbded0160465d36b408871c559bf0e3eb24a63fd4accfd0d443b3f61232fe60` (`mkw-together-v0.13-windows-x64.zip`) et
-`8a5cc8a0e5a63abae3795b9eadf86f7f13b722655e937ae312c63663a6301b9c` (`-noavx2`). Vérifiable avec
+Les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v0.14`. SHA-256 :
+`e11bbfc3eeed2ac28b3fc139b8a4145cda1e1ee07620d6a467b4bdaf9f05b1b7` (`mkw-together-v0.14-windows-x64.zip`) et
+`d67a5f11fede2437d4351bbe49df5712f25207610eb499844dc83508d6794171` (`-noavx2`). Vérifiable avec
 `certutil -hashfile <zip> SHA256` et `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`
 (la v0.10 : `--repo sinedgiveaways/mkw-recomp`). Documentation détaillée :
 [`docs/guides/remote-play.md`](docs/guides/remote-play.md).
