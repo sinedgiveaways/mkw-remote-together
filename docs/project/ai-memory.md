@@ -451,6 +451,11 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   au helper sur un thread à lui (`ov_inet_win.c`), une partie sans réponse en 20 s sort de la liste (`Lobby.forget`),
   et les raisons d'un échec ont leurs textes traduits (`UI_NOTICE_INET_LOBBY_*`). Reste : quitter le jeu en hébergeant
   tue le helper (job) ; la partie reste listée jusqu'à expiration, puis la demande sans réponse la retire.
+- Test suivant (test-d826a64) : tout marche (exclure, bloquer, refus à la session suivante, débloquer, revenir), mais
+  la partie arrêtée restait encore listée. Essai sur les vrais relais : `offchain.pub` répond OK à l'annonce fermée
+  mais garde la dernière annonce ouverte et la donne aux joueurs suivants ; les trois autres la remplacent. Corrigé :
+  à l'arrêt, une suppression NIP-09 (kind 5, tag `a` = `30078:<clé>:mkw-lan`) en plus, l'annonce fermée vit 150 s,
+  et un joueur ignore une annonce ouverte plus ancienne que la fermeture vue (`Lobby.ended`). Vérifié sur les 4 relais.
 
 ## Transmettre une découverte
 

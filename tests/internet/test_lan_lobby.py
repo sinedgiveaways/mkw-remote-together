@@ -6,8 +6,9 @@
   the game's or the mods: the game line), and holds no address; closing it, or its expiration, takes the game off.
 - a join request without work from a stranger is dropped; with it, the two sides talk in messages only they can read
   (the relay sees no code), and a third key cannot read them.
-- a game that did not answer is forgotten (off the list); a public host's close waits for the relay's OK to its
-  closing announcement, and gives up after CLOSE_WAIT.
+- a game that did not answer is forgotten (off the list); a public host's close sends a closing announcement and a
+  deletion, waits for the relay's OKs, and gives up after CLOSE_WAIT; an open announcement older than the closing one,
+  given after it, stays out.
 
 Needs @noble/curves (internet/README.md): skipped without it; MKW_TEST_NODE_PATH points Node at it.
 Usage: uv run pytest tests/internet/test_lan_lobby.py
@@ -96,16 +97,28 @@ function lobby(game, log) {
   host.unannounce();
   await delay(50);
   out.closed = pl.includes('gone ' + id);
-  // a game that did not answer, forgotten; then a closing host waits for the relay's OK, at most CLOSE_WAIT
+  // an open announcement that a relay gives after the closing one (offchain.pub kept one), made a second before it
+  const stale = L.makeEvent(host.secret, 30078, [['d', 'mkw-lan'], ['t', 'mkw-lan:' + G],
+    ['expiration', String(Math.floor(Date.now() / 1000) + 150)]], JSON.stringify({ v: 1, friends: 1 }), L.POW);
+  await delay(1100);
+  // a game turned on again is listed; one that did not answer, forgotten; a closing host waits for the relay's OK
   host.announce({ friends: 0 });
   await delay(50);
+  out.on_again = pl.includes('game ' + id + ' 0');
   pl.length = 0;
   player.forget(id);
   out.forgot = pl.includes('gone ' + id) && !player.keyOf(id);
   okAfter = 200;
   let t0 = Date.now();
+  const before = seen.length;
   await host.close();
   out.close_waited = Date.now() - t0;
+  const sent = seen.slice(before).map(t => JSON.parse(t)[1]);
+  out.deleted = sent.some(e => e.kind === 5 && e.tags.some(t => t[0] === 'a' && t[1] === '30078:' + host.me + ':mkw-lan'));
+  await delay(20);
+  pl.length = 0;
+  player.read(JSON.stringify(['EVENT', 'games', stale]));
+  out.stale_out = !pl.includes('game ' + id + ' 1') && !player.keyOf(id);
   okAfter = -1;
   const silent = lobby(G, []);
   await delay(20);
@@ -163,7 +176,7 @@ def test_a_closed_game_leaves_the_list(out: dict) -> None:
 
 
 def test_a_silent_game_is_forgotten_and_close_waits_for_the_relays(out: dict) -> None:
-    assert out["forgot"]
+    assert out["on_again"] and out["forgot"] and out["deleted"] and out["stale_out"]
     assert 150 <= out["close_waited"] < out["close_wait"]  # the relay's OK, 200 ms later
     assert out["close_wait"] - 50 <= out["close_gave_up"] < out["close_wait"] + 500
     assert out["close_quiet"] < 50
