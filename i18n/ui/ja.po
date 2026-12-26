@@ -4408,11 +4408,11 @@ msgstr "プレイヤー名"
 
 msgctxt "UI_MENU_INET_NAME_DESC"
 msgid ""
-"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
-"their players' list. When you host a public game, the public list shows it, and anyone can read "
-"that list."
+"Type a name on the keyboard while this row is selected (16 letters at most). The hosts of the "
+"games you join see it in their players' list. When you host a public game, the public list shows "
+"it, and anyone can read that list."
 msgstr ""
-"名前（16文字まで）をコピーしてから、これを押してください。参加したゲームのホストは、プレイヤー一覧でこの名前を見ます。公開ゲームをホストすると、公開リストにこの名前が表示され、そのリストはだれでも見られます。"
+"この行を選択している間に、名前（16文字まで）をキーボードで入力してください。参加したゲームのホストは、プレイヤー一覧でこの名前を見ます。公開ゲームをホストすると、公開リストにこの名前が表示され、そのリストはだれでも見られます。"
 
 #. The Player name row's value while no name is set
 msgctxt "UI_MENU_INET_NAME_NONE"
@@ -4423,11 +4423,6 @@ msgstr "なし"
 msgctxt "UI_NOTICE_INET_NAME_SET"
 msgid "Internet LAN: your player name is now %s."
 msgstr "インターネットLAN：プレイヤー名を%sにしました。"
-
-msgctxt "UI_NOTICE_INET_NAME_BAD"
-msgid ""
-"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
-msgstr "インターネットLAN：クリップボードに名前がありません。名前（16文字まで）をコピーしてから、もう一度押してください。"
 
 msgctxt "UI_MENU_INET_PLACES"
 msgid "PCs in your game"
@@ -4511,6 +4506,11 @@ msgid ""
 "A game marked with a password asks one: type the password its host gave you on the keyboard, then "
 "press its Join."
 msgstr "パスワードありのゲームはパスワードが必要です：ホストから教えてもらったパスワードをキーボードで入力し、そのゲームの「参加」を押してください。"
+
+#. A Join row's note, greyed out, while the player's request to another game waits for its answer
+msgctxt "UI_MENU_INET_ASKING"
+msgid "waiting for an answer"
+msgstr "返事を待っています"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

@@ -148,13 +148,10 @@ void ov_inet_proc_stop(void) {
     if (pid > 0 && !plat_thread_spawn(ending_main, (void *)(intptr_t)pid, "inet helper end", 0)) ending_main((void *)(intptr_t)pid);
 }
 
-// ---- this player's own key (ov_inet_identity): 32 random bytes made once, kept in inet-identity.key next to the
-// program, readable by this user only (0600, as ssh keys; Linux has no DPAPI). Never written to a log;
+// ---- this player's own key (ov_inet_identity): 32 random bytes made once, kept in inet/identity.key of the game
+// folder (as ov_inet_win.c), readable by this user only (0600, as ssh keys; Linux has no DPAPI). Never written to a log;
 // ov_inet_identity_forget removes it, and the next session makes another.
-static int identity_path(char *out, size_t cap) {
-    char dir[PLAT_PATH_MAX];
-    return exe_dir(dir, sizeof dir) && snprintf(out, cap, "%s/inet-identity.key", dir) < (int)cap;
-}
+static int identity_path(char *out, size_t cap) { return ov_inet_file("identity.key", out, cap); }
 
 int ov_inet_identity(uint8_t key[32]) {
     char p[PLAT_PATH_MAX + 32];
@@ -164,7 +161,7 @@ int ov_inet_identity(uint8_t key[32]) {
         ssize_t got = read(fd, key, 32);
         close(fd);
         if (got == 32) return 1;
-        rt_log("inet: inet-identity.key unreadable: a new key");
+        rt_log("inet: inet/identity.key unreadable: a new key");
     }
     if (!plat_random(key, 32)) return 0;
     char tmp[PLAT_PATH_MAX + 48];

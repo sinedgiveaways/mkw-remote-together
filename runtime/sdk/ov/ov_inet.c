@@ -22,7 +22,7 @@ static uint16_t bridge_port;   // network order
 static uint8_t bridge_token[16];
 static uint32_t address;   // network order
 static char reason[160];
-static int is_public, browsing, has_password;
+static int is_public, browsing, has_password, asking, host_ping = -1;   // asking: a pick waits for its answer
 static struct { char id[17]; int pcs, places, locked; char name[OV_INET_NAME]; } list[OV_INET_LIST];   // public games (under lock)
 static int nlist;
 static struct { char addr[16]; char key[65]; char name[OV_INET_NAME]; int ping; } friends[OV_INET_FRIENDS];   // a host's PCs (lock)
@@ -59,7 +59,7 @@ static void notice(UiTextId id, const char *arg, int secs) {
 static void failed(const char *why) {
     plat_mutex_lock(&lock);
     state = OV_INET_FAILED, peers = 0, bridge_port = 0, address = 0;
-    is_public = browsing = nlist = nfriends = has_password = 0;
+    is_public = browsing = nlist = nfriends = has_password = asking = 0, host_ping = -1;
     snprintf(reason, sizeof reason, "%s", why);
     plat_mutex_unlock(&lock);
     rt_log("inet: stopped: %s", why);
@@ -137,18 +137,18 @@ static void name_line(char *line, size_t cap) {   // "name <hex>" of MKW_INET_NA
     size_t n = (size_t)snprintf(line, cap, "name ");
     for (const uint8_t *c = (const uint8_t *)name; *c && n + 3 <= cap; c++) n += (size_t)snprintf(line + n, cap - n, "%02x", *c);
 }
-int ov_inet_set_name(const char *text) {
+int ov_inet_set_name(const char *text, int said) {
     char name[OV_INET_NAME], line[OV_INET_NAME * 2 + 8];
-    if (!ov_inet_clean_name(text, name)) {
-        notice(UI_NOTICE_INET_NAME_BAD, NULL, 10);
-        return 0;
+    int any = ov_inet_clean_name(text, name);   // nothing left: no name
+    const char *was = cfg_get("MKW_INET_NAME");
+    if (strcmp(was ? was : "", name)) {
+        cfg_set("MKW_INET_NAME", name);
+        rt_log("inet: player name %s (%d bytes)", any ? "set" : "removed", (int)strlen(name));
     }
-    cfg_set("MKW_INET_NAME", name);
-    rt_log("inet: player name set (%d bytes)", (int)strlen(name));
-    notice(UI_NOTICE_INET_NAME_SET, name, 8);
+    if (said && any) notice(UI_NOTICE_INET_NAME_SET, name, 8);
     name_line(line, sizeof line);
     if (state != OV_INET_OFF && state != OV_INET_FAILED) ov_inet_proc_send(line);   // a public host announces it again
-    return 1;
+    return any;
 }
 static int places_wanted(void) {
     int n = cfg_int("MKW_INET_PLACES");
@@ -218,12 +218,18 @@ int ov_inet_kick(const char *addr, int block) {
     return ov_inet_proc_send(line) == 0;
 }
 
-// ---- the players blocked: inet-blocked.txt in the game folder, "<key> <YYYY-MM-DD>[ <name>]" a line, kept from one
+// ---- the players blocked: inet/blocked.txt in the game folder, "<key> <YYYY-MM-DD>[ <name>]" a line, kept from one
 // session to the next (a key is no secret: the player's own public key; the name, the one it had then)
-static void blocks_path(char *out, size_t cap) {
+// The Internet LAN's files: in inet/ of the game folder ({data} under RecompLauncher, which keeps that folder with the
+// saves: tools/build/recomplauncher.json), not beside the program, which an update replaces
+int ov_inet_file(const char *name, char *out, size_t cap) {
     const char *g = cfg_game_dir();
-    snprintf(out, cap, "%s/inet-blocked.txt", g && *g ? g : ".");
+    char dir[1100];
+    snprintf(dir, sizeof dir, "%s/inet", g && *g ? g : ".");
+    plat_file_mkdir_p(dir);
+    return snprintf(out, cap, "%s/%s", dir, name) < (int)cap;
 }
+static void blocks_path(char *out, size_t cap) { ov_inet_file("blocked.txt", out, cap); }
 static void blocks_read(void) {   // under lock
     if (nblocks >= 0) return;
     nblocks = 0;
@@ -378,7 +384,7 @@ void ov_inet_line(const char *line) {
         uint16_t pn = (uint16_t)port;
         bridge_port = (uint16_t)((pn >> 8) | (pn << 8)), memcpy(bridge_token, t, 16), address = a;
         if (state == OV_INET_STARTING) state = host_role ? OV_INET_HOST : OV_INET_JOINING;
-        browsing = 0;   // a public game picked: the session is that game's now
+        browsing = asking = 0;   // a public game picked: the session is that game's now
         plat_mutex_unlock(&lock);
         rt_log("inet: %s, this PC is %s on the Internet LAN", host_role ? "hosting" : "joining", ip);   // no port, no token
     } else if (!strcmp(what, "invitation")) {
@@ -422,7 +428,9 @@ void ov_inet_line(const char *line) {
         rt_log("inet: %s is player %.4s of the public list", arg, key);   // its tag only
     } else if (!strcmp(what, "ping")) {   // every 2 s: not logged
         int ms = -1;
-        if (sscanf(rest, "%*15s %d", &ms) == 1 && ms >= 0 && ms < 60000) friend_ping(arg, ms);
+        if (sscanf(rest, "%*15s %d", &ms) != 1 || ms < 0 || ms >= 60000) return;
+        if (host_role) friend_ping(arg, ms);
+        else host_ping = ms;   // a friend: its round trip to the host
     } else if (!strcmp(what, "password")) {
         has_password = !strcmp(arg, "on");
         rt_log("inet: the public game %s a password", has_password ? "asks" : "no longer asks");
@@ -456,11 +464,13 @@ void ov_inet_line(const char *line) {
     } else if (!strcmp(what, "lobby-gone")) {
         list_drop(arg);
     } else if (!strcmp(what, "lobby-asked")) {
+        asking = 1;
         char shown[5];
         snprintf(shown, sizeof shown, "%.4s", arg);
         rt_log("inet: asked public game %s", shown);
         notice(UI_NOTICE_INET_LOBBY_ASKED, shown, 10);
     } else if (!strcmp(what, "lobby-error")) {
+        asking = 0;
         char w[64];
         words(arg, w, sizeof w);
         rt_log("inet: public games: %s", w);
@@ -598,6 +608,8 @@ static int password_line(const char *what, const char *text, char *line, size_t 
     return 1;
 }
 int ov_inet_has_password(void) { return has_password; }
+int ov_inet_asking(void) { return asking; }
+int ov_inet_host_ping(void) { return state == OV_INET_GUEST ? host_ping : -1; }
 int ov_inet_set_password(const char *text, int asked) {
     char line[OV_INET_PASSWORD * 8 + 16];
     if (state != OV_INET_HOST) return 0;
@@ -673,7 +685,7 @@ void ov_inet_stop(void) {
     ov_inet_proc_stop();
     plat_mutex_lock(&lock);
     state = OV_INET_OFF, peers = 0, bridge_port = 0, address = 0, reason[0] = 0;
-    is_public = browsing = nlist = nfriends = has_password = 0;
+    is_public = browsing = nlist = nfriends = has_password = asking = 0, host_ping = -1;
     plat_mutex_unlock(&lock);
     rt_log("inet: stopped");
 }

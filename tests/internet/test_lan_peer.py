@@ -1,7 +1,7 @@
 """internet/lan_peer.cjs end to end on this PC: a host and two friends' helpers (MKW_INET_TEST_LOCAL=1, WebRTC on
 loopback, no STUN), the codes exchanged as players do, then a fake game on each PC: a friend's broadcast reaches the
 host and the other friend, a datagram between two friends goes through the host, the host's broadcast reaches both,
-a friend leaving is seen by the host; a second invitation, a wrong code and a used code are refused. Each code
+a friend leaving is seen by the host, once; a second invitation, a wrong code and a used code are refused. Each code
 carries the game of its PC (the game line: MKW Together's version, the game's, the mods' hash): a friend refuses the
 invitation of another MKW Together, game version or mods, the host a response without it (an older MKW Together),
 and a helper that got no game line takes no command. A friend's name (the name line, cleaned) reaches the host in
@@ -72,6 +72,7 @@ const ip=t=>t.split('.').reduce((a,x)=>(a*256+ +x)>>>0,0),delay=ms=>new Promise(
  out.host=H.got.map(x=>x.from+':'+x.text).sort();out.g1=G1.got.map(x=>x.from+':'+x.text).sort();out.g2=G2.got.map(x=>x.from+':'+x.text).sort();
  out.no_secret=!host.lines.concat(g1.lines,g2.lines).some(l=>/MKI (peer|answered)/.test(l)&&/[A-Za-z0-9_-]{100,}/.test(l));
  g2.stdin.end();await host.wait('peer-down '+out.g2_ip,10000).then(()=>out.down=true,()=>out.down=false);
+ await delay(1500);out.downs=host.lines.filter(l=>l==='MKI peer-down '+out.g2_ip).length;   // once, not once a side
  console.log(JSON.stringify(out));[H,G1,G2].forEach(g=>g.close());[host,g1].forEach(p=>p.stdin.end());setTimeout(()=>process.exit(0),500);
 })().catch(e=>{console.error(e.stack);process.exit(1);});
 """
@@ -124,7 +125,7 @@ def test_a_code_of_another_game_is_refused(out: dict) -> None:
 
 
 def test_a_friend_leaving_is_seen_and_no_code_is_printed_elsewhere(out: dict) -> None:
-    assert out["down"] and out["no_secret"]
+    assert out["down"] and out["no_secret"] and out["downs"] == 1
 
 
 def test_a_friends_name_and_the_places(out: dict) -> None:

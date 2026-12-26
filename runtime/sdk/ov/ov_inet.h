@@ -79,6 +79,10 @@ int ov_inet_pick(int i, const char *password);
 // the helper's word (MKI password on|off) sets has_password
 int ov_inet_set_password(const char *text, int asked);
 int ov_inet_has_password(void);
+int ov_inet_asking(void);      // a player: a pick waits for its answer (the Join rows wait too)
+int ov_inet_host_ping(void);   // a friend: its round trip to the host in ms, -1 not yet or not a friend
+// The Internet LAN's file name in inet/ of the game folder (the folder made): blocked.txt, identity.key. 0 too long.
+int ov_inet_file(const char *name, char *out, size_t cap);
 // ---- a host's friends and the players it blocked. A public player is known by its own key (the identity line: the
 // same from one session to the next, seen by the host only), shown by its first four letters.
 #define OV_INET_FRIENDS 11
@@ -93,10 +97,10 @@ int ov_inet_blocked(int i, char tag[5], char date[11], char name[OV_INET_NAME]);
 int ov_inet_unblock(int i);
 int ov_inet_new_identity(void);   // off only: this PC's player key is erased, the next session makes another
 // This player's name: text cleaned (out: what is left, "" none; 1 when something is); set: cleaned into MKW_INET_NAME
-// with a notice, and told to a running session (0 and a notice when nothing is left). A host's places (MKW_INET_PLACES,
-// 2 to 12 PCs) changed: told to its session.
+// ("" none) and told to a running session, as it is typed; said: a notice with it (Enter). A host's places
+// (MKW_INET_PLACES, 2 to 12 PCs) changed: told to its session.
 int ov_inet_clean_name(const char *text, char out[OV_INET_NAME]);
-int ov_inet_set_name(const char *text);
+int ov_inet_set_name(const char *text, int said);
 void ov_inet_places_changed(void);
 
 // For the platform's side (ov_inet_win.c, linux_inet.c) and the tests: one line the helper printed, and its end.

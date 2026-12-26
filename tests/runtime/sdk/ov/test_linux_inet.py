@@ -6,8 +6,8 @@ run with a stand-in internet/lan_peer.cjs on the real Node:
   its stderr goes to logs/inet.log of the game folder.
 - stopping closes its stdin: it ends by itself, and is waited for apart (the caller does not wait); a line sent to a
   helper gone fails without killing the game (no SIGPIPE).
-- this player's key is made once, kept in inet-identity.key readable by this user only (0600), the same the next
-  time, and gone once forgotten.
+- this player's key is made once, kept in inet/identity.key of the game folder, readable by this user only (0600),
+  the same the next time, and gone once forgotten.
 
 Why: the Internet LAN was Windows only; on Linux nobody could test it in a game yet (the maintainer, 26/12/2026), so
 the process plumbing is checked here. Linux only (fork, socketpair).
@@ -74,6 +74,12 @@ static int plat_exe_path(char *out, size_t cap) { return snprintf(out, cap, "%s"
 static char *plat_last_sep(const char *p) { return strrchr(p, '/'); }
 static int plat_random(void *out, size_t n) { return getrandom(out, n, 0) == (ssize_t)n; }
 static const char *cfg_game_dir(void) { return game; }
+int ov_inet_file(const char *name, char *out, size_t cap) {   // ov_inet.c's: inet/ of the game folder
+    char d[PLAT_PATH_MAX + 8];
+    snprintf(d, sizeof d, "%s/inet", game);
+    mkdir(d, 0755);
+    return snprintf(out, cap, "%s/%s", d, name) < (int)cap;
+}
 static void rt_log(const char *fmt, ...) {
     char b[600];
     __builtin_va_list ap;
@@ -180,7 +186,7 @@ def out(tmp_path_factory: pytest.TempPathFactory) -> dict:
     env = {**os.environ, "PATH": f"{Path(node).parent}:{os.environ.get('PATH', '')}"}
     r = subprocess.run([str(exe), str(prog), str(game), node], capture_output=True, text=True, timeout=60, env=env)
     assert r.returncode == 0, r.stderr
-    key = prog / "inet-identity.key"
+    key = game / "inet/identity.key"
     return {
         "lines": r.stdout.splitlines(),
         "inet_log": (game / "logs/inet.log").read_text(encoding="utf-8"),

@@ -32,7 +32,7 @@
       "file": [{ "path": "{data}/mkw.ini" }]
     }
   ],
-  "saves": ["{data}/profile"],
+  "saves": ["{data}/profile", "{data}/inet"],
   "folders": {
     "game": [{ "path": "{data}/romfs" }],
     "logs": [{ "path": "{data}/logs" }],

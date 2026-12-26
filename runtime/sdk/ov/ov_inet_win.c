@@ -145,8 +145,8 @@ void ov_inet_proc_stop(void) {
     if (e && !plat_thread_spawn(ending_main, e, "inet helper end", 0)) ending_main(e);   // not the menu's frame: no wait
 }
 
-// ---- this player's own key (ov_inet_identity): 32 random bytes made once, kept in inet-identity.key next to the
-// program, encrypted for this Windows account with DPAPI as launcher_update.cpp's test builds key (crypt32 loaded
+// ---- this player's own key (ov_inet_identity): 32 random bytes made once, kept in inet/identity.key of the game
+// folder ({data} under RecompLauncher, kept with the saves; not beside the program, which an update replaces), encrypted for this Windows account with DPAPI as launcher_update.cpp's test builds key (crypt32 loaded
 // here, not linked). Never written to a log; ov_inet_identity_forget removes it, and the next session makes another.
 typedef struct {
     DWORD cbData;
@@ -161,13 +161,7 @@ static FARPROC crypt32_fn(const char *name) {
     return m ? GetProcAddress(m, name) : NULL;
 }
 
-static int identity_path(char *out, size_t cap) {
-    char exe[PLAT_PATH_MAX];
-    if (!plat_exe_path(exe, sizeof exe)) return 0;
-    char *cut = plat_last_sep(exe);
-    if (cut) *cut = 0;
-    return snprintf(out, cap, "%s/inet-identity.key", exe) < (int)cap;
-}
+static int identity_path(char *out, size_t cap) { return ov_inet_file("identity.key", out, cap); }
 
 int ov_inet_identity(uint8_t key[32]) {
     char p[PLAT_PATH_MAX + 32];
@@ -183,7 +177,7 @@ int ov_inet_identity(uint8_t key[32]) {
         if (plain.pbData) SecureZeroMemory(plain.pbData, plain.cbData), LocalFree(plain.pbData);
         free(blob);
         if (ok) return 1;
-        rt_log("inet: inet-identity.key unreadable (another Windows account?): a new key");
+        rt_log("inet: inet/identity.key unreadable (another Windows account or PC?): a new key");
     }
     if (!plat_random(key, 32)) return 0;
     KeyBlob in = {32, key}, out = {0, NULL};
@@ -195,9 +189,9 @@ int ov_inet_identity(uint8_t key[32]) {
 }
 
 int ov_inet_identity_forget(void) {
-    wchar_t dir[1024], p[1100];
-    if (!exe_dir(dir, 1024)) return 0;
-    _snwprintf(p, 1100, L"%ls\\inet-identity.key", dir), p[1099] = 0;
+    char u[PLAT_PATH_MAX + 32];
+    wchar_t p[PLAT_PATH_MAX + 32];
+    if (!identity_path(u, sizeof u) || MultiByteToWideChar(CP_UTF8, 0, u, -1, p, PLAT_PATH_MAX + 32) <= 0) return 0;
     int ok = DeleteFileW(p) || GetLastError() == ERROR_FILE_NOT_FOUND;
     rt_log("inet: player key %s", ok ? "forgotten" : "not removed");
     return ok;

@@ -3,9 +3,9 @@ gives the bridge and this PC's address, the codes go to the clipboard and never 
 down), the helper's first line says which game this PC runs (MKW Together's version, the game's, the mods' hash: the
 codes carry it, internet/lan_peer.cjs refuses another game's), a player's public games listed from the helper's lines
 (updated, gone, damaged ones left out, with their places, host's name and password mark) and picked (a locked one
-with the password copied) (a pick that did not go says why in the player's language),
+with the password typed; the Join rows wait for an answer) (a pick that did not go says why in the player's language),
 this player's own key sent at the start and never logged, its name cleaned and sent, a host's places sent, its password set and removed, its friends' round trips, a host's
-friends kicked and blocked (inet-blocked.txt read at the start, written, a player unblocked), a damaged ready line
+friends kicked and blocked (inet/blocked.txt read at the start, written, a player unblocked), a damaged ready line
 stops the session, a code from the clipboard is checked before it goes to the helper, and
 ov_inet_frame writes the same 29 bytes as internet/lan_route.cjs's local().
 
@@ -33,6 +33,7 @@ HARNESS = r"""
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <sys/stat.h>
 #include "ov_inet.h"
 typedef struct { int x; } PlatMutex;
 #define PLAT_MUTEX_INIT {0}
@@ -74,6 +75,7 @@ static void cfg_set(const char *k, const char *v) {
 static int cfg_int(const char *k) { return !strcmp(k, "MKW_INET_PLACES") ? atoi(inet_places) : 0; }
 static const char *game_dir;
 static const char *cfg_game_dir(void) { return game_dir; }
+static void plat_file_mkdir_p(const char *path) { printf("mkdir %s\n", strrchr(path, '/')); mkdir(path, 0755); }
 static int plat_file_write_atomic(const char *path, const void *data, size_t n) {
     FILE *f = fopen(path, "wb");
     int ok = f && fwrite(data, 1, n, f) == n;
@@ -100,7 +102,7 @@ void ov_inet_proc_stop(void) { printf("stop\n"); }
 
 static void show_file(void) {
     char p[600], l[200];
-    snprintf(p, sizeof p, "%s/inet-blocked.txt", game_dir);
+    snprintf(p, sizeof p, "%s/inet/blocked.txt", game_dir);
     FILE *f = fopen(p, "r");
     printf("file");
     while (f && fgets(l, sizeof l, f)) l[strcspn(l, "\r\n")] = 0, printf(" [%s]", l);
@@ -150,7 +152,11 @@ int main(int argc, char **argv) {
     int nopass = ov_inet_pick(0, NULL);   // a locked game: its password copied first
     printf("pick without %d\n", nopass);
     ov_inet_pick(0, "  s\xc3\xa9same \r\n");
+    int idle_ask = ov_inet_asking();
+    ov_inet_line("MKI lobby-asked 1111111111111111");
+    int waiting = ov_inet_asking();
     ov_inet_line("MKI lobby-error wrong-password");
+    printf("asking %d %d %d\n", idle_ask, waiting, ov_inet_asking());   // the Join rows wait for the answer
     // the reasons a pick did not go: each its own text, any other the helper's words
     ov_inet_line("MKI lobby-error that-host-refused-you");
     ov_inet_line("MKI lobby-error no-answer-from-that-game");
@@ -165,8 +171,11 @@ int main(int argc, char **argv) {
     ov_inet_clean_name("abcdefghijklmnopqrstuvwxyz", cleaned);
     printf(" %d", (int)strlen(cleaned));
     printf("\n");
-    int bad = ov_inet_set_name("<>!");   // one call a statement: printf's arguments have no order
-    int good = ov_inet_set_name(" Ana  Mar\xc3\xad" "a ");
+    int bad = ov_inet_set_name("<>!", 1);   // one call a statement: printf's arguments have no order
+    printf("name after bad [%s]\n", inet_name);
+    int good = ov_inet_set_name(" Ana  Mar\xc3\xad" "a ", 0);
+    int said = ov_inet_set_name(" Ana  Mar\xc3\xad" "a ", 1);   // Enter: said, not set again
+    printf("said %d\n", said);
     printf("set %d %d [%s]\n", bad, good, inet_name);
     // a host's friends kicked and blocked: the blocked list read at the start, its file written, a player unblocked
     ov_inet_host();
@@ -247,7 +256,8 @@ def out(tmp_path_factory: pytest.TempPathFactory) -> list[str]:
     game = d / "game"
     game.mkdir()
     # a player blocked before, and a damaged line that is left out
-    (game / "inet-blocked.txt").write_text("a" * 64 + " 2026-12-01\nnot a key 2026-12-02\n", encoding="utf-8")
+    (game / "inet").mkdir()
+    (game / "inet/blocked.txt").write_text("a" * 64 + " 2026-12-01\nnot a key 2026-12-02\n", encoding="utf-8")
     return srccut.run(exe, str(game)).stdout.splitlines()
 
 
@@ -346,8 +356,10 @@ def test_a_pick_that_did_not_go_says_why_in_the_players_language(out: dict) -> N
 
 def test_a_players_name_is_cleaned_and_said_and_a_hosts_places(out: dict) -> None:
     assert "clean 1 [Zoé b x] 0 [] 16" in out  # no control, symbol or emoji; a cut UTF-8 byte dropped; 16 at most
-    assert "set 0 1 [Ana María]" in out and any(x.startswith("notice N27:") for x in out)  # nothing left: refused
-    assert any(x.startswith("notice N26:Ana María") for x in out) and "cfg MKW_INET_NAME" in out
+    assert "name after bad []" in out and "set 0 1 [Ana María]" in out and "said 1" in out  # nothing left: no name
+    assert not any(x.startswith("notice N27:") for x in out)  # typed: no notice for a name with nothing left
+    assert [x for x in out if x.startswith("notice N26:")] == ["notice N26:Ana María"]  # once, on Enter
+    assert out.count("cfg MKW_INET_NAME") == 1  # "" was already none: set once, for Ana María
     i = len(out) - 1 - out[::-1].index("start host")  # the second host, after the name was set
     assert "send name 416e61204d6172c3ad61" in out[i:]  # "Ana María", at the start
     assert "send places 4" in out[i:] and "send places 8" in out[i:]  # at the start, then the row changed
@@ -360,3 +372,7 @@ def test_a_hosts_password_set_and_removed(out: dict) -> None:
     assert "send password 707731" in out and "send password" in out  # "pw1"; then none
     assert any(x.startswith("notice N29:") for x in out) and any(x.startswith("notice N30:") for x in out)
     assert not any("707731" in x or "pw1" in x for x in out if x.startswith(("log ", "notice ")))
+
+
+def test_the_join_rows_wait_while_a_pick_is_asked(out: list[str]) -> None:
+    assert "asking 0 1 0" in out  # set by lobby-asked, cleared by the answer
