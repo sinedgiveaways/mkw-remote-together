@@ -574,6 +574,19 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   grouper ou avancer les envois de textures au chargement ; chercher pourquoi `main+0x1d4ca0` coûte autant chez nous
   (attente du runtime ?) ; ne pas répartir le calcul du jeu (même résultat exigé sur tous les PC en LAN).
 
+## Rapport RecompLauncher « bajones de fps en la última carrera » (26/12/2026, Kiro)
+
+- Joueur anonyme, v1.0 par RecompLauncher, Windows 11, Ryzen 5 5600, RTX 5070 (pilote 621.47), 32 Go. Log
+  `mkw-remote-together-report-235025-mkw.7z` sur `mkw-analysis` (`analysis-data`). Sortie 2954x1662, `MKW_FPS auto`.
+- **Dernière course** : écran partagé à **4 vues**, joueurs 2 et 3 dans un navigateur (H.264 720p30 chacun, aucune
+  image perdue). Le jeu tourne à **30 fps** comme sur la console à 4 (`auto interval 2`), passe ~10 s à 20 fps
+  (`interval 2 -> 3`, image du jeu 43 ms), vitesse du jeu 1,00x (pas de ralenti). Moyenne mesurée 38,5 fps, 1 % bas
+  17,6 ; pire image 250 ms (attente fence/présentation 232 ms, envoi de textures 65 ms).
+- **Courses d'avant** (60 fps) : arrêts de 1,2 à 1,9 s pendant les courses, peu de travail GPU (replay 7-9 ms) :
+  un seul thread dans le code du jeu (`late:`) : `main+0x22196e0` 1 859 ms, `main+0x17f5060` 1 559 ms,
+  `main+0x26df1a0` 912 ms, `main+0x7c02f0` (souvent, 10-139 ms), `main+0x1d4ca0` 210 ms au départ (déjà vu chez le
+  mainteneur). Ce sont les saccades « en attente » ci-dessus : le premier rapport d'un joueur.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
