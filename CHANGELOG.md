@@ -36,12 +36,10 @@ update on its start screen.
 
 ### Tested
 
-- Played by the owner on Windows between two PCs on different networks (25-26/12/2026): public games with test builds
-  `test-8633087` and `test-7d48efb` (the game listed, joined with no code, a stopped game gone from the list); kick,
-  block (refused in the next session) and unblock with `test-0ce5507` and `test-d826a64`; names and places with
-  `test-0b67dd6`; the password typed (a wrong one refused, the right one joins) with `test-d93324a`; the typed name and
-  both pings with `test-3695e59` and `test-26e247e`; the cheats off outside solo with `test-e0e72db`.
-- RecompLauncher's Developer check all green with `test-26e247e` (saves, `recompdata\inet`, settings, setup step).
+- Played by the owner on Windows between two PCs on different networks (25-26/12/2026): public games (the game
+  listed, joined with no code, a stopped game gone from the list); kick, block (refused in the next session) and
+  unblock; names and places; the password (a wrong one refused, the right one joins); both pings; the cheats off
+  outside solo.
 - The public list's closing checked on the four relays (damus, nos.lol, primal, offchain.pub).
 - Checked by tests: the Internet LAN helper end to end (codes, public games through a local relay, kick, block,
   password, ping), the game's side of the session, the Linux process with the real Node.
@@ -49,8 +47,6 @@ update on its start screen.
 
 ### Known issues
 
-- The player name and the password are typed on a keyboard (or Steam's on-screen keyboard): the menu has no
-  on-screen keyboard of its own yet.
 - Closing the game while hosting a public game, without Stop, leaves it in the list until a player's request gets no
   answer (20 s) or it expires (2 min 30).
 - The Internet LAN on Linux has not been played: no Linux PC to test it on.
