@@ -2,6 +2,8 @@
 source and run against a fake recomplauncher.json. A player who updated by extracting only mkw.exe kept the old
 version's setup/; the start screen ran its prepare.py, which builds game code for the old runtime, and said "not set
 up" after every setup (#1279). Now the setup tools of another version count as missing, with a log line that says why.
+A setup counts as done only when prepare.py said "done", reported no error and exited with 0 (Orbitals Together's fix,
+shared with it since 26/12/2026).
 
 Usage: uv run pytest tests/runtime/ui/launcher/test_launcher_setup.py
 """
@@ -54,3 +56,23 @@ def test_setup_tools_of_another_version_are_not_used(tmp_path: Path) -> None:
     assert lines(ARGS % "0.1.25") == ["logged", "match 0", "match 0"]   # logged once
     assert lines() == ["match 1", "match 1"]   # build/mkw of a source checkout: no manifest
     assert lines('{"prepare": {"args": ["-I"]}}') == ["match 1", "match 1"]   # a manifest without --port
+
+
+FINISH = r"""
+#include <stdio.h>
+#include "cut.inc"
+int main() {
+    printf("%d %d %d %d\n", finished_ok(true, "", 0), finished_ok(false, "", 0), finished_ok(true, "steps", 0),
+           finished_ok(true, "", 1));
+    return 0;
+}
+"""
+
+
+def test_a_setup_is_done_only_when_prepare_py_said_so(tmp_path: Path) -> None:
+    # Orbitals Together's fix, shared since (sinedgiveaways/bibliotheque-commune): Windows gave exit code 0 to a setup
+    # that failed, so the "done" event, no error and the exit code must all agree
+    cut = srccut.function(SOURCE, "static bool finished_ok(")
+    exe = srccut.build(tmp_path, FINISH, {"cut.inc": cut}, flags=("-x", "c++", "-std=gnu++17"))
+    r = srccut.run(exe)
+    assert r.returncode == 0 and r.stdout.strip() == "1 0 0 0"  # done; no "done"; an error; a non-zero exit
