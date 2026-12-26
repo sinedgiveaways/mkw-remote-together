@@ -4494,10 +4494,15 @@ msgctxt "UI_MENU_INET_SEARCHING"
 msgid "Looking for public games..."
 msgstr "Đang tìm phòng công khai..."
 
-#. %s: four letters that tell the game apart; %d: its PCs, the host included
+#. %s: four letters that tell the game apart; %d: its PCs, the host included; %d: the PCs it takes at most
 msgctxt "UI_MENU_INET_PUBLIC_GAME"
-msgid "Game %s: %d of 12 PCs"
-msgstr "Phòng %s: %d trên 12 máy tính"
+msgid "Game %s: %d of %d PCs"
+msgstr "Phòng %s: %d trên %d máy tính"
+
+#. %s: the host's player name; %d: its PCs, the host included; %d: the PCs it takes at most
+msgctxt "UI_MENU_INET_PUBLIC_GAME_NAMED"
+msgid "%s's game: %d of %d PCs"
+msgstr "Phòng của %s: %d trên %d máy tính"
 
 msgctxt "UI_MENU_INET_PICK"
 msgid "Join"
@@ -4628,6 +4633,67 @@ msgstr "LAN qua internet: chủ phòng này đã từ chối bạn."
 msgctxt "UI_NOTICE_INET_LOBBY_GONE"
 msgid "Internet LAN: that game has ended."
 msgstr "LAN qua internet: phòng này đã kết thúc."
+
+msgctxt "UI_MENU_INET_NAME"
+msgid "Player name"
+msgstr "Tên người chơi"
+
+msgctxt "UI_MENU_INET_NAME_DESC"
+msgid ""
+"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
+"their players' list. When you host a public game, the public list shows it, and anyone can read "
+"that list."
+msgstr ""
+"Sao chép một cái tên (tối đa 16 chữ cái), rồi nhấn vào đây. Chủ của các phòng bạn tham gia sẽ "
+"thấy tên này trong danh sách người chơi của họ. Khi bạn làm chủ một phòng công khai, danh sách "
+"công khai sẽ hiển thị tên này, và ai cũng có thể đọc danh sách đó."
+
+#. The Player name row's value while no name is set
+msgctxt "UI_MENU_INET_NAME_NONE"
+msgid "none"
+msgstr "không"
+
+#. %s: the name
+msgctxt "UI_NOTICE_INET_NAME_SET"
+msgid "Internet LAN: your player name is now %s."
+msgstr "LAN qua internet: tên người chơi của bạn giờ là %s."
+
+msgctxt "UI_NOTICE_INET_NAME_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
+msgstr ""
+"LAN qua internet: bảng tạm không có tên. Hãy sao chép một cái tên (tối đa 16 chữ cái), rồi nhấn "
+"lại vào đây."
+
+msgctxt "UI_MENU_INET_PLACES"
+msgid "PCs in your game"
+msgstr "Máy tính trong phòng"
+
+msgctxt "UI_MENU_INET_PLACES_DESC"
+msgid ""
+"How many PCs your Internet LAN game takes, yours included. When they are all there, the public "
+"list shows the game full and no invitation is made. The PCs already in stay."
+msgstr ""
+"Số máy tính mà phòng LAN qua internet của bạn nhận, kể cả máy của bạn. Khi đã đủ tất cả, danh "
+"sách công khai sẽ hiển thị phòng là đầy và không tạo lời mời nào nữa. Các máy tính đã ở trong "
+"phòng vẫn ở lại."
+
+#. %s: the PCs the game takes (the PCs in your game row)
+msgctxt "UI_NOTICE_INET_NO_PLACE"
+msgid "Internet LAN: no place left in your game (%s PCs). Raise PCs in your game to invite more."
+msgstr ""
+"LAN qua internet: phòng của bạn đã hết chỗ (%s máy tính). Hãy tăng «Máy tính trong phòng» để mời "
+"thêm."
+
+#. %s: the player's name; %s: the PC's address on the Internet LAN; %s: four letters of the player's key
+msgctxt "UI_MENU_INET_FRIEND_NAMED"
+msgid "%s (%s, player %s)"
+msgstr "%s (%s, người chơi %s)"
+
+#. %s: the player's name then; %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_NAMED"
+msgid "%s (player %s), blocked on %s"
+msgstr "%s (người chơi %s), bị chặn ngày %s"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

@@ -4266,10 +4266,15 @@ msgctxt "UI_MENU_INET_SEARCHING"
 msgid "Looking for public games..."
 msgstr "公開ゲームを探しています…"
 
-#. %s: four letters that tell the game apart; %d: its PCs, the host included
+#. %s: four letters that tell the game apart; %d: its PCs, the host included; %d: the PCs it takes at most
 msgctxt "UI_MENU_INET_PUBLIC_GAME"
-msgid "Game %s: %d of 12 PCs"
-msgstr "ゲーム%s：PC %d/12台"
+msgid "Game %s: %d of %d PCs"
+msgstr "ゲーム%s：PC %d/%d台"
+
+#. %s: the host's player name; %d: its PCs, the host included; %d: the PCs it takes at most
+msgctxt "UI_MENU_INET_PUBLIC_GAME_NAMED"
+msgid "%s's game: %d of %d PCs"
+msgstr "%sのゲーム：PC %d/%d台"
 
 msgctxt "UI_MENU_INET_PICK"
 msgid "Join"
@@ -4396,6 +4401,59 @@ msgstr "インターネットLAN：このゲームのホストに参加を拒否
 msgctxt "UI_NOTICE_INET_LOBBY_GONE"
 msgid "Internet LAN: that game has ended."
 msgstr "インターネットLAN：このゲームは終了しました。"
+
+msgctxt "UI_MENU_INET_NAME"
+msgid "Player name"
+msgstr "プレイヤー名"
+
+msgctxt "UI_MENU_INET_NAME_DESC"
+msgid ""
+"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
+"their players' list. When you host a public game, the public list shows it, and anyone can read "
+"that list."
+msgstr ""
+"名前（16文字まで）をコピーしてから、これを押してください。参加したゲームのホストは、プレイヤー一覧でこの名前を見ます。公開ゲームをホストすると、公開リストにこの名前が表示され、そのリストはだれでも見られます。"
+
+#. The Player name row's value while no name is set
+msgctxt "UI_MENU_INET_NAME_NONE"
+msgid "none"
+msgstr "なし"
+
+#. %s: the name
+msgctxt "UI_NOTICE_INET_NAME_SET"
+msgid "Internet LAN: your player name is now %s."
+msgstr "インターネットLAN：プレイヤー名を%sにしました。"
+
+msgctxt "UI_NOTICE_INET_NAME_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
+msgstr "インターネットLAN：クリップボードに名前がありません。名前（16文字まで）をコピーしてから、もう一度押してください。"
+
+msgctxt "UI_MENU_INET_PLACES"
+msgid "PCs in your game"
+msgstr "ゲームのPC台数"
+
+msgctxt "UI_MENU_INET_PLACES_DESC"
+msgid ""
+"How many PCs your Internet LAN game takes, yours included. When they are all there, the public "
+"list shows the game full and no invitation is made. The PCs already in stay."
+msgstr ""
+"インターネットLANのゲームに入れるPCの台数です（あなたのPCを含む）。すべてそろうと、公開リストではゲームがいっぱいと表示され、招待は作られません。すでに参加しているPCはそのまま残ります。"
+
+#. %s: the PCs the game takes (the PCs in your game row)
+msgctxt "UI_NOTICE_INET_NO_PLACE"
+msgid "Internet LAN: no place left in your game (%s PCs). Raise PCs in your game to invite more."
+msgstr "インターネットLAN：ゲームに空きがありません（PC %s台）。さらに招待するには「ゲームのPC台数」を増やしてください。"
+
+#. %s: the player's name; %s: the PC's address on the Internet LAN; %s: four letters of the player's key
+msgctxt "UI_MENU_INET_FRIEND_NAMED"
+msgid "%s (%s, player %s)"
+msgstr "%s（%s、プレイヤー%s）"
+
+#. %s: the player's name then; %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_NAMED"
+msgid "%s (player %s), blocked on %s"
+msgstr "%s（プレイヤー%s）、%sにブロック"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

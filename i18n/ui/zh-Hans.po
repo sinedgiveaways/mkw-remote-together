@@ -4213,10 +4213,15 @@ msgctxt "UI_MENU_INET_SEARCHING"
 msgid "Looking for public games..."
 msgstr "正在寻找公开房间…"
 
-#. %s: four letters that tell the game apart; %d: its PCs, the host included
+#. %s: four letters that tell the game apart; %d: its PCs, the host included; %d: the PCs it takes at most
 msgctxt "UI_MENU_INET_PUBLIC_GAME"
-msgid "Game %s: %d of 12 PCs"
-msgstr "房间 %s：%d/12 台电脑"
+msgid "Game %s: %d of %d PCs"
+msgstr "房间 %s：%d/%d 台电脑"
+
+#. %s: the host's player name; %d: its PCs, the host included; %d: the PCs it takes at most
+msgctxt "UI_MENU_INET_PUBLIC_GAME_NAMED"
+msgid "%s's game: %d of %d PCs"
+msgstr "%s 的房间：%d/%d 台电脑"
 
 msgctxt "UI_MENU_INET_PICK"
 msgid "Join"
@@ -4342,6 +4347,57 @@ msgstr "互联网局域网：该房间的房主拒绝了你。"
 msgctxt "UI_NOTICE_INET_LOBBY_GONE"
 msgid "Internet LAN: that game has ended."
 msgstr "互联网局域网：该房间已结束。"
+
+msgctxt "UI_MENU_INET_NAME"
+msgid "Player name"
+msgstr "玩家名称"
+
+msgctxt "UI_MENU_INET_NAME_DESC"
+msgid ""
+"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
+"their players' list. When you host a public game, the public list shows it, and anyone can read "
+"that list."
+msgstr "复制一个名称（最多 16 个字），然后按此处。你加入的房间的房主会在其玩家列表中看到它。你主持公开房间时，公开列表会显示它，而任何人都能查看该列表。"
+
+#. The Player name row's value while no name is set
+msgctxt "UI_MENU_INET_NAME_NONE"
+msgid "none"
+msgstr "无"
+
+#. %s: the name
+msgctxt "UI_NOTICE_INET_NAME_SET"
+msgid "Internet LAN: your player name is now %s."
+msgstr "互联网局域网：你的玩家名称现在是 %s。"
+
+msgctxt "UI_NOTICE_INET_NAME_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
+msgstr "互联网局域网：剪贴板中没有名称。请复制一个名称（最多 16 个字），然后再按一次。"
+
+msgctxt "UI_MENU_INET_PLACES"
+msgid "PCs in your game"
+msgstr "房间电脑数"
+
+msgctxt "UI_MENU_INET_PLACES_DESC"
+msgid ""
+"How many PCs your Internet LAN game takes, yours included. When they are all there, the public "
+"list shows the game full and no invitation is made. The PCs already in stay."
+msgstr "你的互联网局域网房间最多可有几台电脑，你自己的电脑也算在内。全部到了以后，公开列表会显示该房间已满，也不会再生成邀请。已在房间中的电脑会保留。"
+
+#. %s: the PCs the game takes (the PCs in your game row)
+msgctxt "UI_NOTICE_INET_NO_PLACE"
+msgid "Internet LAN: no place left in your game (%s PCs). Raise PCs in your game to invite more."
+msgstr "互联网局域网：你的房间已没有空位（%s 台电脑）。请调高“房间电脑数”以邀请更多人。"
+
+#. %s: the player's name; %s: the PC's address on the Internet LAN; %s: four letters of the player's key
+msgctxt "UI_MENU_INET_FRIEND_NAMED"
+msgid "%s (%s, player %s)"
+msgstr "%s（%s，玩家 %s）"
+
+#. %s: the player's name then; %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_NAMED"
+msgid "%s (player %s), blocked on %s"
+msgstr "%s（玩家 %s），屏蔽于 %s"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

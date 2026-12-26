@@ -4535,10 +4535,15 @@ msgctxt "UI_MENU_INET_SEARCHING"
 msgid "Looking for public games..."
 msgstr "Openbare spellen zoeken..."
 
-#. %s: four letters that tell the game apart; %d: its PCs, the host included
+#. %s: four letters that tell the game apart; %d: its PCs, the host included; %d: the PCs it takes at most
 msgctxt "UI_MENU_INET_PUBLIC_GAME"
-msgid "Game %s: %d of 12 PCs"
-msgstr "Spel %s: %d van 12 pc's"
+msgid "Game %s: %d of %d PCs"
+msgstr "Spel %s: %d van %d pc's"
+
+#. %s: the host's player name; %d: its PCs, the host included; %d: the PCs it takes at most
+msgctxt "UI_MENU_INET_PUBLIC_GAME_NAMED"
+msgid "%s's game: %d of %d PCs"
+msgstr "Spel van %s: %d van %d pc's"
 
 msgctxt "UI_MENU_INET_PICK"
 msgid "Join"
@@ -4670,6 +4675,67 @@ msgstr "Internet-LAN: de host van dit spel heeft je geweigerd."
 msgctxt "UI_NOTICE_INET_LOBBY_GONE"
 msgid "Internet LAN: that game has ended."
 msgstr "Internet-LAN: dit spel is afgelopen."
+
+msgctxt "UI_MENU_INET_NAME"
+msgid "Player name"
+msgstr "Spelersnaam"
+
+msgctxt "UI_MENU_INET_NAME_DESC"
+msgid ""
+"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
+"their players' list. When you host a public game, the public list shows it, and anyone can read "
+"that list."
+msgstr ""
+"Kopieer een naam (hoogstens 16 letters) en druk dan hier. De hosts van de spellen waaraan je "
+"meedoet, zien hem in hun spelerslijst. Als je een openbaar spel host, toont de openbare lijst "
+"hem, en iedereen kan die lijst lezen."
+
+#. The Player name row's value while no name is set
+msgctxt "UI_MENU_INET_NAME_NONE"
+msgid "none"
+msgstr "geen"
+
+#. %s: the name
+msgctxt "UI_NOTICE_INET_NAME_SET"
+msgid "Internet LAN: your player name is now %s."
+msgstr "Internet-LAN: je spelersnaam is nu %s."
+
+msgctxt "UI_NOTICE_INET_NAME_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
+msgstr ""
+"Internet-LAN: het klembord bevat geen naam. Kopieer er een (hoogstens 16 letters) en druk dan "
+"opnieuw hier."
+
+msgctxt "UI_MENU_INET_PLACES"
+msgid "PCs in your game"
+msgstr "Pc's in je spel"
+
+msgctxt "UI_MENU_INET_PLACES_DESC"
+msgid ""
+"How many PCs your Internet LAN game takes, yours included. When they are all there, the public "
+"list shows the game full and no invitation is made. The PCs already in stay."
+msgstr ""
+"Hoeveel pc's je internet-LAN-spel toelaat, die van jou meegeteld. Als ze er allemaal zijn, toont "
+"de openbare lijst het spel als vol en wordt er geen uitnodiging gemaakt. De pc's die al meedoen, "
+"blijven."
+
+#. %s: the PCs the game takes (the PCs in your game row)
+msgctxt "UI_NOTICE_INET_NO_PLACE"
+msgid "Internet LAN: no place left in your game (%s PCs). Raise PCs in your game to invite more."
+msgstr ""
+"Internet-LAN: geen plaats meer in je spel (%s pc's). Verhoog „Pc's in je spel” om meer spelers "
+"uit te nodigen."
+
+#. %s: the player's name; %s: the PC's address on the Internet LAN; %s: four letters of the player's key
+msgctxt "UI_MENU_INET_FRIEND_NAMED"
+msgid "%s (%s, player %s)"
+msgstr "%s (%s, speler %s)"
+
+#. %s: the player's name then; %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_NAMED"
+msgid "%s (player %s), blocked on %s"
+msgstr "%s (speler %s), geblokkeerd op %s"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

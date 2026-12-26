@@ -4531,10 +4531,15 @@ msgctxt "UI_MENU_INET_SEARCHING"
 msgid "Looking for public games..."
 msgstr "Cercant partides públiques..."
 
-#. %s: four letters that tell the game apart; %d: its PCs, the host included
+#. %s: four letters that tell the game apart; %d: its PCs, the host included; %d: the PCs it takes at most
 msgctxt "UI_MENU_INET_PUBLIC_GAME"
-msgid "Game %s: %d of 12 PCs"
-msgstr "Partida %s: %d de 12 PC"
+msgid "Game %s: %d of %d PCs"
+msgstr "Partida %s: %d de %d PC"
+
+#. %s: the host's player name; %d: its PCs, the host included; %d: the PCs it takes at most
+msgctxt "UI_MENU_INET_PUBLIC_GAME_NAMED"
+msgid "%s's game: %d of %d PCs"
+msgstr "Partida de %s: %d de %d PC"
 
 msgctxt "UI_MENU_INET_PICK"
 msgid "Join"
@@ -4666,6 +4671,66 @@ msgstr "LAN per internet: l'amfitrió d'aquesta partida t'ha rebutjat."
 msgctxt "UI_NOTICE_INET_LOBBY_GONE"
 msgid "Internet LAN: that game has ended."
 msgstr "LAN per internet: aquesta partida ha acabat."
+
+msgctxt "UI_MENU_INET_NAME"
+msgid "Player name"
+msgstr "Nom de jugador"
+
+msgctxt "UI_MENU_INET_NAME_DESC"
+msgid ""
+"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
+"their players' list. When you host a public game, the public list shows it, and anyone can read "
+"that list."
+msgstr ""
+"Copia un nom (16 lletres com a màxim) i prem aquí. Els amfitrions de les partides a les quals "
+"t'uneixes el veuen a la seva llista de jugadors. Quan ets l'amfitrió d'una partida pública, la "
+"llista pública el mostra, i qualsevol pot llegir aquesta llista."
+
+#. The Player name row's value while no name is set
+msgctxt "UI_MENU_INET_NAME_NONE"
+msgid "none"
+msgstr "cap"
+
+#. %s: the name
+msgctxt "UI_NOTICE_INET_NAME_SET"
+msgid "Internet LAN: your player name is now %s."
+msgstr "LAN per internet: ara el teu nom de jugador és %s."
+
+msgctxt "UI_NOTICE_INET_NAME_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
+msgstr ""
+"LAN per internet: el porta-retalls no conté cap nom. Copia'n un (16 lletres com a màxim) i torna "
+"a prémer aquí."
+
+msgctxt "UI_MENU_INET_PLACES"
+msgid "PCs in your game"
+msgstr "PC a la teva partida"
+
+msgctxt "UI_MENU_INET_PLACES_DESC"
+msgid ""
+"How many PCs your Internet LAN game takes, yours included. When they are all there, the public "
+"list shows the game full and no invitation is made. The PCs already in stay."
+msgstr ""
+"Quants PC accepta la teva partida de LAN per internet, inclòs el teu. Quan hi són tots, la llista "
+"pública mostra la partida plena i no es crea cap invitació. Els PC que ja hi són s'hi queden."
+
+#. %s: the PCs the game takes (the PCs in your game row)
+msgctxt "UI_NOTICE_INET_NO_PLACE"
+msgid "Internet LAN: no place left in your game (%s PCs). Raise PCs in your game to invite more."
+msgstr ""
+"LAN per internet: no queda lloc a la teva partida (%s PC). Augmenta «PC a la teva partida» per "
+"convidar-ne més."
+
+#. %s: the player's name; %s: the PC's address on the Internet LAN; %s: four letters of the player's key
+msgctxt "UI_MENU_INET_FRIEND_NAMED"
+msgid "%s (%s, player %s)"
+msgstr "%s (%s, jugador %s)"
+
+#. %s: the player's name then; %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_NAMED"
+msgid "%s (player %s), blocked on %s"
+msgstr "%s (jugador %s), bloquejat el %s"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

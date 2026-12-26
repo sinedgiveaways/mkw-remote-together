@@ -25,6 +25,14 @@ const POW = 12;              // about 4 000 hashes: nothing for a player, a cost
 const LIFE = 150;            // seconds an announcement stays without a new one
 const REFRESH = 60 * 1000;   // a public host announces again this often
 const CLOSE_WAIT = 1500;     // ms a closing host waits for the relays' OK
+const NAME_MAX = 16;         // a player's name: letters, marks, digits, spaces and . _ ' -, this many at most
+
+// A player's name as the other side may show it ('' when nothing is left): the same rule on both sides
+function cleanName(s) {
+    if (typeof s !== 'string' || s.length > 400) return '';
+    const t = s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N} ._'-]/gu, '').replace(/ +/g, ' ').trim();
+    return [...t].slice(0, NAME_MAX).join('').trim();
+}
 const MAX_EVENT = 16384;     // bytes of an event read
 
 let noble;
@@ -199,8 +207,10 @@ class Lobby {
             return;
         }
         const friends = Number.isSafeInteger(c.friends) && c.friends >= 0 && c.friends <= 11 ? c.friends : 0;
-        this.games.set(id, { key: e.pubkey, at: e.created_at, exp: Math.min(exp, e.created_at + LIFE + 30), friends });
-        if (!had || had.friends !== friends) this.on.game(id, { friends });
+        const places = Number.isSafeInteger(c.places) && c.places >= 2 && c.places <= 12 ? c.places : 12;   // PCs, the host's too
+        const name = cleanName(c.name);
+        this.games.set(id, { key: e.pubkey, at: e.created_at, exp: Math.min(exp, e.created_at + LIFE + 30), friends, places, name });
+        if (!had || had.friends !== friends || had.places !== places || had.name !== name) this.on.game(id, { friends, places, name });
     }
     expire() {
         for (const [id, g] of this.games) if (g.exp <= now()) this.games.delete(id), this.on.gone(id);
@@ -244,4 +254,4 @@ class Lobby {
     }
 }
 
-module.exports = { Lobby, CLOSE_WAIT, POW, makeEvent, valid, zeroBits, sharedKey, seal, open, RELAYS };
+module.exports = { Lobby, CLOSE_WAIT, NAME_MAX, cleanName, POW, makeEvent, valid, zeroBits, sharedKey, seal, open, RELAYS };

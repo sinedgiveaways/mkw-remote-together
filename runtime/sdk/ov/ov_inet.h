@@ -65,19 +65,31 @@ int ov_inet_browse(void);           // a player: the helper starts and lists the
 int ov_inet_browsing(void);
 int ov_inet_public_count(void);     // the public games seen, at most OV_INET_LIST
 #define OV_INET_LIST 16
-int ov_inet_public_game(int i, char id[17], int *pcs);   // 1 with the game's id and its PCs (the host and its friends)
+// A player's name (MKW_INET_NAME): at most OV_INET_NAME_CHARS characters, in OV_INET_NAME bytes with its NUL
+#define OV_INET_NAME_CHARS 16
+#define OV_INET_NAME 65
+// 1 with the game's id, its PCs (the host and its friends), its places (PCs at most) and its host's name ("" none)
+int ov_inet_public_game(int i, char id[17], int *pcs, int *places, char name[OV_INET_NAME]);
 int ov_inet_pick(int i);            // a player: ask that game to join
 // ---- a host's friends and the players it blocked. A public player is known by its own key (the identity line: the
 // same from one session to the next, seen by the host only), shown by its first four letters.
 #define OV_INET_FRIENDS 11
 int ov_inet_friend_count(void);
-int ov_inet_friend(int i, char addr[16], char tag[5]);   // 1 with its address and tag ("" for a friend by codes)
+// 1 with its address, tag ("" for a friend by codes) and name ("" when it gave none)
+int ov_inet_friend(int i, char addr[16], char tag[5], char name[OV_INET_NAME]);
 int ov_inet_kick(const char *addr, int block);           // that friend leaves; block: and its key is refused
 #define OV_INET_BLOCKED 64
 int ov_inet_blocked_count(void);
-int ov_inet_blocked(int i, char tag[5], char date[11]);  // 1 with its tag and the day it was blocked (YYYY-MM-DD)
+// 1 with its tag, the day it was blocked (YYYY-MM-DD) and its name then ("" none)
+int ov_inet_blocked(int i, char tag[5], char date[11], char name[OV_INET_NAME]);
 int ov_inet_unblock(int i);
 int ov_inet_new_identity(void);   // off only: this PC's player key is erased, the next session makes another
+// This player's name: text cleaned (out: what is left, "" none; 1 when something is); set: cleaned into MKW_INET_NAME
+// with a notice, and told to a running session (0 and a notice when nothing is left). A host's places (MKW_INET_PLACES,
+// 2 to 12 PCs) changed: told to its session.
+int ov_inet_clean_name(const char *text, char out[OV_INET_NAME]);
+int ov_inet_set_name(const char *text);
+void ov_inet_places_changed(void);
 
 // For the platform's side (ov_inet_win.c, linux_inet.c) and the tests: one line the helper printed, and its end.
 void ov_inet_line(const char *line);

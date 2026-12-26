@@ -154,6 +154,9 @@ The host sees its players under **Players in your game**: it can **Kick** one (w
 (their next requests are refused, in later sessions too). **Blocked players** has **Unblock**. Each PC is known by
 its own key, kept encrypted on that PC and seen by the host only; **New player key** erases it.
 
+**Player name**: copy a name, then pick **Player name**; the host sees it in its players' list, and the public list
+shows the host's. **PCs in your game** (2, 4, 8 or 12) caps how many PCs a game takes.
+
 Every PC needs the same MKW Together version, the same game version and the same mods on: otherwise the invitation or
 the response is refused, and the notice says what differs. Windows may ask to let `node.exe` (the helper in the
 `internet` folder) use the network: allow it. Each PC connects

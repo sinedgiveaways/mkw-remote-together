@@ -121,7 +121,11 @@ static const CfgRow rows[] = {
     // auto: H.264 from the GPU's encoder when every browser decodes it, VP8 otherwise; vp8 keeps VP8 (stream_win.c)
     S("STREAM_CODEC", "stream", "auto", "auto|vp8", LIVE),
     S("LAN", "language", "0", "0|1", RESTART),   // LAN play (sdk/ov/ov_socket.c), off until played between two PCs (#144)
-    S("LAN_IP", NULL, "", NULL, RESTART),   // the address LAN play uses; unset: the best interface (ov_lanaddr.c); the Network row (#707)
+    S("LAN_IP", NULL, "", NULL, RESTART),
+    // the Internet LAN (sdk/ov/ov_inet.c): this player's name, shown to hosts and in a public host's announcement, and
+    // the PCs a host's game takes, its own included
+    S("INET_NAME", "language", "", NULL, LIVE),
+    S("INET_PLACES", "language", "12", "2|4|8|12", LIVE),   // the address LAN play uses; unset: the best interface (ov_lanaddr.c); the Network row (#707)
     // Graphics: the console's look by default
     S("QUALITY", "graphics", "console", "low|medium|console|high|ultra|custom", RESTART),   // the menu's presets; nothing reads it
     S("ANISO", "graphics", "game", "game|2|4|8|16", RESTART),

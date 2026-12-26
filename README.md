@@ -157,6 +157,9 @@ L'hôte voit ses joueurs sous **Joueurs de votre partie** : il peut en **Exclure
 **Débloquer**. Chaque PC est reconnu par sa propre clé, gardée chiffrée sur ce PC et vue par l'hôte seulement ;
 **Nouvelle clé de joueur** l'efface.
 
+**Pseudo** : copiez un pseudo puis choisissez **Pseudo** ; l'hôte le voit dans sa liste de joueurs, et la liste
+publique montre celui de l'hôte. **PC dans votre partie** (2, 4, 8 ou 12) limite le nombre de PC d'une partie.
+
 Tous les PC doivent avoir la même version de MKW Together, la même version du jeu et les mêmes mods activés : sinon
 l'invitation ou la réponse est refusée, et le message dit ce qui diffère. Windows peut demander d'autoriser `node.exe`
 (l'aide du dossier `internet`) à utiliser le réseau : acceptez. Chaque
