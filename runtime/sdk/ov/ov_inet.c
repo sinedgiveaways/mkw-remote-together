@@ -598,11 +598,11 @@ static int password_line(const char *what, const char *text, char *line, size_t 
     return 1;
 }
 int ov_inet_has_password(void) { return has_password; }
-int ov_inet_set_password(const char *text) {
+int ov_inet_set_password(const char *text, int asked) {
     char line[OV_INET_PASSWORD * 8 + 16];
     if (state != OV_INET_HOST) return 0;
-    if (!password_line("password", text, line, sizeof line)) {   // nothing typed: none, or a notice that one is needed
-        if (has_password) return ov_inet_proc_send("password") == 0;
+    if (!password_line("password", text, line, sizeof line)) {   // nothing typed: none, or (asked) a notice that one is needed
+        if (has_password || !asked) return ov_inet_proc_send("password") == 0;
         notice(UI_NOTICE_INET_PASSWORD_BAD, NULL, 10);
         return 0;
     }

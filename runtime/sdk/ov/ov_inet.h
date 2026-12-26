@@ -74,9 +74,10 @@ int ov_inet_public_game(int i, char id[17], int *pcs, int *places, char name[OV_
 // a player: ask that game to join; password: the one typed, for a locked game (none: a notice, 0)
 int ov_inet_pick(int i, const char *password);
 #define OV_INET_PASSWORD 64   // characters at most
-// a host: its public game's password for this session (typed in the menu; never saved): set or replaced, or with
-// nothing in text removed; the helper's word (MKI password on|off) sets has_password
-int ov_inet_set_password(const char *text);
+// a host: its public game's password for this session (typed in the menu; never saved): set or replaced as it is
+// typed, or with nothing in text removed (asked: Enter on an empty row with none set, a notice that one is needed);
+// the helper's word (MKI password on|off) sets has_password
+int ov_inet_set_password(const char *text, int asked);
 int ov_inet_has_password(void);
 // ---- a host's friends and the players it blocked. A public player is known by its own key (the identity line: the
 // same from one session to the next, seen by the host only), shown by its first four letters.

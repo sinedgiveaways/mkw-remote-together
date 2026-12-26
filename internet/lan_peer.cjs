@@ -291,7 +291,7 @@ function kick(addr, block) {
 
 // ---- the public games (lan_lobby.cjs)
 let lobby = null, isPublic = false, picked = null, pickTimer = null;
-let passKey = null, wrong = [];   // host: the password's key, and the times of the last wrong ones
+let passKey = null, wrong = [], passTimer = null;   // host: the password's key, and the times of the last wrong ones
 const passKeyOf = text => crypto.createHash('sha256').update('mkw-lan-pass|' + text).digest();
 const passProof = (k, hostKey, askerKey) => crypto.createHmac('sha256', k).update(`mkw-lan-pass|${hostKey}|${askerKey}`).digest('hex');
 const WRONG_MAX = 10;   // wrong passwords a minute the host answers; beyond them, silence (a guesser waits)
@@ -402,11 +402,13 @@ async function main() {
         else if (!gameId && what !== 'quit') say('error', 'no-game-line');   // the game says which game first
         else if (role === 'host' && what === 'invite') invite();
         else if (role === 'host' && what === 'password') {
-            const ok = /^[0-9a-f]{2,512}$/.test(arg || '') && arg.length % 2 === 0;
+            // the game sends it as it is typed: on / off said when that changes, the announcement once typing stops
+            const ok = /^[0-9a-f]{2,512}$/.test(arg || '') && arg.length % 2 === 0, was = !!passKey;
             passKey = ok ? passKeyOf(Buffer.from(arg, 'hex').toString('utf8')) : null;
             wrong = [];
-            say('password', passKey ? 'on' : 'off');
-            announce();
+            if (!!passKey !== was) say('password', passKey ? 'on' : 'off');
+            clearTimeout(passTimer);
+            passTimer = setTimeout(announce, 800);
         }
         else if (role === 'host' && what === 'places') {
             const n = +arg;

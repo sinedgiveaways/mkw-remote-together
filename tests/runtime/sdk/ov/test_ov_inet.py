@@ -178,11 +178,11 @@ int main(int argc, char **argv) {
     ov_inet_line("MKI peer-name 10.77.0.2 4cc3a961");   // "Léa"
     ov_inet_line("MKI ping 10.77.0.2 37");
     // the public game's password: none in the clipboard refused, one set, then removed
-    int w0 = ov_inet_set_password("  ");
-    int w1 = ov_inet_set_password(" pw1 ");
+    int w0 = ov_inet_set_password("  ", 1);
+    int w1 = ov_inet_set_password(" pw1 ", 0);
     ov_inet_line("MKI password on");
     int on = ov_inet_has_password();
-    int w2 = ov_inet_set_password(NULL);
+    int w2 = ov_inet_set_password(NULL, 0);
     ov_inet_line("MKI password off");
     printf("password %d %d %d %d %d\n", w0, w1, on, w2, ov_inet_has_password());
     ov_inet_line("MKI peer-up 10.77.0.3");

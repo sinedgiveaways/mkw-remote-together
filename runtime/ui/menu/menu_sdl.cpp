@@ -20,6 +20,9 @@ extern "C" {
 #include "ui/menu/text_entry.h"
 }
 
+// host.h pulls in cpu.h, which is C only: the one function needed from it, as declared there
+extern "C" void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+
 static bool takes_input(void) { return menu_is_open() || text_entry_up(); }
 
 static ImGuiKey key_of(SDL_Scancode sc) {
@@ -63,12 +66,13 @@ static ImGuiKey key_of(SDL_Scancode sc) {
 static bool plugin_event(const SDL_Event *e, float d) {
     static bool text_on;   // the system's text input, on while a capturing overlay asks for it
     bool text = plugins_overlay_text() || (menu_is_open() && menu_text_wanted());   // a menu text row too
-    if (text != text_on)
-        if (SDL_Window *w = SDL_GetKeyboardFocus()) {
-            if (text) SDL_StartTextInput(w);
-            else SDL_StopTextInput(w);
-            text_on = text;
-        }
+    if (text != text_on) {
+        SDL_Window *w = SDL_GetKeyboardFocus();
+        if (w && text) text_on = SDL_StartTextInput(w);
+        else if (w) SDL_StopTextInput(w), text_on = false;
+        rt_log("menu: the keyboard %s%s", text ? "types" : "no longer types", w ? "" : " (no window has the keyboard)");
+        if (!w) text_on = text;   // said once
+    }
     if (!plugins_overlay_input()) return false;
     MkwInputEvent ev = {};
     switch (e->type) {

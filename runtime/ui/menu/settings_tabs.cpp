@@ -932,13 +932,20 @@ static void rows_inet(void) {
         if (opt_button("##inet_public", UI_MENU_INET_PUBLIC, UI_MENU_INET_PUBLIC_DESC,
                        menu_text(ov_inet_is_public() ? UI_MENU_ON : UI_MENU_OFF)))
             ov_inet_public(!ov_inet_is_public());
-        // its password for this session, typed here (not the codes' clipboard: the maintainer, 26/12/2026); A or
-        // Enter sets it, emptied and A removes it
-        if (ov_inet_is_public() &&
-            opt_text_field("##inet_password", UI_MENU_INET_PASSWORD, UI_MENU_INET_PASSWORD_DESC, g_host_pass,
-                           sizeof g_host_pass, OV_INET_PASSWORD,
-                           menu_text(ov_inet_has_password() ? UI_MENU_INET_PASSWORD_SET : UI_MENU_INET_TYPE_HINT), true))
-            ov_inet_set_password(g_host_pass);
+        // its password for this session, typed here (not the codes' clipboard: the maintainer, 26/12/2026), applied
+        // as it is typed (test-5c81952: one typed and not confirmed with Enter let anyone in); emptied, none
+        if (ov_inet_is_public()) {
+            static char applied[sizeof g_host_pass];
+            if (!g_host_pass[0] && !ov_inet_has_password()) applied[0] = 0;
+            bool enter = opt_text_field("##inet_password", UI_MENU_INET_PASSWORD, UI_MENU_INET_PASSWORD_DESC, g_host_pass,
+                                        sizeof g_host_pass, OV_INET_PASSWORD,
+                                        menu_text(ov_inet_has_password() ? UI_MENU_INET_PASSWORD_SET : UI_MENU_INET_TYPE_HINT),
+                                        true);
+            if (strcmp(applied, g_host_pass) || (enter && !g_host_pass[0])) {
+                ov_inet_set_password(g_host_pass, enter);
+                memcpy(applied, g_host_pass, sizeof applied);
+            }
+        }
         if (opt_button("##inet_invite", UI_MENU_INET_INVITE, UI_MENU_INET_INVITE_DESC)) ov_inet_invite();
         if (opt_button("##inet_answer", UI_MENU_INET_ANSWER, UI_MENU_INET_ANSWER_DESC)) {
             char *clip = SDL_GetClipboardText();

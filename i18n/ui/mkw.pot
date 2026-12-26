@@ -4351,7 +4351,7 @@ msgid "Password"
 msgstr ""
 
 msgctxt "UI_MENU_INET_PASSWORD_DESC"
-msgid "Type your own password on the keyboard, then press Enter or A: only the players who type the same one can join your public game. For this session only, never saved. Erase it and press Enter to remove it. Friends you invite with codes need none."
+msgid "Type your own password on the keyboard while this row is selected: from the first letter, only the players who type the same one can join your public game. For this session only, never saved. Erase it to remove it. Friends you invite with codes need none."
 msgstr ""
 
 msgctxt "UI_NOTICE_INET_PASSWORD_ON"

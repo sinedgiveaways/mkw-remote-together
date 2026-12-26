@@ -7,7 +7,7 @@ its proof): it can kick one (who may ask again), block one (whose next request i
 the start: blocked lines) and unblock it; a request whose proof is not its key's is ignored. A public host stopped
 takes its game off the list before it exits; a game whose host vanished, picked, gets no answer and leaves the list.
 The list gives each game's places and its host's name; the host gets each player's name; a game with its places
-taken tells the next player it is full. A host with a password: the list marks the game; a request without it or with
+taken tells the next player it is full. A host with a password (sent as it is typed: said once): the list marks the game; a request without it or with
 a wrong one is refused, with the right one the player joins. The host gets each friend's round trip (ping lines).
 
 Needs node-datachannel and @noble/curves (internet/README.md): skipped without them; MKW_TEST_NODE_PATH points Node
@@ -108,7 +108,9 @@ server.listen(0,'127.0.0.1',async()=>{try{
  for(;;){const g=await b.wait('lobby ');if(g[2]===g4[2]){b.cmd('pick '+g[2]);break;}b.lines=b.lines.filter(l=>!l.startsWith('MKI lobby '));}
  out.full=(await b.wait('lobby-error'))[2];[h4,a,b].forEach(x=>x.stdin.end());
  // a host with a password: the list says so; no password or a wrong one is refused, the right one joins
- const h5=helper('host',G,relay);await h5.wait('ready');h5.cmd('password '+hex('sésame 42'));out.pass_on=(await h5.wait('password'))[2];
+ const h5=helper('host',G,relay);await h5.wait('ready');
+ for(const typed of ['s','sé','sésame 4','sésame 42'])h5.cmd('password '+hex(typed));   // as the host types it
+ out.pass_on=(await h5.wait('password'))[2];await delay(300);out.pass_said=h5.lines.filter(l=>l.startsWith('MKI password')).length;
  h5.cmd('public on');await h5.wait('public on');
  const tryPick=async pass=>{const c=helper('guest',G,relay);c.cmd('browse');
   for(;;){const g=await c.wait('lobby ');if(g[6]==='1'){c.cmd('pick '+g[2]+(pass?' '+hex(pass):''));break;}c.lines=c.lines.filter(l=>!l.startsWith('MKI lobby '));}
@@ -172,7 +174,7 @@ def test_a_game_with_its_places_taken_is_full(out: dict) -> None:
 
 
 def test_a_password_and_the_ping(out: dict) -> None:
-    assert out["unlocked"] == "0" and out["pass_on"] == "on"
+    assert out["unlocked"] == "0" and out["pass_on"] == "on" and out["pass_said"] == 1  # once, not a line a key
     assert out["no_pass"] == "wrong-password" and out["bad_pass"] == "wrong-password" and out["good_pass"] == "joined"
     assert out["pass_secret"]  # the helper never prints it
     assert 0 <= out["ping"] < 1000
