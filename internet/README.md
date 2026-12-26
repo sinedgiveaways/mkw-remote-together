@@ -8,8 +8,18 @@ through it, and there is no relay and no server of ours. When neither network le
 router, 4G on both sides), the game says so and another player can host.
 
 The friends are joined to the host only: the host's helper routes a datagram between two friends and the lobby's
-broadcasts. The game starts the helper (`runtime/sdk/ov/ov_inet_win.c`) and its LAN sockets talk to it on loopback
-(`runtime/sdk/ov/ov_socket.c`); Windows only for now.
+broadcasts. The game starts the helper (`runtime/sdk/ov/ov_inet_win.c`, `linux_inet.c`) and its LAN sockets talk to it
+on loopback (`runtime/sdk/ov/ov_socket.c`).
+
+**Linux: not tested in a game.** MKW Together's releases are Windows zips; a build made on Linux from these sources
+starts `internet/lan_peer.cjs` next to `mkw` with `internet/runtime/node` when there is one, else the system's `node`
+(Node.js 22 or newer, as `WebSocket` is built in). The npm packages go in this folder once:
+
+    cd internet   # next to mkw
+    npm install --no-save node-datachannel@0.33.7 @noble/curves@1.9.7 @noble/hashes@1.8.0
+
+The helper and its process are tested on Linux (`tests/internet/`, `tests/runtime/sdk/ov/test_linux_inet.py`); a real
+session between Linux PCs is not, as the maintainer has none (26/12/2026).
 
 | File | What it is |
 |---|---|
@@ -18,7 +28,8 @@ broadcasts. The game starts the helper (`runtime/sdk/ov/ov_inet_win.c`) and its 
 | `lan_route.cjs` | The virtual LAN 10.77.0.0/24 (host 10.77.0.1, friends 10.77.0.2 to 10.77.0.12), the host's routing and both frame layouts (data channel; game to helper, the same as `ov_inet.h`), apart from WebRTC so plain Node tests it |
 
 A public player is known to the host by its own key: 32 random bytes made once and kept encrypted next to the
-program (`inet-identity.key`, DPAPI, `runtime/sdk/ov/ov_inet_win.c`; F1's **New player key** erases it). It travels
+program (`inet-identity.key`: DPAPI on Windows, `ov_inet_win.c`; on Linux a file only this user reads, 0600,
+`linux_inet.c`; F1's **New player key** erases it). It travels
 only inside the encrypted join request, with a Schnorr proof over both session keys, so no relay and no other player
 sees it, and a request whose proof is not its key's is ignored. The host can **Kick** a friend (it may ask again) or
 **Block** it: its key goes to `inet-blocked.txt` in the game folder (one `<key> <YYYY-MM-DD>` a line, read again each

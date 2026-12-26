@@ -1001,9 +1001,8 @@ static void rows_inet(void) {
         if (opt_choice_list("MKW_INET_PLACES", UI_MENU_INET_PLACES, places_v, places_v, 4, UI_MENU_INET_PLACES_DESC))
             ov_inet_places_changed();
     }
-#ifdef _WIN32   // the key is kept on Windows only (ov_inet_win.c)
+    // the key: ov_inet_win.c (DPAPI) or linux_inet.c (a file only this user reads)
     if (idle && opt_button("##inet_forget", UI_MENU_INET_FORGET, UI_MENU_INET_FORGET_DESC)) ov_inet_new_identity();
-#endif
     if (hosting) rows_inet_friends();
     rows_inet_blocked();
 }

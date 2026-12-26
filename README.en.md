@@ -166,6 +166,10 @@ directly to the host's; a public STUN server only tells each PC its own address,
 When neither network lets the other in (a restrictive router, or 4G on both sides), the game says so: let the other
 player host, or try another network.
 
+**Linux (untested)**: MKW Together releases are Windows only, but a build made on Linux has the Internet LAN too. It
+needs Node.js and the packages of the `internet` folder ([internet/README.md](internet/README.md)). Nobody has tried it
+in a real game yet.
+
 ## 6. Local play with remote friends: Steam Remote Play Together
 
 Steam streams the game's picture and sound to your friends, and their controllers (or keyboards) become players 2, 3

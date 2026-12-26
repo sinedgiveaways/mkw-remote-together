@@ -498,6 +498,18 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   `MKI ping <adresse> <ms>`, non logué, affiché en valeur de la ligne du joueur.
 - Tests : `test_lan_peer_public.py` (sans, faux, bon mot de passe ; ping), `test_ov_inet.py`.
 
+## LAN par internet sous Linux (26/12/2026, branche `feat/inet-linux`)
+
+- Statut : **non testé dans une partie** (le mainteneur n'a pas de PC Linux ; il a demandé de le mettre quand même, en
+  le disant). MKW Together ne publie que pour Windows (`release.yml` : job linux `if: false`) : option 1 choisie, le
+  code seulement, pour qui compile sous Linux ; pas d'AppImage.
+- `runtime/sdk/ov/linux_inet.c` : `fork` + `execl` de `internet/runtime/node` s'il existe, sinon `execlp("node")` ;
+  stdin = `socketpair` (envoi `MSG_NOSIGNAL`), stdout = `pipe2`, stderr = `logs/inet.log` ; `PR_SET_PDEATHSIG` ;
+  l'arrêt ferme stdin et un thread attend 3 s puis `SIGKILL`. Clé du joueur : `inet-identity.key` en 0600 (pas de
+  DPAPI). La ligne « Nouvelle clé de joueur » n'est plus réservée à Windows.
+- Paquets npm à installer dans `internet/` (internet/README.md). Test : `tests/runtime/sdk/ov/test_linux_inet.py`
+  (un faux `lan_peer.cjs` sur le vrai Node).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
