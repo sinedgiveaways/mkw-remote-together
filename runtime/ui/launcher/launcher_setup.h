@@ -1,3 +1,5 @@
+// Shared by MKW Together and Orbitals Together (sinedgiveaways/bibliotheque-commune, launcher/). Edit it there, then
+// copy it with each project's tools/common/sync.py: a change made only in a project's copy fails its CI.
 // The game files setup the start screen runs (ui/launcher/launcher_setup.cpp): tools/prepare/prepare.py in a child process, with
 // the package's Python (setup/ next to the executable) or, in a source checkout, the repository's.
 #pragma once
@@ -25,7 +27,7 @@ void setup_start(const char *exe_dir, const char *game_dir, const char *source, 
 void setup_cancel(void);
 SetupState setup_state(void);                // a copy, any time
 int setup_step_index(const char *name);      // a step's name in prepare.py's events: its index, -1 when unknown
-// The last setup's warm step was for another GPU or driver than the game would use now (vk_gpu_cache_key against the
-// "gpu" of its key in setup-state.json): its caches are dropped at the next start, which then compiles every pipeline
-// before its window opens. A record without one (a setup older than this check, or no key) is not taken as changed.
-int setup_gpu_changed(const char *game_dir);
+
+// What only one project has beside these (MKW Together's setup_gpu_changed, Orbitals Together's launcher_process and
+// setup_error_text): its common_config.h declares them
+#include "ui/launcher/common_config.h"

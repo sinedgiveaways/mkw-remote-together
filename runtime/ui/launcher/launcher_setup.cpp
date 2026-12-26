@@ -1,3 +1,5 @@
+// Shared by MKW Together and Orbitals Together (sinedgiveaways/bibliotheque-commune, launcher/). Edit it there, then
+// copy it with each project's tools/common/sync.py: a change made only in a project's copy fails its CI.
 // The game files setup of the start screen (launcher_setup.h): prepare.py in a child process (SDL_Process), its event
 // lines read by a thread of ours into the state the page shows. The steps and their order are prepare.py's; this side
 // only maps their names. totk-pc-recomp's installer window works the same way over its CLI (installer/gui.py, MIT).
@@ -6,9 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "ui/launcher/launcher_proc.h"
-#include "ui/launcher/launcher_setup.h"
-#include "vk_gpu_check.h"
+#include "ui/launcher/launcher_setup.h"   // and common_config.h: common_proc_spawn, common_proc_wait
 
 extern "C" {
 #include "platform/platform.h"
@@ -26,8 +26,9 @@ int setup_step_index(const char *name) {
 }
 
 static SDL_Mutex *g_lock;
-static SetupState g_state = {0, -1, {}, 0, 0, 0, {}, {}};
+static SetupState g_state = {0, -1, {}, 0, 0, 0, {}, {}, 0};
 static SDL_Process *g_proc;
+static bool g_saw_done;   // prepare.py's "done" event came (g_lock): a finished setup says so
 
 // The Python and prepare.py: the package's (setup/python, setup/src) beside the executable, else a source checkout's
 // (the executable in build/: the repository's .venv and tools/). rel names the tool under tools/ ("prepare/prepare.py").
@@ -60,22 +61,22 @@ static bool manifest_port(const char *json, char *out, size_t cap) {
     return true;
 }
 
-// The package's setup/ is the one that came with this program: a player who updated by extracting only mkw.exe kept
+// The package's setup/ is the one that came with this program: a player who updated by extracting only the program kept
 // the old version's setup/, whose prepare.py builds game code for the old runtime, and the start screen then said
-// "not set up" after every setup (#1279). The package's recomplauncher.json names the version it came with.
+// "not set up" after every setup (MKW Together #1279). The package's recomplauncher.json names the version it came with.
 static bool tools_match(const char *exe_dir) {
     char path[1200], port[64];
     snprintf(path, sizeof path, "%s/recomplauncher.json", exe_dir);
     uint64_t size = 0;
     char *json = (char *)plat_file_read(path, &size);   // NUL-terminated
-    if (!json) return true;   // a source checkout's build/mkw: no manifest
+    if (!json) return true;   // a source checkout's build/: no manifest
     const bool found = manifest_port(json, port, sizeof port);
     free(json);
     if (!found || !strcmp(port, rt_port_version)) return true;
     static bool logged;
     if (!logged)
         rt_log("launcher: setup/ and recomplauncher.json beside the program are from version %s, the program is %s "
-               "(only mkw.exe was replaced?): extract the whole release over the folder", port, rt_port_version);
+               "(only the program was replaced?): extract the whole release over the folder", port, rt_port_version);
     logged = true;
     return false;
 }
@@ -116,6 +117,7 @@ static void on_line(char *line) {
     } else if (!strcmp(line, "progress") && arg) {
         sscanf(arg, "%ld %ld", &g_state.progress, &g_state.total);
     } else if (!strcmp(line, "done")) {
+        g_saw_done = true;
         for (int i = 0; i < SETUP_STEPS; i++)
             if (!g_state.done[i]) g_state.done[i] = 1;
     } else if (!strcmp(line, "error") && arg) {
@@ -125,6 +127,13 @@ static void on_line(char *line) {
         snprintf(g_state.error, sizeof g_state.error, "%s", why ? why : "");
     }
     SDL_UnlockMutex(g_lock);
+}
+
+// Done only when prepare.py said so ("done"), reported no error and exited with 0: on Windows SDL gave no exit code for
+// a child without a console window, always 0, and a setup whose shader step failed (Orbitals, 03/12/2026) showed
+// "Setup done" over a step list that stopped there. Any one of the three is enough to fail.
+static bool finished_ok(bool saw_done, const char *error_code, int exit_code) {
+    return saw_done && !error_code[0] && exit_code == 0;
 }
 
 static int SDLCALL reader(void *) {
@@ -148,12 +157,14 @@ static int SDLCALL reader(void *) {
         on_line(line);
     }
     int code = -1;
-    proc_wait(g_proc, true, &code);
+    common_proc_wait(g_proc, true, &code);
     SDL_DestroyProcess(g_proc);
     g_proc = nullptr;
     SetupState s = setup_state();
-    bool told = code == 0 || s.code[0];
-    set_finished(code == 0 ? 1 : -1, told ? nullptr : "stopped", told ? nullptr : "");
+    SDL_LockMutex(g_lock);
+    bool ok = finished_ok(g_saw_done, s.code, code);
+    SDL_UnlockMutex(g_lock);
+    set_finished(ok ? 1 : -1, ok || s.code[0] ? nullptr : "stopped", ok || s.code[0] ? nullptr : "");
     rt_log("setup: ended with code %d", code);
     return 0;
 }
@@ -165,6 +176,7 @@ void setup_start(const char *exe_dir, const char *game_dir, const char *source, 
     SDL_LockMutex(g_lock);
     unsigned generation = g_state.generation + 1;
     g_state = SetupState{1, -1, {}, 0, 0, 0, {}, {}, generation};
+    g_saw_done = false;
     SDL_UnlockMutex(g_lock);
     if (!find_tool(exe_dir, "prepare/prepare.py", python, script, sizeof python)) {
         set_finished(-1, "no_setup", "");
@@ -180,7 +192,7 @@ void setup_start(const char *exe_dir, const char *game_dir, const char *source, 
     if (link_romfs < 0) args[11] = nullptr;
     rt_log("setup: %s %s --game %s --runtime %s --source %s --romfs %s", python, script, game_dir, exe_dir, source ? source : "(last)",
            link_romfs < 0 ? "(last)" : link_romfs ? "link" : "copy");
-    g_proc = proc_spawn(args, true);
+    g_proc = common_proc_spawn(args, true);
     if (!g_proc) {
         set_finished(-1, "", SDL_GetError());
         return;
@@ -203,29 +215,4 @@ SetupState setup_state(void) {
     SetupState s = g_state;
     SDL_UnlockMutex(g_lock);
     return s;
-}
-
-int setup_gpu_changed(const char *game_dir) {
-    char path[PLAT_PATH_MAX * 3];
-    snprintf(path, sizeof path, "%s/setup-state.json", game_dir);
-    uint64_t size = 0;
-    uint8_t *data = plat_file_read(path, &size);
-    if (!data) return 0;
-    char buf[16384];
-    size_t n = size < sizeof buf - 1 ? (size_t)size : sizeof buf - 1;
-    memcpy(buf, data, n);
-    buf[n] = 0;
-    free(data);
-    const char *warm = strstr(buf, "\"warm\": \"");   // "<build id> <version> ... gpu <key>"
-    const char *end = warm ? strchr(warm + 9, '"') : nullptr;
-    const char *gpu = warm ? strstr(warm, " gpu ") : nullptr;
-    if (!gpu || !end || gpu > end) return 0;
-    gpu += 5;
-    char now[VK_GPU_CACHE_KEY_MAX];
-    if (!vk_gpu_cache_key(now, sizeof now)) return 0;   // no usable device: the main page says so
-    size_t len = strlen(now);
-    if ((size_t)(end - gpu) == len && !memcmp(gpu, now, len)) return 0;
-    rt_log("launcher: the warm step was for %.*s, the game would run on %s: warming its pipelines again",
-           (int)(end - gpu), gpu, now);
-    return 1;
 }

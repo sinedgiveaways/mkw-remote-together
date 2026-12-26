@@ -554,6 +554,10 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   champs `OptLook` du lanceur, `proc_spawn`/`proc_read`).
 - Changer un fichier partagé : dans la bibliothèque, puis `uv run tools/common/sync.py --from ../bibliotheque-commune`
   ici ; la CI lance `sync.py --check` (empreintes de `tools/common/common.lock.json`, sans accès au dépôt privé).
+- Statut : fusionné (#50), puis vérifié par le mainteneur côté Orbitals (test-c10dd62).
+- 2e étape (branche `feat/shared-setup`) : `launcher_setup` partagé. Version fusionnée : celle de MKW plus le contrôle
+  d'Orbitals (un setup n'est terminé que si prepare.py a dit `done`, sans erreur et avec le code 0). `setup_gpu_changed`
+  reste à MKW (`launcher_setup_gpu.cpp`, déclaré dans `common_config.h`).
 
 ## Transmettre une découverte
 
