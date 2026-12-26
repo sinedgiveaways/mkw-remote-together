@@ -6,4 +6,4 @@ Tests of [`tools/common/`](../../../tools/common/), mirrored from the source tre
 
 | File | What it checks |
 |---|---|
-| `test_sync.py` | tools/common/sync.py: the files shared with Orbitals Together (sinedgiveaways/bibliotheque-commune) are checked against their lock with no access to the library: this repository's copies match it, and a copy changed by hand or missing fails, naming the file. |
+| `test_sync.py` | tools/common/sync.py: the files shared with Orbitals Together (sinedgiveaways/bibliotheque-commune) are checked against their lock with no access to the library: this repository's copies match it, and a copy changed by hand or missing fails, naming the file; CRLF line ends (a Windows checkout) are no change. |

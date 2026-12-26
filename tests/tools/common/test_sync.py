@@ -62,7 +62,7 @@ def test_a_sync_copies_and_locks_then_a_hand_edit_fails(project: Path, library: 
     head = subprocess.run(["git", "-C", str(library), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
     assert lock["commit"] == head.strip() and list(lock["files"]) == ["runtime/ui/launcher/a.cpp"]
     assert sync.check() == 0
-    (project / "runtime/ui/launcher/a.cpp").write_bytes(b"// a\r\n")   # a Windows checkout: the same file
+    (project / "runtime/ui/launcher/a.cpp").write_bytes(b"// a\r\n")  # a Windows checkout: the same file
     assert sync.check() == 0
     (project / "runtime/ui/launcher/a.cpp").write_text("// a, fixed here\n", encoding="utf-8")
     assert sync.check() == 1
