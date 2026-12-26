@@ -577,7 +577,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 ## Rapport RecompLauncher « bajones de fps en la última carrera » (26/12/2026, Kiro)
 
 - Joueur anonyme, v1.0 par RecompLauncher, Windows 11, Ryzen 5 5600, RTX 5070 (pilote 621.47), 32 Go. Log
-  `mkw-remote-together-report-235025-mkw.7z` sur `mkw-analysis` (`analysis-data`). Sortie 2954x1662, `MKW_FPS auto`.
+  `mkw-remote-together-report-235025-mkw.7z` (supprimé de `mkw-analysis` après analyse, 26/12/2026). Sortie 2954x1662, `MKW_FPS auto`.
 - **Dernière course** : écran partagé à **4 vues**, joueurs 2 et 3 dans un navigateur (H.264 720p30 chacun, aucune
   image perdue). Le jeu tourne à **30 fps** comme sur la console à 4 (`auto interval 2`), passe ~10 s à 20 fps
   (`interval 2 -> 3`, image du jeu 43 ms), vitesse du jeu 1,00x (pas de ralenti). Moyenne mesurée 38,5 fps, 1 % bas
@@ -589,7 +589,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Les fonctions qui figent le jeu, dans l'exécutable 1.9.0 (26/12/2026, Kiro, option B du mainteneur)
 
-- `exefs.7z` du mainteneur (1.9.0, build id `f5d2aabbe31e639e`) sur `mkw-analysis` ; `bindb.py` (8 s), `q.py`,
+- `exefs.7z` du mainteneur (1.9.0, build id `f5d2aabbe31e639e`) sur `mkw-analysis`, **gardé** pour les analyses suivantes (le mainteneur) ; `bindb.py` (8 s), `q.py`,
   `disasm.py` (pas de Ghidra ici). Rapport du joueur : entrée précédente.
 - **Les plus longs arrêts en course (1,2 à 1,7 s, images 24189, 25016, 38267) sont des « none »** : aucun thread dans
   le code du jeu, tous attendent (le runtime, un appel hôte : disque, son, synchronisation), avec un replay de 7 à 9 ms
@@ -614,7 +614,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 ## Essai du flight recorder chez le mainteneur (26/12/2026)
 
 - `flight = 1`, `flight_spike_ms = 300`, `profile = slow.prof`, `profile_slow = 300` dans `mkw.ini`, 4 courses en
-  solo (log et `slow.prof` dans `Nouveau.dossier.2.7z` sur `mkw-analysis`). **Aucun arrêt de 300 ms ou plus** : la
+  solo (log et `slow.prof` dans `Nouveau.dossier.2.7z`, supprimé après analyse). **Aucun arrêt de 300 ms ou plus** : la
   pire image fait 248 ms (`main+0x1d4ca0` 67 ms au départ d'une course), donc pas de dossier `flight` ni de
   `slow.prof.f…` ; `slow.prof` est le profil de toute la partie (8,1 M échantillons). Le PC du mainteneur
   (i7-13700KF) ne reproduit pas les arrêts de 1 à 2 s du joueur (Ryzen 5 5600, 6 cœurs).
