@@ -562,6 +562,18 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   nom de l'application passe en paramètre (`app`, défaut `mkw-lan` : rien ne change pour MKW et ses builds publiés ;
   Orbitals : `orbitals-lan`, ses parties n'apparaissent pas ici).
 
+## Saccades au départ d'une course : en attente (26/12/2026)
+
+- Décision du mainteneur : pas de mesure ni de correction pour l'instant ; on attend que d'autres joueurs les
+  mesurent et les signalent (rapport de performance avec `logs/mkw.log`).
+- Ce qu'on sait : roadmap point 5 (textures demandées toutes à la fois ; au départ, le jeu compare les tracés du circuit
+  sur un seul thread). Log du mainteneur du 26/12 : `late: 66 late frames`, `main+0x1d4ca0` tient 112 ms dans une image
+  (un seul thread dans le code du jeu).
+- Quand un rapport arrive : demander `MKW_FLIGHT=1`, `MKW_FLIGHT_SPIKE_MS=50` et `MKW_PROFILE_SLOW=50` dans `mkw.ini`,
+  deux ou trois courses en solo sur un même circuit depuis le départ. Pistes, de la moins risquée à la plus risquée :
+  grouper ou avancer les envois de textures au chargement ; chercher pourquoi `main+0x1d4ca0` coûte autant chez nous
+  (attente du runtime ?) ; ne pas répartir le calcul du jeu (même résultat exigé sur tous les PC en LAN).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
