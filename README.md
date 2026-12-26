@@ -11,7 +11,7 @@ MKW Together est une recompilation statique de Mario Kart World (Nintendo Switch
 recompilé pour PC à partir de **votre propre copie du jeu**, et le rendu passe par Vulkan. Il n'y a ni émulateur, ni
 fichier du jeu dans ce dépôt.
 
-- Version actuelle : **0.15**
+- Version actuelle : **1.0**
 - Jeu pris en charge : **Mario Kart World 1.0.0, 1.8.0 ou 1.9.0**
 - Système : Windows 10 ou 11, 64 bits
 
@@ -52,11 +52,11 @@ l'améliorer (voir la partie 10). Le développement, les builds de test et les s
 
 ## 2. Télécharger le build
 
-1. Téléchargez **[mkw-together-v0.15-windows-x64.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64.zip)**
+1. Téléchargez **[mkw-together-v1.0-windows-x64.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v1.0/mkw-together-v1.0-windows-x64.zip)**
    (environ 250 Mo), ou depuis la page des versions :
    **[Releases](https://github.com/sinedgiveaways/mkw-remote-together/releases/latest)**.
    Processeur sans AVX2 (AMD FX, Intel avant Haswell) :
-   **[mkw-together-v0.15-windows-x64-noavx2.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v0.15/mkw-together-v0.15-windows-x64-noavx2.zip)**.
+   **[mkw-together-v1.0-windows-x64-noavx2.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v1.0/mkw-together-v1.0-windows-x64-noavx2.zip)**.
 2. Décompressez-le, par exemple dans `C:\Users\<vous>\Downloads\`. Le zip crée un dossier **`mkw-together`**, qui
    sera le dossier du jeu. Évitez `C:\Program Files` : le programme écrit ses fichiers dans son propre dossier.
 
@@ -299,7 +299,7 @@ version, dans le respect de la licence MIT.
 - **Construire le build Windows dans votre fork** : onglet **Actions** > **Release** > **Run workflow** (les zips
   restent en artefacts). En local, sous Linux : `uv run tools/build/windeps.py`, puis
   `uv run tools/build/build.py --target windows --dist --runtime-only`, `uv run tools/build/dist.py --target windows`,
-  `uv run tools/build/steamlib.py --target windows` et `uv run tools/build/release.py --target windows --version 0.15`.
+  `uv run tools/build/steamlib.py --target windows` et `uv run tools/build/release.py --target windows --version 1.0`.
   Le détail : [tools/build/](tools/build/README.md).
 - **Avant de modifier**, lisez [AGENTS.md](AGENTS.md) et [CONTRIBUTING.md](CONTRIBUTING.md) : pas d'émulation, **aucun
   fichier du jeu dans git**, licences compatibles MIT uniquement, comportement de la console par défaut, et un test
@@ -310,9 +310,9 @@ version, dans le respect de la licence MIT.
 - Les assistants IA partagent [AGENTS.md](AGENTS.md) et [docs/project/ai-memory.md](docs/project/ai-memory.md).
   Claude Code → [CLAUDE.md](CLAUDE.md) · Gemini CLI → [GEMINI.md](GEMINI.md) · Kiro → [.kiro/](.kiro/).
 
-**Vérifier un build** : les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v0.15`. SHA-256 :
-`3b21d53c7e2f4b0fbf223dc649ade2e9174c1f9fc3cf280e3bd959e7f1d7a3b5` (`mkw-together-v0.15-windows-x64.zip`) et
-`511fad3f1755f935eb9ca187917c329ab4d0cbc13b5e614db0a4c7642b2e7e7f` (`-noavx2`), vérifiables avec
+**Vérifier un build** : les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v1.0`. SHA-256 :
+`3583d9ed846acb8e46a22fba10a5d24fbbb510bad12573884a1cfcf6de657152` (`mkw-together-v1.0-windows-x64.zip`) et
+`214fabe54902da986c66a044eae37d4838d437e0bab1dd1fb1926300cebce5ba` (`-noavx2`), vérifiables avec
 `certutil -hashfile <zip> SHA256` et `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`.
 `steam_api64.dll` est le fichier officiel de Valve, SHA-256
 `e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d`.
@@ -324,6 +324,9 @@ version, dans le respect de la licence MIT.
 Ce que chaque version a ajouté ou corrigé, de la plus récente à la plus ancienne. Les notes complètes, avec ce qui a
 été testé et les problèmes connus, sont dans [CHANGELOG.md](CHANGELOG.md) (en anglais).
 
+- **1.0** (26/12/2026) : les **parties publiques** par internet, sans code à copier ; **Exclure**, **Bloquer** et
+  **Débloquer** ; le **pseudo**, le nombre de PC, un **mot de passe** et le **ping** de chaque joueur ; les cheats en
+  solo seulement ; les fichiers du LAN par internet gardés avec les sauvegardes sous RecompLauncher.
 - **0.15** (25/12/2026) : le **LAN par internet**, jusqu'à 12 PC (24 joueurs), directement de PC à PC ; le menu F1
   réorganisé (onglets **Multiplayer** et **Cheat**, langues dans Écran, mises à jour et builds de test dans Avancé >
   Dev).
@@ -350,7 +353,7 @@ Ce que chaque version a ajouté ou corrigé, de la plus récente à la plus anci
 ## Licence et origine
 
 MKW Together est un logiciel libre sous **licence MIT** (voir [LICENSE](LICENSE)). Le code source de chaque version est
-dans ce dépôt, au tag du même nom (par exemple `v0.15`).
+dans ce dépôt, au tag du même nom (par exemple `v1.0`).
 
 MKW Together est développé par sinedgiveaways avec l'aide de l'assistant IA Kiro. Le projet est parti du travail
 d'adriadam10 et de ses contributeurs, [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (recompilation statique
