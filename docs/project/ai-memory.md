@@ -510,6 +510,31 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Paquets npm à installer dans `internet/` (internet/README.md). Test : `tests/runtime/sdk/ov/test_linux_inet.py`
   (un faux `lan_peer.cjs` sur le vrai Node).
 
+## Finitions du LAN par internet et RecompLauncher (26/12/2026, branche `feat/inet-polish`)
+
+- Statut : **vérifié** par le mainteneur (build test-26e247e, 26/12/2026) : pseudo tapé, ping affiché des deux côtés,
+  onglet Developer de RecompLauncher tout vert (`recompdata\profile`, `recompdata\inet`, `mkw.ini`). Le « disconnected »
+  unique est vérifié par `tests/internet/test_lan_peer.py`, pas encore vu dans un log de partie.
+- Demande : 1 (double « disconnected »), 2 (Rejoindre grisé pendant l'attente), 3 (pseudo tapé au clavier), 4 (ping de
+  l'hôte chez l'ami), et « le build compatible avec RecompLauncher ».
+- 1 : le canal et la connexion disaient tous deux `peer-down` ; une seule fonction `down()` le dit une fois.
+- 2 : `ov_inet_asking()` (mis par `lobby-asked`, levé par la réponse ou `ready`) ; les lignes Rejoindre grisées
+  (`UI_MENU_INET_ASKING`).
+- 3 : `opt_text_field` comme le mot de passe ; appliqué à chaque touche, annoncé 800 ms après la dernière ; Entrée le
+  dit. `UI_NOTICE_INET_NAME_BAD` retiré.
+- 4 : l'ami pinge aussi l'hôte (`ping 10.77.0.1 <ms>`), affiché après son adresse.
+- RecompLauncher (guide recomplauncher.com/sdk-files/guide.md, « Where your game writes ») : rien ne doit être écrit
+  à côté du programme, qu'une mise à jour remplace ; une identité en ligne va dans un dossier de `{data}` listé dans
+  `saves`. La clé et la liste des bloqués vont donc dans `inet/` du dossier du jeu (`ov_inet_file`), et
+  `recomplauncher.json` liste `{data}/inet`. Pas de migration : ces fichiers ne sont sortis que dans des builds de test
+  (une clé perdue en fait une nouvelle).
+- Test du mainteneur (test-3695e59) : pseudo tapé, partie publique rejointe, saisie au clavier vue au log. Les deux
+  jeux lancés hors RecompLauncher (mkw.ini du dossier du zip et de F:\mkw-together). L'onglet Developer de
+  RecompLauncher signalait `profile`, `inet` et `mkw.ini` « isn't there yet » dans `recompdata` : normal avant une
+  partie lancée par le launcher, sauf `inet`, créé seulement au premier usage du LAN par internet. Corrigé : `main.c`
+  crée `{data}/inet` au démarrage sous RecompLauncher. Logs allégés : le pseudo n'est logué qu'à Entrée, « menu: the
+  keyboard types in a text row » une seule fois.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

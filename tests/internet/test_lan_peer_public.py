@@ -8,7 +8,7 @@ the start: blocked lines) and unblock it; a request whose proof is not its key's
 takes its game off the list before it exits; a game whose host vanished, picked, gets no answer and leaves the list.
 The list gives each game's places and its host's name; the host gets each player's name; a game with its places
 taken tells the next player it is full. A host with a password (sent as it is typed: said once): the list marks the game; a request without it or with
-a wrong one is refused, with the right one the player joins. The host gets each friend's round trip (ping lines).
+a wrong one is refused, with the right one the player joins. The host gets each friend's round trip (ping lines), a friend the host's.
 
 Needs node-datachannel and @noble/curves (internet/README.md): skipped without them; MKW_TEST_NODE_PATH points Node
 at them.
@@ -71,7 +71,7 @@ server.listen(0,'127.0.0.1',async()=>{try{
  await delay(500);out.other=other.lines.filter(l=>l.startsWith('MKI lobby ')).length;
  out.peer_id=(await host.wait('peer-id 10.77.0.2'))[3];
  out.player_name=Buffer.from((await host.wait('peer-name 10.77.0.2'))[3],'hex').toString();
- out.ping=+(await host.wait('ping 10.77.0.2'))[3];out.unlocked=seen[6];
+ out.ping=+(await host.wait('ping 10.77.0.2'))[3];out.host_ping=+(await player.wait('ping 10.77.0.1'))[3];out.unlocked=seen[6];
  const ID='11'.repeat(32);
  const fresh=()=>{host.lines=host.lines.filter(l=>!/^MKI (peer|kicked|blocked|public-asked|answered)/.test(l));};
  const join=async()=>{fresh();const pl=helper('guest',G,relay,ID);pl.cmd('browse');const g=await pl.wait('lobby ');pl.cmd('pick '+g[2]);return pl;};
@@ -177,4 +177,4 @@ def test_a_password_and_the_ping(out: dict) -> None:
     assert out["unlocked"] == "0" and out["pass_on"] == "on" and out["pass_said"] == 1  # once, not a line a key
     assert out["no_pass"] == "wrong-password" and out["bad_pass"] == "wrong-password" and out["good_pass"] == "joined"
     assert out["pass_secret"]  # the helper never prints it
-    assert 0 <= out["ping"] < 1000
+    assert 0 <= out["ping"] < 1000 and 0 <= out["host_ping"] < 1000  # each friend's on the host, the host's on a friend

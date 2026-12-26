@@ -38,7 +38,8 @@
 //   lobby-error <why> (the public games; lobby also gives the game's places and its host's name in hex, or -) /
 //   peer-id <address> <key> (host: who a public player is) / peer-name <address> <hex> (host: a friend's name) /
 //   kicked <address> / blocked <address> <key> (host: either one, as the friend leaves) / kicked-out (a friend the
-//   host removed) / ping <address> <ms> (host: a friend's round trip, every 2 s; lobby's 5th word: 1 with a password)
+//   host removed) / ping <address> <ms> (a friend's round trip on the host, the host's on a friend, every 2 s;
+//   lobby's 5th word: 1 with a password)
 // Codes, tokens and ports go to the game only, never to a log. Stdin closing (the game ending) ends the helper.
 //
 // From Orbitals Together's internet/game-peer.cjs (sinedgiveaways/Orbitals-Together @ b667029, 23/12/2026, the
@@ -57,7 +58,7 @@ const ports = new Map();   // the game's virtual port -> its loopback port
 const peers = new Map();   // host: friend address -> {pc, dc, id, until, up}; guest: the host as R.HOST
 let rtc = null, me = 0, closed = false;
 
-let myName = '', places = R.MAX_GUESTS + 1;   // this player's name; a host's PCs at most
+let myName = '', places = R.MAX_GUESTS + 1, nameTimer = null;   // this player's name; a host's PCs at most
 const hexName = n => n ? Buffer.from(n, 'utf8').toString('hex') : '-';
 function say(...words) { if (!closed) process.stdout.write('MKI ' + words.join(' ') + '\n'); }
 function warn(text) { process.stderr.write('lan-peer: ' + text + '\n'); }
@@ -149,6 +150,11 @@ function fromPeer(from, msg) {
         for (const t of R.hostTargets(w.src, w.dst, from, upGuests())) t === 'local' ? deliver(w.src, w.sport, w.dport, w.data) : send(t, msg);
     } else if (w.dst === me || R.isBroadcast(w.dst)) deliver(w.src, w.sport, w.dport, w.data);
 }
+// A PC gone: its channel and its connection both say so, the game hears it once (two lines a friend before, 26/12/2026)
+function down(addr, p) {
+    if (p.up) say('peer-down', R.ipText(addr));
+    p.up = false;
+}
 function watch(addr, p, dc) {
     p.dc = dc;
     dc.onOpen(() => {
@@ -161,14 +167,14 @@ function watch(addr, p, dc) {
     dc.onMessage(m => {
         if (Buffer.isBuffer(m)) fromPeer(addr, m);
         else if (m === KICKED && role !== 'host') say('kicked-out');   // the host's word before it closes
-        else if (typeof m === 'string' && m.startsWith(PING) && m.length < 40) {   // the host's ping: sent back as it is
-            if (role !== 'host') { try { dc.sendMessage(PONG + m.slice(PING.length)); } catch {} }
-        } else if (typeof m === 'string' && m.startsWith(PONG) && role === 'host' && m.length < 40) {
+        else if (typeof m === 'string' && m.startsWith(PING) && m.length < 40) {   // the other side's ping: sent back as it is
+            try { dc.sendMessage(PONG + m.slice(PING.length)); } catch {}
+        } else if (typeof m === 'string' && m.startsWith(PONG) && m.length < 40) {
             const ms = Math.round(Number(process.hrtime.bigint() / 1000n) / 1000 - Number(m.slice(PONG.length)));
             if (ms >= 0 && ms < 60000) say('ping', R.ipText(addr), ms);
         }
     });
-    dc.onClosed(() => { if (p.up) say('peer-down', R.ipText(addr)); p.up = false; if (role === 'host') announce(); });
+    dc.onClosed(() => { down(addr, p); if (role === 'host') announce(); });
     dc.onError(e => warn('channel ' + R.ipText(addr) + ': ' + e));
 }
 
@@ -187,7 +193,7 @@ async function invite(lobbyKey) {
     peers.set(addr, p);
     p.pc.onStateChange(s => {
         if (s === 'failed' && !p.up) say('no-direct', R.ipText(addr));
-        if ((s === 'failed' || s === 'closed') && peers.get(addr) === p) { peers.delete(addr); if (p.up) say('peer-down', R.ipText(addr)); }
+        if ((s === 'failed' || s === 'closed') && peers.get(addr) === p) { peers.delete(addr); down(addr, p); }
     });
     watch(addr, p, p.pc.createDataChannel('mkw-lan', { unordered: true, maxRetransmits: 0 }));
     try {
@@ -232,7 +238,7 @@ async function join(code, lobbyKey) {
     p.pc.onDataChannel(dc => watch(R.HOST, p, dc));
     p.pc.onStateChange(s => {
         if (s === 'failed' && !p.up) say('no-direct', R.ipText(R.HOST));
-        if (s === 'failed' || s === 'closed') { if (p.up) say('peer-down', R.ipText(R.HOST)); p.up = false; }
+        if (s === 'failed' || s === 'closed') down(R.HOST, p);
     });
     p.pc.setRemoteDescription(o.sdp, o.type);
     try {
@@ -248,7 +254,7 @@ async function join(code, lobbyKey) {
 
 // ---- this player's own key, and the host's refusals
 const KICKED = 'mkw-lan:kicked', PING = 'mkw-lan:ping ', PONG = 'mkw-lan:pong ';
-// host: each friend's round trip every 2 s (text on the data channel; the game's datagrams are binary)
+// each friend's round trip every 2 s, a friend's to the host too (text on the data channel; the game's datagrams are binary)
 function pingAll() {
     const t = (Number(process.hrtime.bigint() / 1000n) / 1000).toFixed(1);
     for (const p of peers.values()) if (p.up && p.dc) try { if (p.dc.isOpen()) p.dc.sendMessage(PING + t); } catch {}
@@ -389,7 +395,7 @@ async function main() {
     rtc = require('node-datachannel');
     await new Promise((ok, bad) => { sock.once('error', bad); sock.bind(0, '127.0.0.1', ok); });
     if (role === 'host') me = R.HOST, say('ready', sock.address().port, token.toString('hex'), R.ipText(me));
-    if (role === 'host') setInterval(pingAll, +process.env.MKW_INET_TEST_PING_MS || 2000).unref();
+    setInterval(pingAll, +process.env.MKW_INET_TEST_PING_MS || 2000).unref();
     const rl = readline.createInterface({ input: process.stdin, terminal: false });
     rl.on('line', line => {
         const [what, arg] = line.trim().split(/\s+/, 2);
@@ -397,7 +403,8 @@ async function main() {
         else if (what === 'identity') setIdentity(arg);
         else if (what === 'name') {
             myName = /^[0-9a-f]{0,400}$/.test(arg || '') && (arg || '').length % 2 === 0 ? cleanName(Buffer.from(arg || '', 'hex').toString('utf8')) : '';
-            if (role === 'host') announce();
+            clearTimeout(nameTimer);   // typed in the menu: announced once typing stops
+            if (role === 'host') nameTimer = setTimeout(announce, 800);
         }
         else if (!gameId && what !== 'quit') say('error', 'no-game-line');   // the game says which game first
         else if (role === 'host' && what === 'invite') invite();

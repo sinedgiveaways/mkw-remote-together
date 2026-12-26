@@ -6,6 +6,9 @@ listed one and reads it from exefs/main.npdm or the [title ID] in a .nup's name,
 base game and its update (whose ID ends in 800). nup_build_id takes one build only: set, it would refuse two of
 1.0.0, 1.8.0 and 1.9.0.
 
+The Internet LAN's own files (inet/ of the game folder: the player's key and the players blocked) are listed with the
+saves, as the launcher's guide asks of an online identity, so backups and a move keep them.
+
 Usage: uv run pytest tests/tools/build/test_recomplauncher.py
 """
 
@@ -68,3 +71,10 @@ def test_windows_package_starts_mkw_together():
     manifest = json.loads(release.launcher_manifest("0.0.0", windows=True))
     assert manifest["start"]["program"] == ["mkw-together.exe"]
     assert manifest["repo"] == "sinedgiveaways/mkw-remote-together"
+
+
+@pytest.mark.parametrize("windows", [True, False])
+def test_the_internet_lan_files_are_kept_with_the_saves(windows: bool) -> None:
+    manifest = json.loads(release.launcher_manifest("0.0.0", windows=windows))
+    assert manifest["saves"][0] == "{data}/profile"  # the first entry keeps its place (the guide's "Moving to {data}")
+    assert "{data}/inet" in manifest["saves"]

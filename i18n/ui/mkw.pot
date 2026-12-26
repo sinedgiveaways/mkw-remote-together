@@ -4306,7 +4306,7 @@ msgid "Player name"
 msgstr ""
 
 msgctxt "UI_MENU_INET_NAME_DESC"
-msgid "Copy a name (16 letters at most), then press this. The hosts of the games you join see it in their players' list. When you host a public game, the public list shows it, and anyone can read that list."
+msgid "Type a name on the keyboard while this row is selected (16 letters at most). The hosts of the games you join see it in their players' list. When you host a public game, the public list shows it, and anyone can read that list."
 msgstr ""
 
 #. The Player name row's value while no name is set
@@ -4317,10 +4317,6 @@ msgstr ""
 #. %s: the name
 msgctxt "UI_NOTICE_INET_NAME_SET"
 msgid "Internet LAN: your player name is now %s."
-msgstr ""
-
-msgctxt "UI_NOTICE_INET_NAME_BAD"
-msgid "Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
 msgstr ""
 
 msgctxt "UI_MENU_INET_PLACES"
@@ -4395,6 +4391,11 @@ msgstr ""
 
 msgctxt "UI_MENU_INET_JOIN_PASSWORD_DESC"
 msgid "A game marked with a password asks one: type the password its host gave you on the keyboard, then press its Join."
+msgstr ""
+
+#. A Join row's note, greyed out, while the player's request to another game waits for its answer
+msgctxt "UI_MENU_INET_ASKING"
+msgid "waiting for an answer"
 msgstr ""
 
 msgctxt "UI_MENU_GROUP_STREAM"

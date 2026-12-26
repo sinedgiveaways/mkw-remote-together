@@ -70,7 +70,8 @@ static bool plugin_event(const SDL_Event *e, float d) {
         SDL_Window *w = SDL_GetKeyboardFocus();
         if (w && text) text_on = SDL_StartTextInput(w);
         else if (w) SDL_StopTextInput(w), text_on = false;
-        rt_log("menu: the keyboard %s%s", text ? "types" : "no longer types", w ? "" : " (no window has the keyboard)");
+        static bool said;   // once: the cursor crosses text rows often (test-3695e59's log, a pair of lines each time)
+        if (text && !said) rt_log("menu: the keyboard types in a text row%s", w ? "" : " (no window has the keyboard)"), said = true;
         if (!w) text_on = text;   // said once
     }
     if (!plugins_overlay_input()) return false;

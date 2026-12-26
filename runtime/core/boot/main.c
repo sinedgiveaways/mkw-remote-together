@@ -45,6 +45,7 @@
 #include "gamelib.h"
 #include "hacks.h"
 #include "host.h"
+#include "ov_inet.h"
 #include "players.h"
 #include "platform/platform.h"
 #include "sha256.h"
@@ -814,6 +815,10 @@ static void portable_paths(RtConfig *c) {
         strcpy(sep, "/profile");
         if (strcmp(old, c->profile)) fs_host_migrate_profile(old, c->profile);
     }
+    // the launcher's saves list {data}/inet (tools/build/recomplauncher.json): made at the start, so its check finds it
+    // for a player who never used the Internet LAN (the maintainer's capture, 26/12/2026: "isn't there yet")
+    char inet[PLAT_PATH_MAX];
+    if (launcher_data && *launcher_data) ov_inet_file("", inet, sizeof inet);
 }
 
 // name is one of the comma-separated entries of list (spaces around an entry ignored, as plugins_load reads it)

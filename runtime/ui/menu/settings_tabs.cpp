@@ -915,7 +915,11 @@ static void rows_inet(void) {
     uint32_t a = ov_inet_address();
     snprintf(addr, sizeof addr, "%u.%u.%u.%u", a & 255, a >> 8 & 255, a >> 16 & 255, a >> 24);
     if (st == OV_INET_HOST) snprintf(status, sizeof status, menu_text(UI_MENU_INET_HOSTING), ov_inet_peers());
-    else if (st == OV_INET_GUEST) snprintf(status, sizeof status, menu_text(UI_MENU_INET_JOINED), addr);
+    else if (st == OV_INET_GUEST) {
+        int n = snprintf(status, sizeof status, menu_text(UI_MENU_INET_JOINED), addr);
+        int ms = ov_inet_host_ping();   // its round trip to the host (lan_peer.cjs, every 2 s)
+        if (ms >= 0 && n > 0 && (size_t)n < sizeof status) snprintf(status + n, sizeof status - (size_t)n, " \xc2\xb7 %d ms", ms);
+    }
     else if (st == OV_INET_FAILED) snprintf(status, sizeof status, menu_text(UI_MENU_INET_FAILED), ov_inet_reason());
     else snprintf(status, sizeof status, "%s", menu_text(st == OV_INET_STARTING  ? UI_MENU_INET_STARTING
                                                        : st == OV_INET_JOINING ? UI_MENU_INET_WAITING
@@ -975,6 +979,7 @@ static void rows_inet(void) {
             if (locked) snprintf(shown, sizeof shown, menu_text(UI_MENU_INET_LOCKED), label);   // a password: copy it first
             else snprintf(shown, sizeof shown, "%s", label);
             snprintf(key, sizeof key, "##inet_pick%d", i);
+            if (ov_inet_asking()) opt_disable_next(UI_MENU_INET_ASKING);   // one request at a time: its answer first
             if (opt_button_text(key, shown, UI_MENU_INET_BROWSE_DESC, menu_text(UI_MENU_INET_PICK)))
                 ov_inet_pick(i, locked ? g_join_pass : NULL);
         }
@@ -988,13 +993,18 @@ static void rows_inet(void) {
         }
     }
     if (!idle && opt_button("##inet_stop", UI_MENU_INET_STOP, UI_MENU_INET_STOP_DESC)) ov_inet_stop();
-    // this player's name, from the clipboard as the codes (no text field in the menu), and a host's places
-    char name[OV_INET_NAME];
-    if (opt_button("##inet_name", UI_MENU_INET_NAME, UI_MENU_INET_NAME_DESC,
-                   ov_inet_clean_name(cfg_get("MKW_INET_NAME"), name) ? name : menu_text(UI_MENU_INET_NAME_NONE))) {
-        char *clip = SDL_GetClipboardText();
-        if (ov_inet_set_name(clip)) opt_save_soon();
-        if (clip) SDL_free(clip);
+    // this player's name, typed as the password (the maintainer, 26/12/2026: no clipboard), saved as it is typed; Enter
+    // says it. And a host's places.
+    static char name[OV_INET_NAME * 2];
+    static bool name_read;
+    if (!name_read) ov_inet_clean_name(cfg_get("MKW_INET_NAME"), name), name_read = true;
+    char before[sizeof name];
+    memcpy(before, name, sizeof name);
+    bool enter = opt_text_field("##inet_name", UI_MENU_INET_NAME, UI_MENU_INET_NAME_DESC, name, sizeof name,
+                                OV_INET_NAME_CHARS, menu_text(UI_MENU_INET_NAME_NONE));
+    if (enter || strcmp(before, name)) {
+        ov_inet_set_name(name, enter);
+        opt_save_soon();
     }
     if (idle || hosting) {
         static const char *const places_v[] = {"2", "4", "8", "12"};

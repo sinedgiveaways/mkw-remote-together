@@ -4354,10 +4354,10 @@ msgstr "玩家名称"
 
 msgctxt "UI_MENU_INET_NAME_DESC"
 msgid ""
-"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
-"their players' list. When you host a public game, the public list shows it, and anyone can read "
-"that list."
-msgstr "复制一个名称（最多 16 个字），然后按此处。你加入的房间的房主会在其玩家列表中看到它。你主持公开房间时，公开列表会显示它，而任何人都能查看该列表。"
+"Type a name on the keyboard while this row is selected (16 letters at most). The hosts of the "
+"games you join see it in their players' list. When you host a public game, the public list shows "
+"it, and anyone can read that list."
+msgstr "选择此行时，用键盘输入一个名称（最多 16 个字）。你加入的房间的房主会在其玩家列表中看到它。你主持公开房间时，公开列表会显示它，而任何人都能查看该列表。"
 
 #. The Player name row's value while no name is set
 msgctxt "UI_MENU_INET_NAME_NONE"
@@ -4368,11 +4368,6 @@ msgstr "无"
 msgctxt "UI_NOTICE_INET_NAME_SET"
 msgid "Internet LAN: your player name is now %s."
 msgstr "互联网局域网：你的玩家名称现在是 %s。"
-
-msgctxt "UI_NOTICE_INET_NAME_BAD"
-msgid ""
-"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
-msgstr "互联网局域网：剪贴板中没有名称。请复制一个名称（最多 16 个字），然后再按一次。"
 
 msgctxt "UI_MENU_INET_PLACES"
 msgid "PCs in your game"
@@ -4454,6 +4449,11 @@ msgid ""
 "A game marked with a password asks one: type the password its host gave you on the keyboard, then "
 "press its Join."
 msgstr "标有需要密码的房间会要求密码：用键盘输入房主给你的密码，然后按该房间的「加入」。"
+
+#. A Join row's note, greyed out, while the player's request to another game waits for its answer
+msgctxt "UI_MENU_INET_ASKING"
+msgid "waiting for an answer"
+msgstr "正在等待回应"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

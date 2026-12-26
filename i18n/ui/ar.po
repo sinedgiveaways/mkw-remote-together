@@ -4570,12 +4570,13 @@ msgstr "اسم اللاعب"
 
 msgctxt "UI_MENU_INET_NAME_DESC"
 msgid ""
-"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
-"their players' list. When you host a public game, the public list shows it, and anyone can read "
-"that list."
+"Type a name on the keyboard while this row is selected (16 letters at most). The hosts of the "
+"games you join see it in their players' list. When you host a public game, the public list shows "
+"it, and anyone can read that list."
 msgstr ""
-"انسخ اسما (16 حرفا على الأكثر)، ثم اضغط هنا. يراه مضيفو الألعاب التي تنضم إليها في قائمة لاعبيهم. "
-"عندما تستضيف لعبة عامة، تعرضه القائمة العامة، ويمكن لأي شخص قراءة تلك القائمة."
+"اكتب اسما بلوحة المفاتيح بينما هذا السطر محدد (16 حرفا على الأكثر). يراه مضيفو الألعاب التي تنضم "
+"إليها في قائمة لاعبيهم. عندما تستضيف لعبة عامة، تعرضه القائمة العامة، ويمكن لأي شخص قراءة تلك "
+"القائمة."
 
 #. The Player name row's value while no name is set
 msgctxt "UI_MENU_INET_NAME_NONE"
@@ -4586,12 +4587,6 @@ msgstr "بلا"
 msgctxt "UI_NOTICE_INET_NAME_SET"
 msgid "Internet LAN: your player name is now %s."
 msgstr "LAN عبر الإنترنت: اسم اللاعب الخاص بك الآن %s."
-
-msgctxt "UI_NOTICE_INET_NAME_BAD"
-msgid ""
-"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
-msgstr ""
-"LAN عبر الإنترنت: لا يوجد اسم في الحافظة. انسخ اسما (16 حرفا على الأكثر)، ثم اضغط هنا مرة أخرى."
 
 msgctxt "UI_MENU_INET_PLACES"
 msgid "PCs in your game"
@@ -4684,6 +4679,11 @@ msgid ""
 msgstr ""
 "اللعبة الموسومة بكلمة مرور تطلبها: اكتب بلوحة المفاتيح كلمة المرور التي أعطاك إياها مضيفها، ثم "
 "اضغط «انضمام» الخاص بها."
+
+#. A Join row's note, greyed out, while the player's request to another game waits for its answer
+msgctxt "UI_MENU_INET_ASKING"
+msgid "waiting for an answer"
+msgstr "في انتظار الرد"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
