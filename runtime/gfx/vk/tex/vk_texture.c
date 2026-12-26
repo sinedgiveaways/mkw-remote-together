@@ -244,11 +244,8 @@ void vk_texture_mem_blocks(VkMemBlockFn fn, void *arg, uint32_t cold_submits) {
     unlock();
 }
 
-void vk_texture_census(VkTexCensus *s) {
-    VkCtx *c = vk_ctx();
-    memset(s, 0, sizeof *s);
-    lock();
-    s->epoch = submit_epoch;
+// The census's sparse images (locked): their tile slots, and those only images not looked up for a while name.
+static void tile_census(VkTexCensus *s) {
     static VkImage tiles[512];   // (locked) the sparse images, by how long ago they were looked up
     int n = 0, hot[3] = {0};
     for (int j = -1; j < 3; j++) {   // looked up in the last 64 submits, then up to 512, 4096 and the rest
@@ -262,6 +259,15 @@ void vk_texture_census(VkTexCensus *s) {
     }
     s->tile_n = (uint64_t)n, s->tile_bytes = vk_sparse_slot_bytes(tiles, n);
     for (int j = 0; j < 3; j++) s->tile_idle[j] = s->tile_bytes - vk_sparse_slot_bytes(tiles, hot[j]);
+}
+
+int vk_texture_census(VkTexCensus *s, int wait) {
+    VkCtx *c = vk_ctx();
+    memset(s, 0, sizeof *s);
+    if (wait) lock();
+    else if (!trylock_excl()) return 0;
+    s->epoch = submit_epoch;
+    tile_census(s);
     for (uint32_t i = 0; i < by_key.cap; i++) {
         const Tex *e = by_key.vals[i];
         if (!e) continue;
@@ -303,6 +309,7 @@ void vk_texture_census(VkTexCensus *s) {
         }
     }
     unlock();
+    return 1;
 }
 
 void vk_texture_shutdown(void) {
