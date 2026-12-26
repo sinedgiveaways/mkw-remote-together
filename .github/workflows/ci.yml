@@ -73,6 +73,8 @@ jobs:
         run: uv run tools/tests/notest.py --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
       - name: Every setting has its row
         run: uv run tools/git/cfg_rows.py
+      - name: The files shared with Orbitals Together are the library's (tools/common/sync.py)
+        run: uv run tools/common/sync.py --check
       - name: Tests without the game or a GPU
         run: uv run pytest tests -q
       - name: The Internet LAN helper end to end, with node-datachannel and @noble/curves (tests/internet)
