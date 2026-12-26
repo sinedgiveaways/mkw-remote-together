@@ -475,7 +475,8 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Mot de passe et ping (26/12/2026, branche `feat/inet-password-ping`)
 
-- Statut : tests locaux passés ; à vérifier par le mainteneur.
+- Statut : **vérifié** par le mainteneur (build test-d93324a, 26/12/2026) : mot de passe tapé chez l'hôte, mauvais
+  mot de passe refusé, bon mot de passe accepté ; « menu: the keyboard types » au log, aucun mot de passe logué.
 - Demande : idées 4 (partie publique avec mot de passe) et 5 (ping de chaque joueur).
 - Test du mainteneur (test-42bf61d) : le presse-papiers ne convenait pas (« je dois pouvoir définir mon propre mot de
   passe », « différent de celui du mode LAN », c'est-à-dire des codes). Remplacé par une saisie au clavier :
