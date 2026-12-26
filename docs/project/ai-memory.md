@@ -611,6 +611,17 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Pistes, sans rien changer encore : une version native de la recherche de `main+0x22196e0` (même résultat, une table
   de hachage) si elle revient en course ; pour les « none », le flight recorder d'abord.
 
+## Essai du flight recorder chez le mainteneur (26/12/2026)
+
+- `flight = 1`, `flight_spike_ms = 300`, `profile = slow.prof`, `profile_slow = 300` dans `mkw.ini`, 4 courses en
+  solo (log et `slow.prof` dans `Nouveau.dossier.2.7z` sur `mkw-analysis`). **Aucun arrêt de 300 ms ou plus** : la
+  pire image fait 248 ms (`main+0x1d4ca0` 67 ms au départ d'une course), donc pas de dossier `flight` ni de
+  `slow.prof.f…` ; `slow.prof` est le profil de toute la partie (8,1 M échantillons). Le PC du mainteneur
+  (i7-13700KF) ne reproduit pas les arrêts de 1 à 2 s du joueur (Ryzen 5 5600, 6 cœurs).
+- Le dossier `flight` va par défaut **un niveau au-dessus** du dossier de `mkw.exe`
+  (`C:\Users\...\Downloads\flight` pour `Downloads\mkw-together`).
+- Retour à « en attente » : un enregistrement chez un joueur qui a les arrêts (ou un PC à 6 cœurs) serait nécessaire.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
