@@ -66,6 +66,7 @@ typedef struct Slot {
     int32_t written;              // a copy or a pass wrote into it (vk_sparse_written)
     int32_t parked;               // in the parked list: no binding names it, its texels stay (park)
     struct Slot *pprev, *pnext;
+    uint32_t mark;                // vk_sparse_slot_bytes's count that saw it last
 } Slot;
 
 typedef struct SparseImg {
@@ -1070,6 +1071,25 @@ void vk_sparse_counts(int64_t *slots, int64_t *failed, int64_t *host_blocks) {
     plat_mutex_lock(&sp_lock);
     *slots = n_slots, *failed = n_failed, *host_blocks = n_host_blocks;
     plat_mutex_unlock(&sp_lock);
+}
+
+// Bytes of the live tile slots that the n images name (each slot once, shared or not): the memory census, so the cold
+// part of the tiles (what moving unused slots to host memory could free) is what all the images name less this.
+uint64_t vk_sparse_slot_bytes(const VkImage *img, int n) {
+    static uint32_t mark;
+    uint64_t bytes = 0;
+    plat_mutex_lock(&sp_lock);
+    mark++;
+    for (const SparseImg *s = images; s; s = s->next) {
+        int k = 0;
+        while (k < n && img[k] != s->img) k++;
+        for (uint32_t i = 0; k < n && i < s->layers * s->nblk; i++) {
+            Slot *sl = s->bound[i];
+            if (sl && sl->mark != mark) sl->mark = mark, bytes += s->slot_size;
+        }
+    }
+    plat_mutex_unlock(&sp_lock);
+    return bytes;
 }
 
 void vk_sparse_remap(uint64_t lo, uint64_t size) {

@@ -472,6 +472,7 @@ void vk_sparse_tail_free(void *alloc);   // vk_defer_call target: vmaFreeMemory 
 int vk_sparse_is(VkImage img);   // 1: img is a sparse image made by vk_sparse_create
 // Tile slots live, slots that found no memory, tile blocks placed outside device-local memory (probe-vkmem, #63).
 void vk_sparse_counts(int64_t *slots, int64_t *failed, int64_t *host_blocks);
+uint64_t vk_sparse_slot_bytes(const VkImage *img, int n);   // of the live tile slots those images name, each once
 void vk_sparse_binds_now(void);   // issues the pending binds (vk_upload_flush, before its batch)
 void vk_sparse_remap(uint64_t addr, uint64_t size);
 // A copy or a pass wrote the region (w == 0: the whole level) of img: counted when img is sparse.
@@ -755,6 +756,8 @@ typedef struct {
     // uncompressed), and the part of it not looked up for more than 64 / 512 / 4096 queue submits (the line gives the
     // epoch too, so submits per frame can be read). VRAM plan, 21/11/2026.
     uint64_t cls_bytes[4], cls_n[4], idle_bytes[3], idle_n[3];
+    // The same of the sparse images' tile slots: images, all their slots' bytes, and those only idle images name
+    uint64_t tile_n, tile_bytes, tile_idle[3];
     uint64_t size_bytes[3], size_n[3];   // sampled images by longest side: <512, 512-1023, >=1024
     // Live and released entries whose memory is not device-local: VMA's AUTO_PREFER_DEVICE puts an image in the host
     // heap once the device-local one is at MKW_GPU_MEM_LIMIT's cap, where an allocation does not fail.
