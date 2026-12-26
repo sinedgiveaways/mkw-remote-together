@@ -82,6 +82,11 @@ bool opt_button(const char *id, UiTextId label, UiTextId desc, const char *value
 // A row that takes a number typed on the keyboard while it is selected (0-9 and the keypad's, Backspace deletes): buf
 // (cap bytes, digits only) is shown as the value, hint while it is empty. True on A, Enter or a click with digits in buf.
 bool opt_digits(const char *id, UiTextId label, UiTextId desc, char *buf, size_t cap, const char *hint);
+// A row that takes text typed on the keyboard while it is selected or under the mouse (the system's text input, so any
+// language; Backspace deletes): buf (cap bytes, UTF-8, at most max_chars characters, no control character) is shown
+// as the value, as many '*' with secret, hint while it is empty. True on A, Enter or a click.
+bool opt_text_field(const char *id, UiTextId label, UiTextId desc, char *buf, size_t cap, int max_chars, const char *hint,
+                    bool secret = false);
 
 // The page is the start screen's, not the in-game menu's.
 bool opt_start_screen(void);

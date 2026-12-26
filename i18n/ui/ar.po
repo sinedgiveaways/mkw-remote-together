@@ -4628,13 +4628,13 @@ msgstr "كلمة المرور"
 
 msgctxt "UI_MENU_INET_PASSWORD_DESC"
 msgid ""
-"Copy a password, then press this: only the players who copied the same one can join your public "
-"game. For this session only, never saved. Press it again to remove it. Friends you invite with "
-"codes need none."
+"Type your own password on the keyboard, then press Enter or A: only the players who type the same "
+"one can join your public game. For this session only, never saved. Erase it and press Enter to "
+"remove it. Friends you invite with codes need none."
 msgstr ""
-"انسخ كلمة مرور، ثم اضغط هنا: لا ينضم إلى لعبتك العامة إلا اللاعبون الذين نسخوا الكلمة نفسها. لهذه "
-"الجلسة فقط، ولا تُحفظ أبدا. اضغط هنا مرة أخرى لإزالتها. لا يحتاج إليها الأصدقاء الذين تدعوهم "
-"بالرموز."
+"اكتب كلمة مرورك بلوحة المفاتيح، ثم اضغط Enter أو A: لا ينضم إلى لعبتك العامة إلا اللاعبون الذين "
+"يكتبون الكلمة نفسها. لهذه الجلسة فقط، ولا تُحفظ أبدا. امسحها واضغط Enter لإزالتها. لا يحتاج إليها "
+"الأصدقاء الذين تدعوهم بالرموز."
 
 msgctxt "UI_NOTICE_INET_PASSWORD_ON"
 msgid "Internet LAN: your public game now asks a password."
@@ -4645,12 +4645,8 @@ msgid "Internet LAN: your public game no longer asks a password."
 msgstr "LAN عبر الإنترنت: لم تعد لعبتك العامة تطلب كلمة مرور."
 
 msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
-msgid ""
-"Internet LAN: the clipboard holds no password. Copy one (64 characters at most), then press this "
-"again."
-msgstr ""
-"LAN عبر الإنترنت: لا توجد كلمة مرور في الحافظة. انسخ كلمة مرور (64 حرفا على الأكثر)، ثم اضغط هنا "
-"مرة أخرى."
+msgid "Internet LAN: type a password first (64 characters at most), then press Enter."
+msgstr "LAN عبر الإنترنت: اكتب كلمة مرور أولا (64 حرفا على الأكثر)، ثم اضغط Enter."
 
 #. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
 msgctxt "UI_MENU_INET_LOCKED"
@@ -4658,12 +4654,36 @@ msgid "%s, password"
 msgstr "%s، بكلمة مرور"
 
 msgctxt "UI_NOTICE_INET_PICK_PASS"
-msgid "Internet LAN: that game asks a password. Copy it, then press Join again."
-msgstr "LAN عبر الإنترنت: هذه اللعبة تطلب كلمة مرور. انسخها، ثم اضغط «انضمام» مرة أخرى."
+msgid "Internet LAN: that game asks a password. Type it in Game password, then press Join again."
+msgstr ""
+"LAN عبر الإنترنت: هذه اللعبة تطلب كلمة مرور. اكتبها في «كلمة مرور اللعبة»، ثم اضغط «انضمام» مرة "
+"أخرى."
 
 msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
 msgid "Internet LAN: wrong password for that game."
 msgstr "LAN عبر الإنترنت: كلمة مرور خاطئة لهذه اللعبة."
+
+#. The host's Password row once its password is set (the field emptied shows this)
+msgctxt "UI_MENU_INET_PASSWORD_SET"
+msgid "set"
+msgstr "محددة"
+
+#. An empty text field's hint: the keyboard types into it while it is selected
+msgctxt "UI_MENU_INET_TYPE_HINT"
+msgid "type it here"
+msgstr "اكتب هنا"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD"
+msgid "Game password"
+msgstr "كلمة مرور اللعبة"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD_DESC"
+msgid ""
+"A game marked with a password asks one: type the password its host gave you on the keyboard, then "
+"press its Join."
+msgstr ""
+"اللعبة الموسومة بكلمة مرور تطلبها: اكتب بلوحة المفاتيح كلمة المرور التي أعطاك إياها مضيفها، ثم "
+"اضغط «انضمام» الخاص بها."
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

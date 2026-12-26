@@ -4769,13 +4769,13 @@ msgstr "Pasahitza"
 
 msgctxt "UI_MENU_INET_PASSWORD_DESC"
 msgid ""
-"Copy a password, then press this: only the players who copied the same one can join your public "
-"game. For this session only, never saved. Press it again to remove it. Friends you invite with "
-"codes need none."
+"Type your own password on the keyboard, then press Enter or A: only the players who type the same "
+"one can join your public game. For this session only, never saved. Erase it and press Enter to "
+"remove it. Friends you invite with codes need none."
 msgstr ""
-"Kopiatu pasahitz bat, eta sakatu hau: pasahitz bera kopiatu duten jokalariak bakarrik batu "
-"daitezke zure partida publikora. Saio honetarako bakarrik, ez da inoiz gordetzen. Sakatu berriro "
-"kentzeko. Kodeekin gonbidatzen dituzun lagunek ez dute behar."
+"Idatzi zure pasahitza teklatuarekin, eta sakatu Enter edo A: pasahitz bera idazten duten "
+"jokalariak bakarrik batu daitezke zure partida publikora. Saio honetarako bakarrik, ez da inoiz "
+"gordetzen. Ezabatu eta sakatu Enter kentzeko. Kodeekin gonbidatzen dituzun lagunek ez dute behar."
 
 msgctxt "UI_NOTICE_INET_PASSWORD_ON"
 msgid "Internet LAN: your public game now asks a password."
@@ -4786,12 +4786,8 @@ msgid "Internet LAN: your public game no longer asks a password."
 msgstr "Interneteko LANa: zure partida publikoak ez du pasahitzik eskatzen jada."
 
 msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
-msgid ""
-"Internet LAN: the clipboard holds no password. Copy one (64 characters at most), then press this "
-"again."
-msgstr ""
-"Interneteko LANa: arbelak ez du pasahitzik. Kopiatu bat (gehienez 64 karaktere), eta sakatu hau "
-"berriro."
+msgid "Internet LAN: type a password first (64 characters at most), then press Enter."
+msgstr "Interneteko LANa: idatzi lehenik pasahitz bat (gehienez 64 karaktere), eta sakatu Enter."
 
 #. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
 msgctxt "UI_MENU_INET_LOCKED"
@@ -4799,12 +4795,36 @@ msgid "%s, password"
 msgstr "%s, pasahitza"
 
 msgctxt "UI_NOTICE_INET_PICK_PASS"
-msgid "Internet LAN: that game asks a password. Copy it, then press Join again."
-msgstr "Interneteko LANa: partida horrek pasahitza eskatzen du. Kopiatu, eta sakatu Batu berriro."
+msgid "Internet LAN: that game asks a password. Type it in Game password, then press Join again."
+msgstr ""
+"Interneteko LANa: partida horrek pasahitza eskatzen du. Idatzi «Partidaren pasahitza» eremuan, "
+"eta sakatu Batu berriro."
 
 msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
 msgid "Internet LAN: wrong password for that game."
 msgstr "Interneteko LANa: pasahitz okerra partida horretarako."
+
+#. The host's Password row once its password is set (the field emptied shows this)
+msgctxt "UI_MENU_INET_PASSWORD_SET"
+msgid "set"
+msgstr "ezarrita"
+
+#. An empty text field's hint: the keyboard types into it while it is selected
+msgctxt "UI_MENU_INET_TYPE_HINT"
+msgid "type it here"
+msgstr "idatzi hemen"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD"
+msgid "Game password"
+msgstr "Partidaren pasahitza"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD_DESC"
+msgid ""
+"A game marked with a password asks one: type the password its host gave you on the keyboard, then "
+"press its Join."
+msgstr ""
+"Pasahitzarekin markatutako partida batek pasahitza eskatzen du: idatzi teklatuarekin bere "
+"ostalariak eman dizun pasahitza, eta sakatu bere Batu."
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

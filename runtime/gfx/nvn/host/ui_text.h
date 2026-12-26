@@ -415,6 +415,8 @@ typedef enum {
     // a public game's password (ov_inet.c ov_inet_set_password, ov_inet_pick)
     UI_MENU_INET_PASSWORD, UI_MENU_INET_PASSWORD_DESC, UI_NOTICE_INET_PASSWORD_ON, UI_NOTICE_INET_PASSWORD_OFF,
     UI_NOTICE_INET_PASSWORD_BAD, UI_MENU_INET_LOCKED, UI_NOTICE_INET_PICK_PASS, UI_NOTICE_INET_LOBBY_PASSWORD,
+    // typed in the menu (opt_text_field): the host's value once set, the empty field's hint, a player's field
+    UI_MENU_INET_PASSWORD_SET, UI_MENU_INET_TYPE_HINT, UI_MENU_INET_JOIN_PASSWORD, UI_MENU_INET_JOIN_PASSWORD_DESC,
     // its rows in the Multiplayer tab: the group, Start / copy the link with its state, Stop
     UI_MENU_GROUP_STREAM, UI_MENU_STREAM_START, UI_MENU_STREAM_START_DESC, UI_MENU_STREAM_STOP, UI_MENU_STREAM_STOP_DESC,
     UI_MENU_STREAM_OFF, UI_MENU_STREAM_STARTING, UI_MENU_STREAM_READY, UI_MENU_STREAM_PLAYING, UI_MENU_STREAM_FAILED,

@@ -4630,13 +4630,13 @@ msgstr "รหัสผ่าน"
 
 msgctxt "UI_MENU_INET_PASSWORD_DESC"
 msgid ""
-"Copy a password, then press this: only the players who copied the same one can join your public "
-"game. For this session only, never saved. Press it again to remove it. Friends you invite with "
-"codes need none."
+"Type your own password on the keyboard, then press Enter or A: only the players who type the same "
+"one can join your public game. For this session only, never saved. Erase it and press Enter to "
+"remove it. Friends you invite with codes need none."
 msgstr ""
-"คัดลอกรหัสผ่าน แล้วกดที่นี่: "
-"เฉพาะผู้เล่นที่คัดลอกรหัสผ่านเดียวกันเท่านั้นที่เข้าร่วมเกมสาธารณะของคุณได้ ใช้เฉพาะเซสชันนี้ "
-"ไม่มีการบันทึก กดอีกครั้งเพื่อลบออก เพื่อนที่คุณเชิญด้วยรหัสไม่ต้องใช้"
+"พิมพ์รหัสผ่านของคุณเองด้วยคีย์บอร์ด แล้วกด Enter หรือ A: "
+"เฉพาะผู้เล่นที่พิมพ์รหัสผ่านเดียวกันเท่านั้นที่เข้าร่วมเกมสาธารณะของคุณได้ ใช้เฉพาะเซสชันนี้ "
+"ไม่มีการบันทึก ลบให้ว่างแล้วกด Enter เพื่อลบออก เพื่อนที่คุณเชิญด้วยรหัสไม่ต้องใช้"
 
 msgctxt "UI_NOTICE_INET_PASSWORD_ON"
 msgid "Internet LAN: your public game now asks a password."
@@ -4647,12 +4647,8 @@ msgid "Internet LAN: your public game no longer asks a password."
 msgstr "LAN ผ่านอินเทอร์เน็ต: เกมสาธารณะของคุณไม่ต้องใช้รหัสผ่านแล้ว"
 
 msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
-msgid ""
-"Internet LAN: the clipboard holds no password. Copy one (64 characters at most), then press this "
-"again."
-msgstr ""
-"LAN ผ่านอินเทอร์เน็ต: ไม่มีรหัสผ่านในคลิปบอร์ด คัดลอกรหัสผ่าน (ไม่เกิน 64 ตัวอักษร) "
-"แล้วกดที่นี่อีกครั้ง"
+msgid "Internet LAN: type a password first (64 characters at most), then press Enter."
+msgstr "LAN ผ่านอินเทอร์เน็ต: พิมพ์รหัสผ่านก่อน (ไม่เกิน 64 ตัวอักษร) แล้วกด Enter"
 
 #. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
 msgctxt "UI_MENU_INET_LOCKED"
@@ -4660,12 +4656,35 @@ msgid "%s, password"
 msgstr "%s, มีรหัสผ่าน"
 
 msgctxt "UI_NOTICE_INET_PICK_PASS"
-msgid "Internet LAN: that game asks a password. Copy it, then press Join again."
-msgstr "LAN ผ่านอินเทอร์เน็ต: เกมนี้ต้องใช้รหัสผ่าน คัดลอกรหัสผ่าน แล้วกด «เข้าร่วม» อีกครั้ง"
+msgid "Internet LAN: that game asks a password. Type it in Game password, then press Join again."
+msgstr ""
+"LAN ผ่านอินเทอร์เน็ต: เกมนี้ต้องใช้รหัสผ่าน พิมพ์ลงใน «รหัสผ่านเกม» แล้วกด «เข้าร่วม» อีกครั้ง"
 
 msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
 msgid "Internet LAN: wrong password for that game."
 msgstr "LAN ผ่านอินเทอร์เน็ต: รหัสผ่านของเกมนี้ไม่ถูกต้อง"
+
+#. The host's Password row once its password is set (the field emptied shows this)
+msgctxt "UI_MENU_INET_PASSWORD_SET"
+msgid "set"
+msgstr "ตั้งแล้ว"
+
+#. An empty text field's hint: the keyboard types into it while it is selected
+msgctxt "UI_MENU_INET_TYPE_HINT"
+msgid "type it here"
+msgstr "พิมพ์ที่นี่"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD"
+msgid "Game password"
+msgstr "รหัสผ่านเกม"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD_DESC"
+msgid ""
+"A game marked with a password asks one: type the password its host gave you on the keyboard, then "
+"press its Join."
+msgstr ""
+"เกมที่มีเครื่องหมายรหัสผ่านจะขอรหัสผ่าน: พิมพ์รหัสผ่านที่โฮสต์ของเกมให้คุณด้วยคีย์บอร์ด แล้วกด "
+"«เข้าร่วม» ของเกมนั้น"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

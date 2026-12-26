@@ -4724,13 +4724,13 @@ msgstr "Senha"
 
 msgctxt "UI_MENU_INET_PASSWORD_DESC"
 msgid ""
-"Copy a password, then press this: only the players who copied the same one can join your public "
-"game. For this session only, never saved. Press it again to remove it. Friends you invite with "
-"codes need none."
+"Type your own password on the keyboard, then press Enter or A: only the players who type the same "
+"one can join your public game. For this session only, never saved. Erase it and press Enter to "
+"remove it. Friends you invite with codes need none."
 msgstr ""
-"Copie uma senha e depois pressione aqui: só os jogadores que copiaram a mesma podem entrar na sua "
-"partida pública. Só para esta sessão, nunca é salva. Pressione de novo para removê-la. Amigos que "
-"você convida com códigos não precisam dela."
+"Digite sua própria senha no teclado e depois pressione Enter ou A: só os jogadores que digitarem "
+"a mesma podem entrar na sua partida pública. Só para esta sessão, nunca é salva. Apague-a e "
+"pressione Enter para removê-la. Amigos que você convida com códigos não precisam dela."
 
 msgctxt "UI_NOTICE_INET_PASSWORD_ON"
 msgid "Internet LAN: your public game now asks a password."
@@ -4741,12 +4741,9 @@ msgid "Internet LAN: your public game no longer asks a password."
 msgstr "LAN pela internet: sua partida pública não pede mais senha."
 
 msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
-msgid ""
-"Internet LAN: the clipboard holds no password. Copy one (64 characters at most), then press this "
-"again."
+msgid "Internet LAN: type a password first (64 characters at most), then press Enter."
 msgstr ""
-"LAN pela internet: a área de transferência não contém nenhuma senha. Copie uma (64 caracteres no "
-"máximo) e depois pressione aqui de novo."
+"LAN pela internet: digite primeiro uma senha (64 caracteres no máximo) e depois pressione Enter."
 
 #. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
 msgctxt "UI_MENU_INET_LOCKED"
@@ -4754,12 +4751,36 @@ msgid "%s, password"
 msgstr "%s, senha"
 
 msgctxt "UI_NOTICE_INET_PICK_PASS"
-msgid "Internet LAN: that game asks a password. Copy it, then press Join again."
-msgstr "LAN pela internet: esta partida pede uma senha. Copie-a e depois pressione Entrar de novo."
+msgid "Internet LAN: that game asks a password. Type it in Game password, then press Join again."
+msgstr ""
+"LAN pela internet: esta partida pede uma senha. Digite-a em “Senha da partida” e depois pressione "
+"Entrar de novo."
 
 msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
 msgid "Internet LAN: wrong password for that game."
 msgstr "LAN pela internet: senha incorreta para esta partida."
+
+#. The host's Password row once its password is set (the field emptied shows this)
+msgctxt "UI_MENU_INET_PASSWORD_SET"
+msgid "set"
+msgstr "definida"
+
+#. An empty text field's hint: the keyboard types into it while it is selected
+msgctxt "UI_MENU_INET_TYPE_HINT"
+msgid "type it here"
+msgstr "digite aqui"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD"
+msgid "Game password"
+msgstr "Senha da partida"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD_DESC"
+msgid ""
+"A game marked with a password asks one: type the password its host gave you on the keyboard, then "
+"press its Join."
+msgstr ""
+"Uma partida marcada com senha pede uma: digite no teclado a senha que o anfitrião passou para "
+"você e depois pressione o Entrar dela."
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

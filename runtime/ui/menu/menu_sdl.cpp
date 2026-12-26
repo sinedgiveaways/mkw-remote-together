@@ -62,7 +62,7 @@ static ImGuiKey key_of(SDL_Scancode sc) {
 // itself (F11) stay ours; Esc is the overlay's.
 static bool plugin_event(const SDL_Event *e, float d) {
     static bool text_on;   // the system's text input, on while a capturing overlay asks for it
-    bool text = plugins_overlay_text();
+    bool text = plugins_overlay_text() || (menu_is_open() && menu_text_wanted());   // a menu text row too
     if (text != text_on)
         if (SDL_Window *w = SDL_GetKeyboardFocus()) {
             if (text) SDL_StartTextInput(w);
@@ -129,6 +129,12 @@ static bool toggles_menu(SDL_Scancode sc, bool repeat, bool menu_has_keys, bool 
     return sc == SDL_SCANCODE_F1 || (sc == SDL_SCANCODE_ESCAPE && esc_opens && !menu_has_keys);
 }
 
+// A text row under the cursor (menu_text_wanted): these keys type (their text events) instead of pressing the row or
+// changing tabs
+static bool types_instead(SDL_Scancode sc, bool typing) {
+    return typing && (sc == SDL_SCANCODE_SPACE || sc == SDL_SCANCODE_Q || sc == SDL_SCANCODE_E);
+}
+
 extern "C" void menu_sdl_event(const SDL_Event *e) {
     float d = (float)gfx_window_sdl_density();
     if (plugin_event(e, d)) return;
@@ -149,7 +155,11 @@ extern "C" void menu_sdl_event(const SDL_Event *e) {
         [[fallthrough]];
     case SDL_EVENT_KEY_UP:
         if (!takes_input()) return;
+        if (types_instead(e->key.scancode, menu_text_wanted())) return;
         if (ImGuiKey k = key_of(e->key.scancode)) menu_event_key(k, e->type == SDL_EVENT_KEY_DOWN);
+        return;
+    case SDL_EVENT_TEXT_INPUT:
+        if (takes_input() && menu_text_wanted()) menu_event_text(e->text.text);
         return;
     case SDL_EVENT_MOUSE_MOTION:
         if (takes_input()) menu_event_mouse_pos(e->motion.x * d, e->motion.y * d);

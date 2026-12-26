@@ -477,7 +477,13 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 - Statut : tests locaux passés ; à vérifier par le mainteneur.
 - Demande : idées 4 (partie publique avec mot de passe) et 5 (ping de chaque joueur).
-- Mot de passe : pris dans le presse-papiers par l'hôte pendant qu'il héberge en public, pour la session seulement
+- Test du mainteneur (test-42bf61d) : le presse-papiers ne convenait pas (« je dois pouvoir définir mon propre mot de
+  passe », « différent de celui du mode LAN », c'est-à-dire des codes). Remplacé par une saisie au clavier :
+  `opt_text_field` (option_rows.cpp) ; le menu reçoit le texte tapé (`menu_event_text`, `SDL_StartTextInput` tant
+  qu'une ligne de texte a le curseur ; Espace, Q et E tapent au lieu d'agir). Hôte : ligne « Mot de passe », Entrée ou
+  A l'applique, vide + Entrée le retire. Joueur : ligne « Mot de passe de la partie » dans la liste dès qu'une partie
+  en demande un. Pas de clavier à l'écran : il faut un clavier (ou celui de Steam).
+- Mot de passe : tapé par l'hôte pendant qu'il héberge en public, pour la session seulement
   (jamais dans `mkw.ini`, qui part dans le zip de diagnostic ; jamais logué). Ligne `password <hex>` (seule : aucun) ;
   le helper répond `password on|off`. L'annonce porte `locked: true` (5e mot de `lobby` : 1). Le joueur : `pick <id>
   <hex>` ; la demande `join` porte `pass` = HMAC-SHA256(sha256("mkw-lan-pass|" + mot de passe),
