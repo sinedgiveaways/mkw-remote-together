@@ -535,6 +535,15 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   crée `{data}/inet` au démarrage sous RecompLauncher. Logs allégés : le pseudo n'est logué qu'à Entrée, « menu: the
   keyboard types in a text row » une seule fois.
 
+## Version 1.0 publiée (26/12/2026)
+
+- Tag `v1.0` sur `9c646152` (fusion de #46, notes relues par le mainteneur : sans noms de builds, sans l'onglet
+  Developer de RecompLauncher, sans la note sur le clavier). Release publiée, `latest`. SHA-256 :
+  `3583d9ed…` (`mkw-together-v1.0-windows-x64.zip`) et `214fabe5…` (`-noavx2`). Le zip contient
+  `recomplauncher.json` (saves `{data}/profile`, `{data}/inet`) et `internet/`.
+- Le mainteneur a choisi « 1.0 » plutôt que « 0.16 » ; `update.py version_key` lit `v1.0` comme (1, 0, 0) : 0.15 la
+  propose.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
