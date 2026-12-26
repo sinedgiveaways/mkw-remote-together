@@ -87,7 +87,7 @@ extern "C" void menu_toggle(void) {
 
 // ---- events from the window adapter, queued while the menu or the number pad is up; the present path hands them to
 // ImGui
-enum { EV_KEY, EV_POS, EV_BUTTON, EV_WHEEL, EV_FOCUS, EV_MAX = 256 };
+enum { EV_KEY, EV_POS, EV_BUTTON, EV_WHEEL, EV_FOCUS, EV_TEXT, EV_MAX = 256 };
 struct Ev { int type, a, b; float x, y; };
 static PlatMutex ev_lock = PLAT_MUTEX_INIT;
 static Ev ev_q[EV_MAX];
@@ -106,6 +106,22 @@ extern "C" void menu_event_mouse_pos(float x, float y) { push({EV_POS, 0, 0, x, 
 extern "C" void menu_event_mouse_button(int button, int down) { push({EV_BUTTON, button, down, 0, 0}); }
 extern "C" void menu_event_wheel(float dx, float dy) { push({EV_WHEEL, 0, 0, dx, dy}); }
 extern "C" void menu_event_focus(int focused) { push({EV_FOCUS, focused, 0, 0, 0}); }
+// one event a character, its UTF-8 bytes packed in a
+extern "C" void menu_event_text(const char *utf8) {
+    for (const uint8_t *s = (const uint8_t *)utf8; s && *s;) {
+        int n = *s < 0x80 ? 1 : (*s & 0xE0) == 0xC0 ? 2 : (*s & 0xF0) == 0xE0 ? 3 : 4, a = 0, k = 0;
+        for (; k < n && s[k]; k++) a |= s[k] << (8 * k);
+        s += k;
+        push({EV_TEXT, a, k, 0, 0});
+    }
+}
+static char g_typed[256];   // this frame's typed text (drain_events)
+static size_t g_typed_n;
+static bool g_want_text_frame;   // a text row has the cursor in the frame being laid out
+static std::atomic<int> g_want_text;
+extern "C" int menu_text_wanted(void) { return g_want_text.load(std::memory_order_relaxed); }
+extern "C" void menu_text_want(void) { g_want_text_frame = true; }
+extern "C" const char *menu_typed(void) { return g_typed; }
 
 static void drain_events(ImGuiIO &io) {
     Ev q[EV_MAX];
@@ -114,9 +130,14 @@ static void drain_events(ImGuiIO &io) {
     for (int i = 0; i < n; i++) q[i] = ev_q[i];
     ev_n = 0;
     plat_mutex_unlock(&ev_lock);
+    g_typed_n = 0, g_typed[0] = 0;
     for (int i = 0; i < n; i++) {
         const Ev &e = q[i];
         switch (e.type) {
+        case EV_TEXT:
+            for (int k = 0; k < e.b && g_typed_n + 1 < sizeof g_typed; k++) g_typed[g_typed_n++] = (char)(e.a >> (8 * k) & 0xFF);
+            g_typed[g_typed_n] = 0;
+            break;
         case EV_KEY: io.AddKeyEvent((ImGuiKey)e.a, e.b != 0); break;
         case EV_POS: io.AddMousePosEvent(e.x, e.y); break;
         case EV_BUTTON: io.AddMouseButtonEvent(e.a, e.b != 0); break;
@@ -914,7 +935,12 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     perf_rect(t, scale, perf_box);
     plugins_overlay_draw((float)t->width, (float)t->height, scale, perf_box);
     if (open && g_choice_up.load()) layout_choice(t->width, t->height, scale);   // a question (menu_choice) is answered here
-    else if (open) layout_menu(t->width, t->height, scale);
+    else if (open) {
+        g_want_text_frame = false;
+        layout_menu(t->width, t->height, scale);
+    }
+    g_want_text.store(open && !g_choice_up.load() && g_want_text_frame, std::memory_order_relaxed);
+    if (!open || g_test.page >= 0) g_typed_n = 0, g_typed[0] = 0;   // typed text is this frame's only
     perf_draw(t, scale);
     menu_notice_draw((float)t->width, scale);
     text_entry_draw((float)t->width, (float)t->height, scale);

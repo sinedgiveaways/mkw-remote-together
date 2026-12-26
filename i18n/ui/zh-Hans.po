@@ -4399,6 +4399,62 @@ msgctxt "UI_MENU_INET_BLOCKED_NAMED"
 msgid "%s (player %s), blocked on %s"
 msgstr "%s（玩家 %s），屏蔽于 %s"
 
+msgctxt "UI_MENU_INET_PASSWORD"
+msgid "Password"
+msgstr "密码"
+
+msgctxt "UI_MENU_INET_PASSWORD_DESC"
+msgid ""
+"Type your own password on the keyboard while this row is selected: from the first letter, only "
+"the players who type the same one can join your public game. For this session only, never saved. "
+"Erase it to remove it. Friends you invite with codes need none."
+msgstr "选择此行时，用键盘输入你自己的密码：从第一个字起，只有输入了相同密码的玩家才能加入你的公开房间。仅限本次会话，不会保存。清空即可移除。用代码邀请的好友无需密码。"
+
+msgctxt "UI_NOTICE_INET_PASSWORD_ON"
+msgid "Internet LAN: your public game now asks a password."
+msgstr "互联网局域网：你的公开房间现在需要密码。"
+
+msgctxt "UI_NOTICE_INET_PASSWORD_OFF"
+msgid "Internet LAN: your public game no longer asks a password."
+msgstr "互联网局域网：你的公开房间不再需要密码。"
+
+msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
+msgid "Internet LAN: type a password first (64 characters at most), then press Enter."
+msgstr "互联网局域网：请先输入一个密码（最多 64 个字符），然后按 Enter。"
+
+#. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
+msgctxt "UI_MENU_INET_LOCKED"
+msgid "%s, password"
+msgstr "%s，需要密码"
+
+msgctxt "UI_NOTICE_INET_PICK_PASS"
+msgid "Internet LAN: that game asks a password. Type it in Game password, then press Join again."
+msgstr "互联网局域网：该房间需要密码。请在「房间密码」中输入，然后再按一次「加入」。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
+msgid "Internet LAN: wrong password for that game."
+msgstr "互联网局域网：该房间的密码错误。"
+
+#. The host's Password row once its password is set (the field emptied shows this)
+msgctxt "UI_MENU_INET_PASSWORD_SET"
+msgid "set"
+msgstr "已设置"
+
+#. An empty text field's hint: the keyboard types into it while it is selected
+msgctxt "UI_MENU_INET_TYPE_HINT"
+msgid "type it here"
+msgstr "在此输入"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD"
+msgid "Game password"
+msgstr "房间密码"
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD_DESC"
+msgid ""
+"A game marked with a password asks one: type the password its host gave you on the keyboard, then "
+"press its Join."
+msgstr "标有需要密码的房间会要求密码：用键盘输入房主给你的密码，然后按该房间的「加入」。"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "浏览器在线游戏（Cloudflare）"

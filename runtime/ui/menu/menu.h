@@ -48,6 +48,14 @@ void menu_event_mouse_pos(float x, float y);
 void menu_event_mouse_button(int button, int down);   // 0 left, 1 right, 2 middle
 void menu_event_wheel(float dx, float dy);
 void menu_event_focus(int focused);
+// Text typed on the keyboard (UTF-8, from SDL_EVENT_TEXT_INPUT) while a text row has the cursor (menu_text_wanted):
+// the window adapter turns the system's text input on then, and Space, Q and E type instead of acting.
+void menu_event_text(const char *utf8);
+int menu_text_wanted(void);
+// For option_rows.cpp, on the present path: this frame's layout has a text row under the cursor; what was typed since
+// the last frame ("" none).
+void menu_text_want(void);
+const char *menu_typed(void);
 
 // ---- the overlay, drawn into the swapchain image after the game image (gfx_present.c, present lock held)
 typedef struct {

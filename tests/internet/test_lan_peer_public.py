@@ -7,7 +7,8 @@ its proof): it can kick one (who may ask again), block one (whose next request i
 the start: blocked lines) and unblock it; a request whose proof is not its key's is ignored. A public host stopped
 takes its game off the list before it exits; a game whose host vanished, picked, gets no answer and leaves the list.
 The list gives each game's places and its host's name; the host gets each player's name; a game with its places
-taken tells the next player it is full.
+taken tells the next player it is full. A host with a password (sent as it is typed: said once): the list marks the game; a request without it or with
+a wrong one is refused, with the right one the player joins. The host gets each friend's round trip (ping lines).
 
 Needs node-datachannel and @noble/curves (internet/README.md): skipped without them; MKW_TEST_NODE_PATH points Node
 at them.
@@ -48,7 +49,7 @@ function onText(c,t){const m=JSON.parse(t);
  if(m[0]==='EVENT'){const e=m[1];if(e.kind>=30000&&e.kind<40000){for(let i=stored.length-1;i>=0;i--)if(stored[i].pubkey===e.pubkey&&stored[i].kind===e.kind)stored.splice(i,1);stored.push(e);}
   for(const x of conns)for(const[id,f]of x.subs)if(match(f,e))x.send(JSON.stringify(['EVENT',id,e]));c.send(JSON.stringify(['OK',e.id,true,'']));}}
 function helper(role,game,relay,ident,env){
- const p=spawn(process.execPath,[PEER,role],{env:{...process.env,MKW_INET_TEST_LOCAL:'1',MKW_INET_RELAYS:relay,...env},stdio:['pipe','pipe','inherit']});
+ const p=spawn(process.execPath,[PEER,role],{env:{...process.env,MKW_INET_TEST_LOCAL:'1',MKW_INET_RELAYS:relay,MKW_INET_TEST_PING_MS:'300',...env},stdio:['pipe','pipe','inherit']});
  p.lines=[];p.waiters=[];let buf='';
  p.stdout.on('data',d=>{buf+=d;let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);p.lines.push(l);p.waiters=p.waiters.filter(w=>!w(l));}});
  p.wait=(what,ms=20000)=>new Promise((ok,bad)=>{const f=l=>{if(l.startsWith('MKI '+what)){ok(l.split(' '));return true;}return false;};
@@ -70,6 +71,7 @@ server.listen(0,'127.0.0.1',async()=>{try{
  await delay(500);out.other=other.lines.filter(l=>l.startsWith('MKI lobby ')).length;
  out.peer_id=(await host.wait('peer-id 10.77.0.2'))[3];
  out.player_name=Buffer.from((await host.wait('peer-name 10.77.0.2'))[3],'hex').toString();
+ out.ping=+(await host.wait('ping 10.77.0.2'))[3];out.unlocked=seen[6];
  const ID='11'.repeat(32);
  const fresh=()=>{host.lines=host.lines.filter(l=>!/^MKI (peer|kicked|blocked|public-asked|answered)/.test(l));};
  const join=async()=>{fresh();const pl=helper('guest',G,relay,ID);pl.cmd('browse');const g=await pl.wait('lobby ');pl.cmd('pick '+g[2]);return pl;};
@@ -105,6 +107,16 @@ server.listen(0,'127.0.0.1',async()=>{try{
  const b=helper('guest',G,relay);b.cmd('browse');
  for(;;){const g=await b.wait('lobby ');if(g[2]===g4[2]){b.cmd('pick '+g[2]);break;}b.lines=b.lines.filter(l=>!l.startsWith('MKI lobby '));}
  out.full=(await b.wait('lobby-error'))[2];[h4,a,b].forEach(x=>x.stdin.end());
+ // a host with a password: the list says so; no password or a wrong one is refused, the right one joins
+ const h5=helper('host',G,relay);await h5.wait('ready');
+ for(const typed of ['s','sé','sésame 4','sésame 42'])h5.cmd('password '+hex(typed));   // as the host types it
+ out.pass_on=(await h5.wait('password'))[2];await delay(300);out.pass_said=h5.lines.filter(l=>l.startsWith('MKI password')).length;
+ h5.cmd('public on');await h5.wait('public on');
+ const tryPick=async pass=>{const c=helper('guest',G,relay);c.cmd('browse');
+  for(;;){const g=await c.wait('lobby ');if(g[6]==='1'){c.cmd('pick '+g[2]+(pass?' '+hex(pass):''));break;}c.lines=c.lines.filter(l=>!l.startsWith('MKI lobby '));}
+  const r=await Promise.race([c.wait('lobby-error').then(x=>x[2]),c.wait('peer-up 10.77.0.1').then(()=>'joined')]);c.stdin.end();return r;};
+ out.no_pass=await tryPick('');out.bad_pass=await tryPick('sesame 42');out.good_pass=await tryPick('sésame 42');
+ out.pass_secret=!h5.lines.some(l=>l.includes(hex('sésame 42')));h5.stdin.end();
  // a host gone without a word (killed): its game still listed, a pick gets no answer and takes it off the list
  const h3=helper('host',G,relay);await h3.wait('ready');h3.cmd('public on');await h3.wait('public on');await delay(500);
  h3.kill('SIGKILL');await delay(200);
@@ -159,3 +171,10 @@ def test_a_stopped_game_leaves_the_list_and_a_silent_one_is_dropped(out: dict) -
 
 def test_a_game_with_its_places_taken_is_full(out: dict) -> None:
     assert out["small"] == "2" and out["full"] == "that-game-is-full"
+
+
+def test_a_password_and_the_ping(out: dict) -> None:
+    assert out["unlocked"] == "0" and out["pass_on"] == "on" and out["pass_said"] == 1  # once, not a line a key
+    assert out["no_pass"] == "wrong-password" and out["bad_pass"] == "wrong-password" and out["good_pass"] == "joined"
+    assert out["pass_secret"]  # the helper never prints it
+    assert 0 <= out["ping"] < 1000

@@ -2,8 +2,9 @@
 gives the bridge and this PC's address, the codes go to the clipboard and never to the log, friends counted up and
 down), the helper's first line says which game this PC runs (MKW Together's version, the game's, the mods' hash: the
 codes carry it, internet/lan_peer.cjs refuses another game's), a player's public games listed from the helper's lines
-(updated, gone, damaged ones left out, with their places and host's name) and picked (a pick that did not go says why in the player's language),
-this player's own key sent at the start and never logged, its name cleaned and sent, a host's places sent, a host's
+(updated, gone, damaged ones left out, with their places, host's name and password mark) and picked (a locked one
+with the password copied) (a pick that did not go says why in the player's language),
+this player's own key sent at the start and never logged, its name cleaned and sent, a host's places sent, its password set and removed, its friends' round trips, a host's
 friends kicked and blocked (inet-blocked.txt read at the start, written, a player unblocked), a damaged ready line
 stops the session, a code from the clipboard is checked before it goes to the helper, and
 ov_inet_frame writes the same 29 bytes as internet/lan_route.cjs's local().
@@ -44,7 +45,8 @@ enum { UI_NOTICE_INET_FAILED, UI_NOTICE_INET_INVITE, UI_NOTICE_INET_RESPONSE, UI
        UI_NOTICE_INET_LOBBY_ASKED, UI_NOTICE_INET_LOBBY_ERROR, UI_NOTICE_INET_KICKED, UI_NOTICE_INET_BLOCKED,
        UI_NOTICE_INET_UNBLOCKED, UI_NOTICE_INET_KICKED_OUT, UI_NOTICE_INET_FORGOTTEN, UI_NOTICE_INET_LOBBY_WAIT,
        UI_NOTICE_INET_LOBBY_NO_ANSWER, UI_NOTICE_INET_LOBBY_FULL, UI_NOTICE_INET_LOBBY_REFUSED, UI_NOTICE_INET_LOBBY_GONE,
-       UI_NOTICE_INET_NAME_SET, UI_NOTICE_INET_NAME_BAD, UI_NOTICE_INET_NO_PLACE };
+       UI_NOTICE_INET_NAME_SET, UI_NOTICE_INET_NAME_BAD, UI_NOTICE_INET_NO_PLACE, UI_NOTICE_INET_PASSWORD_ON,
+       UI_NOTICE_INET_PASSWORD_OFF, UI_NOTICE_INET_PASSWORD_BAD, UI_NOTICE_INET_PICK_PASS, UI_NOTICE_INET_LOBBY_PASSWORD };
 static const char *menu_text(UiTextId id) { static char t[16]; snprintf(t, sizeof t, "N%d:%%s", (int)id); return t; }
 static void menu_notice(const char *text, int secs) { (void)secs; printf("notice %s\n", text); }
 static int plat_clipboard_set(const char *t) { printf("clip %s\n", t); return 1; }
@@ -85,7 +87,7 @@ int ov_inet_proc_start(const char *role, char *why, size_t cap) { (void)why, (vo
 int ov_inet_proc_send(const char *line) {
     if (!strncmp(line, "game ", 5) || !strncmp(line, "kick ", 5) || !strncmp(line, "block ", 6) ||
         !strncmp(line, "blocked ", 8) || !strncmp(line, "unblock ", 8) || !strncmp(line, "name", 4) ||
-        !strncmp(line, "places ", 7))
+        !strncmp(line, "places ", 7) || !strncmp(line, "pick ", 5) || !strncmp(line, "password", 8))
         printf("send %s\n", line);   // no code in them (a key blocked is a public key)
     else if (!strncmp(line, "identity ", 9)) printf("send identity %zu %d\n", strlen(line), !strcmp(line + 9 + 60, "5a5a"));
     else printf("send %.24s %zu\n", line, strlen(line));
@@ -135,16 +137,20 @@ int main(int argc, char **argv) {
     ov_inet_line("MKI lobby 0123456789abcdef 2");
     ov_inet_line("MKI lobby fedcba9876543210 0");
     ov_inet_line("MKI lobby fedcba9876543210 1 4 426f62");   // "Bob", 4 places
-    ov_inet_line("MKI lobby 1111111111111111 0 99 0a3c3e");   // places out of bounds, a name with nothing left
+    ov_inet_line("MKI lobby 1111111111111111 0 99 0a3c3e 1");   // places out of bounds, no name left, a password
     ov_inet_line("MKI lobby NOTHEX0123456789 1");
     ov_inet_line("MKI lobby 0011223344556677 99");
     ov_inet_line("MKI lobby-gone 0123456789abcdef");
     char gid[17], gname[OV_INET_NAME];
-    int pcs = 0, gplaces = 0;
+    int pcs = 0, gplaces = 0, glocked = 0;
     printf("browsing %d games %d", ov_inet_browsing(), ov_inet_public_count());
-    for (int i = 0; ov_inet_public_game(i, gid, &pcs, &gplaces, gname); i++) printf(" %s:%d/%d:[%s]", gid, pcs, gplaces, gname);
+    for (int i = 0; ov_inet_public_game(i, gid, &pcs, &gplaces, gname, &glocked); i++)
+        printf(" %s:%d/%d:[%s]%s", gid, pcs, gplaces, gname, glocked ? ":locked" : "");
     printf("\n");
-    ov_inet_pick(0);
+    int nopass = ov_inet_pick(0, NULL);   // a locked game: its password copied first
+    printf("pick without %d\n", nopass);
+    ov_inet_pick(0, "  s\xc3\xa9same \r\n");
+    ov_inet_line("MKI lobby-error wrong-password");
     // the reasons a pick did not go: each its own text, any other the helper's words
     ov_inet_line("MKI lobby-error that-host-refused-you");
     ov_inet_line("MKI lobby-error no-answer-from-that-game");
@@ -170,12 +176,22 @@ int main(int argc, char **argv) {
     ov_inet_line("MKI peer-up 10.77.0.2");
     ov_inet_line("MKI peer-id 10.77.0.2 " "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
     ov_inet_line("MKI peer-name 10.77.0.2 4cc3a961");   // "Léa"
+    ov_inet_line("MKI ping 10.77.0.2 37");
+    // the public game's password: none in the clipboard refused, one set, then removed
+    int w0 = ov_inet_set_password("  ", 1);
+    int w1 = ov_inet_set_password(" pw1 ", 0);
+    ov_inet_line("MKI password on");
+    int on = ov_inet_has_password();
+    int w2 = ov_inet_set_password(NULL, 0);
+    ov_inet_line("MKI password off");
+    printf("password %d %d %d %d %d\n", w0, w1, on, w2, ov_inet_has_password());
     ov_inet_line("MKI peer-up 10.77.0.3");
     ov_inet_line("MKI peer-id 10.77.0.3 nothex");
     ov_inet_line("MKI error no-place");
     char fa[16], ft[5], fn[OV_INET_NAME];
+    int fp = 0;
     printf("friends %d", ov_inet_friend_count());
-    for (int i = 0; ov_inet_friend(i, fa, ft, fn); i++) printf(" %s:%s:[%s]", fa, ft, fn);
+    for (int i = 0; ov_inet_friend(i, fa, ft, fn, &fp); i++) printf(" %s:%s:[%s]:%d", fa, ft, fn, fp);
     printf("\n");
     int k1 = ov_inet_kick("10.77.0.3", 0), k2 = ov_inet_kick("nobody", 0), k3 = ov_inet_kick("10.77.0.2", 1);
     printf("kick %d %d %d\n", k1, k2, k3);
@@ -281,8 +297,11 @@ def test_the_frame_is_lan_route_cjs_s(out: list[str]) -> None:
 
 def test_the_public_games_are_listed_and_picked(out: list[str]) -> None:
     # the host and one friend, 4 places, Bob's; places out of 2..12 count as 12, a name with nothing left is none
-    assert "browsing 1 games 2 1111111111111111:1/12:[] fedcba9876543210:2/4:[Bob]" in out
-    assert "send pick 1111111111111111 21" in out
+    assert "browsing 1 games 2 1111111111111111:1/12:[]:locked fedcba9876543210:2/4:[Bob]" in out
+    assert "pick without 0" in out and any(x.startswith("notice N32:") for x in out)  # copy the password first
+    assert "send pick 1111111111111111 73c3a973616d65" in out  # "sésame", spaces and line ends dropped
+    assert any(x.startswith("notice N33:") for x in out)  # a wrong one: in the player's language
+    assert not any("73c3a9" in x or "sésame" in x for x in out if x.startswith(("log ", "notice ")))
 
 
 def test_this_players_key_is_sent_and_never_logged(out: list[str]) -> None:
@@ -294,7 +313,7 @@ def test_this_players_key_is_sent_and_never_logged(out: list[str]) -> None:
 def test_a_host_kicks_blocks_and_unblocks(out: list[str]) -> None:
     a, b = "a" * 64, "b" * 64
     assert "send blocked " + a in out  # the list read at the start goes to the helper
-    assert "friends 2 10.77.0.2:bbbb:[Léa] 10.77.0.3::[]" in out  # a friend by codes has no key (a damaged one is left out)
+    assert "friends 2 10.77.0.2:bbbb:[Léa]:37 10.77.0.3::[]:-1" in out  # a friend by codes has no key (a damaged one is left out)
     assert "send kick 10.77.0.3" in out and "send block 10.77.0.2" in out and "kick 1 0 1" in out
     assert "friends after 0" in out
     files = [x for x in out if x.startswith("file")]
@@ -333,3 +352,11 @@ def test_a_players_name_is_cleaned_and_said_and_a_hosts_places(out: dict) -> Non
     assert "send name 416e61204d6172c3ad61" in out[i:]  # "Ana María", at the start
     assert "send places 4" in out[i:] and "send places 8" in out[i:]  # at the start, then the row changed
     assert any(x.startswith("notice N28:8") for x in out)  # no place left: the places said
+
+
+def test_a_hosts_password_set_and_removed(out: dict) -> None:
+    assert "password 0 1 1 1 0" in out  # nothing to take, set, on, removed, off
+    assert any(x.startswith("notice N31:") for x in out)  # the clipboard held none
+    assert "send password 707731" in out and "send password" in out  # "pw1"; then none
+    assert any(x.startswith("notice N29:") for x in out) and any(x.startswith("notice N30:") for x in out)
+    assert not any("707731" in x or "pw1" in x for x in out if x.startswith(("log ", "notice ")))

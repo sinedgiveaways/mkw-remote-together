@@ -22,6 +22,7 @@ extern "C" {
 #include "input.h"
 #include "platform/platform.h"
 #include "ui_text.h"
+#include "ui/menu/menu.h"   // menu_text_want, menu_typed (opt_text_field)
 // host.h pulls in cpu.h, which is C only: the one function needed from it, as declared there.
 void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 }
@@ -531,6 +532,61 @@ bool opt_digits(const char *id, UiTextId label, UiTextId desc, char *buf, size_t
         if (ImGui::IsKeyPressed(ImGuiKey_Backspace) && n) buf[--n] = 0;
     }
     return step == 2 && buf[0];
+}
+
+// A text row's editing, apart from ImGui (tests/runtime/ui/menu/test_option_rows_text.py): the characters of typed (UTF-8)
+// appended to buf while they fit (cap bytes with the NUL, max_chars characters), control characters and broken
+// sequences dropped; its length in characters
+static int text_chars(const char *buf) {
+    int chars = 0;
+    for (const uint8_t *b = (const uint8_t *)buf; *b; b++) chars += (*b & 0xC0) != 0x80;
+    return chars;
+}
+static void text_type(char *buf, size_t cap, int max_chars, const char *typed) {
+    size_t n = strlen(buf);
+    int chars = text_chars(buf);
+    for (const uint8_t *t = (const uint8_t *)typed; *t;) {
+        size_t len = *t < 0x80 ? 1 : (*t & 0xE0) == 0xC0 ? 2 : (*t & 0xF0) == 0xE0 ? 3 : (*t & 0xF8) == 0xF0 ? 4 : 0, k = 1;
+        while (len && k < len && (t[k] & 0xC0) == 0x80) k++;
+        if (len && k == len && *t >= 0x20 && *t != 0x7F && chars < max_chars && n + len < cap)
+            memcpy(buf + n, t, len), n += len, buf[n] = 0, chars++;
+        t += k;
+    }
+}
+static void text_back(char *buf) {   // Backspace: the last character, all its bytes
+    size_t n = strlen(buf);
+    while (n && ((uint8_t)buf[n - 1] & 0xC0) == 0x80) n--;
+    if (n) n--;
+    buf[n] = 0;
+}
+
+bool opt_text_field(const char *id, UiTextId label, UiTextId desc, char *buf, size_t cap, int max_chars, const char *hint,
+                    bool secret) {
+    static ImGuiID typing;   // the text row the cursor was on last frame: it shows a caret
+    char shown[300];
+    size_t n = strlen(buf), s = 0;
+    int chars = text_chars(buf);
+    if (!secret) s = (size_t)snprintf(shown, sizeof shown, "%s", buf);
+    else
+        for (int k = 0; k < chars && s + 2 < sizeof shown; k++) shown[s++] = '*';   // the font has '*' in every language
+    shown[s < sizeof shown ? s : sizeof shown - 1] = 0;
+    ImGuiID me = ImGui::GetID(id);
+    if (!n) snprintf(shown, sizeof shown, "%s", hint);
+    if (typing == me && s + 2 < sizeof shown) {
+        if (!n) shown[0] = 0, s = 0;
+        shown[s] = '_', shown[s + 1] = 0;
+    }
+    if (g_sink) return sink_button(id, menu_text(label), desc, shown);
+    RowView v = {shown, false, false, NULL};
+    int step = row(id, label, desc, v);
+    // under the cursor or the mouse: the keyboard types into it (menu_sdl.cpp turns the system's text input on)
+    if (ImGui::IsItemFocused() || ImGui::IsItemHovered()) {
+        typing = me;
+        menu_text_want();
+        text_type(buf, cap, max_chars, menu_typed());
+        if (ImGui::IsKeyPressed(ImGuiKey_Backspace)) text_back(buf);
+    } else if (typing == me) typing = 0;
+    return step == 2;
 }
 
 bool opt_start_screen(void) { return g_look->quiet; }

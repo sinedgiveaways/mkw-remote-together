@@ -69,14 +69,22 @@ int ov_inet_public_count(void);     // the public games seen, at most OV_INET_LI
 #define OV_INET_NAME_CHARS 16
 #define OV_INET_NAME 65
 // 1 with the game's id, its PCs (the host and its friends), its places (PCs at most) and its host's name ("" none)
-int ov_inet_public_game(int i, char id[17], int *pcs, int *places, char name[OV_INET_NAME]);
-int ov_inet_pick(int i);            // a player: ask that game to join
+// locked: its host asks a password
+int ov_inet_public_game(int i, char id[17], int *pcs, int *places, char name[OV_INET_NAME], int *locked);
+// a player: ask that game to join; password: the one typed, for a locked game (none: a notice, 0)
+int ov_inet_pick(int i, const char *password);
+#define OV_INET_PASSWORD 64   // characters at most
+// a host: its public game's password for this session (typed in the menu; never saved): set or replaced as it is
+// typed, or with nothing in text removed (asked: Enter on an empty row with none set, a notice that one is needed);
+// the helper's word (MKI password on|off) sets has_password
+int ov_inet_set_password(const char *text, int asked);
+int ov_inet_has_password(void);
 // ---- a host's friends and the players it blocked. A public player is known by its own key (the identity line: the
 // same from one session to the next, seen by the host only), shown by its first four letters.
 #define OV_INET_FRIENDS 11
 int ov_inet_friend_count(void);
-// 1 with its address, tag ("" for a friend by codes) and name ("" when it gave none)
-int ov_inet_friend(int i, char addr[16], char tag[5], char name[OV_INET_NAME]);
+// 1 with its address, tag ("" for a friend by codes), name ("" when it gave none) and round trip in ms (-1 not yet)
+int ov_inet_friend(int i, char addr[16], char tag[5], char name[OV_INET_NAME], int *ping);
 int ov_inet_kick(const char *addr, int block);           // that friend leaves; block: and its key is refused
 #define OV_INET_BLOCKED 64
 int ov_inet_blocked_count(void);

@@ -4346,6 +4346,57 @@ msgctxt "UI_MENU_INET_BLOCKED_NAMED"
 msgid "%s (player %s), blocked on %s"
 msgstr ""
 
+msgctxt "UI_MENU_INET_PASSWORD"
+msgid "Password"
+msgstr ""
+
+msgctxt "UI_MENU_INET_PASSWORD_DESC"
+msgid "Type your own password on the keyboard while this row is selected: from the first letter, only the players who type the same one can join your public game. For this session only, never saved. Erase it to remove it. Friends you invite with codes need none."
+msgstr ""
+
+msgctxt "UI_NOTICE_INET_PASSWORD_ON"
+msgid "Internet LAN: your public game now asks a password."
+msgstr ""
+
+msgctxt "UI_NOTICE_INET_PASSWORD_OFF"
+msgid "Internet LAN: your public game no longer asks a password."
+msgstr ""
+
+msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
+msgid "Internet LAN: type a password first (64 characters at most), then press Enter."
+msgstr ""
+
+#. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
+msgctxt "UI_MENU_INET_LOCKED"
+msgid "%s, password"
+msgstr ""
+
+msgctxt "UI_NOTICE_INET_PICK_PASS"
+msgid "Internet LAN: that game asks a password. Type it in Game password, then press Join again."
+msgstr ""
+
+msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
+msgid "Internet LAN: wrong password for that game."
+msgstr ""
+
+#. The host's Password row once its password is set (the field emptied shows this)
+msgctxt "UI_MENU_INET_PASSWORD_SET"
+msgid "set"
+msgstr ""
+
+#. An empty text field's hint: the keyboard types into it while it is selected
+msgctxt "UI_MENU_INET_TYPE_HINT"
+msgid "type it here"
+msgstr ""
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD"
+msgid "Game password"
+msgstr ""
+
+msgctxt "UI_MENU_INET_JOIN_PASSWORD_DESC"
+msgid "A game marked with a password asks one: type the password its host gave you on the keyboard, then press its Join."
+msgstr ""
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr ""

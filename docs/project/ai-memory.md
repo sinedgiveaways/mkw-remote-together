@@ -473,6 +473,31 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Tests : `test_lan_lobby.py` (nettoyage, bornes), `test_lan_peer.py` (nom par code, places),
   `test_lan_peer_public.py` (noms des deux côtés, partie à 2 places pleine), `test_ov_inet.py`.
 
+## Mot de passe et ping (26/12/2026, branche `feat/inet-password-ping`)
+
+- Statut : **vérifié** par le mainteneur (build test-d93324a, 26/12/2026) : mot de passe tapé chez l'hôte, mauvais
+  mot de passe refusé, bon mot de passe accepté ; « menu: the keyboard types » au log, aucun mot de passe logué.
+- Demande : idées 4 (partie publique avec mot de passe) et 5 (ping de chaque joueur).
+- Test du mainteneur (test-42bf61d) : le presse-papiers ne convenait pas (« je dois pouvoir définir mon propre mot de
+  passe », « différent de celui du mode LAN », c'est-à-dire des codes). Remplacé par une saisie au clavier :
+  `opt_text_field` (option_rows.cpp) ; le menu reçoit le texte tapé (`menu_event_text`, `SDL_StartTextInput` tant
+  qu'une ligne de texte a le curseur ; Espace, Q et E tapent au lieu d'agir). Hôte : ligne « Mot de passe », Entrée ou
+  A l'applique, vide + Entrée le retire. Joueur : ligne « Mot de passe de la partie » dans la liste dès qu'une partie
+  en demande un. Pas de clavier à l'écran : il faut un clavier (ou celui de Steam).
+- Test suivant (test-5c81952) : le PC 2 entrait quand même ; aucune ligne « asks a password » chez l'hôte : le mot de
+  passe tapé n'avait jamais été appliqué (il fallait Entrée). Corrigé : appliqué à chaque touche (le helper ne dit
+  `password on|off` qu'au changement et n'annonce qu'après 800 ms sans frappe) ; le log dit « menu: the keyboard
+  types » quand la saisie s'ouvre, pour voir si le texte arrive.
+- Mot de passe : tapé par l'hôte pendant qu'il héberge en public, pour la session seulement
+  (jamais dans `mkw.ini`, qui part dans le zip de diagnostic ; jamais logué). Ligne `password <hex>` (seule : aucun) ;
+  le helper répond `password on|off`. L'annonce porte `locked: true` (5e mot de `lobby` : 1). Le joueur : `pick <id>
+  <hex>` ; la demande `join` porte `pass` = HMAC-SHA256(sha256("mkw-lan-pass|" + mot de passe),
+  "mkw-lan-pass|<clé hôte>|<clé joueur>") ; mauvais → `{type:'wrong-password'}`, 10 réponses par minute au plus.
+  Les invitations par codes n'en ont pas besoin.
+- Ping : l'hôte envoie le texte `mkw-lan:ping <t>` sur le canal toutes les 2 s, l'ami renvoie `mkw-lan:pong <t>` ;
+  `MKI ping <adresse> <ms>`, non logué, affiché en valeur de la ligne du joueur.
+- Tests : `test_lan_peer_public.py` (sans, faux, bon mot de passe ; ping), `test_ov_inet.py`.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

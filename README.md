@@ -159,6 +159,9 @@ L'hôte voit ses joueurs sous **Joueurs de votre partie** : il peut en **Exclure
 
 **Pseudo** : copiez un pseudo puis choisissez **Pseudo** ; l'hôte le voit dans sa liste de joueurs, et la liste
 publique montre celui de l'hôte. **PC dans votre partie** (2, 4, 8 ou 12) limite le nombre de PC d'une partie.
+L'hôte d'une partie publique peut taper son propre **Mot de passe** (pour la session seulement) ; les joueurs le
+tapent dans **Mot de passe de la partie** avant **Rejoindre**. La liste des joueurs de l'hôte affiche le ping de
+chacun.
 
 Tous les PC doivent avoir la même version de MKW Together, la même version du jeu et les mêmes mods activés : sinon
 l'invitation ou la réponse est refusée, et le message dit ce qui diffère. Windows peut demander d'autoriser `node.exe`

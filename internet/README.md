@@ -30,6 +30,11 @@ response code, so the host shows it in its players' list and keeps it in `inet-b
 its announcement, which anyone reads. **PCs in your game** (`MKW_INET_PLACES`: 2, 4, 8 or 12) caps a host's game: the
 announcement gives its places, and no invitation is made beyond them.
 
+A public host may set a **Password** for the session (typed in the menu, never saved): its announcement is marked,
+and a join request must carry an HMAC of it over both session keys (the password itself never travels); a wrong one
+is refused, at most 10 a minute answered. The host's helper also sends each friend a text ping on the data channel
+every 2 s and reports the round trip (`ping <address> <ms>`), shown in its players' list.
+
 In the Windows zip (`tools/build/dist.py`'s `internet_helper()`), this folder also holds `runtime/node.exe` (Node.js,
 MIT) and `node_modules/` (node-datachannel, MPL-2.0, and its Windows addon; `@noble/curves` and `@noble/hashes`, MIT,
 for the public games), each pinned by sha256.
