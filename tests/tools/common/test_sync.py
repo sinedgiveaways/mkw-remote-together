@@ -1,6 +1,6 @@
 """tools/common/sync.py: the files shared with Orbitals Together (sinedgiveaways/bibliotheque-commune) are checked
 against their lock with no access to the library: this repository's copies match it, and a copy changed by hand or
-missing fails, naming the file. A sync from a library checkout copies each file of its common.json to its place and
+missing fails, naming the file; CRLF line ends (a Windows checkout) are no change. A sync from a library checkout copies each file of its common.json to its place and
 writes the lock with the library's commit; a library with uncommitted changes is refused.
 
 Why: the copies are the library's; a fix made only here would be lost at the next sync and missing in the other project.
@@ -61,6 +61,8 @@ def test_a_sync_copies_and_locks_then_a_hand_edit_fails(project: Path, library: 
     lock = json.loads((project / "tools/common/common.lock.json").read_text(encoding="utf-8"))
     head = subprocess.run(["git", "-C", str(library), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
     assert lock["commit"] == head.strip() and list(lock["files"]) == ["runtime/ui/launcher/a.cpp"]
+    assert sync.check() == 0
+    (project / "runtime/ui/launcher/a.cpp").write_bytes(b"// a\r\n")   # a Windows checkout: the same file
     assert sync.check() == 0
     (project / "runtime/ui/launcher/a.cpp").write_text("// a, fixed here\n", encoding="utf-8")
     assert sync.check() == 1

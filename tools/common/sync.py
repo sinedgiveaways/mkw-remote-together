@@ -27,8 +27,9 @@ LOCK = ROOT / "tools/common/common.lock.json"
 
 
 def digest(path: Path) -> str:
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+    """The SHA-256 of a text file with its line ends as LF: a Windows checkout (core.autocrlf, the CI's Windows job)
+    turns them into CRLF, which is no change of the file."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def sync(lib: Path) -> None:
