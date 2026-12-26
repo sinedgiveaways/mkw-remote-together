@@ -141,10 +141,8 @@ int ov_inet_set_name(const char *text, int said) {
     char name[OV_INET_NAME], line[OV_INET_NAME * 2 + 8];
     int any = ov_inet_clean_name(text, name);   // nothing left: no name
     const char *was = cfg_get("MKW_INET_NAME");
-    if (strcmp(was ? was : "", name)) {
-        cfg_set("MKW_INET_NAME", name);
-        rt_log("inet: player name %s (%d bytes)", any ? "set" : "removed", (int)strlen(name));
-    }
+    if (strcmp(was ? was : "", name)) cfg_set("MKW_INET_NAME", name);
+    if (said) rt_log("inet: player name %s (%d bytes)", any ? "set" : "removed", (int)strlen(name));   // not a line a key
     if (said && any) notice(UI_NOTICE_INET_NAME_SET, name, 8);
     name_line(line, sizeof line);
     if (state != OV_INET_OFF && state != OV_INET_FAILED) ov_inet_proc_send(line);   // a public host announces it again

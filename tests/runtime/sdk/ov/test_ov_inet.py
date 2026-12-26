@@ -366,6 +366,11 @@ def test_a_players_name_is_cleaned_and_said_and_a_hosts_places(out: dict) -> Non
     assert not any(x.startswith("notice N27:") for x in out)  # typed: no notice for a name with nothing left
     assert [x for x in out if x.startswith("notice N26:")] == ["notice N26:Ana María"]  # once, on Enter
     assert out.count("cfg MKW_INET_NAME") == 1  # "" was already none: set once, for Ana María
+    # logged on Enter only, not a line a key (test-3695e59's log had one a letter)
+    assert [x for x in out if x.startswith("log inet: player name")] == [
+        "log inet: player name removed (0 bytes)",  # Enter on "<>!": nothing left
+        "log inet: player name set (10 bytes)",  # Enter on Ana María, not the call before it
+    ]
     i = len(out) - 1 - out[::-1].index("start host")  # the second host, after the name was set
     assert "send name 416e61204d6172c3ad61" in out[i:]  # "Ana María", at the start
     assert "send places 4" in out[i:] and "send places 8" in out[i:]  # at the start, then the row changed

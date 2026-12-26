@@ -526,6 +526,12 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   `saves`. La clé et la liste des bloqués vont donc dans `inet/` du dossier du jeu (`ov_inet_file`), et
   `recomplauncher.json` liste `{data}/inet`. Pas de migration : ces fichiers ne sont sortis que dans des builds de test
   (une clé perdue en fait une nouvelle).
+- Test du mainteneur (test-3695e59) : pseudo tapé, partie publique rejointe, saisie au clavier vue au log. Les deux
+  jeux lancés hors RecompLauncher (mkw.ini du dossier du zip et de F:\mkw-together). L'onglet Developer de
+  RecompLauncher signalait `profile`, `inet` et `mkw.ini` « isn't there yet » dans `recompdata` : normal avant une
+  partie lancée par le launcher, sauf `inet`, créé seulement au premier usage du LAN par internet. Corrigé : `main.c`
+  crée `{data}/inet` au démarrage sous RecompLauncher. Logs allégés : le pseudo n'est logué qu'à Entrée, « menu: the
+  keyboard types in a text row » une seule fois.
 
 ## Transmettre une découverte
 
