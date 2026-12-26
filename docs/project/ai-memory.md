@@ -431,7 +431,8 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Exclure, bloquer, débloquer (26/12/2026, branche `feat/inet-block`)
 
-- Statut : tests locaux passés ; à vérifier par le mainteneur sur ses deux PC.
+- Statut : **vérifié** par le mainteneur (build test-7d48efb, 26/12/2026) sur ses deux PC : exclure, bloquer, refus
+  aux sessions suivantes, débloquer, et une partie arrêtée qui quitte la liste.
 - Demande du mainteneur : pouvoir exclure le PC 2 puis le débloquer → Exclure, Bloquer, Débloquer séparés, liste
   « Joueurs bloqués ». Pas d'acceptation par l'hôte ni d'avertissement IP en plus (non demandés). Clé tirée du matériel
   du PC refusée.
