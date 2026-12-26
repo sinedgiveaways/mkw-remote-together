@@ -6,6 +6,8 @@ player by the player's own key (the identity line, the same in each session; onl
 its proof): it can kick one (who may ask again), block one (whose next request is refused, as the game's list says at
 the start: blocked lines) and unblock it; a request whose proof is not its key's is ignored. A public host stopped
 takes its game off the list before it exits; a game whose host vanished, picked, gets no answer and leaves the list.
+The list gives each game's places and its host's name; the host gets each player's name; a game with its places
+taken tells the next player it is full.
 
 Needs node-datachannel and @noble/curves (internet/README.md): skipped without them; MKW_TEST_NODE_PATH points Node
 at them.
@@ -56,15 +58,18 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 server.listen(0,'127.0.0.1',async()=>{try{
  const relay='ws://127.0.0.1:'+server.address().port,G='0.16/1.9.0/811c9dc5',out={};
  const host=helper('host',G,relay),player=helper('guest',G,relay),other=helper('guest','0.16/1.8.0/811c9dc5',relay);
- await host.wait('ready');host.cmd('public on');await host.wait('public on');
+ const hex=s=>Buffer.from(s).toString('hex');
+ await host.wait('ready');host.cmd('name '+hex('Hôte'));player.cmd('name '+hex('Joueur 1'));
+ host.cmd('public on');await host.wait('public on');
  player.cmd('browse');other.cmd('browse');
- const seen=await player.wait('lobby ');out.friends=seen[3];
+ const seen=await player.wait('lobby ');out.friends=seen[3];out.places=seen[4];out.host_name=Buffer.from(seen[5],'hex').toString();
  player.cmd('pick '+seen[2]);await player.wait('lobby-asked');
  out.asked=(await host.wait('public-asked'))[2];
  await host.wait('peer-up 10.77.0.2');await player.wait('peer-up 10.77.0.1');out.connected=true;
  out.no_copy=!player.lines.some(l=>l.startsWith('MKI response'))&&!host.lines.some(l=>l.startsWith('MKI invitation'));
  await delay(500);out.other=other.lines.filter(l=>l.startsWith('MKI lobby ')).length;
  out.peer_id=(await host.wait('peer-id 10.77.0.2'))[3];
+ out.player_name=Buffer.from((await host.wait('peer-name 10.77.0.2'))[3],'hex').toString();
  const ID='11'.repeat(32);
  const fresh=()=>{host.lines=host.lines.filter(l=>!/^MKI (peer|kicked|blocked|public-asked|answered)/.test(l));};
  const join=async()=>{fresh();const pl=helper('guest',G,relay,ID);pl.cmd('browse');const g=await pl.wait('lobby ');pl.cmd('pick '+g[2]);return pl;};
@@ -92,6 +97,14 @@ server.listen(0,'127.0.0.1',async()=>{try{
  let t0=Date.now();const ended=new Promise(r=>h2.on('exit',r));h2.stdin.end();await ended;out.quit_ms=Date.now()-t0;
  const w2=helper('guest',G,relay);w2.cmd('browse');await delay(1500);
  out.after_quit=w2.lines.filter(l=>l.startsWith('MKI lobby ')).length;
+ // a host with 2 places: the list says so, and a second player is told the game is full
+ const h4=helper('host',G,relay);await h4.wait('ready');h4.cmd('places 2');h4.cmd('public on');await h4.wait('public on');
+ const a=helper('guest',G,relay);a.cmd('browse');let g4;
+ for(;;){g4=await a.wait('lobby ');if(g4[4]==='2')break;a.lines=a.lines.filter(l=>!l.startsWith('MKI lobby '));}
+ out.small=g4[4];a.cmd('pick '+g4[2]);await a.wait('peer-up 10.77.0.1');
+ const b=helper('guest',G,relay);b.cmd('browse');
+ for(;;){const g=await b.wait('lobby ');if(g[2]===g4[2]){b.cmd('pick '+g[2]);break;}b.lines=b.lines.filter(l=>!l.startsWith('MKI lobby '));}
+ out.full=(await b.wait('lobby-error'))[2];[h4,a,b].forEach(x=>x.stdin.end());
  // a host gone without a word (killed): its game still listed, a pick gets no answer and takes it off the list
  const h3=helper('host',G,relay);await h3.wait('ready');h3.cmd('public on');await h3.wait('public on');await delay(500);
  h3.kill('SIGKILL');await delay(200);
@@ -125,6 +138,7 @@ def out(tmp_path_factory: pytest.TempPathFactory) -> dict:
 
 def test_a_player_sees_the_public_game_and_joins_with_no_code_copied(out: dict) -> None:
     assert out["friends"] == "0" and out["asked"] == "10.77.0.2"
+    assert out["places"] == "12" and out["host_name"] == "Hôte" and out["player_name"] == "Joueur 1"
     assert out["connected"] and out["no_copy"]
 
 
@@ -141,3 +155,7 @@ def test_another_game_sees_nothing_and_a_game_turned_off_leaves(out: dict) -> No
 def test_a_stopped_game_leaves_the_list_and_a_silent_one_is_dropped(out: dict) -> None:
     assert out["after_quit"] == 0 and out["quit_ms"] < 2500  # the game gives its helper 3 s (ov_inet_win.c)
     assert out["no_answer"] == "no-answer-from-that-game" and out["forgot"]
+
+
+def test_a_game_with_its_places_taken_is_full(out: dict) -> None:
+    assert out["small"] == "2" and out["full"] == "that-game-is-full"

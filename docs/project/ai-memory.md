@@ -458,6 +458,21 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   à l'arrêt, une suppression NIP-09 (kind 5, tag `a` = `30078:<clé>:mkw-lan`) en plus, l'annonce fermée vit 150 s,
   et un joueur ignore une annonce ouverte plus ancienne que la fermeture vue (`Lobby.ended`). Vérifié sur les 4 relais.
 
+## Pseudo et places (26/12/2026, branche `feat/inet-names-places`)
+
+- Statut : **vérifié** par le mainteneur (build test-0b67dd6, 26/12/2026) sur ses deux PC.
+- Demande : idées 2 (pseudo) et 3 (limiter les places) ; idée 1 (retirer la partie en quittant le jeu) refusée.
+- Pseudo : `MKW_INET_NAME`, pris dans le presse-papiers (le menu n'a pas de champ texte, comme les codes et la clé de
+  test). Règle : lettres, marques, chiffres, espaces et `. _ ' -`, 16 au plus (`cleanName` dans `lan_lobby.cjs`, la même
+  idée dans `ov_inet.c` `ov_inet_clean_name`). Ligne `name <hex>` ; dans la demande `join` (`n`), le code de réponse
+  (`n`) et l'annonce publique de l'hôte (`name`, publique). L'hôte reçoit `peer-name <adresse> <hex>` ; le nom va dans
+  `inet-blocked.txt` (3e champ). Jamais dans le log.
+- Places : `MKW_INET_PLACES` (2|4|8|12, défaut 12), ligne `places <n>` au début et quand la ligne du menu change ;
+  `invite()` refuse au-delà (`error no-place`, ou `full` pour la liste publique) ; l'annonce porte `places`, la liste
+  affiche « %d sur %d PC ».
+- Tests : `test_lan_lobby.py` (nettoyage, bornes), `test_lan_peer.py` (nom par code, places),
+  `test_lan_peer_public.py` (noms des deux côtés, partie à 2 places pleine), `test_ov_inet.py`.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

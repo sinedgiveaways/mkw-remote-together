@@ -863,15 +863,18 @@ static void rows_inet_friends(void) {
     int n = ov_inet_friend_count();
     if (n) opt_group(UI_MENU_GROUP_INET_FRIENDS);
     for (int i = 0; i < n; i++) {
-        char addr[16], tag[5], label[96], key[24];
-        if (!ov_inet_friend(i, addr, tag)) continue;
-        if (tag[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_FRIEND), addr, tag);
+        char addr[16], tag[5], name[OV_INET_NAME], label[200], key[24];
+        if (!ov_inet_friend(i, addr, tag, name)) continue;
+        // its name first when it gave one (MKW_INET_NAME on its PC), then its address and tag
+        if (name[0] && tag[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_FRIEND_NAMED), name, addr, tag);
+        else if (name[0]) snprintf(label, sizeof label, "%s (%s)", name, addr);
+        else if (tag[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_FRIEND), addr, tag);
         else snprintf(label, sizeof label, "%s", addr);
         snprintf(key, sizeof key, "##inet_friend%d", i);
         if (!opt_button_text(key, label, UI_MENU_INET_FRIEND_DESC, menu_text(UI_MENU_INET_KICK))) continue;
         static char title[160];
         snprintf(g_kick_addr, sizeof g_kick_addr, "%s", addr);
-        snprintf(title, sizeof title, menu_text(UI_MENU_INET_FRIEND_ASK), addr);
+        snprintf(title, sizeof title, menu_text(UI_MENU_INET_FRIEND_ASK), name[0] ? name : addr);
         const char *with_block[] = {menu_text(UI_MENU_INET_KICK), menu_text(UI_MENU_INET_BLOCK), menu_text(UI_MENU_RESET_NO)};
         const char *kick_only[] = {menu_text(UI_MENU_INET_KICK), menu_text(UI_MENU_RESET_NO)};
         if (tag[0]) menu_choice(title, with_block, 3, kick_done, (void *)1);
@@ -882,9 +885,10 @@ static void rows_inet_blocked(void) {
     int n = ov_inet_blocked_count();
     if (n > 0) opt_group(UI_MENU_GROUP_INET_BLOCKED);
     for (int i = 0; i < n; i++) {
-        char tag[5], date[11], label[96], key[24];
-        if (!ov_inet_blocked(i, tag, date)) continue;
-        snprintf(label, sizeof label, menu_text(UI_MENU_INET_BLOCKED_ROW), tag, date);
+        char tag[5], date[11], name[OV_INET_NAME], label[200], key[24];
+        if (!ov_inet_blocked(i, tag, date, name)) continue;
+        if (name[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_BLOCKED_NAMED), name, tag, date);
+        else snprintf(label, sizeof label, menu_text(UI_MENU_INET_BLOCKED_ROW), tag, date);
         snprintf(key, sizeof key, "##inet_unblock%d", i);
         if (opt_button_text(key, label, UI_MENU_INET_UNBLOCK_DESC, menu_text(UI_MENU_INET_UNBLOCK))) {
             ov_inet_unblock(i);
@@ -935,11 +939,12 @@ static void rows_inet(void) {
         int n = ov_inet_public_count();
         if (!n) opt_text(UI_MENU_INET_SEARCHING, false);
         for (int i = 0; i < n; i++) {
-            char id[17], label[96], key[24];
-            int pcs = 0;
-            if (!ov_inet_public_game(i, id, &pcs)) continue;
+            char id[17], name[OV_INET_NAME], label[200], key[24];
+            int pcs = 0, places = 12;
+            if (!ov_inet_public_game(i, id, &pcs, &places, name)) continue;
             id[4] = 0;   // the first four of its key: enough to tell games apart on screen
-            snprintf(label, sizeof label, menu_text(UI_MENU_INET_PUBLIC_GAME), id, pcs);
+            if (name[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_PUBLIC_GAME_NAMED), name, pcs, places);
+            else snprintf(label, sizeof label, menu_text(UI_MENU_INET_PUBLIC_GAME), id, pcs, places);
             snprintf(key, sizeof key, "##inet_pick%d", i);
             if (opt_button_text(key, label, UI_MENU_INET_BROWSE_DESC, menu_text(UI_MENU_INET_PICK))) ov_inet_pick(i);
         }
@@ -953,6 +958,19 @@ static void rows_inet(void) {
         }
     }
     if (!idle && opt_button("##inet_stop", UI_MENU_INET_STOP, UI_MENU_INET_STOP_DESC)) ov_inet_stop();
+    // this player's name, from the clipboard as the codes (no text field in the menu), and a host's places
+    char name[OV_INET_NAME];
+    if (opt_button("##inet_name", UI_MENU_INET_NAME, UI_MENU_INET_NAME_DESC,
+                   ov_inet_clean_name(cfg_get("MKW_INET_NAME"), name) ? name : menu_text(UI_MENU_INET_NAME_NONE))) {
+        char *clip = SDL_GetClipboardText();
+        if (ov_inet_set_name(clip)) opt_save_soon();
+        if (clip) SDL_free(clip);
+    }
+    if (idle || hosting) {
+        static const char *const places_v[] = {"2", "4", "8", "12"};
+        if (opt_choice_list("MKW_INET_PLACES", UI_MENU_INET_PLACES, places_v, places_v, 4, UI_MENU_INET_PLACES_DESC))
+            ov_inet_places_changed();
+    }
 #ifdef _WIN32   // the key is kept on Windows only (ov_inet_win.c)
     if (idle && opt_button("##inet_forget", UI_MENU_INET_FORGET, UI_MENU_INET_FORGET_DESC)) ov_inet_new_identity();
 #endif

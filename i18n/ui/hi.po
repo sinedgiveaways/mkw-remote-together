@@ -4480,10 +4480,15 @@ msgctxt "UI_MENU_INET_SEARCHING"
 msgid "Looking for public games..."
 msgstr "पब्लिक गेम खोजे जा रहे हैं..."
 
-#. %s: four letters that tell the game apart; %d: its PCs, the host included
+#. %s: four letters that tell the game apart; %d: its PCs, the host included; %d: the PCs it takes at most
 msgctxt "UI_MENU_INET_PUBLIC_GAME"
-msgid "Game %s: %d of 12 PCs"
-msgstr "गेम %s: 12 में से %d PC"
+msgid "Game %s: %d of %d PCs"
+msgstr "गेम %s: %d PC, अधिकतम %d"
+
+#. %s: the host's player name; %d: its PCs, the host included; %d: the PCs it takes at most
+msgctxt "UI_MENU_INET_PUBLIC_GAME_NAMED"
+msgid "%s's game: %d of %d PCs"
+msgstr "%s का गेम: %d PC, अधिकतम %d"
 
 msgctxt "UI_MENU_INET_PICK"
 msgid "Join"
@@ -4614,6 +4619,66 @@ msgstr "इंटरनेट पर LAN: इस गेम के होस्�
 msgctxt "UI_NOTICE_INET_LOBBY_GONE"
 msgid "Internet LAN: that game has ended."
 msgstr "इंटरनेट पर LAN: यह गेम खत्म हो गया है।"
+
+msgctxt "UI_MENU_INET_NAME"
+msgid "Player name"
+msgstr "खिलाड़ी का नाम"
+
+msgctxt "UI_MENU_INET_NAME_DESC"
+msgid ""
+"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
+"their players' list. When you host a public game, the public list shows it, and anyone can read "
+"that list."
+msgstr ""
+"कोई नाम कॉपी करें (अधिकतम 16 अक्षर), फिर इसे दबाएँ। आप जिन गेम में जुड़ते हैं, उनके होस्ट इसे "
+"अपनी खिलाड़ी सूची में देखते हैं। जब आप पब्लिक गेम होस्ट करते हैं, तो पब्लिक सूची इसे दिखाती है, "
+"और वह सूची कोई भी पढ़ सकता है।"
+
+#. The Player name row's value while no name is set
+msgctxt "UI_MENU_INET_NAME_NONE"
+msgid "none"
+msgstr "खाली"
+
+#. %s: the name
+msgctxt "UI_NOTICE_INET_NAME_SET"
+msgid "Internet LAN: your player name is now %s."
+msgstr "इंटरनेट पर LAN: अब आपका खिलाड़ी नाम %s है।"
+
+msgctxt "UI_NOTICE_INET_NAME_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
+msgstr ""
+"इंटरनेट पर LAN: क्लिपबोर्ड में कोई नाम नहीं है। कोई नाम कॉपी करें (अधिकतम 16 अक्षर), फिर इसे "
+"दोबारा दबाएँ।"
+
+msgctxt "UI_MENU_INET_PLACES"
+msgid "PCs in your game"
+msgstr "आपके गेम में PC"
+
+msgctxt "UI_MENU_INET_PLACES_DESC"
+msgid ""
+"How many PCs your Internet LAN game takes, yours included. When they are all there, the public "
+"list shows the game full and no invitation is made. The PCs already in stay."
+msgstr ""
+"आपका इंटरनेट पर LAN गेम कितने PC लेता है, आपका PC भी मिलाकर। जब सभी आ जाते हैं, तो पब्लिक सूची "
+"गेम को भरा हुआ दिखाती है और कोई आमंत्रण नहीं बनता। जो PC पहले से जुड़े हैं, वे बने रहते हैं।"
+
+#. %s: the PCs the game takes (the PCs in your game row)
+msgctxt "UI_NOTICE_INET_NO_PLACE"
+msgid "Internet LAN: no place left in your game (%s PCs). Raise PCs in your game to invite more."
+msgstr ""
+"इंटरनेट पर LAN: आपके गेम में कोई जगह नहीं बची (%s PC)। और लोगों को बुलाने के लिए «आपके गेम में "
+"PC» बढ़ाएँ।"
+
+#. %s: the player's name; %s: the PC's address on the Internet LAN; %s: four letters of the player's key
+msgctxt "UI_MENU_INET_FRIEND_NAMED"
+msgid "%s (%s, player %s)"
+msgstr "%s (%s, खिलाड़ी %s)"
+
+#. %s: the player's name then; %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_NAMED"
+msgid "%s (player %s), blocked on %s"
+msgstr "%s (खिलाड़ी %s), %s को ब्लॉक किया गया"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

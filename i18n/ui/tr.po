@@ -4500,10 +4500,15 @@ msgctxt "UI_MENU_INET_SEARCHING"
 msgid "Looking for public games..."
 msgstr "Herkese açık oyunlar aranıyor..."
 
-#. %s: four letters that tell the game apart; %d: its PCs, the host included
+#. %s: four letters that tell the game apart; %d: its PCs, the host included; %d: the PCs it takes at most
 msgctxt "UI_MENU_INET_PUBLIC_GAME"
-msgid "Game %s: %d of 12 PCs"
-msgstr "Oyun %s: PC: %d/12"
+msgid "Game %s: %d of %d PCs"
+msgstr "Oyun %s: PC: %d/%d"
+
+#. %s: the host's player name; %d: its PCs, the host included; %d: the PCs it takes at most
+msgctxt "UI_MENU_INET_PUBLIC_GAME_NAMED"
+msgid "%s's game: %d of %d PCs"
+msgstr "%s adlı oyuncunun oyunu: PC: %d/%d"
 
 msgctxt "UI_MENU_INET_PICK"
 msgid "Join"
@@ -4633,6 +4638,65 @@ msgstr "İnternet üzerinden LAN: bu oyunun ev sahibi seni reddetti."
 msgctxt "UI_NOTICE_INET_LOBBY_GONE"
 msgid "Internet LAN: that game has ended."
 msgstr "İnternet üzerinden LAN: bu oyun sona erdi."
+
+msgctxt "UI_MENU_INET_NAME"
+msgid "Player name"
+msgstr "Oyuncu adı"
+
+msgctxt "UI_MENU_INET_NAME_DESC"
+msgid ""
+"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
+"their players' list. When you host a public game, the public list shows it, and anyone can read "
+"that list."
+msgstr ""
+"Bir ad kopyala (en fazla 16 harf), sonra buna bas. Katıldığın oyunların ev sahipleri onu oyuncu "
+"listelerinde görür. Herkese açık bir oyunun ev sahibi olduğunda herkese açık liste onu gösterir "
+"ve bu listeyi herkes okuyabilir."
+
+#. The Player name row's value while no name is set
+msgctxt "UI_MENU_INET_NAME_NONE"
+msgid "none"
+msgstr "yok"
+
+#. %s: the name
+msgctxt "UI_NOTICE_INET_NAME_SET"
+msgid "Internet LAN: your player name is now %s."
+msgstr "İnternet üzerinden LAN: oyuncu adın artık %s."
+
+msgctxt "UI_NOTICE_INET_NAME_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
+msgstr ""
+"İnternet üzerinden LAN: panoda ad yok. Bir ad kopyala (en fazla 16 harf), sonra buna yeniden bas."
+
+msgctxt "UI_MENU_INET_PLACES"
+msgid "PCs in your game"
+msgstr "Oyunundaki PC'ler"
+
+msgctxt "UI_MENU_INET_PLACES_DESC"
+msgid ""
+"How many PCs your Internet LAN game takes, yours included. When they are all there, the public "
+"list shows the game full and no invitation is made. The PCs already in stay."
+msgstr ""
+"İnternet üzerinden LAN oyununun, seninki dahil kaç PC alacağı. Hepsi geldiğinde herkese açık "
+"liste oyunu dolu gösterir ve davet oluşturulmaz. Zaten katılmış PC'ler kalır."
+
+#. %s: the PCs the game takes (the PCs in your game row)
+msgctxt "UI_NOTICE_INET_NO_PLACE"
+msgid "Internet LAN: no place left in your game (%s PCs). Raise PCs in your game to invite more."
+msgstr ""
+"İnternet üzerinden LAN: oyununda yer kalmadı (%s PC). Daha fazlasını davet etmek için «Oyunundaki "
+"PC'ler» değerini artır."
+
+#. %s: the player's name; %s: the PC's address on the Internet LAN; %s: four letters of the player's key
+msgctxt "UI_MENU_INET_FRIEND_NAMED"
+msgid "%s (%s, player %s)"
+msgstr "%s (%s, oyuncu %s)"
+
+#. %s: the player's name then; %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_NAMED"
+msgid "%s (player %s), blocked on %s"
+msgstr "%s (oyuncu %s), engellenme tarihi: %s"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

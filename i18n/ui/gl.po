@@ -4512,10 +4512,15 @@ msgctxt "UI_MENU_INET_SEARCHING"
 msgid "Looking for public games..."
 msgstr "Buscando partidas públicas..."
 
-#. %s: four letters that tell the game apart; %d: its PCs, the host included
+#. %s: four letters that tell the game apart; %d: its PCs, the host included; %d: the PCs it takes at most
 msgctxt "UI_MENU_INET_PUBLIC_GAME"
-msgid "Game %s: %d of 12 PCs"
-msgstr "Partida %s: %d de 12 PC"
+msgid "Game %s: %d of %d PCs"
+msgstr "Partida %s: %d de %d PC"
+
+#. %s: the host's player name; %d: its PCs, the host included; %d: the PCs it takes at most
+msgctxt "UI_MENU_INET_PUBLIC_GAME_NAMED"
+msgid "%s's game: %d of %d PCs"
+msgstr "Partida de %s: %d de %d PC"
 
 msgctxt "UI_MENU_INET_PICK"
 msgid "Join"
@@ -4645,6 +4650,66 @@ msgstr "LAN por internet: o anfitrión desta partida rexeitoute."
 msgctxt "UI_NOTICE_INET_LOBBY_GONE"
 msgid "Internet LAN: that game has ended."
 msgstr "LAN por internet: esta partida rematou."
+
+msgctxt "UI_MENU_INET_NAME"
+msgid "Player name"
+msgstr "Nome de xogador"
+
+msgctxt "UI_MENU_INET_NAME_DESC"
+msgid ""
+"Copy a name (16 letters at most), then press this. The hosts of the games you join see it in "
+"their players' list. When you host a public game, the public list shows it, and anyone can read "
+"that list."
+msgstr ""
+"Copia un nome (16 letras como máximo) e preme aquí. Os anfitrións das partidas ás que te unes ven "
+"o nome na súa lista de xogadores. Cando es anfitrión dunha partida pública, a lista pública "
+"móstrao, e calquera pode ler esa lista."
+
+#. The Player name row's value while no name is set
+msgctxt "UI_MENU_INET_NAME_NONE"
+msgid "none"
+msgstr "ningún"
+
+#. %s: the name
+msgctxt "UI_NOTICE_INET_NAME_SET"
+msgid "Internet LAN: your player name is now %s."
+msgstr "LAN por internet: o teu nome de xogador agora é %s."
+
+msgctxt "UI_NOTICE_INET_NAME_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no name. Copy one (16 letters at most), then press this again."
+msgstr ""
+"LAN por internet: o portapapeis non contén ningún nome. Copia un (16 letras como máximo) e volve "
+"premer aquí."
+
+msgctxt "UI_MENU_INET_PLACES"
+msgid "PCs in your game"
+msgstr "PC na túa partida"
+
+msgctxt "UI_MENU_INET_PLACES_DESC"
+msgid ""
+"How many PCs your Internet LAN game takes, yours included. When they are all there, the public "
+"list shows the game full and no invitation is made. The PCs already in stay."
+msgstr ""
+"Cantos PC acepta a túa partida de LAN por internet, incluído o teu. Cando están todos, a lista "
+"pública mostra a partida chea e non se crea ningún convite. Os PC que xa están quedan."
+
+#. %s: the PCs the game takes (the PCs in your game row)
+msgctxt "UI_NOTICE_INET_NO_PLACE"
+msgid "Internet LAN: no place left in your game (%s PCs). Raise PCs in your game to invite more."
+msgstr ""
+"LAN por internet: non queda sitio na túa partida (%s PC). Aumenta «PC na túa partida» para "
+"convidar a máis."
+
+#. %s: the player's name; %s: the PC's address on the Internet LAN; %s: four letters of the player's key
+msgctxt "UI_MENU_INET_FRIEND_NAMED"
+msgid "%s (%s, player %s)"
+msgstr "%s (%s, xogador %s)"
+
+#. %s: the player's name then; %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_NAMED"
+msgid "%s (player %s), blocked on %s"
+msgstr "%s (xogador %s), bloqueado o %s"
 
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"

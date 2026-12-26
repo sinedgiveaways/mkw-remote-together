@@ -2,8 +2,8 @@
 gives the bridge and this PC's address, the codes go to the clipboard and never to the log, friends counted up and
 down), the helper's first line says which game this PC runs (MKW Together's version, the game's, the mods' hash: the
 codes carry it, internet/lan_peer.cjs refuses another game's), a player's public games listed from the helper's lines
-(updated, gone, damaged ones left out) and picked (a pick that did not go says why in the player's language),
-this player's own key sent at the start and never logged, a host's
+(updated, gone, damaged ones left out, with their places and host's name) and picked (a pick that did not go says why in the player's language),
+this player's own key sent at the start and never logged, its name cleaned and sent, a host's places sent, a host's
 friends kicked and blocked (inet-blocked.txt read at the start, written, a player unblocked), a damaged ready line
 stops the session, a code from the clipboard is checked before it goes to the helper, and
 ov_inet_frame writes the same 29 bytes as internet/lan_route.cjs's local().
@@ -29,6 +29,7 @@ SOURCE = ROOT / "runtime/sdk/ov/ov_inet.c"
 HARNESS = r"""
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "ov_inet.h"
@@ -42,7 +43,8 @@ enum { UI_NOTICE_INET_FAILED, UI_NOTICE_INET_INVITE, UI_NOTICE_INET_RESPONSE, UI
        UI_MENU_INET_NEED_LAN, UI_NOTICE_INET_PUBLIC_ON, UI_NOTICE_INET_PUBLIC_OFF, UI_NOTICE_INET_PUBLIC_ASKED,
        UI_NOTICE_INET_LOBBY_ASKED, UI_NOTICE_INET_LOBBY_ERROR, UI_NOTICE_INET_KICKED, UI_NOTICE_INET_BLOCKED,
        UI_NOTICE_INET_UNBLOCKED, UI_NOTICE_INET_KICKED_OUT, UI_NOTICE_INET_FORGOTTEN, UI_NOTICE_INET_LOBBY_WAIT,
-       UI_NOTICE_INET_LOBBY_NO_ANSWER, UI_NOTICE_INET_LOBBY_FULL, UI_NOTICE_INET_LOBBY_REFUSED, UI_NOTICE_INET_LOBBY_GONE };
+       UI_NOTICE_INET_LOBBY_NO_ANSWER, UI_NOTICE_INET_LOBBY_FULL, UI_NOTICE_INET_LOBBY_REFUSED, UI_NOTICE_INET_LOBBY_GONE,
+       UI_NOTICE_INET_NAME_SET, UI_NOTICE_INET_NAME_BAD, UI_NOTICE_INET_NO_PLACE };
 static const char *menu_text(UiTextId id) { static char t[16]; snprintf(t, sizeof t, "N%d:%%s", (int)id); return t; }
 static void menu_notice(const char *text, int secs) { (void)secs; printf("notice %s\n", text); }
 static int plat_clipboard_set(const char *t) { printf("clip %s\n", t); return 1; }
@@ -59,7 +61,15 @@ typedef struct { const char *display; } RtVersion;
 static const RtVersion *rt_version(void) { static const RtVersion v = {"1.9.0"}; return &v; }
 static const char rt_port_version[] = "v0.15-2 (test)";
 static const char *mods = "Rainbow,Karts";
-static const char *cfg_get(const char *k) { return !strcmp(k, "MKW_MODS") ? mods : NULL; }
+static char inet_name[100] = "", inet_places[8] = "4";
+static const char *cfg_get(const char *k) {
+    return !strcmp(k, "MKW_MODS") ? mods : !strcmp(k, "MKW_INET_NAME") ? inet_name : NULL;
+}
+static void cfg_set(const char *k, const char *v) {
+    if (!strcmp(k, "MKW_INET_NAME")) snprintf(inet_name, sizeof inet_name, "%s", v);
+    printf("cfg %s\n", k);
+}
+static int cfg_int(const char *k) { return !strcmp(k, "MKW_INET_PLACES") ? atoi(inet_places) : 0; }
 static const char *game_dir;
 static const char *cfg_game_dir(void) { return game_dir; }
 static int plat_file_write_atomic(const char *path, const void *data, size_t n) {
@@ -74,7 +84,8 @@ static int sent;
 int ov_inet_proc_start(const char *role, char *why, size_t cap) { (void)why, (void)cap; printf("start %s\n", role); return 0; }
 int ov_inet_proc_send(const char *line) {
     if (!strncmp(line, "game ", 5) || !strncmp(line, "kick ", 5) || !strncmp(line, "block ", 6) ||
-        !strncmp(line, "blocked ", 8) || !strncmp(line, "unblock ", 8))
+        !strncmp(line, "blocked ", 8) || !strncmp(line, "unblock ", 8) || !strncmp(line, "name", 4) ||
+        !strncmp(line, "places ", 7))
         printf("send %s\n", line);   // no code in them (a key blocked is a public key)
     else if (!strncmp(line, "identity ", 9)) printf("send identity %zu %d\n", strlen(line), !strcmp(line + 9 + 60, "5a5a"));
     else printf("send %.24s %zu\n", line, strlen(line));
@@ -123,14 +134,15 @@ int main(int argc, char **argv) {
     ov_inet_browse();
     ov_inet_line("MKI lobby 0123456789abcdef 2");
     ov_inet_line("MKI lobby fedcba9876543210 0");
-    ov_inet_line("MKI lobby fedcba9876543210 1");
+    ov_inet_line("MKI lobby fedcba9876543210 1 4 426f62");   // "Bob", 4 places
+    ov_inet_line("MKI lobby 1111111111111111 0 99 0a3c3e");   // places out of bounds, a name with nothing left
     ov_inet_line("MKI lobby NOTHEX0123456789 1");
     ov_inet_line("MKI lobby 0011223344556677 99");
     ov_inet_line("MKI lobby-gone 0123456789abcdef");
-    char gid[17];
-    int pcs = 0;
+    char gid[17], gname[OV_INET_NAME];
+    int pcs = 0, gplaces = 0;
     printf("browsing %d games %d", ov_inet_browsing(), ov_inet_public_count());
-    for (int i = 0; ov_inet_public_game(i, gid, &pcs); i++) printf(" %s:%d", gid, pcs);
+    for (int i = 0; ov_inet_public_game(i, gid, &pcs, &gplaces, gname); i++) printf(" %s:%d/%d:[%s]", gid, pcs, gplaces, gname);
     printf("\n");
     ov_inet_pick(0);
     // the reasons a pick did not go: each its own text, any other the helper's words
@@ -138,16 +150,32 @@ int main(int argc, char **argv) {
     ov_inet_line("MKI lobby-error no-answer-from-that-game");
     ov_inet_line("MKI lobby-error some-new-reason");
     ov_inet_stop();
+    // this player's name cleaned (and refused with nothing left); a host's places, told at the start and on a change
+    char cleaned[OV_INET_NAME];
+    int c1 = ov_inet_clean_name("  Zo\xc3\xa9 <b>\x01  \xf0\x9f\x98\x80 x ", cleaned);
+    printf("clean %d [%s]", c1, cleaned);
+    int c2 = ov_inet_clean_name("\xc3", cleaned);
+    printf(" %d [%s]", c2, cleaned);
+    ov_inet_clean_name("abcdefghijklmnopqrstuvwxyz", cleaned);
+    printf(" %d", (int)strlen(cleaned));
+    printf("\n");
+    int bad = ov_inet_set_name("<>!");   // one call a statement: printf's arguments have no order
+    int good = ov_inet_set_name(" Ana  Mar\xc3\xad" "a ");
+    printf("set %d %d [%s]\n", bad, good, inet_name);
     // a host's friends kicked and blocked: the blocked list read at the start, its file written, a player unblocked
     ov_inet_host();
     ov_inet_line("MKI ready 40000 00112233445566778899aabbccddeeff 10.77.0.1");
+    snprintf(inet_places, sizeof inet_places, "8");
+    ov_inet_places_changed();
     ov_inet_line("MKI peer-up 10.77.0.2");
     ov_inet_line("MKI peer-id 10.77.0.2 " "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+    ov_inet_line("MKI peer-name 10.77.0.2 4cc3a961");   // "Léa"
     ov_inet_line("MKI peer-up 10.77.0.3");
     ov_inet_line("MKI peer-id 10.77.0.3 nothex");
-    char fa[16], ft[5];
+    ov_inet_line("MKI error no-place");
+    char fa[16], ft[5], fn[OV_INET_NAME];
     printf("friends %d", ov_inet_friend_count());
-    for (int i = 0; ov_inet_friend(i, fa, ft); i++) printf(" %s:%s", fa, ft);
+    for (int i = 0; ov_inet_friend(i, fa, ft, fn); i++) printf(" %s:%s:[%s]", fa, ft, fn);
     printf("\n");
     int k1 = ov_inet_kick("10.77.0.3", 0), k2 = ov_inet_kick("nobody", 0), k3 = ov_inet_kick("10.77.0.2", 1);
     printf("kick %d %d %d\n", k1, k2, k3);
@@ -157,9 +185,9 @@ int main(int argc, char **argv) {
     ov_inet_line("MKI peer-down 10.77.0.2");
     printf("friends after %d\n", ov_inet_friend_count());
     show_file();
-    char bt[5], bd[11];
+    char bt[5], bd[11], bn[OV_INET_NAME];
     printf("blocked %d", ov_inet_blocked_count());
-    for (int i = 0; ov_inet_blocked(i, bt, bd); i++) printf(" %s:%d", bt, (int)strlen(bd));
+    for (int i = 0; ov_inet_blocked(i, bt, bd, bn); i++) printf(" %s:%d:[%s]", bt, (int)strlen(bd), bn);
     printf("\n");
     printf("unblock %d %d\n", ov_inet_unblock(0), ov_inet_unblock(7));
     show_file();
@@ -231,7 +259,7 @@ def test_friends_are_counted(out: list[str]) -> None:
 
 
 def test_a_bad_clipboard_is_not_sent_a_good_one_is(out: list[str]) -> None:
-    sends = [x for x in out if x.startswith("send ") and not x.startswith(("send game ", "send identity ", "send blocked "))]
+    sends = [x for x in out if x.startswith("send ") and not x.startswith(("send game ", "send identity ", "send blocked ", "send name", "send places "))]
     assert sends[0] == "send answer AAAAAAAAAAAAAAAAA 127"  # "answer " + 120 characters
     assert any(x.startswith("notice N9:") for x in out)  # the bad one: no code in the clipboard
     assert any(x.startswith("notice N8:") for x in out)  # 11 friends already
@@ -252,8 +280,9 @@ def test_the_frame_is_lan_route_cjs_s(out: list[str]) -> None:
 
 
 def test_the_public_games_are_listed_and_picked(out: list[str]) -> None:
-    assert "browsing 1 games 1 fedcba9876543210:2" in out  # the host and one friend; the others gone or damaged
-    assert "send pick fedcba9876543210 21" in out
+    # the host and one friend, 4 places, Bob's; places out of 2..12 count as 12, a name with nothing left is none
+    assert "browsing 1 games 2 1111111111111111:1/12:[] fedcba9876543210:2/4:[Bob]" in out
+    assert "send pick 1111111111111111 21" in out
 
 
 def test_this_players_key_is_sent_and_never_logged(out: list[str]) -> None:
@@ -265,12 +294,13 @@ def test_this_players_key_is_sent_and_never_logged(out: list[str]) -> None:
 def test_a_host_kicks_blocks_and_unblocks(out: list[str]) -> None:
     a, b = "a" * 64, "b" * 64
     assert "send blocked " + a in out  # the list read at the start goes to the helper
-    assert "friends 2 10.77.0.2:bbbb 10.77.0.3:" in out  # a friend by codes has no key (a damaged one is left out)
+    assert "friends 2 10.77.0.2:bbbb:[Léa] 10.77.0.3::[]" in out  # a friend by codes has no key (a damaged one is left out)
     assert "send kick 10.77.0.3" in out and "send block 10.77.0.2" in out and "kick 1 0 1" in out
     assert "friends after 0" in out
     files = [x for x in out if x.startswith("file")]
-    assert files[0].startswith(f"file [{a} 2026-12-01] [{b} 20") and len(files[0]) == len(f"file [{a} 2026-12-01] [{b} 2026-12-01]")
-    assert "blocked 2 aaaa:10 bbbb:10" in out
+    assert files[0].startswith(f"file [{a} 2026-12-01] [{b} 20") and files[0].endswith(" Léa]")  # its name then
+    assert len(files[0]) == len(f"file [{a} 2026-12-01] [{b} 2026-12-01 Léa]")
+    assert "blocked 2 aaaa:10:[] bbbb:10:[Léa]" in out
     assert "unblock 1 0" in out and "send unblock " + a in out
     assert files[1].startswith(f"file [{b} 20")
     assert any(x.startswith("notice N16:") for x in out)  # kicked
@@ -278,6 +308,7 @@ def test_a_host_kicks_blocks_and_unblocks(out: list[str]) -> None:
     assert any(x.startswith("notice N18:aaaa") for x in out)  # unblocked, by its tag
     assert any(x.startswith("notice N19:") for x in out)  # this PC removed by its host
     assert not any(b in x or a in x for x in out if x.startswith(("log ", "notice ")))  # tags only
+    assert not any("Léa" in x for x in out if x.startswith("log "))  # names stay out of the log
 
 
 def test_a_new_player_key_only_while_off(out: list[str]) -> None:
@@ -292,3 +323,13 @@ def test_a_pick_that_did_not_go_says_why_in_the_players_language(out: dict) -> N
     assert out[j + 1] == "notice N22:%s"  # UI_NOTICE_INET_LOBBY_NO_ANSWER
     k = out.index("log inet: public games: some new reason")
     assert out[k + 1] == "notice N15:some new reason"  # UI_NOTICE_INET_LOBBY_ERROR, the helper's words
+
+
+def test_a_players_name_is_cleaned_and_said_and_a_hosts_places(out: dict) -> None:
+    assert "clean 1 [Zoé b x] 0 [] 16" in out  # no control, symbol or emoji; a cut UTF-8 byte dropped; 16 at most
+    assert "set 0 1 [Ana María]" in out and any(x.startswith("notice N27:") for x in out)  # nothing left: refused
+    assert any(x.startswith("notice N26:Ana María") for x in out) and "cfg MKW_INET_NAME" in out
+    i = len(out) - 1 - out[::-1].index("start host")  # the second host, after the name was set
+    assert "send name 416e61204d6172c3ad61" in out[i:]  # "Ana María", at the start
+    assert "send places 4" in out[i:] and "send places 8" in out[i:]  # at the start, then the row changed
+    assert any(x.startswith("notice N28:8") for x in out)  # no place left: the places said

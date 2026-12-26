@@ -4,7 +4,8 @@ host and the other friend, a datagram between two friends goes through the host,
 a friend leaving is seen by the host; a second invitation, a wrong code and a used code are refused. Each code
 carries the game of its PC (the game line: MKW Together's version, the game's, the mods' hash): a friend refuses the
 invitation of another MKW Together, game version or mods, the host a response without it (an older MKW Together),
-and a helper that got no game line takes no command.
+and a helper that got no game line takes no command. A friend's name (the name line, cleaned) reaches the host in
+its response; a host with fewer places (the places line) makes no invitation beyond them.
 
 Why: the game's LAN mode finds the others by broadcast and talks to each PC directly; over the internet the helper
 must carry both for up to 12 PCs (the game's LAN maximum, 24 players), through the host since friends only reach it.
@@ -43,6 +44,7 @@ const ip=t=>t.split('.').reduce((a,x)=>(a*256+ +x)>>>0,0),delay=ms=>new Promise(
 (async()=>{
  const out={};const host=helper('host'),g1=helper('guest'),g2=helper('guest');
  const hr=await host.wait('ready');
+ g1.cmd('name '+Buffer.from('  Zoé <b>!  ').toString('hex'));   // a name, cleaned on the way: letters and spaces kept
  for(const [g,name] of [[g1,'g1'],[g2,'g2']]){host.cmd('invite');const inv=await host.wait('invitation');host.lines=host.lines.filter(l=>!l.startsWith('MKI invitation'));
   out[name+'_ip']=inv[2];g.cmd('join '+inv[3]);const resp=await g.wait('response');host.cmd('answer '+resp[2]);await host.wait('answered '+inv[2]);
   await host.wait('peer-up '+inv[2]);await g.wait('peer-up 10.77.0.1');}
@@ -55,6 +57,12 @@ const ip=t=>t.split('.').reduce((a,x)=>(a*256+ +x)>>>0,0),delay=ms=>new Promise(
  const o=JSON.parse(zlib.inflateRawSync(Buffer.from(inv,'base64url')).toString());
  const old=zlib.deflateRawSync(Buffer.from(JSON.stringify({v:1,app:'mkw-lan',type:'answer',sdp:'v=0\r\n',id:o.id,until:o.until}))).toString('base64url');
  host.lines=host.lines.filter(l=>!l.startsWith('MKI bad-code'));host.cmd('answer '+old);out.older=(await host.wait('bad-code'))[2];
+ // the friends' names, the one of a response code; then the places: no invitation beyond them
+ out.name_g1=Buffer.from((await host.wait('peer-name '+out.g1_ip))[3],'hex').toString();
+ out.name_g2=host.lines.some(l=>l.startsWith('MKI peer-name '+out.g2_ip));
+ host.lines=host.lines.filter(l=>!/^MKI (invitation|error)/.test(l));
+ host.cmd('places 3');host.cmd('invite');out.no_place=(await host.wait('error'))[2];
+ host.cmd('places 12');host.cmd('invite');out.place_again=!!(await host.wait('invitation'));
  const bare=helper('host','');await bare.wait('ready');bare.cmd('invite');out.nogame=(await bare.wait('error'))[2];bare.stdin.end();
  const H=await game(hr),G1=await game(await g1.wait('ready')),G2=await game(await g2.wait('ready'));
  await delay(300);
@@ -117,3 +125,8 @@ def test_a_code_of_another_game_is_refused(out: dict) -> None:
 
 def test_a_friend_leaving_is_seen_and_no_code_is_printed_elsewhere(out: dict) -> None:
     assert out["down"] and out["no_secret"]
+
+
+def test_a_friends_name_and_the_places(out: dict) -> None:
+    assert out["name_g1"] == "Zoé b" and out["name_g2"] is False  # a friend with no name: no line
+    assert out["no_place"] == "no-place" and out["place_again"]

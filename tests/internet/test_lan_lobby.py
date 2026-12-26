@@ -2,6 +2,8 @@
 
 - events are signed and checked: a changed content, a wrong signature, a missing proof of work or a time far off is
   dropped; the proof of work is the asked number of leading zero bits.
+- a player's name keeps letters, marks, digits, spaces and . _ ' - only, 16 at most (both sides clean it the same way);
+  an announcement's places out of 2..12 count as 12.
 - a public host's announcement reaches a player of the same game and not one of another game (MKW Together's version,
   the game's or the mods: the game line), and holds no address; closing it, or its expiration, takes the game off.
 - a join request without work from a stranger is dropped; with it, the two sides talk in messages only they can read
@@ -66,16 +68,19 @@ function lobby(game, log) {
   out.nowork = L.valid(L.makeEvent(sk, 1, [], 'x'), 12);
   const old = L.makeEvent(sk, 1, [], 'x'); old.created_at -= 3600;
   out.old = L.valid(old);
+  out.clean = [L.cleanName('  Ana\u0000 <script>  María  '), L.cleanName('x'.repeat(40)).length, L.cleanName(5),
+    L.cleanName('e\u0301'), L.cleanName('\u202eevil')];
 
   const G = '0.16/1.9.0/811c9dc5';
   const hl = [], pl = [], ol = [];
   const host = lobby(G, hl), player = lobby(G, pl), other = lobby('0.16/1.8.0/811c9dc5', ol);
   await delay(20);
-  host.announce({ friends: 2 });
+  host.announce({ friends: 2, places: 99, name: 'Bob\n<i>' });
   player.browse(); other.browse();
   await delay(50);
   const id = host.me.slice(0, 16);
   out.listed = pl.includes('game ' + id + ' 2');
+  out.shown = [player.games.get(id).places, player.games.get(id).name];
   out.other_game = ol.length === 0;
   out.no_address = !seen.some(t => /10\.77|192\.168|candidate/.test(t));
   // a stranger's first message without work is dropped; the player's join request carries it
@@ -180,3 +185,8 @@ def test_a_silent_game_is_forgotten_and_close_waits_for_the_relays(out: dict) ->
     assert 150 <= out["close_waited"] < out["close_wait"]  # the relay's OK, 200 ms later
     assert out["close_wait"] - 50 <= out["close_gave_up"] < out["close_wait"] + 500
     assert out["close_quiet"] < 50
+
+
+def test_names_are_cleaned_and_places_bounded(out: dict) -> None:
+    assert out["clean"] == ["Ana script María", 16, "", "\u00e9", "evil"]  # NFC; no control or direction mark
+    assert out["shown"] == [12, "Bobi"]
