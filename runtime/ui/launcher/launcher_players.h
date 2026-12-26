@@ -1,5 +1,8 @@
+// Shared by MKW Together and Orbitals Together (sinedgiveaways/bibliotheque-commune, launcher/). Edit it there, then
+// copy it with each project's tools/common/sync.py: a change made only in a project's copy fails its CI.
 // The start screen's players (ui/launcher/launcher_players.cpp): the Profiles page and the profile row of the main
-// page. The folders and names are core/base/players.h; the one the next start plays is mkw.ini's MKW_PLAYER.
+// page. The folders and names are core/base/players.h; the one the next start plays is the project's <PREFIX>PLAYER
+// setting (common_config.h COMMON_KEY).
 #pragma once
 #include <stddef.h>
 

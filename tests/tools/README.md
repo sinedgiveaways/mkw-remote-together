@@ -8,6 +8,7 @@ Tests of [`tools/`](../../tools/), mirrored from the source tree ([tests/README.
 |---|---|
 | [analisis/](analisis/) | Tests of `tools/analisis/` |
 | [build/](build/) | Tests of `tools/build/` |
+| [common/](common/) | Tests of `tools/common/` |
 | [cpu/](cpu/) | Tests of `tools/cpu/` |
 | [docs/](docs/) | Tests of `tools/docs/` |
 | [git/](git/) | Tests of `tools/git/` |

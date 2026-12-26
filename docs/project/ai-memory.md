@@ -544,6 +544,17 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Le mainteneur a choisi « 1.0 » plutôt que « 0.16 » ; `update.py version_key` lit `v1.0` comme (1, 0, 0) : 0.15 la
   propose.
 
+## Bibliothèque commune avec Orbitals Together (26/12/2026, branche `feat/shared-library`)
+
+- Demande du mainteneur : une bibliothèque commune aux deux lanceurs, en **copie synchronisée** (pas de sous-module).
+  Dépôt privé `sinedgiveaways/bibliotheque-commune` (MIT ; rien du code GPL d'Orbitals sauf ce que le mainteneur a
+  écrit lui-même).
+- Partagés : `runtime/ui/launcher/launcher_look`, `launcher_lastrun`, `launcher_players` (92-100 % identiques avant)
+  et `tools/common/sync.py`. Ce qui diffère par projet : `runtime/ui/launcher/common_config.h` (`COMMON_KEY` = `MKW_`,
+  champs `OptLook` du lanceur, `proc_spawn`/`proc_read`).
+- Changer un fichier partagé : dans la bibliothèque, puis `uv run tools/common/sync.py --from ../bibliotheque-commune`
+  ici ; la CI lance `sync.py --check` (empreintes de `tools/common/common.lock.json`, sans accès au dépôt privé).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
