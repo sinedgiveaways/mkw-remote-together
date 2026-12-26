@@ -512,7 +512,9 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Finitions du LAN par internet et RecompLauncher (26/12/2026, branche `feat/inet-polish`)
 
-- Statut : tests locaux passés ; à vérifier par le mainteneur.
+- Statut : **vérifié** par le mainteneur (build test-26e247e, 26/12/2026) : pseudo tapé, ping affiché des deux côtés,
+  onglet Developer de RecompLauncher tout vert (`recompdata\profile`, `recompdata\inet`, `mkw.ini`). Le « disconnected »
+  unique est vérifié par `tests/internet/test_lan_peer.py`, pas encore vu dans un log de partie.
 - Demande : 1 (double « disconnected »), 2 (Rejoindre grisé pendant l'attente), 3 (pseudo tapé au clavier), 4 (ping de
   l'hôte chez l'ami), et « le build compatible avec RecompLauncher ».
 - 1 : le canal et la connexion disaient tous deux `peer-down` ; une seule fonction `down()` le dit une fois.
