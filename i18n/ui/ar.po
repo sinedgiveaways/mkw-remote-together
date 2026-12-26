@@ -4457,6 +4457,108 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "LAN عبر الإنترنت، الألعاب العامة: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "اللاعبون في لعبتك"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s، اللاعب %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"طرد: يغادر جهاز الكمبيوتر هذا لعبتك، ويمكنه طلب الانضمام مجددا. حظر: يغادر، وتُرفض طلبات هذا "
+"اللاعب التالية من القائمة العامة، في جلساتك اللاحقة أيضا."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "إزالة %s من لعبتك؟"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "طرد"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "حظر"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "اللاعبون المحظورون"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "اللاعب %s، حُظر في %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "إلغاء الحظر"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "يمكن لهذا اللاعب طلب الانضمام إلى ألعابك العامة مجددا."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "مفتاح لاعب جديد"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"يمحو المفتاح الذي يعرضه جهاز الكمبيوتر هذا على مضيفي الألعاب العامة، والمحفوظ مشفرا بجانب "
+"البرنامج. تنشئ الجلسة التالية مفتاحا آخر: لن يتعرف عليك المضيفون بعد ذلك."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "LAN عبر الإنترنت: أُزيل %s من لعبتك."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "LAN عبر الإنترنت: أُزيل %s وحُظر."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "LAN عبر الإنترنت: أُلغي حظر اللاعب %s."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "LAN عبر الإنترنت: أزال المضيف جهاز الكمبيوتر هذا من لعبته."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "LAN عبر الإنترنت: مُحي مفتاح اللاعب. ستنشئ الجلسة التالية مفتاحا جديدا."
+
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "LAN عبر الإنترنت: ما زال رد هذه اللعبة منتظرا."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "LAN عبر الإنترنت: لم ترد هذه اللعبة، وربما انتهت. اختر لعبة أخرى."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "LAN عبر الإنترنت: هذه اللعبة ممتلئة."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "LAN عبر الإنترنت: رفضك مضيف هذه اللعبة."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "LAN عبر الإنترنت: انتهت هذه اللعبة."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "اللعب عبر الإنترنت في المتصفح (Cloudflare)"

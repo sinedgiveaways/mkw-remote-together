@@ -429,6 +429,35 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   hôte et joueur de bout en bout), `tests/runtime/sdk/ov/test_ov_inet.py` (la liste).
 - Si un relais se met à refuser les kinds 20078/30078, en changer dans `RELAYS`.
 
+## Exclure, bloquer, débloquer (26/12/2026, branche `feat/inet-block`)
+
+- Statut : **vérifié** par le mainteneur (build test-7d48efb, 26/12/2026) sur ses deux PC : exclure, bloquer, refus
+  aux sessions suivantes, débloquer, et une partie arrêtée qui quitte la liste.
+- Demande du mainteneur : pouvoir exclure le PC 2 puis le débloquer → Exclure, Bloquer, Débloquer séparés, liste
+  « Joueurs bloqués ». Pas d'acceptation par l'hôte ni d'avertissement IP en plus (non demandés). Clé tirée du matériel
+  du PC refusée.
+- Clé du joueur : 32 octets aléatoires, `inet-identity.key` à côté de l'exe, chiffrée DPAPI (`ov_inet_win.c`,
+  `ov_inet_identity`), envoyée au helper par `identity <hex>`, jamais loguée. Dans la demande `join` chiffrée seulement :
+  `who` (clé publique) + `proof` (Schnorr sur `sha256("mkw-lan-who|<clé hôte>|<clé joueur>")`) ; preuve fausse ignorée.
+- Hôte : `peer-id <adresse> <clé>` ; `kick`/`block <adresse>` → texte `mkw-lan:kicked` sur le canal (le joueur affiche
+  `kicked-out`), fermeture 300 ms après ; une seule ligne `kicked` ou `blocked <adresse> <clé>`. Liste dans
+  `inet-blocked.txt` du dossier du jeu (`<clé> <AAAA-MM-JJ>`), envoyée en lignes `blocked` au début ; demande d'une clé
+  bloquée → `{type:'refused'}`, `lobby-error that-host-refused-you`. Un ami par codes n'a pas de clé : Exclure seulement.
+- Tests : `tests/internet/test_lan_peer_public.py` (exclure, revenir, bloquer, refus d'une nouvelle session, débloquer,
+  preuve fausse), `tests/runtime/sdk/ov/test_ov_inet.py` (fichier, lignes, clé jamais loguée).
+- Test du mainteneur (test-0ce5507, 26/12/2026) : Exclure, Bloquer (refus) et Débloquer marchent. Mais une partie
+  arrêtée restait dans la liste du PC 2 (« no answer from that game », « already asked », en anglais). Cause : le
+  helper quittait 200 ms après l'annonce « fermée », et le jeu le tuait au bout de 1 s ; un relais qui l'a manquée garde
+  l'ancienne annonce jusqu'à 150 s. Corrigé : `Lobby.close()` attend l'OK des relais (1,5 s au plus), le jeu laisse 3 s
+  au helper sur un thread à lui (`ov_inet_win.c`), une partie sans réponse en 20 s sort de la liste (`Lobby.forget`),
+  et les raisons d'un échec ont leurs textes traduits (`UI_NOTICE_INET_LOBBY_*`). Reste : quitter le jeu en hébergeant
+  tue le helper (job) ; la partie reste listée jusqu'à expiration, puis la demande sans réponse la retire.
+- Test suivant (test-d826a64) : tout marche (exclure, bloquer, refus à la session suivante, débloquer, revenir), mais
+  la partie arrêtée restait encore listée. Essai sur les vrais relais : `offchain.pub` répond OK à l'annonce fermée
+  mais garde la dernière annonce ouverte et la donne aux joueurs suivants ; les trois autres la remplacent. Corrigé :
+  à l'arrêt, une suppression NIP-09 (kind 5, tag `a` = `30078:<clé>:mkw-lan`) en plus, l'annonce fermée vit 150 s,
+  et un joueur ignore une annonce ouverte plus ancienne que la fermeture vue (`Lobby.ended`). Vérifié sur les 4 relais.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

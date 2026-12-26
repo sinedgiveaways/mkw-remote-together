@@ -115,15 +115,90 @@ int ov_inet_proc_send(const char *line) {
     return ok ? 0 : -1;
 }
 
+// A helper that was told to end: given 3 s (a public host waits up to 1.5 s for the relays to take its game off,
+// lan_lobby.cjs close), then ended. Its job's handle goes last: closing it ends the helper at once.
+typedef struct {
+    HANDLE proc, job;
+} Ending;
+static void ending_main(void *arg) {
+    Ending *e = arg;
+    if (e->proc && WaitForSingleObject(e->proc, 3000) != WAIT_OBJECT_0) TerminateProcess(e->proc, 0);
+    if (e->proc) CloseHandle(e->proc);
+    if (e->job) CloseHandle(e->job);
+    free(e);
+}
+
 void ov_inet_proc_stop(void) {
     plat_mutex_lock(&lock);
     gen++;   // the reader of this helper says nothing more
     if (to_helper) CloseHandle(to_helper), to_helper = NULL;   // its stdin closes: it ends by itself
-    if (proc) {
-        if (WaitForSingleObject(proc, 1000) != WAIT_OBJECT_0) TerminateProcess(proc, 0);
-        CloseHandle(proc), proc = NULL;
+    Ending *e = (proc || job) ? malloc(sizeof *e) : NULL;
+    if (e) e->proc = proc, e->job = job;
+    else if (proc || job) {   // no memory: end it now, as before
+        if (proc && WaitForSingleObject(proc, 1000) != WAIT_OBJECT_0) TerminateProcess(proc, 0);
+        if (proc) CloseHandle(proc);
+        if (job) CloseHandle(job);
     }
-    if (job) CloseHandle(job), job = NULL;
+    proc = NULL, job = NULL;
     from_helper = NULL;   // its reader closes it once the helper is gone (closing it here could cut a read short)
     plat_mutex_unlock(&lock);
+    if (e && !plat_thread_spawn(ending_main, e, "inet helper end", 0)) ending_main(e);   // not the menu's frame: no wait
+}
+
+// ---- this player's own key (ov_inet_identity): 32 random bytes made once, kept in inet-identity.key next to the
+// program, encrypted for this Windows account with DPAPI as launcher_update.cpp's test builds key (crypt32 loaded
+// here, not linked). Never written to a log; ov_inet_identity_forget removes it, and the next session makes another.
+typedef struct {
+    DWORD cbData;
+    BYTE *pbData;
+} KeyBlob;   // wincrypt.h's CRYPT_INTEGER_BLOB (left out by WIN32_LEAN_AND_MEAN)
+typedef BOOL(WINAPI *CryptFn)(KeyBlob *, LPCWSTR, KeyBlob *, PVOID, PVOID, DWORD, KeyBlob *);
+typedef BOOL(WINAPI *DecryptFn)(KeyBlob *, LPWSTR *, KeyBlob *, PVOID, PVOID, DWORD, KeyBlob *);
+
+static FARPROC crypt32_fn(const char *name) {
+    static HMODULE m;
+    if (!m) m = LoadLibraryW(L"crypt32.dll");
+    return m ? GetProcAddress(m, name) : NULL;
+}
+
+static int identity_path(char *out, size_t cap) {
+    char exe[PLAT_PATH_MAX];
+    if (!plat_exe_path(exe, sizeof exe)) return 0;
+    char *cut = plat_last_sep(exe);
+    if (cut) *cut = 0;
+    return snprintf(out, cap, "%s/inet-identity.key", exe) < (int)cap;
+}
+
+int ov_inet_identity(uint8_t key[32]) {
+    char p[PLAT_PATH_MAX + 32];
+    DecryptFn dec = (DecryptFn)(void *)crypt32_fn("CryptUnprotectData");
+    CryptFn enc = (CryptFn)(void *)crypt32_fn("CryptProtectData");
+    if (!dec || !enc || !identity_path(p, sizeof p)) return 0;
+    uint64_t n = 0;
+    uint8_t *blob = plat_file_read(p, &n);
+    if (blob) {
+        KeyBlob in = {(DWORD)n, blob}, plain = {0, NULL};
+        int ok = dec(&in, NULL, NULL, NULL, NULL, 0, &plain) && plain.cbData == 32;
+        if (ok) memcpy(key, plain.pbData, 32);
+        if (plain.pbData) SecureZeroMemory(plain.pbData, plain.cbData), LocalFree(plain.pbData);
+        free(blob);
+        if (ok) return 1;
+        rt_log("inet: inet-identity.key unreadable (another Windows account?): a new key");
+    }
+    if (!plat_random(key, 32)) return 0;
+    KeyBlob in = {32, key}, out = {0, NULL};
+    if (!enc(&in, L"MKW Together player key", NULL, NULL, NULL, 0, &out)) return SecureZeroMemory(key, 32), 0;
+    int saved = plat_file_write_atomic(p, out.pbData, out.cbData);
+    LocalFree(out.pbData);
+    rt_log("inet: a new player key %s", saved ? "made" : "made, not saved (a new one next session)");
+    return 1;
+}
+
+int ov_inet_identity_forget(void) {
+    wchar_t dir[1024], p[1100];
+    if (!exe_dir(dir, 1024)) return 0;
+    _snwprintf(p, 1100, L"%ls\\inet-identity.key", dir), p[1099] = 0;
+    int ok = DeleteFileW(p) || GetLastError() == ERROR_FILE_NOT_FOUND;
+    rt_log("inet: player key %s", ok ? "forgotten" : "not removed");
+    return ok;
 }

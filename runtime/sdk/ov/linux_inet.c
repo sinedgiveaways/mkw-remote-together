@@ -16,3 +16,10 @@ int ov_inet_proc_send(const char *line) {
 }
 
 void ov_inet_proc_stop(void) {}
+
+int ov_inet_identity(uint8_t key[32]) {
+    (void)key;
+    return 0;
+}
+
+int ov_inet_identity_forget(void) { return 0; }

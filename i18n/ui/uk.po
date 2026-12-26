@@ -4538,6 +4538,108 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "LAN через інтернет, публічні ігри: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Гравці у вашій грі"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, гравець %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"Вигнати: цей ПК залишає вашу гру і може знову попроситися увійти. Заблокувати: він залишає гру, а "
+"наступні запити цього гравця з публічного списку відхиляються, зокрема й у ваших наступних сесіях."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "Видалити %s з вашої гри?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "Вигнати"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Заблокувати"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Заблоковані гравці"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "Гравець %s, заблоковано %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Розблокувати"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Цей гравець знову може проситися у ваші публічні ігри."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Новий ключ гравця"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"Стирає ключ, який цей ПК показує хостам публічних ігор; він зберігається в зашифрованому вигляді "
+"поруч із програмою. Наступна сесія створить новий: хости більше вас не впізнають."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "LAN через інтернет: %s видалено з вашої гри."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "LAN через інтернет: %s видалено й заблоковано."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "LAN через інтернет: гравця %s розблоковано."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "LAN через інтернет: хост видалив цей ПК зі своєї гри."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "LAN через інтернет: ключ гравця стерто. Наступна сесія створить новий."
+
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "LAN через інтернет: відповідь цієї гри досі очікується."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "LAN через інтернет: ця гра не відповіла, імовірно, вона закінчилася. Виберіть іншу."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "LAN через інтернет: ця гра заповнена."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "LAN через інтернет: хост цієї гри відмовив вам."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "LAN через інтернет: ця гра закінчилася."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Мережева гра в браузері (Cloudflare)"

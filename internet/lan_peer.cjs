@@ -13,6 +13,11 @@
 //                     asks, and the invitation and response go by encrypted messages, no copying
 //   browse            (guest) the public games of this game: "lobby <id> <friends>" and "lobby-gone <id>" lines
 //   pick <id>         (guest) ask that public game to join: the session then starts as with join
+//   identity <hex>    this player's own key (32 bytes, kept by the game: ov_inet_win.c), the same from one session to the
+//                     next; in a public game's join request only, inside the encrypted message, with a proof that it is
+//                     its owner's: no relay and no other player sees it (without the line: one made for this session)
+//   kick <address> / block <address>   (host) that friend leaves; block also refuses its key's next requests
+//   blocked <key> / unblock <key>      (host) the keys refused, as the game keeps them (one line each at the start)
 //   game <id>         first: this PC's game, "<MKW Together version>/<game version>/<enabled mods' hash>" (ov_inet.c);
 //                     each code carries it and the other side refuses a code of another game: the LAN races of two
 //                     versions or mods do not match
@@ -24,7 +29,9 @@
 //   peer-up <address> / peer-down <address>
 //   bad-code <why> / no-direct <address> / error <why>
 //   public on|off / public-asked <address> (host) / lobby <id> <friends> / lobby-gone <id> / lobby-asked <id> /
-//   lobby-error <why> (the public games)
+//   lobby-error <why> (the public games) / peer-id <address> <key> (host: who a public player is) /
+//   kicked <address> / blocked <address> <key> (host: either one, as the friend leaves) / kicked-out (a friend the
+//   host removed)
 // Codes, tokens and ports go to the game only, never to a log. Stdin closing (the game ending) ends the helper.
 //
 // From Orbitals Together's internet/game-peer.cjs (sinedgiveaways/Orbitals-Together @ b667029, 23/12/2026, the
@@ -135,8 +142,16 @@ function fromPeer(from, msg) {
 }
 function watch(addr, p, dc) {
     p.dc = dc;
-    dc.onOpen(() => { p.up = true; say('peer-up', R.ipText(addr)); if (role === 'host') announce(); });   // the free places
-    dc.onMessage(m => { if (Buffer.isBuffer(m)) fromPeer(addr, m); });
+    dc.onOpen(() => {
+        p.up = true;
+        say('peer-up', R.ipText(addr));
+        if (role === 'host' && who.has(addr)) say('peer-id', R.ipText(addr), who.get(addr));
+        if (role === 'host') announce();   // the free places
+    });
+    dc.onMessage(m => {
+        if (Buffer.isBuffer(m)) fromPeer(addr, m);
+        else if (m === KICKED && role !== 'host') say('kicked-out');   // the host's word before it closes
+    });
     dc.onClosed(() => { if (p.up) say('peer-down', R.ipText(addr)); p.up = false; if (role === 'host') announce(); });
     dc.onError(e => warn('channel ' + R.ipText(addr) + ': ' + e));
 }
@@ -213,6 +228,44 @@ async function join(code, lobbyKey) {
     }
 }
 
+// ---- this player's own key, and the host's refusals
+const KICKED = 'mkw-lan:kicked';
+let identity = null;   // { secret, pub }: the game's (identity line), else one for this session
+function setIdentity(h) {
+    if (!/^[0-9a-f]{64}$/.test(h || '')) return say('error', 'bad-identity-line');
+    let k = Buffer.from(h, 'hex');
+    const { schnorr } = require('@noble/curves/secp256k1');
+    for (let i = 0; i < 8; i++) {   // a value the curve takes (all but about one in 2^128)
+        try { identity = { secret: k, pub: Buffer.from(schnorr.getPublicKey(k)).toString('hex') }; return; } catch {}
+        k = crypto.createHash('sha256').update(k).digest();
+    }
+}
+function myIdentity() {
+    if (!identity) setIdentity(crypto.randomBytes(32).toString('hex'));
+    return identity;
+}
+// What a join request signs: the host's and the asker's keys of this session, so the proof serves for that one only
+const proofOf = (hostKey, askerKey) => crypto.createHash('sha256').update(`mkw-lan-who|${hostKey}|${askerKey}`).digest();
+function proved(m, hostKey, askerKey) {
+    if (typeof m.who !== 'string' || !/^[0-9a-f]{64}$/.test(m.who) || typeof m.proof !== 'string' || !/^[0-9a-f]{128}$/.test(m.proof))
+        return false;
+    try { return require('@noble/curves/secp256k1').schnorr.verify(m.proof, proofOf(hostKey, askerKey), m.who); } catch { return false; }
+}
+const blocked = new Set();   // host: the keys refused
+const who = new Map();       // host: a public player's address -> its key
+function kick(addr, block) {
+    const a = [...peers.keys()].find(x => R.ipText(x) === addr);   // a friend's address, as the game shows it
+    const p = a !== undefined && peers.get(a);
+    if (!p) return say('error', 'no-such-friend');
+    const key = who.get(a);
+    if (block && key) blocked.add(key);
+    try { if (p.dc && p.dc.isOpen()) p.dc.sendMessage(KICKED); } catch {}
+    setTimeout(() => { try { p.pc.close(); } catch {} }, 300).unref();
+    for (const [k, v] of asking) if (v === a || (v && v.addr === a)) asking.delete(k);
+    who.delete(a);
+    if (block && key) say('blocked', addr, key); else say('kicked', addr);   // one line: the game shows one notice
+}
+
 // ---- the public games (lan_lobby.cjs)
 let lobby = null, isPublic = false, picked = null, pickTimer = null;
 const asking = new Map();   // host: a player's key -> the address its invitation is for
@@ -232,12 +285,15 @@ function announce() { if (isPublic) theLobby().announce({ friends: upGuests().le
 async function hostMessage(from, m, work) {
     if (!isPublic) return;
     if (m.type === 'join' && work) {
+        if (!proved(m, lobby.me, from)) return;   // a request without its owner's proof: not a player of ours
+        if (blocked.has(m.who)) return lobby.tell(from, { type: 'refused' });
         if (asking.has(from)) return;   // one invitation per player at a time
         if (asking.size >= 4) return;   // a few at once: the others ask again
         asking.set(from, 0);
         const inv = await invite(from);
         if (!inv) { asking.delete(from); return lobby.tell(from, { type: 'full' }); }
         asking.set(from, inv.addr);
+        who.set(inv.addr, m.who);
         setTimeout(() => { if (asking.get(from) === inv.addr) asking.delete(from); }, 15 * 60 * 1000).unref();
         lobby.tell(from, { type: 'invite', code: inv.code });
         say('public-asked', R.ipText(inv.addr));
@@ -251,9 +307,9 @@ function guestMessage(from, m) {
     if (m.type === 'invite' && typeof m.code === 'string') {
         clearTimeout(pickTimer), picked = null;
         join(m.code, from);
-    } else if (m.type === 'full') {
+    } else if (m.type === 'full' || m.type === 'refused') {
         clearTimeout(pickTimer), picked = null;
-        say('lobby-error', 'that-game-is-full');
+        say('lobby-error', m.type === 'full' ? 'that-game-is-full' : 'that-host-refused-you');
     }
 }
 function pick(id) {
@@ -261,20 +317,27 @@ function pick(id) {
     const key = lobby && lobby.keyOf(id);
     if (!key) return say('lobby-error', 'that-game-is-gone');
     picked = key;
-    lobby.tell(key, { type: 'join' }, POW);
+    const me = myIdentity();
+    const proof = Buffer.from(require('@noble/curves/secp256k1').schnorr.sign(proofOf(key, lobby.me), me.secret)).toString('hex');
+    lobby.tell(key, { type: 'join', who: me.pub, proof }, POW);
     say('lobby-asked', id);
-    pickTimer = setTimeout(() => { if (picked === key) picked = null, say('lobby-error', 'no-answer-from-that-game'); }, 20000);
+    pickTimer = setTimeout(() => {   // no answer: most likely a game that ended and a relay still lists, so off the list
+        if (picked !== key) return;
+        picked = null;
+        lobby.forget(id);
+        say('lobby-error', 'no-answer-from-that-game');
+    }, +process.env.MKW_INET_TEST_PICK_MS || 20000);
     pickTimer.unref();
 }
 
 function quit() {
     if (closed) return;
     closed = true;
-    if (lobby) lobby.close();
+    const lobbyDone = lobby ? lobby.close() : Promise.resolve();   // a public game's end, taken by the relays
     for (const p of peers.values()) try { p.pc.close(); } catch {}
     try { sock.close(); } catch {}
     try { rtc && rtc.cleanup && rtc.cleanup(); } catch {}
-    setTimeout(() => process.exit(0), 200).unref();
+    lobbyDone.then(() => setTimeout(() => process.exit(0), 200));
 }
 
 async function main() {
@@ -286,6 +349,7 @@ async function main() {
     rl.on('line', line => {
         const [what, arg] = line.trim().split(/\s+/, 2);
         if (what === 'game') setGame(arg);
+        else if (what === 'identity') setIdentity(arg);
         else if (!gameId && what !== 'quit') say('error', 'no-game-line');   // the game says which game first
         else if (role === 'host' && what === 'invite') invite();
         else if (role === 'host' && what === 'public') {
@@ -293,6 +357,9 @@ async function main() {
             if (isPublic) announce(); else if (lobby) lobby.unannounce();
             say('public', isPublic ? 'on' : 'off');
         }
+        else if (role === 'host' && (what === 'kick' || what === 'block')) kick(arg || '', what === 'block');
+        else if (role === 'host' && what === 'blocked' && /^[0-9a-f]{64}$/.test(arg || '')) blocked.add(arg);
+        else if (role === 'host' && what === 'unblock') blocked.delete(arg || '');
         else if (role === 'guest' && what === 'browse') theLobby().browse();
         else if (role === 'guest' && what === 'pick') pick(arg || '');
         else if (role === 'host' && what === 'answer') answer(arg || '');

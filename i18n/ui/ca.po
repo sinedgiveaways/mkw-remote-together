@@ -4564,6 +4564,109 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "LAN per internet, partides públiques: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Jugadors a la teva partida"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, jugador %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"Expulsar: aquest PC surt de la teva partida, i pot tornar a demanar d'unir-s'hi. Bloquejar: en "
+"surt, i les sol·licituds següents d'aquest jugador des de la llista pública es rebutgen, també a "
+"les teves sessions posteriors."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "Vols treure %s de la teva partida?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "Expulsar"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Bloquejar"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Jugadors bloquejats"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "Jugador %s, bloquejat el %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Desbloquejar"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Aquest jugador pot tornar a demanar d'unir-se a les teves partides públiques."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Nova clau de jugador"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"Esborra la clau que aquest PC mostra als amfitrions de les partides públiques, desada xifrada al "
+"costat del programa. La sessió següent en crea una altra: els amfitrions ja no et reconeixen."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "LAN per internet: s'ha tret %s de la teva partida."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "LAN per internet: s'ha tret i bloquejat %s."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "LAN per internet: jugador %s desbloquejat."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "LAN per internet: l'amfitrió ha tret aquest PC de la seva partida."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "LAN per internet: clau de jugador esborrada. La sessió següent en crea una de nova."
+
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "LAN per internet: encara s'espera la resposta d'aquesta partida."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "LAN per internet: aquesta partida no ha respost, probablement ha acabat. Tria'n una altra."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "LAN per internet: aquesta partida és plena."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "LAN per internet: l'amfitrió d'aquesta partida t'ha rebutjat."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "LAN per internet: aquesta partida ha acabat."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Joc en línia en un navegador (Cloudflare)"

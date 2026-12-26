@@ -150,6 +150,10 @@ shows in **Public games** for players with the same MKW Together, game version a
 code to copy. The list goes through Nostr's public relays, with no sign-up; it holds no address, and the codes travel
 encrypted. Players who join each other see the other PC's IP address. The cheats work in solo only.
 
+The host sees its players under **Players in your game**: it can **Kick** one (who may ask again) or **Block** them
+(their next requests are refused, in later sessions too). **Blocked players** has **Unblock**. Each PC is known by
+its own key, kept encrypted on that PC and seen by the host only; **New player key** erases it.
+
 Every PC needs the same MKW Together version, the same game version and the same mods on: otherwise the invitation or
 the response is refused, and the notice says what differs. Windows may ask to let `node.exe` (the helper in the
 `internet` folder) use the network: allow it. Each PC connects

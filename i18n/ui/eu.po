@@ -4593,6 +4593,111 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "Interneteko LANa, partida publikoak: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Zure partidako jokalariak"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, %s jokalaria"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"Kanporatu: PC honek zure partida uzten du, eta berriro batzeko eska dezake. Blokeatu: partida "
+"uzten du, eta jokalari honen hurrengo eskaerak zerrenda publikotik baztertu egiten dira, zure "
+"hurrengo saioetan ere."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "Zure partidatik kendu nahi duzu %s?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "Kanporatu"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Blokeatu"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Blokeatutako jokalariak"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "%s jokalaria, blokeatze-data: %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Desblokeatu"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Jokalari honek berriro eska dezake zure partida publikoetara batzeko."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Jokalari-gako berria"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"PC honek partida publikoetako ostalariei erakusten dien gakoa ezabatzen du, programaren ondoan "
+"zifratuta gordetakoa. Hurrengo saioak beste bat sortzen du: ostalariek ez zaituzte gehiago "
+"ezagutzen."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "Interneteko LANa: %s zure partidatik kendu da."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "Interneteko LANa: %s kendu eta blokeatu da."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "Interneteko LANa: %s jokalaria desblokeatuta."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "Interneteko LANa: ostalariak PC hau bere partidatik kendu du."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "Interneteko LANa: jokalari-gakoa ezabatuta. Hurrengo saioak berri bat sortzen du."
+
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "Interneteko LANa: partida horren erantzunaren zain oraindik."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr ""
+"Interneteko LANa: partida horrek ez du erantzun, ziurrenik amaitu egin da. Aukeratu beste bat."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "Interneteko LANa: partida hori beteta dago."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "Interneteko LANa: partida horren ostalariak ukatu egin zaitu."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "Interneteko LANa: partida hori amaitu da."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Lineako jokoa nabigatzailean (Cloudflare)"

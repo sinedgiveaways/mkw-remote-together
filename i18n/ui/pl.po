@@ -4545,6 +4545,109 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "LAN przez internet, gry publiczne: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Gracze w twojej grze"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, gracz %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"Wyrzuć: ten komputer opuszcza twoją grę i może ponownie poprosić o dołączenie. Zablokuj: opuszcza "
+"grę, a kolejne prośby tego gracza z listy publicznej są odrzucane, także w twoich następnych "
+"sesjach."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "Usunąć %s z twojej gry?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "Wyrzuć"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Zablokuj"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Zablokowani gracze"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "Gracz %s, zablokowany %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Odblokuj"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Ten gracz może znowu prosić o dołączenie do twoich gier publicznych."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Nowy klucz gracza"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"Usuwa klucz, który ten komputer pokazuje hostom gier publicznych, przechowywany w postaci "
+"zaszyfrowanej obok programu. Następna sesja utworzy nowy: hosty przestaną cię rozpoznawać."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "LAN przez internet: usunięto %s z twojej gry."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "LAN przez internet: usunięto i zablokowano %s."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "LAN przez internet: odblokowano gracza %s."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "LAN przez internet: host usunął ten komputer ze swojej gry."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "LAN przez internet: usunięto klucz gracza. Następna sesja utworzy nowy."
+
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "LAN przez internet: trwa oczekiwanie na odpowiedź tej gry."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "LAN przez internet: ta gra nie odpowiedziała, prawdopodobnie się zakończyła. Wybierz inną."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "LAN przez internet: ta gra jest pełna."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "LAN przez internet: host tej gry cię odrzucił."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "LAN przez internet: ta gra się zakończyła."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Gra online w przeglądarce (Cloudflare)"

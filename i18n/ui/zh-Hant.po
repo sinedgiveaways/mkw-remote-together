@@ -4248,6 +4248,104 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "網際網路區域網路，公開房間：%s。"
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "你房間中的玩家"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s，玩家 %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr "踢出：這台電腦離開你的房間，之後可以再次請求加入。封鎖：將其移出，並拒絕該玩家之後從公開列表發出的請求，在你以後的工作階段中也是如此。"
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "要將 %s 移出你的房間嗎？"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "踢出"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "封鎖"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "已封鎖的玩家"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "玩家 %s，封鎖於 %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "解除封鎖"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "該玩家可以再次請求加入你的公開房間。"
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "新的玩家金鑰"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr "清除這台電腦向公開房間房主出示的金鑰，該金鑰加密儲存在程式旁邊。下次工作階段會產生新的金鑰：房主將不再認出你。"
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "網際網路區域網路：已將 %s 移出你的房間。"
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "網際網路區域網路：已將 %s 移出並封鎖。"
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "網際網路區域網路：已解除對玩家 %s 的封鎖。"
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "網際網路區域網路：房主已將這台電腦移出其房間。"
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "網際網路區域網路：玩家金鑰已清除。下次工作階段會產生新的金鑰。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "網際網路區域網路：仍在等待該房間的回應。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "網際網路區域網路：該房間沒有回應，可能已經結束。請選擇其他房間。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "網際網路區域網路：該房間已滿。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "網際網路區域網路：該房間的房主拒絕了你。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "網際網路區域網路：該房間已結束。"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "瀏覽器線上遊戲（Cloudflare）"

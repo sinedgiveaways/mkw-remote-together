@@ -4526,6 +4526,109 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "LAN qua internet, phòng công khai: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Người chơi trong phòng của bạn"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, người chơi %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"Đuổi: máy tính này rời phòng của bạn và có thể xin tham gia lại. Chặn: máy tính rời phòng, và các "
+"yêu cầu tiếp theo của người chơi này từ danh sách công khai sẽ bị từ chối, kể cả trong các phiên "
+"sau của bạn."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "Xóa %s khỏi phòng của bạn?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "Đuổi"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Chặn"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Người chơi bị chặn"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "Người chơi %s, bị chặn ngày %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Bỏ chặn"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Người chơi này có thể xin tham gia lại các phòng công khai của bạn."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Khóa người chơi mới"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"Xóa khóa mà máy tính này cho các chủ phòng công khai thấy, được lưu mã hóa bên cạnh chương trình. "
+"Phiên tiếp theo sẽ tạo khóa khác: các chủ phòng sẽ không còn nhận ra bạn."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "LAN qua internet: %s đã bị xóa khỏi phòng của bạn."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "LAN qua internet: %s đã bị xóa và bị chặn."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "LAN qua internet: đã bỏ chặn người chơi %s."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "LAN qua internet: chủ phòng đã xóa máy tính này khỏi phòng."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "LAN qua internet: đã xóa khóa người chơi. Phiên tiếp theo sẽ tạo khóa mới."
+
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "LAN qua internet: vẫn đang chờ phản hồi của phòng này."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "LAN qua internet: phòng này không phản hồi, có lẽ đã kết thúc. Hãy chọn phòng khác."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "LAN qua internet: phòng này đã đầy."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "LAN qua internet: chủ phòng này đã từ chối bạn."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "LAN qua internet: phòng này đã kết thúc."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Chơi trực tuyến qua trình duyệt (Cloudflare)"

@@ -4577,6 +4577,112 @@ msgctxt "UI_NOTICE_INET_LOBBY_ERROR"
 msgid "Internet LAN, public games: %s."
 msgstr "Internet-LAN, öffentliche Spiele: %s."
 
+msgctxt "UI_MENU_GROUP_INET_FRIENDS"
+msgid "Players in your game"
+msgstr "Spieler in deinem Spiel"
+
+#. %s: the PC's address on the Internet LAN; %s: four letters of the player's key, the same in each session
+msgctxt "UI_MENU_INET_FRIEND"
+msgid "%s, player %s"
+msgstr "%s, Spieler %s"
+
+msgctxt "UI_MENU_INET_FRIEND_DESC"
+msgid ""
+"Kick: this PC leaves your game, and can ask to join again. Block: it leaves, and this player's "
+"next requests from the public list are refused, in your later sessions too."
+msgstr ""
+"Entfernen: Dieser PC verlässt dein Spiel und kann erneut um Beitritt bitten. Blockieren: Er "
+"verlässt es, und die nächsten Anfragen dieses Spielers aus der öffentlichen Liste werden "
+"abgelehnt, auch in deinen späteren Sitzungen."
+
+#. The question over the game; %s: the PC's address on the Internet LAN
+msgctxt "UI_MENU_INET_FRIEND_ASK"
+msgid "Remove %s from your game?"
+msgstr "%s aus deinem Spiel entfernen?"
+
+msgctxt "UI_MENU_INET_KICK"
+msgid "Kick"
+msgstr "Entfernen"
+
+msgctxt "UI_MENU_INET_BLOCK"
+msgid "Block"
+msgstr "Blockieren"
+
+msgctxt "UI_MENU_GROUP_INET_BLOCKED"
+msgid "Blocked players"
+msgstr "Blockierte Spieler"
+
+#. %s: four letters of the player's key; %s: the day it was blocked (YYYY-MM-DD)
+msgctxt "UI_MENU_INET_BLOCKED_ROW"
+msgid "Player %s, blocked on %s"
+msgstr "Spieler %s, blockiert am %s"
+
+msgctxt "UI_MENU_INET_UNBLOCK"
+msgid "Unblock"
+msgstr "Entsperren"
+
+msgctxt "UI_MENU_INET_UNBLOCK_DESC"
+msgid "This player can ask to join your public games again."
+msgstr "Dieser Spieler kann wieder um Beitritt zu deinen öffentlichen Spielen bitten."
+
+msgctxt "UI_MENU_INET_FORGET"
+msgid "New player key"
+msgstr "Neuer Spielerschlüssel"
+
+msgctxt "UI_MENU_INET_FORGET_DESC"
+msgid ""
+"Erases the key this PC shows the hosts of public games, kept encrypted next to the program. The "
+"next session makes another: hosts no longer recognize you."
+msgstr ""
+"Löscht den Schlüssel, den dieser PC den Hosts öffentlicher Spiele zeigt und der verschlüsselt "
+"neben dem Programm gespeichert ist. Die nächste Sitzung erstellt einen neuen: Hosts erkennen dich "
+"nicht mehr."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_KICKED"
+msgid "Internet LAN: %s was removed from your game."
+msgstr "Internet-LAN: %s wurde aus deinem Spiel entfernt."
+
+#. %s: the PC's address on the Internet LAN
+msgctxt "UI_NOTICE_INET_BLOCKED"
+msgid "Internet LAN: %s was removed and blocked."
+msgstr "Internet-LAN: %s wurde entfernt und blockiert."
+
+#. %s: four letters of the player's key
+msgctxt "UI_NOTICE_INET_UNBLOCKED"
+msgid "Internet LAN: player %s unblocked."
+msgstr "Internet-LAN: Spieler %s entsperrt."
+
+msgctxt "UI_NOTICE_INET_KICKED_OUT"
+msgid "Internet LAN: the host removed this PC from its game."
+msgstr "Internet-LAN: Der Host hat diesen PC aus seinem Spiel entfernt."
+
+msgctxt "UI_NOTICE_INET_FORGOTTEN"
+msgid "Internet LAN: player key erased. The next session makes a new one."
+msgstr "Internet-LAN: Spielerschlüssel gelöscht. Die nächste Sitzung erstellt einen neuen."
+
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "Internet-LAN: Die Antwort dieses Spiels steht noch aus."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr ""
+"Internet-LAN: Dieses Spiel hat nicht geantwortet, es ist wahrscheinlich beendet. Wähle ein "
+"anderes."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "Internet-LAN: Dieses Spiel ist voll."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "Internet-LAN: Der Host dieses Spiels hat dich abgelehnt."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "Internet-LAN: Dieses Spiel ist beendet."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Online-Spiel im Browser (Cloudflare)"

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "cfg.h"
 #include "host.h"
@@ -24,6 +25,10 @@ static char reason[160];
 static int is_public, browsing;
 static struct { char id[17]; int pcs; } list[OV_INET_LIST];   // the public games seen (under lock)
 static int nlist;
+static struct { char addr[16]; char key[65]; } friends[OV_INET_FRIENDS];   // a host's PCs connected (under lock)
+static int nfriends;
+static struct { char key[65]; char date[11]; } blocks[OV_INET_BLOCKED];   // the players blocked (inet-blocked.txt)
+static int nblocks = -1;   // -1: not read yet
 
 int ov_inet_state(void) { return state; }
 int ov_inet_peers(void) { return peers; }
@@ -54,7 +59,7 @@ static void notice(UiTextId id, const char *arg, int secs) {
 static void failed(const char *why) {
     plat_mutex_lock(&lock);
     state = OV_INET_FAILED, peers = 0, bridge_port = 0, address = 0;
-    is_public = browsing = nlist = 0;
+    is_public = browsing = nlist = nfriends = 0;
     snprintf(reason, sizeof reason, "%s", why);
     plat_mutex_unlock(&lock);
     rt_log("inet: stopped: %s", why);
@@ -75,6 +80,133 @@ static void words(const char *in, char *out, size_t cap) {
     size_t i = 0;
     for (; in[i] && i + 1 < cap; i++) out[i] = in[i] == '-' ? ' ' : in[i];
     out[i] = 0;
+}
+
+// ---- a host's friends
+static void friend_up(const char *addr) {
+    plat_mutex_lock(&lock);
+    int i = 0;
+    while (i < nfriends && strcmp(friends[i].addr, addr)) i++;
+    if (i == nfriends && nfriends < OV_INET_FRIENDS) snprintf(friends[nfriends].addr, 16, "%s", addr), friends[nfriends++].key[0] = 0;
+    plat_mutex_unlock(&lock);
+}
+static void friend_down(const char *addr) {
+    plat_mutex_lock(&lock);
+    for (int i = 0; i < nfriends; i++)
+        if (!strcmp(friends[i].addr, addr)) {
+            friends[i] = friends[--nfriends];
+            break;
+        }
+    plat_mutex_unlock(&lock);
+}
+static int is_key(const char *k) { return strlen(k) == 64 && strspn(k, "0123456789abcdef") == 64; }
+static void friend_key(const char *addr, const char *key) {
+    if (!is_key(key)) return;
+    plat_mutex_lock(&lock);
+    for (int i = 0; i < nfriends; i++)
+        if (!strcmp(friends[i].addr, addr)) memcpy(friends[i].key, key, 65);
+    plat_mutex_unlock(&lock);
+}
+int ov_inet_friend_count(void) { return nfriends; }
+int ov_inet_friend(int i, char addr[16], char tag[5]) {
+    plat_mutex_lock(&lock);
+    int ok = i >= 0 && i < nfriends;
+    if (ok) memcpy(addr, friends[i].addr, 16), snprintf(tag, 5, "%.4s", friends[i].key);
+    plat_mutex_unlock(&lock);
+    return ok;
+}
+int ov_inet_kick(const char *addr, int block) {
+    char line[48];
+    unsigned a, b, c, d;
+    if (state != OV_INET_HOST || !addr || sscanf(addr, "%u.%u.%u.%u", &a, &b, &c, &d) != 4) return 0;
+    snprintf(line, sizeof line, "%s %u.%u.%u.%u", block ? "block" : "kick", a & 255, b & 255, c & 255, d & 255);
+    return ov_inet_proc_send(line) == 0;
+}
+
+// ---- the players blocked: inet-blocked.txt in the game folder, "<key> <YYYY-MM-DD>" a line, kept from one session
+// to the next (a key is no secret: the player's own public key)
+static void blocks_path(char *out, size_t cap) {
+    const char *g = cfg_game_dir();
+    snprintf(out, cap, "%s/inet-blocked.txt", g && *g ? g : ".");
+}
+static void blocks_read(void) {   // under lock
+    if (nblocks >= 0) return;
+    nblocks = 0;
+    char p[1200], line[128];
+    blocks_path(p, sizeof p);
+    FILE *f = fopen(p, "r");
+    if (!f) return;
+    while (nblocks < OV_INET_BLOCKED && fgets(line, sizeof line, f)) {
+        char k[80] = "", d[16] = "";
+        if (sscanf(line, "%79s %15s", k, d) == 2 && is_key(k) && strlen(d) == 10)
+            memcpy(blocks[nblocks].key, k, 65), memcpy(blocks[nblocks++].date, d, 11);
+    }
+    fclose(f);
+}
+static void blocks_write(void) {   // under lock
+    static char text[OV_INET_BLOCKED * 80];
+    size_t n = 0;
+    for (int i = 0; i < nblocks; i++) n += (size_t)snprintf(text + n, sizeof text - n, "%s %s\n", blocks[i].key, blocks[i].date);
+    char p[1200];
+    blocks_path(p, sizeof p);
+    if (!plat_file_write_atomic(p, text, n)) rt_log("inet: the blocked players could not be saved");
+}
+static void block_add(const char *key) {
+    if (!is_key(key)) return;
+    plat_mutex_lock(&lock);
+    blocks_read();
+    int i = 0;
+    while (i < nblocks && strcmp(blocks[i].key, key)) i++;
+    if (i == nblocks && nblocks < OV_INET_BLOCKED) {
+        time_t t = time(NULL);
+        struct tm tm = *localtime(&t);
+        memcpy(blocks[nblocks].key, key, 65);
+        snprintf(blocks[nblocks++].date, 11, "%04d-%02d-%02d", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);
+        blocks_write();
+    }
+    plat_mutex_unlock(&lock);
+}
+int ov_inet_blocked_count(void) {
+    plat_mutex_lock(&lock);
+    blocks_read();
+    int n = nblocks;
+    plat_mutex_unlock(&lock);
+    return n;
+}
+int ov_inet_blocked(int i, char tag[5], char date[11]) {
+    plat_mutex_lock(&lock);
+    blocks_read();
+    int ok = i >= 0 && i < nblocks;
+    if (ok) snprintf(tag, 5, "%.4s", blocks[i].key), memcpy(date, blocks[i].date, 11);
+    plat_mutex_unlock(&lock);
+    return ok;
+}
+int ov_inet_unblock(int i) {
+    char key[65], tag[5], line[80];
+    plat_mutex_lock(&lock);
+    blocks_read();
+    int ok = i >= 0 && i < nblocks;
+    if (ok) {
+        memcpy(key, blocks[i].key, 65);
+        for (; i + 1 < nblocks; i++) blocks[i] = blocks[i + 1];
+        nblocks--;
+        blocks_write();
+    }
+    plat_mutex_unlock(&lock);
+    if (!ok) return 0;
+    snprintf(tag, sizeof tag, "%.4s", key);
+    rt_log("inet: player %s unblocked", tag);
+    notice(UI_NOTICE_INET_UNBLOCKED, tag, 8);
+    snprintf(line, sizeof line, "unblock %s", key);
+    if (state == OV_INET_HOST) ov_inet_proc_send(line);
+    return 1;
+}
+
+int ov_inet_new_identity(void) {
+    if (state != OV_INET_OFF && state != OV_INET_FAILED) return 0;   // a session's helper has the old one
+    if (!ov_inet_identity_forget()) return 0;
+    notice(UI_NOTICE_INET_FORGOTTEN, NULL, 8);
+    return 1;
 }
 
 // ---- the public games' list
@@ -159,6 +291,7 @@ void ov_inet_line(const char *line) {
         peers++;
         if (state == OV_INET_JOINING) state = OV_INET_GUEST;
         plat_mutex_unlock(&lock);
+        if (host_role) friend_up(arg);
         rt_log("inet: %s connected (%d)", arg, peers);
         notice(UI_NOTICE_INET_UP, arg, 8);
     } else if (!strcmp(what, "peer-down")) {
@@ -166,6 +299,7 @@ void ov_inet_line(const char *line) {
         if (peers > 0) peers--;
         if (state == OV_INET_GUEST) state = OV_INET_JOINING;
         plat_mutex_unlock(&lock);
+        if (host_role) friend_down(arg);
         rt_log("inet: %s disconnected (%d left)", arg, peers);
         notice(UI_NOTICE_INET_DOWN, arg, 8);
     } else if (!strcmp(what, "bad-code")) {
@@ -173,6 +307,21 @@ void ov_inet_line(const char *line) {
         words(arg, w, sizeof w);
         rt_log("inet: a code refused: %s", w);
         notice(UI_NOTICE_INET_BAD, w, 10);
+    } else if (!strcmp(what, "peer-id")) {
+        char key[80] = "";
+        if (sscanf(rest, "%*15s %79s", key) == 1) friend_key(arg, key);
+        rt_log("inet: %s is player %.4s of the public list", arg, key);   // its tag only
+    } else if (!strcmp(what, "kicked")) {
+        rt_log("inet: %s kicked", arg);
+        notice(UI_NOTICE_INET_KICKED, arg, 8);
+    } else if (!strcmp(what, "blocked")) {
+        char key[80] = "";
+        if (sscanf(rest, "%*15s %79s", key) == 1) block_add(key);
+        rt_log("inet: %s blocked (player %.4s)", arg, key);
+        notice(UI_NOTICE_INET_BLOCKED, arg, 10);
+    } else if (!strcmp(what, "kicked-out")) {
+        rt_log("inet: the host removed this PC from its game");
+        notice(UI_NOTICE_INET_KICKED_OUT, NULL, 10);
     } else if (!strcmp(what, "public")) {
         is_public = !strcmp(arg, "on");
         rt_log("inet: the game is %s", is_public ? "public" : "no longer public");
@@ -194,7 +343,16 @@ void ov_inet_line(const char *line) {
         char w[64];
         words(arg, w, sizeof w);
         rt_log("inet: public games: %s", w);
-        notice(UI_NOTICE_INET_LOBBY_ERROR, w, 10);
+        // the helper's reasons a player meets, in its language; any other in English (lan_peer.cjs pick)
+        static const struct { const char *why; UiTextId id; } known[] = {
+            {"already-asked", UI_NOTICE_INET_LOBBY_WAIT},           {"no-answer-from-that-game", UI_NOTICE_INET_LOBBY_NO_ANSWER},
+            {"that-game-is-full", UI_NOTICE_INET_LOBBY_FULL},       {"that-host-refused-you", UI_NOTICE_INET_LOBBY_REFUSED},
+            {"that-game-is-gone", UI_NOTICE_INET_LOBBY_GONE},
+        };
+        size_t k = 0;
+        while (k < sizeof known / sizeof known[0] && strcmp(arg, known[k].why)) k++;
+        if (k < sizeof known / sizeof known[0]) notice(known[k].id, NULL, 10);
+        else notice(UI_NOTICE_INET_LOBBY_ERROR, w, 10);
     } else if (!strcmp(what, "no-direct")) {
         rt_log("inet: no direct connection with %s", arg);
         notice(UI_NOTICE_INET_NO_DIRECT, arg, 15);
@@ -252,6 +410,26 @@ static int start(int host) {
         return 0;
     }
     rt_log("inet: %s", game);
+    uint8_t id[32];   // this player's own key: the same in each session, so a host can block it (lan_peer.cjs)
+    if (ov_inet_identity(id)) {
+        char line[80] = "identity ";
+        for (int i = 0; i < 32; i++) snprintf(line + 9 + 2 * i, 3, "%02x", id[i]);
+        ov_inet_proc_send(line);
+        memset(id, 0, sizeof id), memset(line, 0, sizeof line);
+    }
+    if (host) {   // the players blocked before, refused from the start
+        static char keys[OV_INET_BLOCKED][65];   // copied under the lock: unblock may change the list meanwhile
+        char line[80];
+        plat_mutex_lock(&lock);
+        blocks_read();
+        int n = nblocks;
+        for (int i = 0; i < n; i++) memcpy(keys[i], blocks[i].key, 65);
+        plat_mutex_unlock(&lock);
+        for (int i = 0; i < n; i++) {
+            snprintf(line, sizeof line, "blocked %s", keys[i]);
+            ov_inet_proc_send(line);
+        }
+    }
     return 1;
 }
 
@@ -326,7 +504,7 @@ void ov_inet_stop(void) {
     ov_inet_proc_stop();
     plat_mutex_lock(&lock);
     state = OV_INET_OFF, peers = 0, bridge_port = 0, address = 0, reason[0] = 0;
-    is_public = browsing = nlist = 0;
+    is_public = browsing = nlist = nfriends = 0;
     plat_mutex_unlock(&lock);
     rt_log("inet: stopped");
 }

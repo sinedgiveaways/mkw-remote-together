@@ -67,12 +67,26 @@ int ov_inet_public_count(void);     // the public games seen, at most OV_INET_LI
 #define OV_INET_LIST 16
 int ov_inet_public_game(int i, char id[17], int *pcs);   // 1 with the game's id and its PCs (the host and its friends)
 int ov_inet_pick(int i);            // a player: ask that game to join
+// ---- a host's friends and the players it blocked. A public player is known by its own key (the identity line: the
+// same from one session to the next, seen by the host only), shown by its first four letters.
+#define OV_INET_FRIENDS 11
+int ov_inet_friend_count(void);
+int ov_inet_friend(int i, char addr[16], char tag[5]);   // 1 with its address and tag ("" for a friend by codes)
+int ov_inet_kick(const char *addr, int block);           // that friend leaves; block: and its key is refused
+#define OV_INET_BLOCKED 64
+int ov_inet_blocked_count(void);
+int ov_inet_blocked(int i, char tag[5], char date[11]);  // 1 with its tag and the day it was blocked (YYYY-MM-DD)
+int ov_inet_unblock(int i);
+int ov_inet_new_identity(void);   // off only: this PC's player key is erased, the next session makes another
 
 // For the platform's side (ov_inet_win.c, linux_inet.c) and the tests: one line the helper printed, and its end.
 void ov_inet_line(const char *line);
 void ov_inet_ended(void);
 // The platform's side: start the helper for role ("host" or "guest"), send it a line, stop it. 0 / -1.
 int ov_inet_proc_start(const char *role, char *why, size_t cap);
+// This player's own key (32 bytes), made once and kept by the platform's side; 0 when there is none to give.
+int ov_inet_identity(uint8_t key[32]);
+int ov_inet_identity_forget(void);   // the key is removed: the next session makes another (blocks on it no longer apply)
 int ov_inet_proc_send(const char *line);
 void ov_inet_proc_stop(void);
 

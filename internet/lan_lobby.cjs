@@ -20,10 +20,11 @@
 const crypto = require('node:crypto');
 
 const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://offchain.pub'];
-const ANNOUNCE = 30078, MESSAGE = 20078, D = 'mkw-lan';
+const ANNOUNCE = 30078, MESSAGE = 20078, DELETE = 5, D = 'mkw-lan';
 const POW = 12;              // about 4 000 hashes: nothing for a player, a cost for a flood
 const LIFE = 150;            // seconds an announcement stays without a new one
 const REFRESH = 60 * 1000;   // a public host announces again this often
+const CLOSE_WAIT = 1500;     // ms a closing host waits for the relays' OK
 const MAX_EVENT = 16384;     // bytes of an event read
 
 let noble;
@@ -101,6 +102,7 @@ class Lobby {
         this.secret = curves().schnorr.utils.randomPrivateKey();
         this.me = hex(curves().schnorr.getPublicKey(this.secret));
         this.socks = [], this.subs = new Map(), this.seen = new Set(), this.games = new Map(), this.keys = new Map();
+        this.ended = new Map();   // a closed game's id -> its closing announcement's time
         this.open = 0, this.closed = false;
     }
     connect() {
@@ -141,6 +143,7 @@ class Lobby {
         if (typeof text !== 'string' || text.length > MAX_EVENT * 2) return;
         let m;
         try { m = JSON.parse(text); } catch { return; }
+        if (Array.isArray(m) && m[0] === 'OK' && this.closing && this.closing.ids.includes(m[1])) return this.closing.acked();
         if (!Array.isArray(m) || m[0] !== 'EVENT' || !this.subs.has(m[1])) return;
         const e = m[2];
         if (!e || this.seen.has(e.id)) return;
@@ -157,7 +160,7 @@ class Lobby {
         this.info = info;
         const publish = () => {
             const closing = !this.info;
-            const exp = now() + (closing ? 5 : LIFE);
+            const exp = now() + LIFE;   // a closing one too: it outlives the last open one
             this.last = makeEvent(this.secret, ANNOUNCE, [['d', D], ['t', 'mkw-lan:' + this.game], ['expiration', String(exp)]],
                 JSON.stringify(closing ? { v: 1, closed: true } : { v: 1, ...this.info }), POW);
             this.send(['EVENT', this.last]);
@@ -166,7 +169,16 @@ class Lobby {
         clearInterval(this.refresh);
         if (info) (this.refresh = setInterval(publish, REFRESH)).unref && this.refresh.unref();
     }
-    unannounce() { if (this.info) this.announce(null); clearInterval(this.refresh); }
+    // The closing announcement, for the players who list the game now, and a deletion (NIP-09) of the announcements:
+    // offchain.pub kept the last open one and gave it to the players who came after (the maintainer's test, 26/12/2026)
+    unannounce() {
+        clearInterval(this.refresh);
+        if (!this.info) return [];
+        this.announce(null);
+        const del = makeEvent(this.secret, DELETE, [['a', `${ANNOUNCE}:${this.me}:${D}`], ['k', String(ANNOUNCE)]], '');
+        this.send(['EVENT', del]);
+        return [this.last.id, del.id];
+    }
 
     // ---- a player: the public games of this game
     browse() { this.subscribe('games', { kinds: [ANNOUNCE], '#t': ['mkw-lan:' + this.game], since: now() - LIFE }); }
@@ -178,7 +190,11 @@ class Lobby {
         try { c = JSON.parse(e.content); } catch { return; }
         const id = e.pubkey.slice(0, 16), had = this.games.get(id);
         if (had && had.at > e.created_at) return;   // an older announcement than the one known
+        // a game closed: an older announcement of it, sent after (offchain.pub keeps both, 26/12/2026), stays out
+        if (this.ended.get(id) > e.created_at) return;   // the same second: a host that turned it on again
         if (!c || c.v !== 1 || c.closed || !Number.isSafeInteger(exp) || exp <= now()) {
+            if (c && c.closed) this.ended.set(id, e.created_at);
+            if (this.ended.size > 2000) this.ended = new Map([...this.ended].slice(-1000));
             if (had) this.games.delete(id), this.on.gone(id);
             return;
         }
@@ -190,6 +206,7 @@ class Lobby {
         for (const [id, g] of this.games) if (g.exp <= now()) this.games.delete(id), this.on.gone(id);
     }
     keyOf(id) { return (this.games.get(id) || {}).key; }
+    forget(id) { if (this.games.delete(id)) this.on.gone(id); }   // a game that did not answer: off the list
 
     // ---- the messages: a join request carries work, the others ride on it
     tell(to, obj, work = 0) {
@@ -210,12 +227,21 @@ class Lobby {
         this.keys.set(e.pubkey, k);
         this.on.message(e.pubkey, obj, zeroBits(e.id) >= POW);
     }
+    // Resolves once the relays took the closing announcement and the deletion (their OKs), at most CLOSE_WAIT ms: a relay that missed it
+    // would list the game until it expires (the maintainer's test, 26/12/2026: a stopped game still listed)
     close() {
-        this.unannounce();
+        const relays = this.socks.filter(s => s.up).length, ids = this.unannounce();
         this.closed = true;
         clearInterval(this.sweep);
-        setTimeout(() => { for (const s of this.socks) try { s.ws.close(); } catch {} }, 300).unref();
+        const shut = () => { for (const s of this.socks) try { s.ws.close(); } catch {} };
+        if (!ids.length || !relays) return shut(), Promise.resolve();
+        return new Promise(done => {
+            let left = relays * ids.length;
+            const end = () => { clearTimeout(t); this.closing = null; shut(); done(); };
+            const t = setTimeout(end, CLOSE_WAIT);
+            this.closing = { ids, acked: () => { if (--left <= 0) end(); } };
+        });
     }
 }
 
-module.exports = { Lobby, POW, makeEvent, valid, zeroBits, sharedKey, seal, open, RELAYS };
+module.exports = { Lobby, CLOSE_WAIT, POW, makeEvent, valid, zeroBits, sharedKey, seal, open, RELAYS };
