@@ -460,7 +460,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Pseudo et places (26/12/2026, branche `feat/inet-names-places`)
 
-- Statut : tests locaux passés ; à vérifier par le mainteneur.
+- Statut : **vérifié** par le mainteneur (build test-0b67dd6, 26/12/2026) sur ses deux PC.
 - Demande : idées 2 (pseudo) et 3 (limiter les places) ; idée 1 (retirer la partie en quittant le jeu) refusée.
 - Pseudo : `MKW_INET_NAME`, pris dans le presse-papiers (le menu n'a pas de champ texte, comme les codes et la clé de
   test). Règle : lettres, marques, chiffres, espaces et `. _ ' -`, 16 au plus (`cleanName` dans `lan_lobby.cjs`, la même
