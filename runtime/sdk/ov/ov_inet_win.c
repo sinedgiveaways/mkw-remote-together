@@ -115,17 +115,34 @@ int ov_inet_proc_send(const char *line) {
     return ok ? 0 : -1;
 }
 
+// A helper that was told to end: given 3 s (a public host waits up to 1.5 s for the relays to take its game off,
+// lan_lobby.cjs close), then ended. Its job's handle goes last: closing it ends the helper at once.
+typedef struct {
+    HANDLE proc, job;
+} Ending;
+static void ending_main(void *arg) {
+    Ending *e = arg;
+    if (e->proc && WaitForSingleObject(e->proc, 3000) != WAIT_OBJECT_0) TerminateProcess(e->proc, 0);
+    if (e->proc) CloseHandle(e->proc);
+    if (e->job) CloseHandle(e->job);
+    free(e);
+}
+
 void ov_inet_proc_stop(void) {
     plat_mutex_lock(&lock);
     gen++;   // the reader of this helper says nothing more
     if (to_helper) CloseHandle(to_helper), to_helper = NULL;   // its stdin closes: it ends by itself
-    if (proc) {
-        if (WaitForSingleObject(proc, 1000) != WAIT_OBJECT_0) TerminateProcess(proc, 0);
-        CloseHandle(proc), proc = NULL;
+    Ending *e = (proc || job) ? malloc(sizeof *e) : NULL;
+    if (e) e->proc = proc, e->job = job;
+    else if (proc || job) {   // no memory: end it now, as before
+        if (proc && WaitForSingleObject(proc, 1000) != WAIT_OBJECT_0) TerminateProcess(proc, 0);
+        if (proc) CloseHandle(proc);
+        if (job) CloseHandle(job);
     }
-    if (job) CloseHandle(job), job = NULL;
+    proc = NULL, job = NULL;
     from_helper = NULL;   // its reader closes it once the helper is gone (closing it here could cut a read short)
     plat_mutex_unlock(&lock);
+    if (e && !plat_thread_spawn(ending_main, e, "inet helper end", 0)) ending_main(e);   // not the menu's frame: no wait
 }
 
 // ---- this player's own key (ov_inet_identity): 32 random bytes made once, kept in inet-identity.key next to the

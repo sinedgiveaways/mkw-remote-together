@@ -2,7 +2,8 @@
 gives the bridge and this PC's address, the codes go to the clipboard and never to the log, friends counted up and
 down), the helper's first line says which game this PC runs (MKW Together's version, the game's, the mods' hash: the
 codes carry it, internet/lan_peer.cjs refuses another game's), a player's public games listed from the helper's lines
-(updated, gone, damaged ones left out) and picked, this player's own key sent at the start and never logged, a host's
+(updated, gone, damaged ones left out) and picked (a pick that did not go says why in the player's language),
+this player's own key sent at the start and never logged, a host's
 friends kicked and blocked (inet-blocked.txt read at the start, written, a player unblocked), a damaged ready line
 stops the session, a code from the clipboard is checked before it goes to the helper, and
 ov_inet_frame writes the same 29 bytes as internet/lan_route.cjs's local().
@@ -40,7 +41,8 @@ enum { UI_NOTICE_INET_FAILED, UI_NOTICE_INET_INVITE, UI_NOTICE_INET_RESPONSE, UI
        UI_NOTICE_INET_DOWN, UI_NOTICE_INET_BAD, UI_NOTICE_INET_NO_DIRECT, UI_NOTICE_INET_FULL, UI_NOTICE_INET_NO_CODE,
        UI_MENU_INET_NEED_LAN, UI_NOTICE_INET_PUBLIC_ON, UI_NOTICE_INET_PUBLIC_OFF, UI_NOTICE_INET_PUBLIC_ASKED,
        UI_NOTICE_INET_LOBBY_ASKED, UI_NOTICE_INET_LOBBY_ERROR, UI_NOTICE_INET_KICKED, UI_NOTICE_INET_BLOCKED,
-       UI_NOTICE_INET_UNBLOCKED, UI_NOTICE_INET_KICKED_OUT, UI_NOTICE_INET_FORGOTTEN };
+       UI_NOTICE_INET_UNBLOCKED, UI_NOTICE_INET_KICKED_OUT, UI_NOTICE_INET_FORGOTTEN, UI_NOTICE_INET_LOBBY_WAIT,
+       UI_NOTICE_INET_LOBBY_NO_ANSWER, UI_NOTICE_INET_LOBBY_FULL, UI_NOTICE_INET_LOBBY_REFUSED, UI_NOTICE_INET_LOBBY_GONE };
 static const char *menu_text(UiTextId id) { static char t[16]; snprintf(t, sizeof t, "N%d:%%s", (int)id); return t; }
 static void menu_notice(const char *text, int secs) { (void)secs; printf("notice %s\n", text); }
 static int plat_clipboard_set(const char *t) { printf("clip %s\n", t); return 1; }
@@ -131,6 +133,10 @@ int main(int argc, char **argv) {
     for (int i = 0; ov_inet_public_game(i, gid, &pcs); i++) printf(" %s:%d", gid, pcs);
     printf("\n");
     ov_inet_pick(0);
+    // the reasons a pick did not go: each its own text, any other the helper's words
+    ov_inet_line("MKI lobby-error that-host-refused-you");
+    ov_inet_line("MKI lobby-error no-answer-from-that-game");
+    ov_inet_line("MKI lobby-error some-new-reason");
     ov_inet_stop();
     // a host's friends kicked and blocked: the blocked list read at the start, its file written, a player unblocked
     ov_inet_host();
@@ -277,3 +283,12 @@ def test_a_host_kicks_blocks_and_unblocks(out: list[str]) -> None:
 def test_a_new_player_key_only_while_off(out: list[str]) -> None:
     assert "new key while hosting 0" in out and "new key 1" in out and out.count("forget") == 1
     assert any(x.startswith("notice N20:") for x in out)
+
+
+def test_a_pick_that_did_not_go_says_why_in_the_players_language(out: dict) -> None:
+    i = out.index("log inet: public games: that host refused you")
+    assert out[i + 1] == "notice N24:%s"  # UI_NOTICE_INET_LOBBY_REFUSED, no English in it
+    j = out.index("log inet: public games: no answer from that game")
+    assert out[j + 1] == "notice N22:%s"  # UI_NOTICE_INET_LOBBY_NO_ANSWER
+    k = out.index("log inet: public games: some new reason")
+    assert out[k + 1] == "notice N15:some new reason"  # UI_NOTICE_INET_LOBBY_ERROR, the helper's words

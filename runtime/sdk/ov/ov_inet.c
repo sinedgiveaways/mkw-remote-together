@@ -343,7 +343,16 @@ void ov_inet_line(const char *line) {
         char w[64];
         words(arg, w, sizeof w);
         rt_log("inet: public games: %s", w);
-        notice(UI_NOTICE_INET_LOBBY_ERROR, w, 10);
+        // the helper's reasons a player meets, in its language; any other in English (lan_peer.cjs pick)
+        static const struct { const char *why; UiTextId id; } known[] = {
+            {"already-asked", UI_NOTICE_INET_LOBBY_WAIT},           {"no-answer-from-that-game", UI_NOTICE_INET_LOBBY_NO_ANSWER},
+            {"that-game-is-full", UI_NOTICE_INET_LOBBY_FULL},       {"that-host-refused-you", UI_NOTICE_INET_LOBBY_REFUSED},
+            {"that-game-is-gone", UI_NOTICE_INET_LOBBY_GONE},
+        };
+        size_t k = 0;
+        while (k < sizeof known / sizeof known[0] && strcmp(arg, known[k].why)) k++;
+        if (k < sizeof known / sizeof known[0]) notice(known[k].id, NULL, 10);
+        else notice(UI_NOTICE_INET_LOBBY_ERROR, w, 10);
     } else if (!strcmp(what, "no-direct")) {
         rt_log("inet: no direct connection with %s", arg);
         notice(UI_NOTICE_INET_NO_DIRECT, arg, 15);

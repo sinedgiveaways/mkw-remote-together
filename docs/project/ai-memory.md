@@ -444,6 +444,13 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   bloquée → `{type:'refused'}`, `lobby-error that-host-refused-you`. Un ami par codes n'a pas de clé : Exclure seulement.
 - Tests : `tests/internet/test_lan_peer_public.py` (exclure, revenir, bloquer, refus d'une nouvelle session, débloquer,
   preuve fausse), `tests/runtime/sdk/ov/test_ov_inet.py` (fichier, lignes, clé jamais loguée).
+- Test du mainteneur (test-0ce5507, 26/12/2026) : Exclure, Bloquer (refus) et Débloquer marchent. Mais une partie
+  arrêtée restait dans la liste du PC 2 (« no answer from that game », « already asked », en anglais). Cause : le
+  helper quittait 200 ms après l'annonce « fermée », et le jeu le tuait au bout de 1 s ; un relais qui l'a manquée garde
+  l'ancienne annonce jusqu'à 150 s. Corrigé : `Lobby.close()` attend l'OK des relais (1,5 s au plus), le jeu laisse 3 s
+  au helper sur un thread à lui (`ov_inet_win.c`), une partie sans réponse en 20 s sort de la liste (`Lobby.forget`),
+  et les raisons d'un échec ont leurs textes traduits (`UI_NOTICE_INET_LOBBY_*`). Reste : quitter le jeu en hébergeant
+  tue le helper (job) ; la partie reste listée jusqu'à expiration, puis la demande sans réponse la retire.
 
 ## Transmettre une découverte
 

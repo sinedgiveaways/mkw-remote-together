@@ -4614,6 +4614,26 @@ msgctxt "UI_NOTICE_INET_FORGOTTEN"
 msgid "Internet LAN: player key erased. The next session makes a new one."
 msgstr "İnternet üzerinden LAN: oyuncu anahtarı silindi. Sonraki oturum yenisini oluşturur."
 
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "İnternet üzerinden LAN: bu oyunun yanıtı hâlâ bekleniyor."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "İnternet üzerinden LAN: bu oyun yanıt vermedi, muhtemelen sona erdi. Başka bir oyun seç."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "İnternet üzerinden LAN: bu oyun dolu."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "İnternet üzerinden LAN: bu oyunun ev sahibi seni reddetti."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "İnternet üzerinden LAN: bu oyun sona erdi."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Tarayıcıda çevrimiçi oyun (Cloudflare)"

@@ -321,18 +321,23 @@ function pick(id) {
     const proof = Buffer.from(require('@noble/curves/secp256k1').schnorr.sign(proofOf(key, lobby.me), me.secret)).toString('hex');
     lobby.tell(key, { type: 'join', who: me.pub, proof }, POW);
     say('lobby-asked', id);
-    pickTimer = setTimeout(() => { if (picked === key) picked = null, say('lobby-error', 'no-answer-from-that-game'); }, 20000);
+    pickTimer = setTimeout(() => {   // no answer: most likely a game that ended and a relay still lists, so off the list
+        if (picked !== key) return;
+        picked = null;
+        lobby.forget(id);
+        say('lobby-error', 'no-answer-from-that-game');
+    }, +process.env.MKW_INET_TEST_PICK_MS || 20000);
     pickTimer.unref();
 }
 
 function quit() {
     if (closed) return;
     closed = true;
-    if (lobby) lobby.close();
+    const lobbyDone = lobby ? lobby.close() : Promise.resolve();   // a public game's end, taken by the relays
     for (const p of peers.values()) try { p.pc.close(); } catch {}
     try { sock.close(); } catch {}
     try { rtc && rtc.cleanup && rtc.cleanup(); } catch {}
-    setTimeout(() => process.exit(0), 200).unref();
+    lobbyDone.then(() => setTimeout(() => process.exit(0), 200));
 }
 
 async function main() {

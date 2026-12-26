@@ -4647,6 +4647,26 @@ msgctxt "UI_NOTICE_INET_FORGOTTEN"
 msgid "Internet LAN: player key erased. The next session makes a new one."
 msgstr "LAN per internet: clau de jugador esborrada. La sessió següent en crea una de nova."
 
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "LAN per internet: encara s'espera la resposta d'aquesta partida."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "LAN per internet: aquesta partida no ha respost, probablement ha acabat. Tria'n una altra."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "LAN per internet: aquesta partida és plena."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "LAN per internet: l'amfitrió d'aquesta partida t'ha rebutjat."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "LAN per internet: aquesta partida ha acabat."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Joc en línia en un navegador (Cloudflare)"

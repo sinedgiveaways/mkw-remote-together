@@ -4623,6 +4623,26 @@ msgctxt "UI_NOTICE_INET_FORGOTTEN"
 msgid "Internet LAN: player key erased. The next session makes a new one."
 msgstr "LAN lewat internet: kunci pemain dihapus. Sesi berikutnya membuat kunci baru."
 
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "LAN lewat internet: masih menunggu balasan game ini."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "LAN lewat internet: game ini tidak membalas, mungkin sudah berakhir. Pilih game lain."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "LAN lewat internet: game ini penuh."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "LAN lewat internet: host game ini menolakmu."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "LAN lewat internet: game ini sudah berakhir."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Main online di browser (Cloudflare)"

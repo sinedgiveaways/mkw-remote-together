@@ -4540,6 +4540,26 @@ msgctxt "UI_NOTICE_INET_FORGOTTEN"
 msgid "Internet LAN: player key erased. The next session makes a new one."
 msgstr "LAN ผ่านอินเทอร์เน็ต: ลบคีย์ผู้เล่นแล้ว เซสชันถัดไปจะสร้างคีย์ใหม่"
 
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "LAN ผ่านอินเทอร์เน็ต: ยังรอคำตอบจากเกมนี้อยู่"
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "LAN ผ่านอินเทอร์เน็ต: เกมนี้ไม่ตอบ อาจจบไปแล้ว เลือกเกมอื่น"
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "LAN ผ่านอินเทอร์เน็ต: เกมนี้เต็มแล้ว"
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "LAN ผ่านอินเทอร์เน็ต: โฮสต์ของเกมนี้ปฏิเสธคุณ"
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "LAN ผ่านอินเทอร์เน็ต: เกมนี้จบแล้ว"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "เล่นออนไลน์ในเบราว์เซอร์ (Cloudflare)"

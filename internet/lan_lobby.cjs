@@ -24,6 +24,7 @@ const ANNOUNCE = 30078, MESSAGE = 20078, D = 'mkw-lan';
 const POW = 12;              // about 4 000 hashes: nothing for a player, a cost for a flood
 const LIFE = 150;            // seconds an announcement stays without a new one
 const REFRESH = 60 * 1000;   // a public host announces again this often
+const CLOSE_WAIT = 1500;     // ms a closing host waits for the relays' OK
 const MAX_EVENT = 16384;     // bytes of an event read
 
 let noble;
@@ -141,6 +142,7 @@ class Lobby {
         if (typeof text !== 'string' || text.length > MAX_EVENT * 2) return;
         let m;
         try { m = JSON.parse(text); } catch { return; }
+        if (Array.isArray(m) && m[0] === 'OK' && this.closing && m[1] === this.closing.id) return this.closing.acked();
         if (!Array.isArray(m) || m[0] !== 'EVENT' || !this.subs.has(m[1])) return;
         const e = m[2];
         if (!e || this.seen.has(e.id)) return;
@@ -190,6 +192,7 @@ class Lobby {
         for (const [id, g] of this.games) if (g.exp <= now()) this.games.delete(id), this.on.gone(id);
     }
     keyOf(id) { return (this.games.get(id) || {}).key; }
+    forget(id) { if (this.games.delete(id)) this.on.gone(id); }   // a game that did not answer: off the list
 
     // ---- the messages: a join request carries work, the others ride on it
     tell(to, obj, work = 0) {
@@ -210,12 +213,22 @@ class Lobby {
         this.keys.set(e.pubkey, k);
         this.on.message(e.pubkey, obj, zeroBits(e.id) >= POW);
     }
+    // Resolves once the relays took the closing announcement (their OK), at most CLOSE_WAIT ms: a relay that missed it
+    // would list the game until it expires (the maintainer's test, 26/12/2026: a stopped game still listed)
     close() {
+        const announced = !!this.info, relays = this.socks.filter(s => s.up).length;
         this.unannounce();
         this.closed = true;
         clearInterval(this.sweep);
-        setTimeout(() => { for (const s of this.socks) try { s.ws.close(); } catch {} }, 300).unref();
+        const shut = () => { for (const s of this.socks) try { s.ws.close(); } catch {} };
+        if (!announced || !relays) return shut(), Promise.resolve();
+        return new Promise(done => {
+            let left = relays;
+            const end = () => { clearTimeout(t); this.closing = null; shut(); done(); };
+            const t = setTimeout(end, CLOSE_WAIT);
+            this.closing = { id: this.last.id, acked: () => { if (--left <= 0) end(); } };
+        });
     }
 }
 
-module.exports = { Lobby, POW, makeEvent, valid, zeroBits, sharedKey, seal, open, RELAYS };
+module.exports = { Lobby, CLOSE_WAIT, POW, makeEvent, valid, zeroBits, sharedKey, seal, open, RELAYS };

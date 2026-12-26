@@ -4595,6 +4595,26 @@ msgctxt "UI_NOTICE_INET_FORGOTTEN"
 msgid "Internet LAN: player key erased. The next session makes a new one."
 msgstr "इंटरनेट पर LAN: खिलाड़ी कुंजी मिटाई गई। अगला सेशन नई कुंजी बनाएगा।"
 
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "इंटरनेट पर LAN: इस गेम के जवाब का अब भी इंतजार है।"
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "इंटरनेट पर LAN: इस गेम ने जवाब नहीं दिया, शायद यह खत्म हो गया है। कोई दूसरा गेम चुनें।"
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "इंटरनेट पर LAN: यह गेम भरा हुआ है।"
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "इंटरनेट पर LAN: इस गेम के होस्ट ने आपको मना कर दिया।"
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "इंटरनेट पर LAN: यह गेम खत्म हो गया है।"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "ब्राउज़र में ऑनलाइन खेल (Cloudflare)"

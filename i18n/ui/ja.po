@@ -4377,6 +4377,26 @@ msgctxt "UI_NOTICE_INET_FORGOTTEN"
 msgid "Internet LAN: player key erased. The next session makes a new one."
 msgstr "インターネットLAN：プレイヤーキーを消去しました。次のセッションで新しいキーが作られます。"
 
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "インターネットLAN：このゲームの応答をまだ待っています。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "インターネットLAN：このゲームから応答がありません。すでに終了した可能性があります。別のゲームを選んでください。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "インターネットLAN：このゲームはいっぱいです。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "インターネットLAN：このゲームのホストに参加を拒否されました。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "インターネットLAN：このゲームは終了しました。"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "ブラウザでのオンラインプレイ（Cloudflare）"

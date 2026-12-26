@@ -4,7 +4,8 @@ go by encrypted Nostr messages, lan_lobby.cjs), through a small Nostr relay on l
 network). A player of another game sees nothing; a public game turned off leaves the list. The host knows each public
 player by the player's own key (the identity line, the same in each session; only inside the encrypted request, with
 its proof): it can kick one (who may ask again), block one (whose next request is refused, as the game's list says at
-the start: blocked lines) and unblock it; a request whose proof is not its key's is ignored.
+the start: blocked lines) and unblock it; a request whose proof is not its key's is ignored. A public host stopped
+takes its game off the list before it exits; a game whose host vanished, picked, gets no answer and leaves the list.
 
 Needs node-datachannel and @noble/curves (internet/README.md): skipped without them; MKW_TEST_NODE_PATH points Node
 at them.
@@ -44,8 +45,8 @@ function onText(c,t){const m=JSON.parse(t);
  if(m[0]==='REQ'){c.subs.set(m[1],m[2]);for(const e of stored)if(match(m[2],e))c.send(JSON.stringify(['EVENT',m[1],e]));}
  if(m[0]==='EVENT'){const e=m[1];if(e.kind>=30000&&e.kind<40000){for(let i=stored.length-1;i>=0;i--)if(stored[i].pubkey===e.pubkey&&stored[i].kind===e.kind)stored.splice(i,1);stored.push(e);}
   for(const x of conns)for(const[id,f]of x.subs)if(match(f,e))x.send(JSON.stringify(['EVENT',id,e]));c.send(JSON.stringify(['OK',e.id,true,'']));}}
-function helper(role,game,relay,ident){
- const p=spawn(process.execPath,[PEER,role],{env:{...process.env,MKW_INET_TEST_LOCAL:'1',MKW_INET_RELAYS:relay},stdio:['pipe','pipe','inherit']});
+function helper(role,game,relay,ident,env){
+ const p=spawn(process.execPath,[PEER,role],{env:{...process.env,MKW_INET_TEST_LOCAL:'1',MKW_INET_RELAYS:relay,...env},stdio:['pipe','pipe','inherit']});
  p.lines=[];p.waiters=[];let buf='';
  p.stdout.on('data',d=>{buf+=d;let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);p.lines.push(l);p.waiters=p.waiters.filter(w=>!w(l));}});
  p.wait=(what,ms=20000)=>new Promise((ok,bad)=>{const f=l=>{if(l.startsWith('MKI '+what)){ok(l.split(' '));return true;}return false;};
@@ -86,7 +87,17 @@ server.listen(0,'127.0.0.1',async()=>{try{
  host.cmd('public off');await host.wait('public off');
  const watcher=helper('guest',G,relay);watcher.cmd('browse');await delay(1500);
  out.after_off=watcher.lines.filter(l=>l.startsWith('MKI lobby ')).length;
- console.log(JSON.stringify(out));[host,player,other,watcher].forEach(p=>p.stdin.end());setTimeout(()=>process.exit(0),500);
+ // a public host stopped (its stdin closed, as the game's Stop): its game leaves the list before it exits
+ const h2=helper('host',G,relay);await h2.wait('ready');h2.cmd('public on');await h2.wait('public on');await delay(500);
+ let t0=Date.now();const ended=new Promise(r=>h2.on('exit',r));h2.stdin.end();await ended;out.quit_ms=Date.now()-t0;
+ const w2=helper('guest',G,relay);w2.cmd('browse');await delay(1500);
+ out.after_quit=w2.lines.filter(l=>l.startsWith('MKI lobby ')).length;
+ // a host gone without a word (killed): its game still listed, a pick gets no answer and takes it off the list
+ const h3=helper('host',G,relay);await h3.wait('ready');h3.cmd('public on');await h3.wait('public on');await delay(500);
+ h3.kill('SIGKILL');await delay(200);
+ const p5=helper('guest',G,relay,null,{MKW_INET_TEST_PICK_MS:'1500'});p5.cmd('browse');const g5=await p5.wait('lobby ');
+ p5.cmd('pick '+g5[2]);out.no_answer=(await p5.wait('lobby-error'))[2];out.forgot=!!(await p5.wait('lobby-gone '+g5[2],2000));
+ console.log(JSON.stringify(out));[host,player,other,watcher,w2,p5].forEach(p=>p.stdin.end());setTimeout(()=>process.exit(0),500);
 }catch(e){console.error(e.stack);process.exit(1);}});
 """
 
@@ -125,3 +136,8 @@ def test_kick_block_and_unblock_by_the_players_own_key(out: dict) -> None:
 
 def test_another_game_sees_nothing_and_a_game_turned_off_leaves(out: dict) -> None:
     assert out["other"] == 0 and out["after_off"] == 0
+
+
+def test_a_stopped_game_leaves_the_list_and_a_silent_one_is_dropped(out: dict) -> None:
+    assert out["after_quit"] == 0 and out["quit_ms"] < 2500  # the game gives its helper 3 s (ov_inet_win.c)
+    assert out["no_answer"] == "no-answer-from-that-game" and out["forgot"]

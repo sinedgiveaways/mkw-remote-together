@@ -4409,6 +4409,26 @@ msgctxt "UI_NOTICE_INET_FORGOTTEN"
 msgid "Internet LAN: player key erased. The next session makes a new one."
 msgstr "인터넷 LAN: 플레이어 키를 지웠습니다. 다음 세션에서 새 키가 만들어집니다."
 
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "인터넷 LAN: 이 게임의 응답을 아직 기다리는 중입니다."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr "인터넷 LAN: 이 게임이 응답하지 않습니다. 이미 끝난 것 같습니다. 다른 게임을 선택하세요."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "인터넷 LAN: 이 게임은 빈자리가 없습니다."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "인터넷 LAN: 이 게임의 호스트가 참여를 거절했습니다."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "인터넷 LAN: 이 게임은 종료되었습니다."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "브라우저 온라인 플레이(Cloudflare)"

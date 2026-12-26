@@ -4677,6 +4677,27 @@ msgctxt "UI_NOTICE_INET_FORGOTTEN"
 msgid "Internet LAN: player key erased. The next session makes a new one."
 msgstr "Interneteko LANa: jokalari-gakoa ezabatuta. Hurrengo saioak berri bat sortzen du."
 
+msgctxt "UI_NOTICE_INET_LOBBY_WAIT"
+msgid "Internet LAN: still waiting for that game's answer."
+msgstr "Interneteko LANa: partida horren erantzunaren zain oraindik."
+
+msgctxt "UI_NOTICE_INET_LOBBY_NO_ANSWER"
+msgid "Internet LAN: that game did not answer, it has probably ended. Pick another one."
+msgstr ""
+"Interneteko LANa: partida horrek ez du erantzun, ziurrenik amaitu egin da. Aukeratu beste bat."
+
+msgctxt "UI_NOTICE_INET_LOBBY_FULL"
+msgid "Internet LAN: that game is full."
+msgstr "Interneteko LANa: partida hori beteta dago."
+
+msgctxt "UI_NOTICE_INET_LOBBY_REFUSED"
+msgid "Internet LAN: the host of that game refused you."
+msgstr "Interneteko LANa: partida horren ostalariak ukatu egin zaitu."
+
+msgctxt "UI_NOTICE_INET_LOBBY_GONE"
+msgid "Internet LAN: that game has ended."
+msgstr "Interneteko LANa: partida hori amaitu da."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Lineako jokoa nabigatzailean (Cloudflare)"
