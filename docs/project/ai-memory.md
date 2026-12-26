@@ -587,6 +587,30 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   `main+0x26df1a0` 912 ms, `main+0x7c02f0` (souvent, 10-139 ms), `main+0x1d4ca0` 210 ms au départ (déjà vu chez le
   mainteneur). Ce sont les saccades « en attente » ci-dessus : le premier rapport d'un joueur.
 
+## Les fonctions qui figent le jeu, dans l'exécutable 1.9.0 (26/12/2026, Kiro, option B du mainteneur)
+
+- `exefs.7z` du mainteneur (1.9.0, build id `f5d2aabbe31e639e`) sur `mkw-analysis` ; `bindb.py` (8 s), `q.py`,
+  `disasm.py` (pas de Ghidra ici). Rapport du joueur : entrée précédente.
+- **Les plus longs arrêts en course (1,2 à 1,7 s, images 24189, 25016, 38267) sont des « none »** : aucun thread dans
+  le code du jeu, tous attendent (le runtime, un appel hôte : disque, son, synchronisation), avec un replay de 7 à 9 ms
+  et rien d'envoyé au GPU. Ce n'est pas un calcul du jeu : il faut savoir ce qu'ils attendent (flight recorder,
+  `MKW_FLIGHT=1`, voir « Saccades au départ d'une course »).
+- `main+0x22196e0` (1 859 ms d'un coup, hors course, menus après le retour au titre) : hache un nom (`main+0x335880`,
+  555 appelants, sans appel) puis **cherche ce hachage en parcourant toute une liste** (nombre en `+0x10`, tableau en
+  `+0x18`, entrées de 0x18 octets, clé en `+0x10`), renvoie la valeur trouvée. Appelants : `main+0x2280410` (×4),
+  `0x221db40`, `0x2217240`, `0x23524b0`, `0x234ea10`, `0x234d1e0`, `0x221ffb0`. Une recherche linéaire appelée sur une
+  grande liste.
+- `main+0x7c02f0` → `main+0x7c0300` : **comparaison de chaînes sans tenir compte de la casse** (`tolower`), 15
+  appelants ; la plus fréquente pendant les courses (10 à 139 ms par image).
+- `main+0x26df1a0` (912 ms, image 52874, course 4) : ajoute un élément à une liste chaînée sous un mutex (`+0x198`) :
+  le thread **attendait ce mutex**, tenu par un autre thread.
+- `main+0x17f5060` (1 559 ms, hors course) : une boucle de calcul SIMD (`tbl`), un seul appelant `main+0x1805230`
+  (`powf`, 8 sous-fonctions).
+- `main+0x1d4ca0` (210 ms au départ, aussi chez le mainteneur) : 185 appelants, mutex et TLS : un allocateur de
+  mémoire (hypothèse).
+- Pistes, sans rien changer encore : une version native de la recherche de `main+0x22196e0` (même résultat, une table
+  de hachage) si elle revient en course ; pour les « none », le flight recorder d'abord.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
