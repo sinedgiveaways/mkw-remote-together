@@ -8,6 +8,8 @@
   the game's or the mods: the game line), and holds no address; closing it, or its expiration, takes the game off.
 - a join request without work from a stranger is dropped; with it, the two sides talk in messages only they can read
   (the relay sees no code), and a third key cannot read them.
+- the lobby is shared with Orbitals Together (sinedgiveaways/bibliotheque-commune): another project's app sees none of
+  this one's games, and its message keys differ.
 - a game that did not answer is forgotten (off the list); a public host's close sends a closing announcement and a
   deletion, waits for the relay's OKs, and gives up after CLOSE_WAIT; an open announcement older than the closing one,
   given after it, stays out.
@@ -135,6 +137,17 @@ function lobby(game, log) {
   t0 = Date.now();
   await lobby(G, []).close();   // never announced: nothing to wait for
   out.close_quiet = Date.now() - t0;
+  // another project's app (Orbitals Together's "orbitals-lan") never lists this one's games, nor reads its messages
+  const og = new L.Lobby(G, { game: id => ol2.push(id), gone() {}, trouble() {}, message() {} }, ['wss://fake'], WS, 'orbitals-lan');
+  const ol2 = [];
+  og.connect(); og.browse();
+  const mk = lobby(G, []);
+  await delay(20);
+  mk.announce({ friends: 0 });
+  await delay(50);
+  out.other_app = ol2.length;
+  out.app_keys = L.sharedKey(sk, mk.me).equals(L.sharedKey(sk, mk.me, 'orbitals-lan'));
+  og.close(); mk.close();
   console.log(JSON.stringify(out));
   [player, other].forEach(l => l.close());
   setTimeout(() => process.exit(0), 400);
@@ -190,3 +203,7 @@ def test_a_silent_game_is_forgotten_and_close_waits_for_the_relays(out: dict) ->
 def test_names_are_cleaned_and_places_bounded(out: dict) -> None:
     assert out["clean"] == ["Ana script María", 16, "", "\u00e9", "evil"]  # NFC; no control or direction mark
     assert out["shown"] == [12, "Bobi"]
+
+
+def test_another_projects_app_sees_nothing(out: dict) -> None:
+    assert out["other_app"] == 0 and out["app_keys"] is False

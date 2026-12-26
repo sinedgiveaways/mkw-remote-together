@@ -557,7 +557,10 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Statut : fusionné (#50), puis vérifié par le mainteneur côté Orbitals (test-c10dd62).
 - 2e étape (branche `feat/shared-setup`) : `launcher_setup` partagé. Version fusionnée : celle de MKW plus le contrôle
   d'Orbitals (un setup n'est terminé que si prepare.py a dit `done`, sans erreur et avec le code 0). `setup_gpu_changed`
-  reste à MKW (`launcher_setup_gpu.cpp`, déclaré dans `common_config.h`).
+  reste à MKW (`launcher_setup_gpu.cpp`, déclaré dans `common_config.h`). Fusionné (#52), vérifié par le mainteneur.
+- 3e étape (branche `feat/shared-lobby`) : `internet/lan_lobby.cjs` partagé, pour les parties publiques d'Orbitals. Le
+  nom de l'application passe en paramètre (`app`, défaut `mkw-lan` : rien ne change pour MKW et ses builds publiés ;
+  Orbitals : `orbitals-lan`, ses parties n'apparaissent pas ici).
 
 ## Transmettre une découverte
 

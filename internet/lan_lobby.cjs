@@ -1,8 +1,10 @@
 'use strict';
 // The public games of the Internet LAN, over Nostr's public relays (the maintainer, 25/12/2026: a directory with no
 // sign-up and no server of ours). A host that makes its game public announces it; a player of the same game
-// (MKW Together, game version and mods: lan_peer.cjs's game line) sees it and asks to join; the invitation and the
-// response then go between the two, encrypted, and the session is lan_peer.cjs's as with codes copied by hand.
+// (its game id: MKW Together's lan_peer.cjs game line, Orbitals Together's version) sees it and asks to join; the
+// invitation and the response then go between the two, encrypted, and the session is the helper's as with codes copied
+// by hand. Shared by MKW Together (internet/lan_peer.cjs, app "mkw-lan") and Orbitals Together (internet/game-peer.cjs,
+// app "orbitals-lan"): sinedgiveaways/bibliotheque-commune, edit it there.
 //
 // What the relays see: the announcement (its game, its free places, a key made up for this session, nothing of the
 // player), and messages only the two ends can read. No address: the WebRTC codes, which carry this PC's addresses,
@@ -20,7 +22,8 @@
 const crypto = require('node:crypto');
 
 const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://offchain.pub'];
-const ANNOUNCE = 30078, MESSAGE = 20078, DELETE = 5, D = 'mkw-lan';
+const ANNOUNCE = 30078, MESSAGE = 20078, DELETE = 5;
+const APP = 'mkw-lan';   // the default app: MKW Together's, whose released builds use it (its tag, "d" and key info)
 const POW = 12;              // about 4 000 hashes: nothing for a player, a cost for a flood
 const LIFE = 150;            // seconds an announcement stays without a new one
 const REFRESH = 60 * 1000;   // a public host announces again this often
@@ -83,10 +86,10 @@ function valid(e, work = 0) {
 const tag = (e, k) => (e.tags.find(t => t[0] === k) || [])[1];
 
 // ---- the messages between two keys
-function sharedKey(secret, otherHex) {
+function sharedKey(secret, otherHex, app = APP) {
     const { secp256k1 } = curves();
     const s = secp256k1.getSharedSecret(secret, '02' + otherHex).slice(1);   // the x of the shared point
-    return Buffer.from(crypto.hkdfSync('sha256', s, 'mkw-lan-v1', 'message', 32));
+    return Buffer.from(crypto.hkdfSync('sha256', s, app + '-v1', 'message', 32));
 }
 function seal(key, obj) {
     const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv);
@@ -103,10 +106,11 @@ function open(key, text) {
 
 // ---- the relays: one WebSocket each, the same requests on all, an event counted once
 class Lobby {
-    // game: lan_peer.cjs's game id; on: {game(id, info) / gone(id): a public game seen or gone; message(from, obj);
+    // game: the helper's game id (only the same one sees the game); app: the project's name in every event ("mkw-lan",
+    // "orbitals-lan"), so one project never lists the other's games; on: {game(id, info) / gone(id): a public game seen or gone; message(from, obj);
     // trouble(why)}; relays and WS for the tests
-    constructor(game, on, relays = RELAYS, WS = globalThis.WebSocket) {
-        this.game = game, this.on = on, this.relays = relays, this.WS = WS;
+    constructor(game, on, relays = RELAYS, WS = globalThis.WebSocket, app = APP) {
+        this.game = game, this.on = on, this.relays = relays, this.WS = WS, this.app = app;
         this.secret = curves().schnorr.utils.randomPrivateKey();
         this.me = hex(curves().schnorr.getPublicKey(this.secret));
         this.socks = [], this.subs = new Map(), this.seen = new Set(), this.games = new Map(), this.keys = new Map();
@@ -169,7 +173,7 @@ class Lobby {
         const publish = () => {
             const closing = !this.info;
             const exp = now() + LIFE;   // a closing one too: it outlives the last open one
-            this.last = makeEvent(this.secret, ANNOUNCE, [['d', D], ['t', 'mkw-lan:' + this.game], ['expiration', String(exp)]],
+            this.last = makeEvent(this.secret, ANNOUNCE, [['d', this.app], ['t', this.app + ':' + this.game], ['expiration', String(exp)]],
                 JSON.stringify(closing ? { v: 1, closed: true } : { v: 1, ...this.info }), POW);
             this.send(['EVENT', this.last]);
         };
@@ -183,15 +187,15 @@ class Lobby {
         clearInterval(this.refresh);
         if (!this.info) return [];
         this.announce(null);
-        const del = makeEvent(this.secret, DELETE, [['a', `${ANNOUNCE}:${this.me}:${D}`], ['k', String(ANNOUNCE)]], '');
+        const del = makeEvent(this.secret, DELETE, [['a', `${ANNOUNCE}:${this.me}:${this.app}`], ['k', String(ANNOUNCE)]], '');
         this.send(['EVENT', del]);
         return [this.last.id, del.id];
     }
 
     // ---- a player: the public games of this game
-    browse() { this.subscribe('games', { kinds: [ANNOUNCE], '#t': ['mkw-lan:' + this.game], since: now() - LIFE }); }
+    browse() { this.subscribe('games', { kinds: [ANNOUNCE], '#t': [this.app + ':' + this.game], since: now() - LIFE }); }
     announced(e) {
-        if (!valid(e, POW) || tag(e, 'd') !== D || tag(e, 't') !== 'mkw-lan:' + this.game || e.pubkey === this.me) return;
+        if (!valid(e, POW) || tag(e, 'd') !== this.app || tag(e, 't') !== this.app + ':' + this.game || e.pubkey === this.me) return;
         this.remember(e.id);
         const exp = +tag(e, 'expiration');
         let c;
@@ -222,7 +226,7 @@ class Lobby {
     // ---- the messages: a join request carries work, the others ride on it
     tell(to, obj, work = 0) {
         let k = this.keys.get(to);
-        if (!k) this.keys.set(to, k = sharedKey(this.secret, to));
+        if (!k) this.keys.set(to, k = sharedKey(this.secret, to, this.app));
         this.send(['EVENT', makeEvent(this.secret, MESSAGE, [['p', to]], seal(k, obj), work)]);
     }
     message(e) {
@@ -231,7 +235,7 @@ class Lobby {
         let k = this.keys.get(e.pubkey);
         if (!k) {
             if (zeroBits(e.id) < POW || this.keys.size > 200) return;   // a stranger's first message: a join request's work
-            k = sharedKey(this.secret, e.pubkey);
+            k = sharedKey(this.secret, e.pubkey, this.app);
         }
         const obj = open(k, e.content);
         if (!obj || typeof obj.type !== 'string') return;
