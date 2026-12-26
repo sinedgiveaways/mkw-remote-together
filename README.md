@@ -2,6 +2,8 @@
 
 # MKW Together
 
+<a href="https://recompstore.com/dev/sinedgiveaways"><img alt="Verified developer on RecompStore" src="https://recompstore.com/assets/press/verified-dark.svg" height="48"></a>
+
 **Français** · [English](README.en.md)
 
 **Mario Kart World sur PC, avec vos amis : en écran partagé, avec Steam Remote Play Together, dans le navigateur d'un
