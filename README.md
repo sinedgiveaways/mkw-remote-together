@@ -39,7 +39,7 @@ l'améliorer ([voir la partie 10](#10-forker-et-améliorer-le-projet)). Le déve
 ## 1. Ce qu'il vous faut
 
 - Un PC sous **Windows 10 ou 11 (64 bits)**, avec un processeur x86-64 qui a l'**AVX2** (sans AVX2 : le zip
-  `-noavx2`, voir la partie 2).
+  `-noavx2`, [voir la partie 2](#2-télécharger-le-build)).
 - Une **carte graphique compatible Vulkan 1.3** (NVIDIA, AMD ou Intel récente) avec ses derniers pilotes.
 - Environ **30 Go d'espace libre**, et 16 Go de mémoire conseillés.
 - **Votre propre copie de Mario Kart World, en version 1.0.0, 1.8.0 ou 1.9.0**, extraite de votre console :
@@ -47,8 +47,8 @@ l'améliorer ([voir la partie 10](#10-forker-et-améliorer-le-projet)). Le déve
   - soit les dossiers **`exefs`** et **`romfs`**.
 
   Le jeu n'est pas fourni et ne le sera jamais : vous devez posséder le jeu et l'extraire vous-même.
-- Pour jouer avec des amis par Steam : **Steam** installé et connecté (partie 6). La partie dans un navigateur et le
-  LAN par internet ne demandent rien de plus (parties 5 et 7).
+- Pour jouer avec des amis par Steam : **Steam** installé et connecté ([partie 6](#6-partie-locale-avec-des-amis-à-distance--steam-remote-play-together)). La partie dans un navigateur et le
+  LAN par internet ne demandent rien de plus (parties [5](#5-jouer-en-lan-aussi-par-internet) et [7](#7-partie-en-ligne-dans-un-navigateur)).
 
 ## 2. Télécharger le build
 
@@ -84,7 +84,7 @@ La préparation se fait **une seule fois**, sur votre PC, depuis l'écran d'accu
    graphique : la première préparation est longue.
 4. Quand c'est fini, revenez à l'écran d'accueil et appuyez sur **Jouer**.
 
-Pendant le jeu, **F1** ouvre le menu des paramètres (partie 8). Les versions suivantes s'installent toutes seules :
+Pendant le jeu, **F1** ouvre le menu des paramètres ([partie 8](#8-le-menu-f1)). Les versions suivantes s'installent toutes seules :
 l'écran d'accueil propose chaque nouvelle version et l'installe.
 
 ## 4. Fonctionnalités
@@ -93,11 +93,11 @@ l'écran d'accueil propose chaque nouvelle version et l'installe.
 
 ### Jouer ensemble
 - **Écran partagé** avec une manette par joueur sur le même PC, jusqu'à 4 joueurs.
-- **Steam Remote Play Together** : vos amis rejoignent la partie locale depuis Steam, sans avoir le jeu (partie 6).
+- **Steam Remote Play Together** : vos amis rejoignent la partie locale depuis Steam, sans avoir le jeu ([partie 6](#6-partie-locale-avec-des-amis-à-distance--steam-remote-play-together)).
 - **Partie en ligne dans un navigateur** : jusqu'à 3 amis jouent depuis un simple lien, avec leur manette, leur
-  clavier ou l'écran tactile de leur téléphone ; une qualité par navigateur, et les vibrations chez eux (partie 7).
+  clavier ou l'écran tactile de leur téléphone ; une qualité par navigateur, et les vibrations chez eux ([partie 7](#7-partie-en-ligne-dans-un-navigateur)).
 - **Jeu en LAN** entre les PC d'un même réseau, et **LAN par internet** entre des PC sur des réseaux différents,
-  jusqu'à 12 PC (24 joueurs), sans VPN ni serveur (partie 5).
+  jusqu'à 12 PC (24 joueurs), sans VPN ni serveur ([partie 5](#5-jouer-en-lan-aussi-par-internet)).
 - Tout se mélange : un joueur par Steam et un autre dans un navigateur dans la même partie, et une partie en LAN avec
   des joueurs à distance sur chaque PC.
 
@@ -124,7 +124,7 @@ l'écran d'accueil propose chaque nouvelle version et l'installe.
 ### Sur les PC du même réseau
 
 Chaque joueur joue sur son propre PC, avec son écran et sa manette. MKW Together doit être installé sur chaque PC
-(partie 3), et les PC doivent être sur le même réseau local (même box).
+([partie 3](#3-installer-et-préparer-le-jeu)), et les PC doivent être sur le même réseau local (même box).
 
 1. Sur chaque PC, activez **F1 > Multiplayer > Jeu en LAN**, puis redémarrez le jeu.
 2. Dans le menu titre, **Jeu sans fil** devient **Jeu en LAN** : les PC du réseau s'y trouvent comme des consoles.
