@@ -4,6 +4,60 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 1.0
+
+MKW Together 1.0: **public games over the internet**. A host can list its Internet LAN game for every player of the
+same version, who joins it with one button and no code to copy; the host sees each player's name and ping, can kick,
+block and unblock players, cap the PCs of its game and ask a password. The cheats work in solo only. 0.15 offers the
+update on its start screen.
+
+### Changes
+
+- **Public games** (F1 > Multiplayer > LAN over the internet > Public game, #40): the game is listed on Nostr's public
+  relays, with no sign-up and no server of ours, for players with the same MKW Together, game version and mods. They
+  open **Public games** and press **Join**: the invitation and the response travel as messages only the two PCs can
+  read. The list holds no address; the players who join see the host's IP address, as with codes. A stopped game
+  leaves the list within seconds (#40, #41).
+- **Kick, Block and Unblock** (#41): the host's **Players in your game** lists each PC; a player can be kicked (they
+  may ask again) or blocked (refused in later sessions too), and **Blocked players** unblocks them. Each player is
+  known by a key of their own, kept on their PC and seen by the host only; **New player key** erases it.
+- **Player name and places** (#42, #45): each player types a name (16 letters at most), shown to the hosts they join
+  and, for a host, in the public list. **PCs in your game** (2, 4, 8 or 12) caps a game.
+- **Password and ping** (#43, #45): a public game's host types its own password, for the session only; players type
+  it in **Game password** before Join. The host sees each friend's ping, each friend its own to the host. Join waits
+  for its answer, greyed.
+- **Cheats in solo only** (#39): with a second player, LAN play or a remote player, the cheats are off.
+- **The same game on both sides** (#39): an Internet LAN code carries MKW Together's version, the game's and the
+  mods'; a code of another game is refused and the notice says what differs.
+- **RecompLauncher** (#45): the Internet LAN's files (the player key, the players blocked) are in `inet/` of the
+  game folder, kept with the saves (`recompdata\inet` under the launcher), never beside the program.
+- **Linux, untested** (#44): a build made on Linux has the Internet LAN too (Node.js and the npm packages of
+  `internet/`). MKW Together still ships Windows zips only.
+
+### Tested
+
+- Played by the owner on Windows between two PCs on different networks (25-26/12/2026): public games with test builds
+  `test-8633087` and `test-7d48efb` (the game listed, joined with no code, a stopped game gone from the list); kick,
+  block (refused in the next session) and unblock with `test-0ce5507` and `test-d826a64`; names and places with
+  `test-0b67dd6`; the password typed (a wrong one refused, the right one joins) with `test-d93324a`; the typed name and
+  both pings with `test-3695e59` and `test-26e247e`; the cheats off outside solo with `test-e0e72db`.
+- RecompLauncher's Developer check all green with `test-26e247e` (saves, `recompdata\inet`, settings, setup step).
+- The public list's closing checked on the four relays (damus, nos.lol, primal, offchain.pub).
+- Checked by tests: the Internet LAN helper end to end (codes, public games through a local relay, kick, block,
+  password, ping), the game's side of the session, the Linux process with the real Node.
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- The player name and the password are typed on a keyboard (or Steam's on-screen keyboard): the menu has no
+  on-screen keyboard of its own yet.
+- Closing the game while hosting a public game, without Stop, leaves it in the list until a player's request gets no
+  answer (20 s) or it expires (2 min 30).
+- The Internet LAN on Linux has not been played: no Linux PC to test it on.
+- As in 0.15: LAN over the internet needs one of the two networks to let the other in (with a restrictive router or
+  4G on both sides, let the other player host); Windows asks once whether `node.exe` (in `internet/`) may use the
+  network: allow it.
+
 ## 0.15
 
 MKW Together 0.15: **LAN play over the internet**, straight from PC to PC with friends anywhere: the host sends each
