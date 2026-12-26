@@ -473,6 +473,20 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Tests : `test_lan_lobby.py` (nettoyage, bornes), `test_lan_peer.py` (nom par code, places),
   `test_lan_peer_public.py` (noms des deux côtés, partie à 2 places pleine), `test_ov_inet.py`.
 
+## Mot de passe et ping (26/12/2026, branche `feat/inet-password-ping`)
+
+- Statut : tests locaux passés ; à vérifier par le mainteneur.
+- Demande : idées 4 (partie publique avec mot de passe) et 5 (ping de chaque joueur).
+- Mot de passe : pris dans le presse-papiers par l'hôte pendant qu'il héberge en public, pour la session seulement
+  (jamais dans `mkw.ini`, qui part dans le zip de diagnostic ; jamais logué). Ligne `password <hex>` (seule : aucun) ;
+  le helper répond `password on|off`. L'annonce porte `locked: true` (5e mot de `lobby` : 1). Le joueur : `pick <id>
+  <hex>` ; la demande `join` porte `pass` = HMAC-SHA256(sha256("mkw-lan-pass|" + mot de passe),
+  "mkw-lan-pass|<clé hôte>|<clé joueur>") ; mauvais → `{type:'wrong-password'}`, 10 réponses par minute au plus.
+  Les invitations par codes n'en ont pas besoin.
+- Ping : l'hôte envoie le texte `mkw-lan:ping <t>` sur le canal toutes les 2 s, l'ami renvoie `mkw-lan:pong <t>` ;
+  `MKI ping <adresse> <ms>`, non logué, affiché en valeur de la ligne du joueur.
+- Tests : `test_lan_peer_public.py` (sans, faux, bon mot de passe ; ping), `test_ov_inet.py`.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

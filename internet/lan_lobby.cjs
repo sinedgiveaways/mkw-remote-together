@@ -208,9 +208,10 @@ class Lobby {
         }
         const friends = Number.isSafeInteger(c.friends) && c.friends >= 0 && c.friends <= 11 ? c.friends : 0;
         const places = Number.isSafeInteger(c.places) && c.places >= 2 && c.places <= 12 ? c.places : 12;   // PCs, the host's too
-        const name = cleanName(c.name);
-        this.games.set(id, { key: e.pubkey, at: e.created_at, exp: Math.min(exp, e.created_at + LIFE + 30), friends, places, name });
-        if (!had || had.friends !== friends || had.places !== places || had.name !== name) this.on.game(id, { friends, places, name });
+        const name = cleanName(c.name), locked = c.locked === true;   // locked: its host asks a password
+        this.games.set(id, { key: e.pubkey, at: e.created_at, exp: Math.min(exp, e.created_at + LIFE + 30), friends, places, name, locked });
+        if (!had || had.friends !== friends || had.places !== places || had.name !== name || had.locked !== locked)
+            this.on.game(id, { friends, places, name, locked });
     }
     expire() {
         for (const [id, g] of this.games) if (g.exp <= now()) this.games.delete(id), this.on.gone(id);

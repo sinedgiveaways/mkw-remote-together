@@ -863,15 +863,17 @@ static void rows_inet_friends(void) {
     int n = ov_inet_friend_count();
     if (n) opt_group(UI_MENU_GROUP_INET_FRIENDS);
     for (int i = 0; i < n; i++) {
-        char addr[16], tag[5], name[OV_INET_NAME], label[200], key[24];
-        if (!ov_inet_friend(i, addr, tag, name)) continue;
+        char addr[16], tag[5], name[OV_INET_NAME], label[200], key[24], ms[16] = "";
+        int ping = -1;
+        if (!ov_inet_friend(i, addr, tag, name, &ping)) continue;
+        if (ping >= 0) snprintf(ms, sizeof ms, "%d ms", ping);   // its round trip (lan_peer.cjs, every 2 s)
         // its name first when it gave one (MKW_INET_NAME on its PC), then its address and tag
         if (name[0] && tag[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_FRIEND_NAMED), name, addr, tag);
         else if (name[0]) snprintf(label, sizeof label, "%s (%s)", name, addr);
         else if (tag[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_FRIEND), addr, tag);
         else snprintf(label, sizeof label, "%s", addr);
         snprintf(key, sizeof key, "##inet_friend%d", i);
-        if (!opt_button_text(key, label, UI_MENU_INET_FRIEND_DESC, menu_text(UI_MENU_INET_KICK))) continue;
+        if (!opt_button_text(key, label, UI_MENU_INET_FRIEND_DESC, ping >= 0 ? ms : menu_text(UI_MENU_INET_KICK))) continue;
         static char title[160];
         snprintf(g_kick_addr, sizeof g_kick_addr, "%s", addr);
         snprintf(title, sizeof title, menu_text(UI_MENU_INET_FRIEND_ASK), name[0] ? name : addr);
@@ -927,6 +929,14 @@ static void rows_inet(void) {
         if (opt_button("##inet_public", UI_MENU_INET_PUBLIC, UI_MENU_INET_PUBLIC_DESC,
                        menu_text(ov_inet_is_public() ? UI_MENU_ON : UI_MENU_OFF)))
             ov_inet_public(!ov_inet_is_public());
+        // its password for this session, from the clipboard as the codes; pressed again, none
+        if (ov_inet_is_public() &&
+            opt_button("##inet_password", UI_MENU_INET_PASSWORD, UI_MENU_INET_PASSWORD_DESC,
+                       menu_text(ov_inet_has_password() ? UI_MENU_ON : UI_MENU_OFF))) {
+            char *clip = ov_inet_has_password() ? NULL : SDL_GetClipboardText();
+            ov_inet_set_password(clip);
+            if (clip) SDL_free(clip);
+        }
         if (opt_button("##inet_invite", UI_MENU_INET_INVITE, UI_MENU_INET_INVITE_DESC)) ov_inet_invite();
         if (opt_button("##inet_answer", UI_MENU_INET_ANSWER, UI_MENU_INET_ANSWER_DESC)) {
             char *clip = SDL_GetClipboardText();
@@ -939,14 +949,20 @@ static void rows_inet(void) {
         int n = ov_inet_public_count();
         if (!n) opt_text(UI_MENU_INET_SEARCHING, false);
         for (int i = 0; i < n; i++) {
-            char id[17], name[OV_INET_NAME], label[200], key[24];
-            int pcs = 0, places = 12;
-            if (!ov_inet_public_game(i, id, &pcs, &places, name)) continue;
+            char id[17], name[OV_INET_NAME], label[200], shown[240], key[24];
+            int pcs = 0, places = 12, locked = 0;
+            if (!ov_inet_public_game(i, id, &pcs, &places, name, &locked)) continue;
             id[4] = 0;   // the first four of its key: enough to tell games apart on screen
             if (name[0]) snprintf(label, sizeof label, menu_text(UI_MENU_INET_PUBLIC_GAME_NAMED), name, pcs, places);
             else snprintf(label, sizeof label, menu_text(UI_MENU_INET_PUBLIC_GAME), id, pcs, places);
+            if (locked) snprintf(shown, sizeof shown, menu_text(UI_MENU_INET_LOCKED), label);   // a password: copy it first
+            else snprintf(shown, sizeof shown, "%s", label);
             snprintf(key, sizeof key, "##inet_pick%d", i);
-            if (opt_button_text(key, label, UI_MENU_INET_BROWSE_DESC, menu_text(UI_MENU_INET_PICK))) ov_inet_pick(i);
+            if (opt_button_text(key, shown, UI_MENU_INET_BROWSE_DESC, menu_text(UI_MENU_INET_PICK))) {
+                char *clip = locked ? SDL_GetClipboardText() : NULL;
+                ov_inet_pick(i, clip);
+                if (clip) SDL_free(clip);
+            }
         }
     }
     if (idle || st == OV_INET_JOINING || st == OV_INET_GUEST) {

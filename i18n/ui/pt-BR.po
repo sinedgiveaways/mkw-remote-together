@@ -4718,6 +4718,49 @@ msgctxt "UI_MENU_INET_BLOCKED_NAMED"
 msgid "%s (player %s), blocked on %s"
 msgstr "%s (jogador %s), bloqueado em %s"
 
+msgctxt "UI_MENU_INET_PASSWORD"
+msgid "Password"
+msgstr "Senha"
+
+msgctxt "UI_MENU_INET_PASSWORD_DESC"
+msgid ""
+"Copy a password, then press this: only the players who copied the same one can join your public "
+"game. For this session only, never saved. Press it again to remove it. Friends you invite with "
+"codes need none."
+msgstr ""
+"Copie uma senha e depois pressione aqui: só os jogadores que copiaram a mesma podem entrar na sua "
+"partida pública. Só para esta sessão, nunca é salva. Pressione de novo para removê-la. Amigos que "
+"você convida com códigos não precisam dela."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_ON"
+msgid "Internet LAN: your public game now asks a password."
+msgstr "LAN pela internet: sua partida pública agora pede uma senha."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_OFF"
+msgid "Internet LAN: your public game no longer asks a password."
+msgstr "LAN pela internet: sua partida pública não pede mais senha."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no password. Copy one (64 characters at most), then press this "
+"again."
+msgstr ""
+"LAN pela internet: a área de transferência não contém nenhuma senha. Copie uma (64 caracteres no "
+"máximo) e depois pressione aqui de novo."
+
+#. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
+msgctxt "UI_MENU_INET_LOCKED"
+msgid "%s, password"
+msgstr "%s, senha"
+
+msgctxt "UI_NOTICE_INET_PICK_PASS"
+msgid "Internet LAN: that game asks a password. Copy it, then press Join again."
+msgstr "LAN pela internet: esta partida pede uma senha. Copie-a e depois pressione Entrar de novo."
+
+msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
+msgid "Internet LAN: wrong password for that game."
+msgstr "LAN pela internet: senha incorreta para esta partida."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Jogo online no navegador (Cloudflare)"

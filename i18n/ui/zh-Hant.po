@@ -4402,6 +4402,44 @@ msgctxt "UI_MENU_INET_BLOCKED_NAMED"
 msgid "%s (player %s), blocked on %s"
 msgstr "%s（玩家 %s），封鎖於 %s"
 
+msgctxt "UI_MENU_INET_PASSWORD"
+msgid "Password"
+msgstr "密碼"
+
+msgctxt "UI_MENU_INET_PASSWORD_DESC"
+msgid ""
+"Copy a password, then press this: only the players who copied the same one can join your public "
+"game. For this session only, never saved. Press it again to remove it. Friends you invite with "
+"codes need none."
+msgstr "複製一組密碼，然後按此項：只有複製了相同密碼的玩家才能加入你的公開房間。僅限本次工作階段，不會儲存。再按一次即可移除。以代碼邀請的好友不需要密碼。"
+
+msgctxt "UI_NOTICE_INET_PASSWORD_ON"
+msgid "Internet LAN: your public game now asks a password."
+msgstr "網際網路區域網路：你的公開房間現在需要密碼。"
+
+msgctxt "UI_NOTICE_INET_PASSWORD_OFF"
+msgid "Internet LAN: your public game no longer asks a password."
+msgstr "網際網路區域網路：你的公開房間不再需要密碼。"
+
+msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no password. Copy one (64 characters at most), then press this "
+"again."
+msgstr "網際網路區域網路：剪貼簿中沒有密碼。請複製一組密碼（最多 64 個字元），然後再按一次。"
+
+#. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
+msgctxt "UI_MENU_INET_LOCKED"
+msgid "%s, password"
+msgstr "%s，需要密碼"
+
+msgctxt "UI_NOTICE_INET_PICK_PASS"
+msgid "Internet LAN: that game asks a password. Copy it, then press Join again."
+msgstr "網際網路區域網路：該房間需要密碼。請複製密碼，然後再按一次「加入」。"
+
+msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
+msgid "Internet LAN: wrong password for that game."
+msgstr "網際網路區域網路：該房間的密碼錯誤。"
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "瀏覽器線上遊戲（Cloudflare）"

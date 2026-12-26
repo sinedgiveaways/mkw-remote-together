@@ -4695,6 +4695,50 @@ msgctxt "UI_MENU_INET_BLOCKED_NAMED"
 msgid "%s (player %s), blocked on %s"
 msgstr "%s (người chơi %s), bị chặn ngày %s"
 
+msgctxt "UI_MENU_INET_PASSWORD"
+msgid "Password"
+msgstr "Mật khẩu"
+
+msgctxt "UI_MENU_INET_PASSWORD_DESC"
+msgid ""
+"Copy a password, then press this: only the players who copied the same one can join your public "
+"game. For this session only, never saved. Press it again to remove it. Friends you invite with "
+"codes need none."
+msgstr ""
+"Hãy sao chép một mật khẩu, rồi nhấn vào đây: chỉ những người chơi đã sao chép cùng mật khẩu mới "
+"có thể tham gia phòng công khai của bạn. Chỉ dùng cho phiên này, không bao giờ được lưu. Nhấn lại "
+"để gỡ bỏ. Bạn bè được mời bằng mã thì không cần."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_ON"
+msgid "Internet LAN: your public game now asks a password."
+msgstr "LAN qua internet: phòng công khai của bạn giờ yêu cầu mật khẩu."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_OFF"
+msgid "Internet LAN: your public game no longer asks a password."
+msgstr "LAN qua internet: phòng công khai của bạn không còn yêu cầu mật khẩu."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no password. Copy one (64 characters at most), then press this "
+"again."
+msgstr ""
+"LAN qua internet: bảng tạm không có mật khẩu. Hãy sao chép một mật khẩu (tối đa 64 ký tự), rồi "
+"nhấn lại vào đây."
+
+#. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
+msgctxt "UI_MENU_INET_LOCKED"
+msgid "%s, password"
+msgstr "%s, có mật khẩu"
+
+msgctxt "UI_NOTICE_INET_PICK_PASS"
+msgid "Internet LAN: that game asks a password. Copy it, then press Join again."
+msgstr ""
+"LAN qua internet: phòng này yêu cầu mật khẩu. Hãy sao chép mật khẩu, rồi nhấn lại «Tham gia»."
+
+msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
+msgid "Internet LAN: wrong password for that game."
+msgstr "LAN qua internet: sai mật khẩu của phòng này."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Chơi trực tuyến qua trình duyệt (Cloudflare)"

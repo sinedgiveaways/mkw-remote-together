@@ -22,10 +22,10 @@ static uint16_t bridge_port;   // network order
 static uint8_t bridge_token[16];
 static uint32_t address;   // network order
 static char reason[160];
-static int is_public, browsing;
-static struct { char id[17]; int pcs, places; char name[OV_INET_NAME]; } list[OV_INET_LIST];   // public games (under lock)
+static int is_public, browsing, has_password;
+static struct { char id[17]; int pcs, places, locked; char name[OV_INET_NAME]; } list[OV_INET_LIST];   // public games (under lock)
 static int nlist;
-static struct { char addr[16]; char key[65]; char name[OV_INET_NAME]; } friends[OV_INET_FRIENDS];   // a host's PCs (lock)
+static struct { char addr[16]; char key[65]; char name[OV_INET_NAME]; int ping; } friends[OV_INET_FRIENDS];   // a host's PCs (lock)
 static int nfriends;
 static struct { char key[65]; char date[11]; char name[OV_INET_NAME]; } blocks[OV_INET_BLOCKED];   // inet-blocked.txt
 static int nblocks = -1;   // -1: not read yet
@@ -59,7 +59,7 @@ static void notice(UiTextId id, const char *arg, int secs) {
 static void failed(const char *why) {
     plat_mutex_lock(&lock);
     state = OV_INET_FAILED, peers = 0, bridge_port = 0, address = 0;
-    is_public = browsing = nlist = nfriends = 0;
+    is_public = browsing = nlist = nfriends = has_password = 0;
     snprintf(reason, sizeof reason, "%s", why);
     plat_mutex_unlock(&lock);
     rt_log("inet: stopped: %s", why);
@@ -166,7 +166,8 @@ static void friend_up(const char *addr) {
     int i = 0;
     while (i < nfriends && strcmp(friends[i].addr, addr)) i++;
     if (i == nfriends && nfriends < OV_INET_FRIENDS)
-        snprintf(friends[nfriends].addr, 16, "%s", addr), friends[nfriends].name[0] = 0, friends[nfriends++].key[0] = 0;
+        snprintf(friends[nfriends].addr, 16, "%s", addr), friends[nfriends].name[0] = 0, friends[nfriends].ping = -1,
+            friends[nfriends++].key[0] = 0;
     plat_mutex_unlock(&lock);
 }
 static void friend_down(const char *addr) {
@@ -195,10 +196,17 @@ static void friend_name(const char *addr, const char *hex) {
     plat_mutex_unlock(&lock);
 }
 int ov_inet_friend_count(void) { return nfriends; }
-int ov_inet_friend(int i, char addr[16], char tag[5], char name[OV_INET_NAME]) {
+static void friend_ping(const char *addr, int ms) {
+    plat_mutex_lock(&lock);
+    for (int i = 0; i < nfriends; i++)
+        if (!strcmp(friends[i].addr, addr)) friends[i].ping = ms;
+    plat_mutex_unlock(&lock);
+}
+int ov_inet_friend(int i, char addr[16], char tag[5], char name[OV_INET_NAME], int *ping) {
     plat_mutex_lock(&lock);
     int ok = i >= 0 && i < nfriends;
     if (ok) memcpy(addr, friends[i].addr, 16), snprintf(tag, 5, "%.4s", friends[i].key), memcpy(name, friends[i].name, OV_INET_NAME);
+    if (ok) *ping = friends[i].ping;
     plat_mutex_unlock(&lock);
     return ok;
 }
@@ -306,7 +314,7 @@ int ov_inet_new_identity(void) {
 }
 
 // ---- the public games' list
-static void list_set(const char *id, int friends, int places, const char *hex) {
+static void list_set(const char *id, int friends, int places, const char *hex, int locked) {
     if (strlen(id) != 16 || strspn(id, "0123456789abcdef") != 16 || friends < 0 || friends > 11) return;
     char name[OV_INET_NAME];
     name_from_hex(hex, name);
@@ -314,7 +322,9 @@ static void list_set(const char *id, int friends, int places, const char *hex) {
     int i = 0;
     while (i < nlist && strcmp(list[i].id, id)) i++;
     if (i == nlist && nlist < OV_INET_LIST) memcpy(list[nlist++].id, id, 17);
-    if (i < nlist) list[i].pcs = friends + 1, list[i].places = places >= 2 && places <= 12 ? places : 12, memcpy(list[i].name, name, sizeof name);
+    if (i < nlist)
+        list[i].pcs = friends + 1, list[i].places = places >= 2 && places <= 12 ? places : 12, list[i].locked = locked == 1,
+        memcpy(list[i].name, name, sizeof name);
     plat_mutex_unlock(&lock);
 }
 static void list_drop(const char *id) {
@@ -329,10 +339,11 @@ static void list_drop(const char *id) {
 int ov_inet_is_public(void) { return is_public; }
 int ov_inet_browsing(void) { return browsing; }
 int ov_inet_public_count(void) { return nlist; }
-int ov_inet_public_game(int i, char id[17], int *pcs, int *places, char name[OV_INET_NAME]) {
+int ov_inet_public_game(int i, char id[17], int *pcs, int *places, char name[OV_INET_NAME], int *locked) {
     plat_mutex_lock(&lock);
     int ok = i >= 0 && i < nlist;
     if (ok) memcpy(id, list[i].id, 17), *pcs = list[i].pcs, *places = list[i].places, memcpy(name, list[i].name, OV_INET_NAME);
+    if (ok) *locked = list[i].locked;
     plat_mutex_unlock(&lock);
     return ok;
 }
@@ -409,6 +420,13 @@ void ov_inet_line(const char *line) {
         char key[80] = "";
         if (sscanf(rest, "%*15s %79s", key) == 1) friend_key(arg, key);
         rt_log("inet: %s is player %.4s of the public list", arg, key);   // its tag only
+    } else if (!strcmp(what, "ping")) {   // every 2 s: not logged
+        int ms = -1;
+        if (sscanf(rest, "%*15s %d", &ms) == 1 && ms >= 0 && ms < 60000) friend_ping(arg, ms);
+    } else if (!strcmp(what, "password")) {
+        has_password = !strcmp(arg, "on");
+        rt_log("inet: the public game %s a password", has_password ? "asks" : "no longer asks");
+        notice(has_password ? UI_NOTICE_INET_PASSWORD_ON : UI_NOTICE_INET_PASSWORD_OFF, NULL, 8);
     } else if (!strcmp(what, "peer-name")) {
         char hex[OV_INET_NAME * 2 + 2] = "";
         if (sscanf(rest, "%*15s %129s", hex) == 1) friend_name(arg, hex);
@@ -432,9 +450,9 @@ void ov_inet_line(const char *line) {
         rt_log("inet: a player of the public list asked: %s", arg);
         notice(UI_NOTICE_INET_PUBLIC_ASKED, arg, 10);
     } else if (!strcmp(what, "lobby")) {
-        int friends = -1, places = 12;
+        int friends = -1, places = 12, locked = 0;
         char hex[OV_INET_NAME * 2 + 2] = "-";
-        if (sscanf(rest, "%*16s %d %d %129s", &friends, &places, hex) >= 1) list_set(arg, friends, places, hex);
+        if (sscanf(rest, "%*16s %d %d %129s %d", &friends, &places, hex, &locked) >= 1) list_set(arg, friends, places, hex, locked);
     } else if (!strcmp(what, "lobby-gone")) {
         list_drop(arg);
     } else if (!strcmp(what, "lobby-asked")) {
@@ -450,7 +468,7 @@ void ov_inet_line(const char *line) {
         static const struct { const char *why; UiTextId id; } known[] = {
             {"already-asked", UI_NOTICE_INET_LOBBY_WAIT},           {"no-answer-from-that-game", UI_NOTICE_INET_LOBBY_NO_ANSWER},
             {"that-game-is-full", UI_NOTICE_INET_LOBBY_FULL},       {"that-host-refused-you", UI_NOTICE_INET_LOBBY_REFUSED},
-            {"that-game-is-gone", UI_NOTICE_INET_LOBBY_GONE},
+            {"that-game-is-gone", UI_NOTICE_INET_LOBBY_GONE},       {"wrong-password", UI_NOTICE_INET_LOBBY_PASSWORD},
         };
         size_t k = 0;
         while (k < sizeof known / sizeof known[0] && strcmp(arg, known[k].why)) k++;
@@ -561,13 +579,51 @@ int ov_inet_browse(void) {
     return ov_inet_proc_send("browse") == 0;
 }
 
-int ov_inet_pick(int i) {
-    char id[17], line[32];
+// A password as the host or a player copied it: whitespace around it dropped, no control character, at most
+// OV_INET_PASSWORD characters; into "<what> <hex>" (0 when there is none to take)
+static int password_line(const char *what, const char *text, char *line, size_t cap) {
+    if (!text) return 0;
+    while (*text == ' ' || *text == '\t' || *text == '\r' || *text == '\n') text++;
+    size_t len = strlen(text);
+    while (len && (text[len - 1] == ' ' || text[len - 1] == '\t' || text[len - 1] == '\r' || text[len - 1] == '\n')) len--;
+    int chars = 0;
+    for (size_t k = 0; k < len; k++) {
+        uint8_t c = (uint8_t)text[k];
+        if (c < 0x20 || c == 0x7f) return 0;
+        chars += (c & 0xC0) != 0x80;
+    }
+    if (!len || chars > OV_INET_PASSWORD || len * 2 + strlen(what) + 2 > cap) return 0;
+    size_t n = (size_t)snprintf(line, cap, "%s ", what);
+    for (size_t k = 0; k < len; k++) n += (size_t)snprintf(line + n, cap - n, "%02x", (uint8_t)text[k]);
+    return 1;
+}
+int ov_inet_has_password(void) { return has_password; }
+int ov_inet_set_password(const char *text) {
+    char line[OV_INET_PASSWORD * 8 + 16];
+    if (state != OV_INET_HOST) return 0;
+    if (has_password) return ov_inet_proc_send("password") == 0;   // pressed again: none
+    if (!password_line("password", text, line, sizeof line)) {
+        notice(UI_NOTICE_INET_PASSWORD_BAD, NULL, 10);
+        return 0;
+    }
+    int ok = ov_inet_proc_send(line) == 0;
+    memset(line, 0, sizeof line);
+    return ok;
+}
+
+int ov_inet_pick(int i, const char *password) {
+    char id[17], line[OV_INET_PASSWORD * 8 + 48], pass[OV_INET_PASSWORD * 8 + 16] = "";
     char name[OV_INET_NAME];
-    int pcs, places;
-    if (!browsing || state != OV_INET_STARTING || !ov_inet_public_game(i, id, &pcs, &places, name)) return 0;
-    snprintf(line, sizeof line, "pick %s", id);
-    return ov_inet_proc_send(line) == 0;
+    int pcs, places, locked = 0;
+    if (!browsing || state != OV_INET_STARTING || !ov_inet_public_game(i, id, &pcs, &places, name, &locked)) return 0;
+    if (locked && !password_line("", password, pass, sizeof pass)) {   // pass: " <hex>"
+        notice(UI_NOTICE_INET_PICK_PASS, NULL, 10);
+        return 0;
+    }
+    snprintf(line, sizeof line, "pick %s%s", id, locked ? pass : "");
+    int ok = ov_inet_proc_send(line) == 0;
+    memset(line, 0, sizeof line), memset(pass, 0, sizeof pass);
+    return ok;
 }
 
 int ov_inet_invite(void) {
@@ -617,7 +673,7 @@ void ov_inet_stop(void) {
     ov_inet_proc_stop();
     plat_mutex_lock(&lock);
     state = OV_INET_OFF, peers = 0, bridge_port = 0, address = 0, reason[0] = 0;
-    is_public = browsing = nlist = nfriends = 0;
+    is_public = browsing = nlist = nfriends = has_password = 0;
     plat_mutex_unlock(&lock);
     rt_log("inet: stopped");
 }

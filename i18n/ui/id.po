@@ -4709,6 +4709,50 @@ msgctxt "UI_MENU_INET_BLOCKED_NAMED"
 msgid "%s (player %s), blocked on %s"
 msgstr "%s (pemain %s), diblokir pada %s"
 
+msgctxt "UI_MENU_INET_PASSWORD"
+msgid "Password"
+msgstr "Kata sandi"
+
+msgctxt "UI_MENU_INET_PASSWORD_DESC"
+msgid ""
+"Copy a password, then press this: only the players who copied the same one can join your public "
+"game. For this session only, never saved. Press it again to remove it. Friends you invite with "
+"codes need none."
+msgstr ""
+"Salin kata sandi, lalu tekan ini: hanya pemain yang menyalin kata sandi yang sama yang bisa "
+"bergabung ke game publikmu. Hanya untuk sesi ini, tidak pernah disimpan. Tekan lagi untuk "
+"menghapusnya. Teman yang kamu undang dengan kode tidak memerlukannya."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_ON"
+msgid "Internet LAN: your public game now asks a password."
+msgstr "LAN lewat internet: game publikmu sekarang meminta kata sandi."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_OFF"
+msgid "Internet LAN: your public game no longer asks a password."
+msgstr "LAN lewat internet: game publikmu tidak lagi meminta kata sandi."
+
+msgctxt "UI_NOTICE_INET_PASSWORD_BAD"
+msgid ""
+"Internet LAN: the clipboard holds no password. Copy one (64 characters at most), then press this "
+"again."
+msgstr ""
+"LAN lewat internet: clipboard tidak berisi kata sandi. Salin kata sandi (paling banyak 64 "
+"karakter), lalu tekan ini lagi."
+
+#. A public game in the list whose host asks a password; %s: the game's row ("Bob's game: 2 of 4 PCs")
+msgctxt "UI_MENU_INET_LOCKED"
+msgid "%s, password"
+msgstr "%s, berkata sandi"
+
+msgctxt "UI_NOTICE_INET_PICK_PASS"
+msgid "Internet LAN: that game asks a password. Copy it, then press Join again."
+msgstr ""
+"LAN lewat internet: game itu meminta kata sandi. Salin kata sandinya, lalu tekan «Gabung» lagi."
+
+msgctxt "UI_NOTICE_INET_LOBBY_PASSWORD"
+msgid "Internet LAN: wrong password for that game."
+msgstr "LAN lewat internet: kata sandi untuk game itu salah."
+
 msgctxt "UI_MENU_GROUP_STREAM"
 msgid "Online play in a browser (Cloudflare)"
 msgstr "Main online di browser (Cloudflare)"
