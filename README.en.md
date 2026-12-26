@@ -39,7 +39,7 @@ it ([see part 10](#10-fork-and-improve-the-project)). Development, test builds a
 ## 1. What you need
 
 - A PC with **Windows 10 or 11 (64-bit)** and an x86-64 processor with **AVX2** (without AVX2: the `-noavx2` zip, see
-  part 2).
+  [part 2](#2-download-the-build)).
 - A **Vulkan 1.3 graphics card** (NVIDIA, AMD or a recent Intel) with its latest drivers.
 - About **30 GB of free space**, and 16 GB of memory recommended.
 - **Your own copy of Mario Kart World, version 1.0.0, 1.8.0 or 1.9.0**, dumped from your console:
@@ -47,8 +47,8 @@ it ([see part 10](#10-fork-and-improve-the-project)). Development, test builds a
   - or the **`exefs`** and **`romfs`** folders.
 
   The game is not provided and never will be: you must own it and dump it yourself.
-- To play with friends through Steam: **Steam** installed and signed in (part 6). Online play in a browser and LAN
-  over the internet need nothing more (parts 5 and 7).
+- To play with friends through Steam: **Steam** installed and signed in ([part 6](#6-local-play-with-remote-friends-steam-remote-play-together)). Online play in a browser and LAN
+  over the internet need nothing more (parts [5](#5-lan-play-also-over-the-internet) and [7](#7-online-play-in-a-browser)).
 
 ## 2. Download the build
 
@@ -84,7 +84,7 @@ The setup runs **once**, on your PC, from the start screen.
    first setup takes a while.
 4. When it is done, go back to the start screen and press **Play**.
 
-In the game, **F1** opens the settings menu (part 8). Later versions install themselves: the start screen offers each
+In the game, **F1** opens the settings menu ([part 8](#8-the-f1-menu)). Later versions install themselves: the start screen offers each
 new release and installs it.
 
 ## 4. Features
@@ -93,11 +93,11 @@ new release and installs it.
 
 ### Playing together
 - **Split screen** with one controller per player on the same PC, up to 4 players.
-- **Steam Remote Play Together**: your friends join the local game from Steam, without owning the game (part 6).
+- **Steam Remote Play Together**: your friends join the local game from Steam, without owning the game ([part 6](#6-local-play-with-remote-friends-steam-remote-play-together)).
 - **Online play in a browser**: up to 3 friends play from a plain link, with their controller, their keyboard or their
-  phone's touch screen; one quality per browser, and the rumble on their side (part 7).
+  phone's touch screen; one quality per browser, and the rumble on their side ([part 7](#7-online-play-in-a-browser)).
 - **LAN play** between the PCs of one network, and **LAN over the internet** between PCs on different networks, up to
-  12 PCs (24 players), with no VPN and no server (part 5).
+  12 PCs (24 players), with no VPN and no server ([part 5](#5-lan-play-also-over-the-internet)).
 - It all mixes: one player through Steam and another in a browser in the same game, and a LAN race with remote players
   on each PC.
 
@@ -122,8 +122,8 @@ new release and installs it.
 
 ### On the PCs of one network
 
-Each player plays on their own PC, with their screen and controller. MKW Together must be installed on each PC (part
-3), and the PCs must be on the same local network (same router).
+Each player plays on their own PC, with their screen and controller. MKW Together must be installed on each PC ([part
+3](#3-install-and-set-up-the-game)), and the PCs must be on the same local network (same router).
 
 1. On each PC, turn on **F1 > Multiplayer > LAN play**, then restart the game.
 2. In the title menu, **Wireless Play** becomes **LAN Play**: the network's PCs show up there as consoles.
