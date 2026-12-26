@@ -36,4 +36,4 @@ folder and press **Set up** (0.7 does not look for updates in this repository).
 ## Reporting a problem
 
 Open an issue on https://github.com/sinedgiveaways/mkw-remote-together and attach the logs: `logs/mkw.log` (the game and the start screen) and
-`logs/setup.log` (the setup's tools), next to `mkw-together.exe`.
+`logs/setup.log` (the setup's tools), next to `mkw-together.exe` (in `recompdata\logs` when RecompLauncher starts it).
