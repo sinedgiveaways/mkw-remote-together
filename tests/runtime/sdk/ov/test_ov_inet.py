@@ -33,7 +33,13 @@ HARNESS = r"""
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#ifdef _WIN32   // the Windows CI's C runtime: _mkdir, no mode
+#include <direct.h>
+#define MAKE_DIR(p) _mkdir(p)
+#else
 #include <sys/stat.h>
+#define MAKE_DIR(p) mkdir(p, 0755)
+#endif
 #include "ov_inet.h"
 typedef struct { int x; } PlatMutex;
 #define PLAT_MUTEX_INIT {0}
@@ -75,7 +81,7 @@ static void cfg_set(const char *k, const char *v) {
 static int cfg_int(const char *k) { return !strcmp(k, "MKW_INET_PLACES") ? atoi(inet_places) : 0; }
 static const char *game_dir;
 static const char *cfg_game_dir(void) { return game_dir; }
-static void plat_file_mkdir_p(const char *path) { printf("mkdir %s\n", strrchr(path, '/')); mkdir(path, 0755); }
+static void plat_file_mkdir_p(const char *path) { MAKE_DIR(path); }
 static int plat_file_write_atomic(const char *path, const void *data, size_t n) {
     FILE *f = fopen(path, "wb");
     int ok = f && fwrite(data, 1, n, f) == n;
