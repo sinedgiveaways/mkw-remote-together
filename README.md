@@ -16,7 +16,7 @@ fichier du jeu dans ce dépôt.
 - Système : Windows 10 ou 11, 64 bits
 
 Ce dépôt contient les builds publiés et tout le code source de chaque version : tout le monde peut le forker pour
-l'améliorer (voir la partie 10). Le développement, les builds de test et les signalements de bugs se font aussi ici.
+l'améliorer ([voir la partie 10](#10-forker-et-améliorer-le-projet)). Le développement, les builds de test et les signalements de bugs se font aussi ici.
 
 ---
 

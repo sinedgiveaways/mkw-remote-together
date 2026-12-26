@@ -16,7 +16,7 @@ file in this repository.
 - System: Windows 10 or 11, 64-bit
 
 This repository holds the published builds and the full source code of every version: anyone can fork it to improve
-it (see part 10). Development, test builds and bug reports happen here too.
+it ([see part 10](#10-fork-and-improve-the-project)). Development, test builds and bug reports happen here too.
 
 ---
 
