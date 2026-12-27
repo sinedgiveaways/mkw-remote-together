@@ -649,7 +649,8 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   Les 5 commits de l'amont ne changent rien de mesurable ici. `MKW_TEX_PREFETCH` (désactivé par défaut) n'aide pas :
   29 547 textures faites, 1 180 utilisées, 35 836 sautées faute de VRAM (8 Go), et il s'arrête pendant les courses
   (voulu), où sont les arrêts restants (envois de 57 à 160 ms en une image).
-- **Écarté pour l'instant** : `MKW_TEX_PREFETCH=1` et la PR #62 comme correction des arrêts.
+- **Écarté pour l'instant** : `MKW_TEX_PREFETCH=1` et la PR #62 comme correction des arrêts. La PR #62 reste
+  ouverte, non fusionnée (le mainteneur, 27/12/2026) : à essayer chez un joueur qui a les arrêts.
 - **Décision du mainteneur (27/12/2026) : on attend les retours d'autres joueurs.** Pistes en attente : (1)
   `MKW_SUBMIT_CATCHUP=report` par défaut, après un essai ciblé sur le clignotement des arbres et cactus (le
   mainteneur n'en a pas vu, sans certitude) ; (2) envoyer les textures en course hors du replay (gros chantier). En
