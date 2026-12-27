@@ -641,8 +641,21 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   le jeu attend le GPU). Clignotement : question posée au mainteneur.
 - `C:\ProgramData\obs-studio-hook\graphics-hook64.dll` : la couche Vulkan d'OBS, chargée même OBS fermé ; inactive
   pendant les arrêts, hors de cause.
-- Fichiers : `loglag.7z` (avant) et `Nouveau.dossier.7z` (après) gardés sur `mkw-analysis` pour le chantier des
-  textures ; à supprimer quand il est décidé.
+- **Deux autres essais sur le vieux PC** (build de test `test-b1f6f25`, PR #62 : 5 commits de l'amont listés plus
+  bas), par minute, images > 50 ms / > 100 ms / arrêts ≥ 300 ms :
+  - v1.0, défaut : 51 / 3,5 / 0,9 ; v1.0 + `report` : 8,7 / 2,4 / 0,6 ;
+  - `test-b1f6f25`, défaut (7,6 min) : 50 / 3,1 / 1,05 ; + `report` (3,7 min) : 9,2 / 3,2 / 1,3 ;
+  - + `report` + `tex_prefetch = 1` (8 min) : 7,3 / 2,5 / 0,9.
+  Les 5 commits de l'amont ne changent rien de mesurable ici. `MKW_TEX_PREFETCH` (désactivé par défaut) n'aide pas :
+  29 547 textures faites, 1 180 utilisées, 35 836 sautées faute de VRAM (8 Go), et il s'arrête pendant les courses
+  (voulu), où sont les arrêts restants (envois de 57 à 160 ms en une image).
+- **Écarté pour l'instant** : `MKW_TEX_PREFETCH=1` et la PR #62 comme correction des arrêts.
+- **Décision du mainteneur (27/12/2026) : on attend les retours d'autres joueurs.** Pistes en attente : (1)
+  `MKW_SUBMIT_CATCHUP=report` par défaut, après un essai ciblé sur le clignotement des arbres et cactus (le
+  mainteneur n'en a pas vu, sans certitude) ; (2) envoyer les textures en course hors du replay (gros chantier). En
+  attendant, `submit_catchup = report` dans `mkw.ini` est le meilleur réglage à conseiller.
+- Fichiers des essais sur `mkw-analysis` : `loglag.7z`, `Nouveau.dossier.7z`, `F.7z`, `loh.7z`, et le rapport du
+  joueur ; à supprimer quand le mainteneur le dit.
 
 ## L'amont à surveiller (demande du mainteneur, 27/12/2026)
 
