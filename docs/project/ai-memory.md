@@ -622,6 +622,58 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   (`C:\Users\...\Downloads\flight` pour `Downloads\mkw-together`).
 - Retour à « en attente » : un enregistrement chez un joueur qui a les arrêts (ou un PC à 6 cœurs) serait nécessaire.
 
+## Arrêts de 0,3 à 1,8 s : la cause trouvée (27/12/2026, Kiro)
+
+- **2e rapport** (`mkw-remote-together-report-235221-mkw.7z`) : joueur français, v1.0 par RecompLauncher, RTX 3070
+  8 Go (pilote 621.14), 16 processeurs logiques, 1080p, solo. 0,77 à 0,9x, 1 % bas 5 à 25 fps, image de 1,8 s ; le
+  replay tient 300 à 750 ms, des attentes `fence wait … gave up after 500 ms`, `pool_fini` 0,5 à 2 s par 30 s, la VRAM
+  au bout en fin de partie, d'autres programmes à 16-20 % du processeur.
+- **Reproduit sur le vieux PC du mainteneur** (v1.0, notre lanceur, RTX 2060 SUPER 8 Go, 8 processeurs logiques,
+  sortie 4K, rendu 2560x1440, LAN actif) : flight recorder + `slow.prof`, 6 arrêts de 310 à 525 ms en 6,9 min.
+  Profils lus avec les symboles de `mkw-together.exe` du zip v1.0 (même `SizeOfImage` que l'installé).
+- **Cause** : `MKW_SUBMIT_CATCHUP=1` (défaut, contre le clignotement des arbres, 06/11/2026) fait attendre chaque
+  `nvnQueueSubmitCommands` jusqu'à ce que replay et GPU aient fini (500 ms au plus : les `gave up`). Quand le replay
+  ralentit, le jeu s'arrête : envois de textures de 80 à 160 ms en une image (+ ASTC 16 à 37 ms), et une fois
+  `vkQueueSubmit` bloqué ~150 ms dans le pilote NVIDIA (le replay attend `vk_queue_lock`).
+- **Essai `submit_catchup = report`** (mêmes conditions, 17 min) : images > 50 ms de 51 à 8,7 par minute, > 100 ms de
+  3,5 à 2,4, arrêts ≥ 300 ms de 0,9 à 0,6, 1 % bas de 15-35 à 25-48 fps. Restent 9 arrêts sur 10 dus aux envois de
+  textures (le jeu attend alors sa propre synchronisation, `nvnSyncWait`) et un de 513 ms inexpliqué (replay inactif,
+  le jeu attend le GPU). Clignotement : question posée au mainteneur.
+- `C:\ProgramData\obs-studio-hook\graphics-hook64.dll` : la couche Vulkan d'OBS, chargée même OBS fermé ; inactive
+  pendant les arrêts, hors de cause.
+- **Deux autres essais sur le vieux PC** (build de test `test-b1f6f25`, PR #62 : 5 commits de l'amont listés plus
+  bas), par minute, images > 50 ms / > 100 ms / arrêts ≥ 300 ms :
+  - v1.0, défaut : 51 / 3,5 / 0,9 ; v1.0 + `report` : 8,7 / 2,4 / 0,6 ;
+  - `test-b1f6f25`, défaut (7,6 min) : 50 / 3,1 / 1,05 ; + `report` (3,7 min) : 9,2 / 3,2 / 1,3 ;
+  - + `report` + `tex_prefetch = 1` (8 min) : 7,3 / 2,5 / 0,9.
+  Les 5 commits de l'amont ne changent rien de mesurable ici. `MKW_TEX_PREFETCH` (désactivé par défaut) n'aide pas :
+  29 547 textures faites, 1 180 utilisées, 35 836 sautées faute de VRAM (8 Go), et il s'arrête pendant les courses
+  (voulu), où sont les arrêts restants (envois de 57 à 160 ms en une image).
+- **Écarté pour l'instant** : `MKW_TEX_PREFETCH=1` et la PR #62 comme correction des arrêts. La PR #62 reste
+  ouverte, non fusionnée (le mainteneur, 27/12/2026) : à essayer chez un joueur qui a les arrêts.
+- **Décision du mainteneur (27/12/2026) : on attend les retours d'autres joueurs.** Pistes en attente : (1)
+  `MKW_SUBMIT_CATCHUP=report` par défaut, après un essai ciblé sur le clignotement des arbres et cactus (le
+  mainteneur n'en a pas vu, sans certitude) ; (2) envoyer les textures en course hors du replay (gros chantier). En
+  attendant, `submit_catchup = report` dans `mkw.ini` est le meilleur réglage à conseiller.
+- Fichiers des essais sur `mkw-analysis` : `loglag.7z`, `Nouveau.dossier.7z`, `F.7z`, `loh.7z`, et le rapport du
+  joueur ; à supprimer quand le mainteneur le dit.
+
+## L'amont à surveiller (demande du mainteneur, 27/12/2026)
+
+- Le mainteneur demande de regarder **de temps en temps** `adriadam10/mkw-recomp` (`git fetch upstream main`) pour
+  des corrections qui régleraient nos problèmes ; on n'y reprend que ce qui nous sert, commit par commit
+  (`git cherry-pick -x`), avec son accord. La dernière reprise complète reste 0.1.27.
+- Au 27/12/2026, 182 commits après v0.1.27. Ceux qui visent les arrêts ci-dessus (essai de `cherry-pick` sur `main`,
+  rien de construit) :
+  - `3f4ce70b` finalizing a memory pool no longer waits for the texture uploads in flight : s'applique ;
+  - `3f76bc45` the ASTC box copy reads its blocks 3.5 times as fast (`nvn_texels_box`, vu dans le replay) : s'applique ;
+  - `2e5f17e9` the replay thread keeps its processor when other programs want it (`MKW_REPLAY_PRIO`) : s'applique ;
+  - `96aba680` four replay chunk threads with 8 to 11 logical CPUs : s'applique ;
+  - `d92dab29` texture blocks go back to the driver when the VRAM budget falls : s'applique ;
+  - `747231e4` a spilled page is no longer reported as written : conflit dans `memory_spill.c` ;
+  - à voir aussi : `d5703ae4` Dynamic texture quality that follows VRAM, `e619dbb4` prof_chain.py (qui attend qui
+    dans un profil Windows), `75ddb462` ce qu'attend un thread du jeu arrêté.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
