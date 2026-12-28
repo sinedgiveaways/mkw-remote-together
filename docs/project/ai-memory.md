@@ -622,6 +622,22 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   (`C:\Users\...\Downloads\flight` pour `Downloads\mkw-together`).
 - Retour à « en attente » : un enregistrement chez un joueur qui a les arrêts (ou un PC à 6 cœurs) serait nécessaire.
 
+## Reprise de l'amont v0.1.28 (28/12/2026, Kiro, PR #62, branche `perf/upstream-freeze-fixes`)
+
+- Le mainteneur : « go » pour reprendre les corrections de la v0.1.28 d'`adriadam10/mkw-recomp` (MIT, `cherry-pick -x`)
+  qui servent à nos joueurs Windows. Sur les 5 commits déjà dans la PR #62, 28 de plus : 25 sans conflit (tourbillons
+  NVIDIA, plantage au démarrage, ombres gardées en dernier, brume 1.8/1.9, cache de shaders NVIDIA refait, herbe et
+  fleurs, Windows à court de mémoire (4), ≤ 4 cœurs, vagues AMD, pilotes AMD fin 2025, terrain sombre 4-6 Go, aspect
+  profondeur des tuiles, fin de processus après une erreur fatale, trois blocages définitifs, à-coups VRAM pleine) et
+  3 avec des conflits réglés à la main : `36d84c44` (lecture du code au démarrage, à côté de nos gestionnaires de
+  signaux Steam : les deux gardés), `41baeb33` (~400 Mo/h de RAM rendus : seule la ligne Pit Stop de research.md),
+  `9aca1f40` (fuite DLSS, pilote 610.88 : seul son test, plus `reset` dans le faux `T`).
+- Laissés : le traducteur de shaders en C (`f57a8f1e`, `7eab50d3`, `3616f0c8` : gros, change la préparation),
+  `747231e4`/`24e21677` (Linux), `d5703ae4` (option), `b8fcff96` (distance de détail : fonctionnalité).
+- Tests : `tests/runtime` comme sur la PR #62 seule, plus de tests passés ; un nouveau test (`test_vk_sparse_aspect.py`)
+  échoue ici faute d'en-têtes Vulkan, comme d'autres. Pas encore construit ni joué : build de test sur cette branche.
+  Rien ne prouve encore que ces commits règlent les arrêts de 0,3-1,8 s (les blocages corrigés sont définitifs).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée
