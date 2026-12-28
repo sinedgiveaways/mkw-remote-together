@@ -639,6 +639,15 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - **README** (EN et FR) : section « ## Together games » juste avant la licence, dans le sommaire, comme celle de Tennis.
 - Vérifié : tests du catalogue et des syllabes hindi, compilation sans avertissement (`-Wall`) des fichiers touchés pour
   Linux et Windows (llvm-mingw). Pas essayé dans le jeu.
+- Essai du mainteneur (`test-ec24157`, 28/12/2026, `logs.7z` de `mkw-analysis`) : **le jeu se fermait en ouvrant un
+  lien**. Cause : le profileur (`MKW_PROFILE`, actif chez le mainteneur) déroule la pile d'un thread après
+  `ResumeThread` ; `ShellExecuteW` charge puis libère les DLL du shell, et `unwind_copy` lisait les tables de déroulement
+  d'une DLL déjà démappée (FATAL 0xc0000005 à `mkw+0x35e1b`, `sampler_main` ; une fois aussi au démarrage, sans lien).
+  Corrigé (`c2fb9d9c`) : une référence au module (`GetModuleHandleExW`) le tient pendant la lecture, une frame hors de
+  tout module arrête la chaîne (`tests/runtime/core/diag/test_prof_win.py`).
+- **L'écran de démarrage proposait une vieille mise à jour** : `publish-test.yml` ne prenait que les tags `v0.*`, donc
+  ce build se nommait `0.15-73-gec24157f`, plus vieux que v1.0. Corrigé (`b1974b36`) : `--match 'v[0-9].[0-9]'` et
+  `'v[0-9].[0-9][0-9]'` (`1.0-30-g…`, que `update.py version_key` lit comme 1.0).
 
 ## Transmettre une découverte
 
