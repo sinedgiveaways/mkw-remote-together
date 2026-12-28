@@ -256,6 +256,7 @@ static void early_walk(void *u) {
         while (!EW.go) plat_cond_wait(&EW.cv, &EW.m);
         EW.go = 0;
         plat_mutex_unlock(&EW.m);
+        vk_place_helper();
         Pos p = {0, 0, nvn_op_first(EW.handles[0]), {0}};
         uint64_t pos = 0;
         while (settle(&p, EW.handles, EW.n)) {

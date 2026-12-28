@@ -481,6 +481,7 @@ static const CfgRow rows[] = {
     K("GUEST_PRIO"),
     K("HDR_FAKE"),
     K("HDR_FORCE"),
+    K("HELPERS_APART"),
     K("HL_TRACE"),
     K("HOSTFN_FAST"),
     K("HOST_TIME"),

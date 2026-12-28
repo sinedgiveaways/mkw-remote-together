@@ -82,6 +82,21 @@ static void helpers_place(uint64_t mask) {
         if (h[i]) plat_thread_affinity(h[i], mask);
 }
 
+// MKW_HELPERS_APART (default 1; 0 the old placement; "ab" in the B blocks only): the same for the threads the replay
+// thread starts to work beside it, "vk usnap" (the uniform snapshot) and "mkw-early-walk". They call vk_place_helper
+// before each job. By inheritance they had the replay thread's one processor, and each took its turns from the thread it
+// was to help while the chunk threads waited for both: with four players "vk usnap" began 0.9 ms after it was asked,
+// 0.01 once it ran with the frame's threads, and the first chunk went out 0.9 ms earlier; the frame took 1.8 ms
+// less (MKW_AB and its inverted twin, twice each; Ryzen 5 5600X, 27/12/2026).
+static uint64_t frame_mask, replay_mask;   // while the replay thread has a processor of its own, else 0
+void vk_place_helper(void) {
+    static int mode = -1;
+    static _Thread_local uint64_t at;
+    if (mode < 0) mode = rt_knob("HELPERS_APART", "1");
+    uint64_t m = __atomic_load_n(RT_KNOB_ON(mode) ? &frame_mask : &replay_mask, __ATOMIC_ACQUIRE);
+    if (m && m != at) plat_thread_affinity(NULL, m), at = m;
+}
+
 // MKW_CHAIN_FAST (default 0; 1; "ab"; Linux, a hybrid CPU whose fast cores are too few for MKW_FAST_CORES): only the
 // frame's chain on the fast cores, the replay thread and
 // the threads it waits on or hands to ("vk recorder", "guest main", "vk submit", "vk present", "vk completion"), and
@@ -276,6 +291,8 @@ void vk_replay_place(void) {
     replay_prio(up || pon);
     if (con) chain_place(fast);
     else if (mode) helpers_place(on && !son ? own : others);
+    __atomic_store_n(&frame_mask, on ? others : 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&replay_mask, on ? own : 0, __ATOMIC_RELEASE);
     applied = state, placed = helpers, cplaced = chained;
 }
 
