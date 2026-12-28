@@ -648,6 +648,8 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - **L'écran de démarrage proposait une vieille mise à jour** : `publish-test.yml` ne prenait que les tags `v0.*`, donc
   ce build se nommait `0.15-73-gec24157f`, plus vieux que v1.0. Corrigé (`b1974b36`) : `--match 'v[0-9].[0-9]'` et
   `'v[0-9].[0-9][0-9]'` (`1.0-30-g…`, que `update.py version_key` lit comme 1.0).
+- **Vérifié** par le mainteneur (`test-b1974b3`, 28/12/2026 : « c'est ok ») : onglet Together, liens ouverts sans
+  fermer le jeu, plus de mise à jour vers un vieux build.
 
 ## Transmettre une découverte
 
