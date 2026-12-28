@@ -758,6 +758,7 @@ static const CfgRow rows[] = {
     K("USNAP_AT_SUBMIT"),
     K("USNAP_CMP"),
     K("USNAP_CMP_X"),
+    K("USNAP_DEDUP"),
     K("USNAP_EXT"),
     K("USNAP_PAR"),
     K("USNAP_SPLIT"),
