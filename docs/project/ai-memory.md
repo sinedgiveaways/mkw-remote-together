@@ -39,9 +39,13 @@ ce dépôt dans les dépôts autorisés de sa connexion GitHub.
 - Supprimer quand plus aucune piste ouverte n'en a besoin :
   `gh api -X DELETE repos/sinedgiveaways/Together-analysis/releases/assets/<id>`.
 - **Avant** : release `analysis-data` de `sinedgiveaways/mkw-analysis`. Ses fichiers y restent tant qu'ils ne sont pas
-  copiés ou supprimés (mêmes commandes avec `mkw-analysis` et `analysis-data`). **Les builds de test** sont encore
-  publiés dans `mkw-analysis` (`publish-test.yml`, `update.py TEST_REPO`) : leur passage dans `Together-analysis`
-  attend un jeton du mainteneur (étape 2).
+  copiés ou supprimés (mêmes commandes avec `mkw-analysis` et `analysis-data`).
+- **Builds de test** (étape 2, 28/12/2026, jeton `TEST_BUILDS_TOKEN` mis par le mainteneur, Contents lecture/écriture
+  sur `Together-analysis` seul) : releases `mkw-test-<commit>` de `Together-analysis` (`publish-test.yml`
+  `TEST_PREFIX`, repère `test-builds/mkw-latest.txt`, les 5 derniers de MKW gardés, jamais ceux des autres jeux) ;
+  `update.py` `TEST_REPO`/`TEST_PREFIX` ne propose que ceux-là. La clé du lanceur : un jeton en lecture seule sur
+  `Together-analysis`. Un lanceur d'avant ce changement cherche encore dans `mkw-analysis` : le premier build du
+  nouveau système s'installe à la main. Avant : `test-<commit>` de `mkw-analysis`.
 - Ne jamais déposer de données du jeu dans un dépôt public, ni dans git (règle d'AGENTS.md).
 - **Consigne du mainteneur (25/12/2026)** : après chaque analyse, supprimer de la release le log (ou l'archive) dont la
   suite n'a plus besoin, une fois ses conclusions notées ici. Garder seulement ce qui sert encore à une piste ouverte.

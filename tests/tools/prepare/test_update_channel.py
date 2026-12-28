@@ -20,7 +20,7 @@ def final(tag, day):
 
 
 def tbuild(sha, day):
-    return {"tag_name": f"test-{sha}", "published_at": f"2026-12-{day:02d}T10:00:00Z"}
+    return {"tag_name": f"{update.TEST_PREFIX}{sha}", "published_at": f"2026-12-{day:02d}T10:00:00Z"}
 
 
 def name(rel):
@@ -28,7 +28,7 @@ def name(rel):
 
 
 def test_final_release_gets_a_newer_test_build():
-    assert name(update.pick("0.10", final("v0.10", 22), [tbuild("aaaaaaa", 23)])) == "test-aaaaaaa"
+    assert name(update.pick("0.10", final("v0.10", 22), [tbuild("aaaaaaa", 23)])) == update.TEST_PREFIX + "aaaaaaa"
 
 
 def test_final_release_does_not_get_an_older_test_build():
@@ -41,7 +41,7 @@ def test_test_build_is_not_offered_itself():
 
 def test_test_build_gets_the_next_test_build():
     tests = [tbuild("bbbbbbb", 24), tbuild("aaaaaaa", 23)]
-    assert name(update.pick("0.10-7-gaaaaaaa", final("v0.10", 22), tests)) == "test-bbbbbbb"
+    assert name(update.pick("0.10-7-gaaaaaaa", final("v0.10", 22), tests)) == update.TEST_PREFIX + "bbbbbbb"
 
 
 def test_test_build_does_not_go_back_to_an_older_one():
@@ -54,7 +54,7 @@ def test_test_build_gets_a_newer_final_release():
 
 
 def test_the_one_published_last_wins():
-    assert name(update.pick("0.10", final("v0.11", 25), [tbuild("bbbbbbb", 26)])) == "test-bbbbbbb"
+    assert name(update.pick("0.10", final("v0.11", 25), [tbuild("bbbbbbb", 26)])) == update.TEST_PREFIX + "bbbbbbb"
     assert name(update.pick("0.10", final("v0.11", 27), [tbuild("bbbbbbb", 26)])) == "v0.11"
 
 
@@ -65,7 +65,7 @@ def test_no_test_builds_is_the_final_channel():
 
 def test_versions_a_launcher_sets_up_beside():
     body = "Test build 0.10-42-gabcdef1, branch feat/x, commit abcdef1234, run https://example"
-    assert update.release_version({"tag_name": "test-abcdef1", "body": body}) == "0.10-42-gabcdef1"
+    assert update.release_version({"tag_name": update.TEST_PREFIX + "abcdef1", "body": body}) == "0.10-42-gabcdef1"
     assert update.release_version({"tag_name": "v0.11", "body": "notes"}) == "0.11"
 
 
@@ -73,3 +73,14 @@ def test_key_comes_from_stdin_and_is_not_printed(monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO("github_pat_SECRET\n"))
     assert update.read_key() == "github_pat_SECRET"
     assert "SECRET" not in capsys.readouterr().out
+
+
+def test_only_this_games_test_builds_count():
+    # Together-analysis holds the three games' test builds: another game's, or the old unprefixed names, are not ours
+    assert update.TEST_REPO == "sinedgiveaways/Together-analysis" and update.TEST_PREFIX == "mkw-test-"
+    for other in ("orbitals-test-aaaaaaa", "tennis-test-aaaaaaa", "test-aaaaaaa"):
+        assert not other.startswith(update.TEST_PREFIX)
+    assert update.same_commit(update.TEST_PREFIX + "abcdef1", "abcdef1234")
+    assert update.release_version({"tag_name": "tennis-test-abcdef1", "body": "Test build 9.9-1-gabcdef1, x"}) == (
+        "tennis-test-abcdef1"
+    )   # not read as one of ours

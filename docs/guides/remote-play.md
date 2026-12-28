@@ -173,7 +173,8 @@ MKW Together's code lives in `sinedgiveaways/mkw-remote-together` (since 24/12/2
 in. Pushing a `vX.Y` tag runs `.github/workflows/release.yml`, which drafts the release here with the Windows zips
 (Steam's DLL included); it is published from the Releases page once checked: open the draft and publish it, not a new
 release on the same tag. A test build of a branch (`.github/workflows/publish-test.yml`, run by hand) goes to the
-private `sinedgiveaways/mkw-analysis` as the release `test-<commit>`; the start screen offers it with the **Test
-builds** option and the maintainer's key (Multiplayer tab). It needs this repository's secret `TEST_BUILDS_TOKEN` (a
-fine-grained token with Contents read and write on `mkw-analysis` only); the key pasted in the launcher is another
-one, read-only on the same repository.
+private `sinedgiveaways/Together-analysis` (shared with our other two games) as the release `mkw-test-<commit>`; the
+start screen offers it with the **Test builds** option and the maintainer's key (Multiplayer tab). It needs this
+repository's secret `TEST_BUILDS_TOKEN` (a fine-grained token with Contents read and write on `Together-analysis`
+only); the key pasted in the launcher is another one, read-only on the same repository. Before 28/12/2026 they were
+`test-<commit>` of `sinedgiveaways/mkw-analysis`.
