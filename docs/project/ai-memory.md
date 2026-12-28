@@ -46,6 +46,10 @@ ce dépôt dans les dépôts autorisés de sa connexion GitHub.
   `update.py` `TEST_REPO`/`TEST_PREFIX` ne propose que ceux-là. La clé du lanceur : un jeton en lecture seule sur
   `Together-analysis`. Un lanceur d'avant ce changement cherche encore dans `mkw-analysis` : le premier build du
   nouveau système s'installe à la main. Avant : `test-<commit>` de `mkw-analysis`.
+- **Ménage du 28/12/2026** (le mainteneur : « supprime tout ce qui est inutile ») : dans `mkw-analysis`, les 5 builds
+  `test-…` et leurs tags, et `F.7z`, `loglag.7z`, `loh.7z`, `Nouveau.dossier.7z` (essais des saccades),
+  `mkw-remote-together-report-235221-mkw.7z`, `logs.7z` (plantage du lien, corrigé) supprimés ; leurs conclusions
+  restent valables. Gardé : `exefs.7z`. L'ancien dépôt reste pour l'instant (le mainteneur).
 - Ne jamais déposer de données du jeu dans un dépôt public, ni dans git (règle d'AGENTS.md).
 - **Consigne du mainteneur (25/12/2026)** : après chaque analyse, supprimer de la release le log (ou l'archive) dont la
   suite n'a plus besoin, une fois ses conclusions notées ici. Garder seulement ce qui sert encore à une piste ouverte.
