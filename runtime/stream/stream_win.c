@@ -97,13 +97,15 @@ enum { MAX_PADS = 3 };
 // force_kf, its next picture a key frame; level, how far it stepped down (0: the F1 > Multiplayer quality; then 30 a second
 // if that was 60, then one resolution lower at a time); w_now, h_now, fps_now, kbps_now: what its encoder makes now;
 // drops: its delta frames its socket could not take at once. The s_* counters are its own, read by its log line.
-// view: the picture its encoder takes (webplay_views, the present thread): 0 the whole one, 1 to 4 its player's own
-// view of a split screen; view_can: the host's option is on and it has one gamepad (its page shows View); want_whole: its page's View button chose the whole
-// screen; view_sent: what its page was last told (type 10, sent by its encoder thread), 0 nothing yet.
+// view: the picture its encoder takes (webplay_views, the present thread): 0 the whole one, 1 to 4 a player's view of
+// a split screen; view_can: the host's option is on (its page shows View); view_pick: its page's View button, 0 its own
+// player's view, 1 to 4 player N's view, 5 the whole screen (friends who share a browser while one of them plays on a
+// controller of the host's PC are not that browser's player: mkw-test-c227d16 and f16e2ac, 28/12/2026); view_sent:
+// what its page was last told (type 10, sent by its encoder thread), 0 nothing yet.
 typedef struct {
     SOCKET sock;
     int used, active, player, wait_kf;
-    volatile int view, view_can, want_whole, view_sent;
+    volatile int view, view_can, view_pick, view_sent;
     volatile int h264, rtt_ms, fps_rx, gen, force_kf, level, drops;
     volatile int w_now, h_now, fps_now, kbps_now;
     volatile int s_enc, s_enc_us, s_skip, s_rx, s_kfwait, s_dec, s_drawn, s_queue, s_ms;
@@ -389,9 +391,9 @@ static const char k_page[] =
 "if(needKf&&!kf){cKf++;return;}needKf=false;vdec.decode(new EncodedVideoChunk({type:kf?'key':'delta',timestamp:ts,data:u.subarray(10)}));"
 "cDec++;if(vdec.decodeQueueSize>cQ)cQ=vdec.decodeQueueSize;}"
 "else if(t===2&&adec&&adec.state==='configured'&&audioOn){adec.decode(new EncodedAudioChunk({type:'key',timestamp:dv.getUint32(4,true)*1000,data:u.subarray(8)}));}"
-"else if(t===3){hostLayout=u[2];pl={0:u[1]};showPl();if(viewWhole&&ws&&ws.readyState===1)ws.send('{\"type\":\"view\",\"whole\":1}');}"
-// type 10: whether this browser may have its player's own view (the host's option on, one gamepad here), and the view
-// it gets now (0: the whole screen). The View button shows while it may, or while the friend chose the whole screen
+"else if(t===3){hostLayout=u[2];pl={0:u[1]};showPl();if(viewPick)sendView();}"
+// type 10: whether the host's option is on, and the view this browser gets now (0: the whole screen). The View button
+// shows while it is on, or while the friend picked something
 "else if(t===10){viewCan=u[1]===1;showView();}"
 "else if(t===5){pl[u[1]]=u[2];showPl();}else if(t===6){delete pl[u[1]];showPl();}"
 "else if(t===7){lastRtt=Math.max(1,Math.round(performance.now()-dv.getFloat64(1,true)));"
@@ -447,9 +449,12 @@ static const char k_page[] =
 "document.getElementById('btnStats').onclick=()=>{statsEl.style.display=statsEl.style.display==='block'?'none':'block';};"
 // View: the player's own view or the whole screen, the friend's choice for this browser (friends who watch one screen
 // together, one of them on a controller of the host's PC: 28/12/2026)
-"let viewWhole=false,viewCan=false;const btnView=document.getElementById('btnView');"
-"function showView(){btnView.style.display=viewCan||viewWhole?'':'none';btnView.textContent=viewWhole?'View: whole screen':'View: mine';}"
-"btnView.onclick=()=>{viewWhole=!viewWhole;showView();if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'view',whole:viewWhole?1:0}));};"
+// each press: mine, the whole screen, player 1, 2, 3, 4, then mine again (viewPick: 0 mine, 1-4 a player, 5 whole)
+"let viewPick=0,viewCan=false;const btnView=document.getElementById('btnView'),viewNext=[5,2,3,4,0,1];"
+"function showView(){btnView.style.display=viewCan||viewPick?'':'none';"
+"btnView.textContent='View: '+(viewPick===0?'mine':viewPick===5?'whole screen':'player '+viewPick);}"
+"function sendView(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'view',pick:viewPick}));}"
+"btnView.onclick=()=>{viewPick=viewNext[viewPick];showView();sendView();};"
 // the window's counts go with it, and its length (a timer does not fire every 1000 ms exactly), then start again
 "setInterval(()=>{const now=performance.now(),ms=Math.min(65535,Math.round(now-cT)),c=[cRx,cKf,cDec,framesRx,cQ,ms];cT=now;"
 "fpsRx=Math.round(framesRx*1000/Math.max(ms,1));framesRx=cRx=cKf=cDec=cQ=0;if(!ws||ws.readyState!==1)return;"
@@ -605,10 +610,13 @@ static void client_main(void *arg) {
                 rt_log("stream: the browser of player %d: rumble %s", c->player + 1, line);
                 continue;
             }
-            if (strstr((const char *)buf, "\"type\":\"view\"")) {   // its View button
-                c->want_whole = strstr((const char *)buf, "\"whole\":1") != NULL;
-                rt_log("stream: the browser of player %d chose %s", c->player + 1,
-                       c->want_whole ? "the whole screen" : "its own view");
+            if (strstr((const char *)buf, "\"type\":\"view\"")) {   // its View button: {"type":"view","pick":N}
+                const char *q = strstr((const char *)buf, "\"pick\":");
+                int pick = q ? atoi(q + 7) : 0;
+                c->view_pick = pick >= 0 && pick <= 5 ? pick : 0;
+                if (c->view_pick == 5) rt_log("stream: the browser of player %d chose the whole screen", c->player + 1);
+                else if (c->view_pick) rt_log("stream: the browser of player %d chose player %d's view", c->player + 1, c->view_pick);
+                else rt_log("stream: the browser of player %d chose its own player's view", c->player + 1);
                 continue;
             }
             if (strstr((const char *)buf, "\"caps\"")) {   // what the page's VideoDecoder takes
@@ -720,7 +728,7 @@ static void handle_conn(SOCKET s) {
     plat_mutex_lock(&g_send_lock);
     // its encoder's wake-up before it counts as in: a capture wakes every browser that is in
     if (!c->wake_init) plat_event_init(&c->wake, 0, 0), c->wake_init = 1;
-    c->sock = s, c->active = 1, c->player = p, c->view = c->view_can = c->want_whole = c->view_sent = 0, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
+    c->sock = s, c->active = 1, c->player = p, c->view = c->view_can = c->view_pick = c->view_sent = 0, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
     c->h264 = c->level = c->drops = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0, c->rum_dirty = 0, c->force_kf = 1;
     c->w_now = c->h_now = c->fps_now = c->kbps_now = 0;
     c->s_enc = c->s_enc_us = c->s_skip = c->s_rx = c->s_kfwait = c->s_dec = c->s_drawn = c->s_queue = c->s_ms = 0;
@@ -1109,8 +1117,8 @@ int webplay_video_wanted(int *w, int *h) {
 }
 
 // Each friend's own view: the picture each browser takes, said in the log when it changes. A browser with a second
-// gamepad keeps the whole picture (two friends on one screen); a player past the views (a fourth with three) too, and
-// a browser whose View button chose the whole screen (a friend beside it plays on a controller of the host's PC).
+// gamepad keeps the whole picture (two friends on one screen) and a player past the views (a fourth with three) too;
+// a browser's View button picks another player's view or the whole screen.
 unsigned webplay_views(int views) {
     if (!g_running) return 0;
     // the option on: each page shows its View button (before a race too, so the friends choose before it starts:
@@ -1120,11 +1128,12 @@ unsigned webplay_views(int views) {
     for (int i = 0; i < MAX_CLIENTS; i++) {
         Client *c = &g_cl[i];
         if (!c->active) continue;
-        int can = opt && c->player >= 0;
-        for (int k = 1; can && k < MAX_PADS; k++)
-            if (c->pad_player[k] >= 0) can = 0;
-        c->view_can = can;
-        int v = can && split && c->player < views && !c->want_whole ? c->player + 1 : 0;
+        int pick = c->view_pick, mine = c->player >= 0;
+        for (int k = 1; mine && k < MAX_PADS; k++)
+            if (c->pad_player[k] >= 0) mine = 0;   // two friends on its own gamepads: the whole screen unless chosen
+        c->view_can = opt;
+        int v = pick >= 1 && pick <= 4 ? pick : pick == 0 && mine ? c->player + 1 : 0;
+        if (!opt || !split || v > views) v = 0;
         if (v != c->view) {
             c->view = v;
             if (v) rt_log("stream: player %d: their own view, %d of a split screen of %d", c->player + 1, v, views);

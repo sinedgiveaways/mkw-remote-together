@@ -8,7 +8,7 @@
   in chunks takes the census and commits it only if the frame did not turn over meanwhile (#600: chunk threads only
   read it).
 - vk_exec_player_views, the players' views each friend's own view is cut by (MKW_STREAM_OWN_VIEW): the shadow-map
-  runs once 10 frames in a row have the same count, back to 1 after 30 presents without the shadow map (a menu).
+  runs once 60 frames in a row have the same count, back to 1 after 30 presents without the shadow map (a menu).
 - feedback_prepare / feedback_scan / FeedMemo: early-outs when !fb_dirty && !fbl_mask && !dopt_img; keys FeedMemo by
   texture id (bits 0..19) so sampler-only handle changes hit without re-querying sampled_sub; memoizes feedback_scan
   on fs_tex_serial rather than tex_serial.
@@ -200,18 +200,20 @@ def views(exe: Path, *runs: int) -> str:
     return r.stdout.strip()
 
 
-def test_player_views_follow_ten_frames_of_the_same_runs(views_exe: Path) -> None:
-    # a two-player race: the 10th frame with 2 runs is counted at the 11th present
-    assert views(views_exe, *[2] * 12) == "1" * 10 + "22"
-    # four players, then one (the results): back to 1 after ten frames of one run
-    assert views(views_exe, *[4] * 11, *[1] * 11) == "1" * 10 + "4" + "4" * 10 + "1"
+def test_player_views_follow_60_frames_of_the_same_runs(views_exe: Path) -> None:
+    # a two-player race: the 60th frame with 2 runs is counted at the 61st present
+    assert views(views_exe, *[2] * 62) == "1" * 60 + "22"
+    # a menu's few frames with 4 runs do not switch (mkw-test-f16e2ac: a quarter and back within a second)
+    assert views(views_exe, *[4] * 20, *[1] * 5) == "1" * 25
+    # four players, then one (the results): back to 1 after 60 frames of one run
+    assert views(views_exe, *[4] * 61, *[1] * 61) == "1" * 60 + "4" + "4" * 60 + "1"
     # a frame without the shadow map in a race keeps the views
-    assert views(views_exe, *[2] * 11, 0, 2) == "1" * 10 + "222"
+    assert views(views_exe, *[2] * 61, 0, 2) == "1" * 60 + "222"
 
 
 def test_player_views_end_after_30_presents_without_a_shadow_map(views_exe: Path) -> None:
-    got = views(views_exe, *[3] * 11, *[0] * 32)
-    assert got == "1" * 10 + "3" + "3" * 30 + "11"
+    got = views(views_exe, *[3] * 61, *[0] * 32)
+    assert got == "1" * 60 + "3" + "3" * 30 + "11"
 
 
 FB_HARNESS = r"""

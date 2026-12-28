@@ -709,6 +709,13 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   (message `{"type":"view","whole":1}`) ; l'hôte dit à la page quand la vue propre est possible (type 10).
 - `mkw-test-f16e2ac` : le mainteneur ne voyait pas le bouton (il n'apparaissait qu'en course partagée). Il apparaît
   désormais dès que l'option est activée, avant la course aussi.
+- Journal de `mkw-test-f16e2ac` : le PC hôte a **deux** manettes (Series X joueur 1, Xbox One joueur 2), les
+  navigateurs sont les joueurs 3 et 4. La course à 2 joueurs se joue avec les deux manettes de l'hôte : la personne à
+  la manette 2 regarde un navigateur (celui du joueur 3), qui garde donc l'image entière. Le numéro de manette ne dit
+  pas qui regarde quel navigateur : le bouton **View** choisit maintenant, à chaque appui, ma vue, l'écran entier, ou
+  la vue du joueur 1 à 4 (`{"type":"view","pick":N}`). Aussi : à 4 joueurs les navigateurs passaient d'un quart à
+  l'image entière et retour en moins d'une seconde dans des menus (quelques images à 4 passes d'ombre) : le compte
+  doit maintenant tenir 60 images de suite, comme la ligne `race: split screen`.
 
 ## Transmettre une découverte
 

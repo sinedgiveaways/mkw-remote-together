@@ -576,9 +576,9 @@ static int sh_many, sh_few;   // auto: 3+ views seen (sticky), and frames since 
 // The players' views logged when their count holds 60 frames in a row: a report's log then says it was split screen
 // (#1094 had no line that told, and the bot could not send it to #600). Frames without the shadow map leave it as is.
 static int views_now, views_for, views_logged = 1;
-// The same count for the browser stream's own views (vk_exec_player_views): taken after 10 frames in a row, so a race
-// start switches within a sixth of a second, with the present that last saw a shadow map; written here, read by the
-// present thread
+// The same count for the browser stream's own views (vk_exec_player_views): taken after 60 frames in a row, as the
+// line above (10 let a menu's few frames with 4 runs switch the browsers to a quarter and back, mkw-test-f16e2ac,
+// 28/12/2026), with the present that last saw a shadow map; written here, read by the present thread
 static int views_stable = 1;
 static uint64_t views_seen;
 static VkExecShadow SH;       // this frame's census so far
@@ -620,7 +620,7 @@ static void shadow_frame(void) {
         else if (runs > 0 && sh_many && ++sh_few >= 60) sh_many = 0;
         if (runs > 0) {
             views_for = runs == views_now ? views_for + 1 : 1, views_now = runs;
-            if (views_for >= 10 && runs <= 4) __atomic_store_n(&views_stable, runs, __ATOMIC_RELAXED);
+            if (views_for >= 60 && runs <= 4) __atomic_store_n(&views_stable, runs, __ATOMIC_RELAXED);
             __atomic_store_n(&views_seen, SH.frame, __ATOMIC_RELEASE);
             if (views_for == 60 && runs != views_logged && runs <= 4) {
                 views_logged = runs;

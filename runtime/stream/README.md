@@ -35,9 +35,11 @@ How it flows:
   browser its player's view, and the present blits that part of the swapchain image at its own resolution into a
   band of its own (`stream_view_rect`: halves with two players, quarters with three or four; `stream_fit` keeps its
   shape, 8:9 with two). Menus, a browser with a second gamepad and a player past the views keep the whole picture;
-  the host's own screen does not change. The page's **View** button (shown while the host's option is on and the browser has one gamepad,
-  before a race too: type 10 from the host) lets the friend choose the whole screen for that browser, for friends who watch one screen while one
-  of them plays on a controller of the host's PC. Steam Remote Play streams the screen itself and has no such option. **Each browser has its own encoder**, on
+  the host's own screen does not change. The players' views are taken after 60 frames in a row with
+  the same count (a menu's few frames with 4 passes do not switch). The page's **View** button (shown while the host's
+  option is on, before a race too: type 10 from the host) picks, at each press, the browser's own player's view, the
+  whole screen, or player 1 to 4's view: the browser's player is its first gamepad, and friends who watch one browser
+  while one of them plays on a controller of the host's PC are not that player. Steam Remote Play streams the screen itself and has no such option. **Each browser has its own encoder**, on
   a thread of its own (`video_main`): it takes the newest capture at its own frame rate, scaled to its own size
   (`stream_scale.c`), as H.264 from the GPU's encoder when its page decodes it (its "caps" message) and the PC has one,
   VP8 otherwise, after any encoder error, or with `MKW_STREAM_CODEC=vp8` in `mkw.ini` (type 8 tells its page the
