@@ -60,6 +60,7 @@ void opt_indent(bool on);
 
 // Page text that is not a row: a group heading in the accent colour, a wrapped paragraph (warn: the warning colour).
 void opt_group(UiTextId title);
+void opt_group(const char *title);   // a heading that is a name, the same in every language (a game's title)
 void opt_text(UiTextId text, bool warn = false);
 void opt_text(const char *text, bool warn = false);   // already formatted (a menu_text with its values put in)
 

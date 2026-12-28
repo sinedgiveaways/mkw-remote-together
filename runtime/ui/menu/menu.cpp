@@ -458,7 +458,9 @@ static void layout_menu(uint32_t w, uint32_t h, float scale) {
     const ImGuiStyle &st = ImGui::GetStyle();
     float bottom = ImGui::GetFrameHeight() + st.ItemSpacing.y * 2;
     opt_hide_desc(g_bottom_active);   // a bottom button had the cursor: no row is described
+    settings_show_together(true);   // the Together tab is the in-game menu's, not the start screen's
     settings_tabs(scale, bottom);
+    settings_show_together(false);
 
     // bottom row: the save status on the left, the three buttons on the right
     ImGui::Spacing();

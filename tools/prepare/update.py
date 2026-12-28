@@ -8,8 +8,10 @@ again. The offer at start follows hookshot's host/hos_update.c (GPL-3.0, idea on
 offline. Only published releases count (releases/latest: never drafts or prereleases).
 
 The test channel (--channel test, the start screen's Test builds option, Windows): the maintainer's test builds as
-well, published by .github/workflows/publish-test.yml as releases test-<commit> of the private repository
-sinedgiveaways/mkw-analysis. The key (a GitHub token that reads that repository) comes on stdin, one line, never on
+well, published by .github/workflows/publish-test.yml as releases mkw-test-<commit> of the private repository
+sinedgiveaways/Together-analysis, shared with Orbitals Together and Mario Tennis Fever Together (their orbitals-test-
+and tennis-test- builds are never offered here; before 28/12/2026: test-<commit> of sinedgiveaways/mkw-analysis). The
+key (a GitHub token that reads that repository) comes on stdin, one line, never on
 the command line, in the environment or in an output line. A test build is offered when it is the newest test build, is
 not this build, and is newer than this build when that is known (the test release of this build's commit, else the
 final release of its version); a final release when its version is higher, as without the channel. Of the two, the one
@@ -55,8 +57,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 REPO = os.environ.get("MKW_UPDATE_REPO") or "sinedgiveaways/mkw-remote-together"
-TEST_REPO = "sinedgiveaways/mkw-analysis"  # private: the key reads it (publish-test.yml writes it)
-TEST_PREFIX = "test-"
+TEST_REPO = "sinedgiveaways/Together-analysis"  # private: the key reads it (publish-test.yml writes it)
+TEST_PREFIX = "mkw-test-"   # this game's test builds there (publish-test.yml TEST_PREFIX)
 CHECK_TIMEOUT = 5  # s: the start screen waits for nothing, but a hung request should not linger
 FETCH_TIMEOUT = 30
 MAX_WAIT = 24 * 60 * 60  # a corrupt timestamp must not block updates indefinitely (GitHub's core quota resets hourly)

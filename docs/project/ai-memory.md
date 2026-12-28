@@ -28,14 +28,28 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
 
 ## Échanger des données
 
-Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `analysis-data` de
-`sinedgiveaways/mkw-analysis`. L'IA doit avoir ce dépôt dans les dépôts autorisés de sa connexion GitHub.
+**Depuis le 28/12/2026 (décision du mainteneur), le dépôt d'analyse unique de nos trois jeux est
+`sinedgiveaways/Together-analysis` (privé)**, une release par jeu : `mkw-data` pour MKW Together (`orbitals-data`,
+`tennis-data` pour les deux autres). Le mainteneur y dépose ses archives (`.7z`, ZIP de diagnostic). L'IA doit avoir
+ce dépôt dans les dépôts autorisés de sa connexion GitHub.
 
-- Lister : `gh api repos/sinedgiveaways/mkw-analysis/releases/tags/analysis-data --jq '.assets[]|"\(.id) \(.name)"'`
-- Télécharger : `gh api -H "Accept: application/octet-stream" repos/sinedgiveaways/mkw-analysis/releases/assets/<id>`
+- Lister : `gh api repos/sinedgiveaways/Together-analysis/releases/tags/mkw-data --jq '.assets[]|"\(.id) \(.name)"'`
+- Télécharger : `gh api -H "Accept: application/octet-stream" repos/sinedgiveaways/Together-analysis/releases/assets/<id>`
   (`gh release download` échoue dans certains environnements).
 - Supprimer quand plus aucune piste ouverte n'en a besoin :
-  `gh api -X DELETE repos/sinedgiveaways/mkw-analysis/releases/assets/<id>`.
+  `gh api -X DELETE repos/sinedgiveaways/Together-analysis/releases/assets/<id>`.
+- **Avant** : release `analysis-data` de `sinedgiveaways/mkw-analysis`. Ses fichiers y restent tant qu'ils ne sont pas
+  copiés ou supprimés (mêmes commandes avec `mkw-analysis` et `analysis-data`).
+- **Builds de test** (étape 2, 28/12/2026, jeton `TEST_BUILDS_TOKEN` mis par le mainteneur, Contents lecture/écriture
+  sur `Together-analysis` seul) : releases `mkw-test-<commit>` de `Together-analysis` (`publish-test.yml`
+  `TEST_PREFIX`, repère `test-builds/mkw-latest.txt`, les 5 derniers de MKW gardés, jamais ceux des autres jeux) ;
+  `update.py` `TEST_REPO`/`TEST_PREFIX` ne propose que ceux-là. La clé du lanceur : un jeton en lecture seule sur
+  `Together-analysis`. Un lanceur d'avant ce changement cherche encore dans `mkw-analysis` : le premier build du
+  nouveau système s'installe à la main. Avant : `test-<commit>` de `mkw-analysis`.
+- **Ménage du 28/12/2026** (le mainteneur : « supprime tout ce qui est inutile ») : dans `mkw-analysis`, les 5 builds
+  `test-…` et leurs tags, et `F.7z`, `loglag.7z`, `loh.7z`, `Nouveau.dossier.7z` (essais des saccades),
+  `mkw-remote-together-report-235221-mkw.7z`, `logs.7z` (plantage du lien, corrigé) supprimés ; leurs conclusions
+  restent valables. Gardé : `exefs.7z`. L'ancien dépôt reste pour l'instant (le mainteneur).
 - Ne jamais déposer de données du jeu dans un dépôt public, ni dans git (règle d'AGENTS.md).
 - **Consigne du mainteneur (25/12/2026)** : après chaque analyse, supprimer de la release le log (ou l'archive) dont la
   suite n'a plus besoin, une fois ses conclusions notées ici. Garder seulement ce qui sert encore à une piste ouverte.
@@ -621,6 +635,35 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Le dossier `flight` va par défaut **un niveau au-dessus** du dossier de `mkw.exe`
   (`C:\Users\...\Downloads\flight` pour `Downloads\mkw-together`).
 - Retour à « en attente » : un enregistrement chez un joueur qui a les arrêts (ou un PC à 6 cœurs) serait nécessaire.
+
+## Onglet Together et section du README (28/12/2026, branche `feat/together-tab`)
+
+- **Décision du mainteneur (28/12/2026)**, après la première version publique de Mario Tennis Fever Together (v1.0.0) :
+  MKW reçoit l'onglet « Together » et la section du README de Tennis (`runtime/ui/menu.cpp tab_together`, commits
+  `b3e0085` et `f99ce3c` de `sinedgiveaways/Mario-Tennis-Fever-Together`).
+- **Menu F1** : dernier onglet, après Cheat, nommé « Together » dans toutes les langues (`SAME` de
+  `tests/tools/i18n/test_catalog_ui_text.py`) : une ligne d'introduction, puis le titre de nos trois jeux (MKW Together,
+  Orbitals Together, Mario Tennis Fever Together) et sous chacun le lien vers sa page GitHub. A ou un clic l'ouvre
+  dans le navigateur (`plat_open_url`) ; la ligne affiche « Ouvert » ou « Le navigateur ne s'est pas ouvert » 3 s.
+  Code : `runtime/ui/menu/settings_tabs.cpp tab_together`.
+- **Hors des onglets de base** : `TAB_TOGETHER` (99) est en dehors de l'enum, comme les `TAB_MOD` des mods ;
+  `TAB_COUNT` et les indices de l'API plugin 6 (`settings_tab_count`, `settings_tab_record` : Screen..Hacks) ne
+  changent pas. Seul le menu F1 l'affiche (`settings_show_together` autour de `settings_tabs` dans
+  `ui/menu/menu.cpp`) ; la page Réglages de l'écran de démarrage ne l'a pas.
+- **README** (EN et FR) : section « ## Together games » juste avant la licence, dans le sommaire, comme celle de Tennis.
+- Vérifié : tests du catalogue et des syllabes hindi, compilation sans avertissement (`-Wall`) des fichiers touchés pour
+  Linux et Windows (llvm-mingw). Pas essayé dans le jeu.
+- Essai du mainteneur (`test-ec24157`, 28/12/2026, `logs.7z` de `mkw-analysis`) : **le jeu se fermait en ouvrant un
+  lien**. Cause : le profileur (`MKW_PROFILE`, actif chez le mainteneur) déroule la pile d'un thread après
+  `ResumeThread` ; `ShellExecuteW` charge puis libère les DLL du shell, et `unwind_copy` lisait les tables de déroulement
+  d'une DLL déjà démappée (FATAL 0xc0000005 à `mkw+0x35e1b`, `sampler_main` ; une fois aussi au démarrage, sans lien).
+  Corrigé (`c2fb9d9c`) : une référence au module (`GetModuleHandleExW`) le tient pendant la lecture, une frame hors de
+  tout module arrête la chaîne (`tests/runtime/core/diag/test_prof_win.py`).
+- **L'écran de démarrage proposait une vieille mise à jour** : `publish-test.yml` ne prenait que les tags `v0.*`, donc
+  ce build se nommait `0.15-73-gec24157f`, plus vieux que v1.0. Corrigé (`b1974b36`) : `--match 'v[0-9].[0-9]'` et
+  `'v[0-9].[0-9][0-9]'` (`1.0-30-g…`, que `update.py version_key` lit comme 1.0).
+- **Vérifié** par le mainteneur (`test-b1974b3`, 28/12/2026 : « c'est ok ») : onglet Together, liens ouverts sans
+  fermer le jeu, plus de mise à jour vers un vieux build.
 
 ## Reprise de l'amont v0.1.28 (28/12/2026, Kiro, PR #62, branche `perf/upstream-freeze-fixes`)
 

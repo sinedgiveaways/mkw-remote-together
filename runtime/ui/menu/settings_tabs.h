@@ -16,6 +16,10 @@ bool settings_modal(void);                  // a confirmation or a key capture i
 void settings_tabs(float scale, float bottom);   // the tab bar and the shown page; bottom: height kept below it
 void settings_tabs_done(void);              // after the window's own B / Esc handling, each frame
 const char *settings_present_name(const char *mode);   // the menu's name of a MKW_VK_PRESENT mode; NULL for another
+// The Together tab (our three games and their GitHub pages) after Hacks while on: the in-game menu (ui/menu/menu.cpp)
+// turns it on around its settings_tabs, the start screen's settings page leaves it off. Not a core tab: plugin API 6
+// below still replays TAB_SCREEN..TAB_HACKS.
+void settings_show_together(bool on);
 
 // Plugin API 6 (plugin/plugin_overlay.cpp): the core tabs (TAB_SCREEN..TAB_HACKS, not the mods') replayed into a
 // recorder (option_rows.h OptSink) instead of ImGui, the same code as the menu's pages. Present thread.

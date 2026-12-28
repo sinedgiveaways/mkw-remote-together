@@ -142,18 +142,33 @@ static uint32_t unwind_copy(CONTEXT *c, uintptr_t lo, size_t n, uint64_t *rip) {
         for (unsigned i = 0; i < sizeof regs / sizeof *regs; i++)
             if (*regs[i] >= lo && *regs[i] < lo + n) *regs[i] = *regs[i] - lo + buf;
         rip[d++] = c->Rip;
+        // The thread runs again by now, and any thread may unload a DLL while its .pdata and unwind codes are read
+        // here: opening a link in the F1 menu (ShellExecuteW loads the shell's helpers and frees them) put this read on
+        // an unmapped page, an access violation in the sampler (the maintainer's logs, test-ec24157, 28/12/2026). A
+        // reference to the module of a frame outside the exe holds it for the read, after ResumeThread so the
+        // loader lock it takes is never held by the stopped thread; no module (code outside any image, or one being
+        // unloaded) ends the chain.
+        HMODULE held = NULL;
+        if ((c->Rip < exe_lo || c->Rip >= exe_hi) &&
+            !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCWSTR)(uintptr_t)c->Rip, &held))
+            break;
         DWORD64 base;
         PRUNTIME_FUNCTION f = RtlLookupFunctionEntry(c->Rip, &base, NULL);
+        int stop = 0;
         if (f) {
             unsigned fr = *(const uint8_t *)(base + f->UnwindData + 3) & 15;
-            if (fr && (*regs[fr] < buf || *regs[fr] >= end)) break;
-            void *hd;
-            DWORD64 est;
-            RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, c->Rip, f, c, &hd, &est, NULL);
+            if (fr && (*regs[fr] < buf || *regs[fr] >= end)) stop = 1;
+            else {
+                void *hd;
+                DWORD64 est;
+                RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, c->Rip, f, c, &hd, &est, NULL);
+            }
         } else {   // a leaf function: the return address is on top
             c->Rip = *(DWORD64 *)c->Rsp;
             c->Rsp += 8;
         }
+        if (held) FreeLibrary(held);
+        if (stop) break;
     }
     return d;
 }

@@ -1,9 +1,10 @@
 # MKW Together: a test build. The Windows zips of a branch (normal and -noavx2), built as release.yml builds them,
-# published as the release test-<commit> of the private repository sinedgiveaways/mkw-analysis. The start screen's
+# published as the release mkw-test-<commit> of the private repository sinedgiveaways/Together-analysis, the analysis
+# repository of our three games since 28/12/2026 (before: test-<commit> of sinedgiveaways/mkw-analysis). The start screen's
 # Test builds option offers it as an update with the maintainer's key (tools/prepare/update.py, test channel): each test
 # no longer means fetching a CI artifact by hand, which needs a GitHub login. Ported from Orbitals Together's
-# publish-test.yml (22/12/2026). Only the 5 newest test builds are kept.
-# Needs the repository secret TEST_BUILDS_TOKEN: a fine-grained token with Contents read and write on mkw-analysis
+# publish-test.yml (22/12/2026). Only the 5 newest test builds of MKW Together are kept (the other games' are theirs).
+# Needs the repository secret TEST_BUILDS_TOKEN: a fine-grained token with Contents read and write on Together-analysis
 # only. Run it from the Actions tab (Run workflow, the branch) or with
 #   gh api -X POST repos/sinedgiveaways/mkw-remote-together/actions/workflows/publish-test.yml/dispatches -f ref=<branch>
 name: Publish test build
@@ -19,7 +20,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TEST_REPO: sinedgiveaways/mkw-analysis
+  TEST_REPO: sinedgiveaways/Together-analysis
+  TEST_PREFIX: mkw-test-   # tools/prepare/update.py TEST_PREFIX: this game's test builds in the shared repository
   KEEP: 5
 
 jobs:
@@ -46,13 +48,15 @@ jobs:
       - name: Version
         id: ver
         run: |
-          # the last MKW Together tag (two numbers: v0.10), the commits since and this commit: "0.10-42-gabcdef1", which
-          # update.py reads back (own_commit) to know which test build this is; the upstream tags (v0.1.23) do not match
-          v=$(git describe --tags --match 'v0.[0-9]' --match 'v0.[0-9][0-9]' --dirty | sed 's/^v//')
+          # the last MKW Together tag (two numbers: v0.10, v1.0), the commits since and this commit: "1.0-42-gabcdef1",
+          # which update.py reads back (own_commit) to know which test build this is; the upstream tags (v0.1.23) do not
+          # match. v1.* was left out: a test build after v1.0 was named 0.15-73-gec24157f, older than v1.0, and the start
+          # screen offered it v1.0 or an older test build as an update (the maintainer, test-ec24157, 28/12/2026)
+          v=$(git describe --tags --match 'v[0-9].[0-9]' --match 'v[0-9].[0-9][0-9]' --dirty | sed 's/^v//')
           sha=$(git rev-parse --short=7 HEAD)
           echo "package version $v, commit $sha"
           echo "version=$v" >> "$GITHUB_OUTPUT"
-          echo "tag=test-$sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$TEST_PREFIX$sha" >> "$GITHUB_OUTPUT"
           echo "MKW_PORT_VERSION=$v" >> "$GITHUB_ENV"
       - name: ccache in the checkout, kept between runs (build.py compiles through it when installed)
         run: echo "CCACHE_DIR=$PWD/.ccache" >> "$GITHUB_ENV"
@@ -102,9 +106,10 @@ jobs:
           # "Test build <version>, ...": update.py release_version reads the version from these first words
           notes="Test build $VERSION, branch $BRANCH, commit $GITHUB_SHA, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           # A release's created_at is the date of its tag's commit: each test build gets its own commit there first
-          # (test-builds/latest.txt, which names it), so their dates differ (Orbitals Together, 22/12/2026)
+          # (test-builds/mkw-latest.txt, which names it), so their dates differ (Orbitals Together, 22/12/2026); a file
+          # of its own per game in the shared repository
           if ! gh release view "$TAG" -R "$TEST_REPO" >/dev/null 2>&1; then
-            path=test-builds/latest.txt
+            path=test-builds/mkw-latest.txt
             args=(-f message="test build $TAG" -f content="$(printf '%s\n' "$notes" | base64 -w0)")
             old=$(gh api "repos/$TEST_REPO/contents/$path" --jq .sha 2>/dev/null || true)
             if [[ "$old" =~ ^[0-9a-f]{40}$ ]]; then args+=(-f sha="$old"); fi
@@ -119,7 +124,7 @@ jobs:
           GH_TOKEN: ${{ secrets.TEST_BUILDS_TOKEN }}
         run: |
           gh release list -R "$TEST_REPO" --limit 100 --json tagName,publishedAt \
-            --jq '[.[] | select(.tagName | startswith("test-"))] | sort_by(.publishedAt) | reverse | .[env.KEEP | tonumber:] | .[].tagName' |
+            --jq '[.[] | select(.tagName | startswith(env.TEST_PREFIX))] | sort_by(.publishedAt) | reverse | .[env.KEEP | tonumber:] | .[].tagName' |
           while read -r old; do
             echo "removing $old"
             gh release delete "$old" -R "$TEST_REPO" --cleanup-tag -y

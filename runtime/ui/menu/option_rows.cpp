@@ -597,16 +597,18 @@ bool opt_button_text(const char *id, const char *label, UiTextId desc, const cha
     return row_text(id, label, desc, v) == 2;
 }
 
-void opt_group(UiTextId title) {
+void opt_group(UiTextId title) { opt_group(menu_text(title)); }
+
+void opt_group(const char *title) {
     if (g_sink) {
         MkwSettingRow r;
         sink_blank(r, MKW_SET_GROUP);
-        r.label = menu_text(title);
+        r.label = title;
         sink_emit(r);
         return;
     }
     ImGui::Dummy(ImVec2(0, 6 * g_scale));
-    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(g_look->group), "%s", menu_text(title));
+    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(g_look->group), "%s", title);
 }
 
 void opt_text(UiTextId text, bool warn) { opt_text(menu_text(text), warn); }

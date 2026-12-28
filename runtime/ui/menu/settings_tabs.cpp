@@ -1103,12 +1103,13 @@ static void reset_all(void) {
     rt_log("menu: reset %d settings to their defaults", done);
 }
 
-// A button's result shown in its value for a few seconds: 1 done (done_text), -1 failed.
+// A button's result shown in its value for a few seconds: 1 done (done_text), -1 failed (failed_text).
 struct ActionNote { uint64_t until; int result; };
 
-static const char *action_value(const ActionNote &a, UiTextId done_text) {
+static const char *action_value(const ActionNote &a, UiTextId done_text,
+                                UiTextId failed_text = UI_MENU_ACTION_FAILED) {
     if (!a.result || plat_now_ns() > a.until) return "";
-    return menu_text(a.result > 0 ? done_text : UI_MENU_ACTION_FAILED);
+    return menu_text(a.result > 0 ? done_text : failed_text);
 }
 
 static void action_done(ActionNote &a, bool ok) { a = {plat_now_ns() + 3000000000ull, ok ? 1 : -1}; }
@@ -1254,6 +1255,33 @@ static void tab_hacks(float scale) {
     opt_end();
 }
 
+// ---- Together: the maintainer's three games, each title and under it the link to its GitHub page (the maintainer,
+// 28/12/2026, as Mario Tennis Fever Together's runtime/ui/menu.cpp tab_together, b3e0085). A link is a row: A or a
+// click hands it to the browser (plat_open_url) and the row says for 3 s whether the system took it. In the in-game
+// menu only (settings_show_together).
+static void tab_together(float scale) {
+    static const struct { const char *title, *url; } kGames[] = {
+        {"MKW Together", "https://github.com/sinedgiveaways/mkw-remote-together"},
+        {"Orbitals Together", "https://github.com/sinedgiveaways/Orbitals-Together"},
+        {"Mario Tennis Fever Together", "https://github.com/sinedgiveaways/Mario-Tennis-Fever-Together"},
+    };
+    static ActionNote note[3];
+    opt_begin("##together", scale);
+    opt_text(UI_MENU_TOGETHER_INTRO);
+    for (int i = 0; i < 3; i++) {
+        opt_group(kGames[i].title);
+        char id[24];
+        snprintf(id, sizeof id, "##together_%d", i);
+        if (opt_button_text(id, kGames[i].url, UI_MENU_TOGETHER_LINK_DESC,
+                            action_value(note[i], UI_MENU_TOGETHER_OPENED, UI_MENU_TOGETHER_FAILED))) {
+            bool ok = plat_open_url(kGames[i].url) == 1;
+            action_done(note[i], ok);
+            rt_log("menu: Together: %s %s", kGames[i].url, ok ? "opened" : "did not open");
+        }
+    }
+    opt_end();
+}
+
 static const UiTextId kTabNames[TAB_COUNT] = {UI_MENU_TAB_SCREEN,   UI_MENU_TAB_GRAPHICS, UI_MENU_TAB_SOUND,
                                               UI_MENU_TAB_CONTROLS, UI_MENU_TAB_GENERAL,  UI_MENU_TAB_ADVANCED,
                                               UI_MENU_TAB_HACKS};
@@ -1280,14 +1308,19 @@ void settings_opened_menu(void) {
 bool settings_modal(void) { return g_modal || binds_modal(); }
 
 // The tabs in their order: the players' (Screen to General), the mods' (MkwPluginApi.settings_tab: ids from TAB_MOD,
-// in the game only), then Advanced and Hacks. Returns how many.
-enum { TAB_MOD = 100 };
+// in the game only), then Advanced and Hacks, and last Together (in the in-game menu only). Returns how many.
+// TAB_TOGETHER is outside the core enum, as the mods' ids are: TAB_COUNT and the core tabs' indices are plugin API 6's
+// (settings_tab_count, settings_tab_record), which replays Screen..Hacks only.
+enum { TAB_TOGETHER = 99, TAB_MOD = 100 };
+static bool g_together;   // settings_show_together: the in-game menu's pages, not the start screen's
+void settings_show_together(bool on) { g_together = on; }
 static int tab_order(int *out) {
     int n = 0;
     for (int k = TAB_SCREEN; k <= TAB_GENERAL; k++) out[n++] = k;
     for (int i = 0; i < plugins_tab_count(); i++) out[n++] = TAB_MOD + i;
     out[n++] = TAB_ADVANCED;
     out[n++] = TAB_HACKS;
+    if (g_together) out[n++] = TAB_TOGETHER;
     return n;
 }
 
@@ -1309,11 +1342,12 @@ void settings_tabs(float scale, float bottom) {
         for (int at = 0; at < ntabs; at++) {
             int k = order[at];
             char label[128];
-            snprintf(label, sizeof label, "  %s  ###tab%d", k >= TAB_MOD ? plugins_tab_title(k - TAB_MOD)
-                                                                          : menu_text(kTabNames[k]),
+            snprintf(label, sizeof label, "  %s  ###tab%d", k >= TAB_MOD        ? plugins_tab_title(k - TAB_MOD)
+                                                             : k == TAB_TOGETHER ? menu_text(UI_MENU_TAB_TOGETHER)
+                                                                                 : menu_text(kTabNames[k]),
                      k);   // the id stays per language
             // the testing and shortcut tabs in the dim colour: the ones most players need come first and stand out
-            bool quiet = k >= TAB_ADVANCED && k < TAB_MOD && k != g_tab;
+            bool quiet = (k == TAB_ADVANCED || k == TAB_HACKS) && k != g_tab;
             if (quiet) ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
             bool open = ImGui::BeginTabItem(label, nullptr, g_tab_request == k ? ImGuiTabItemFlags_SetSelected : 0);
             if (quiet) ImGui::PopStyleColor();
@@ -1337,6 +1371,7 @@ void settings_tabs(float scale, float bottom) {
             case TAB_GENERAL: tab_general(scale); break;
             case TAB_ADVANCED: tab_advanced(scale); break;
             case TAB_HACKS: tab_hacks(scale); break;
+            case TAB_TOGETHER: tab_together(scale); break;
             default: plugins_tab_draw(k - TAB_MOD, scale); break;   // a mod's (MkwPage)
             }
             ImGui::EndTabItem();

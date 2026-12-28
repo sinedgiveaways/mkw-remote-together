@@ -36,6 +36,7 @@ l'améliorer ([voir la partie 10](#10-forker-et-améliorer-le-projet)). Le déve
 9. [En cas de problème](#9-en-cas-de-problème)
 10. [Forker et améliorer le projet](#10-forker-et-améliorer-le-projet)
 11. [Notes de version](#11-notes-de-version)
+- [Together games](#together-games)
 
 ---
 
@@ -266,6 +267,7 @@ moins puissants. La ligne sous chaque réglage dit ce qu'il fait et quand il s'a
 | **Multiplayer** | **LAN** : Jeu en LAN, Réseau LAN ; **LAN par internet** ; **Steam Remote Play Together** ; **Partie en ligne dans un navigateur** |
 | **Avancé** | réglages de dépannage du moteur ; **Diagnostic** : ouvrir le dossier des journaux, copier les infos système, réinitialiser ; **Dev** : rechercher les mises à jour, builds de test |
 | **Cheat** | turbo, passer les vidéos, tout débloquer, aller directement au contre-la-montre ou à la balade libre, Grand Prix et courses VS classiques |
+| **Together** | nos trois jeux, MKW Together, Orbitals Together et Mario Tennis Fever Together, chacun avec le lien vers sa page GitHub (dans le menu F1 du jeu, pas sur l'écran de démarrage) |
 
 ## 9. En cas de problème
 
@@ -350,6 +352,21 @@ Ce que chaque version a ajouté ou corrigé, de la plus récente à la plus anci
   **Set up** et changez le chemin dans les options de lancement Steam.
 - **0.7** (27/11/2026) : première version : Steam Remote Play Together pour Mario Kart World sur PC
   ([Release](https://github.com/sinedgiveaways/mkw-remote-together/releases/tag/v0.7), avec `mkw.exe`).
+
+---
+
+## Together games
+
+Nos trois jeux, pour jouer avec vos amis :
+
+**MKW Together**\
+https://github.com/sinedgiveaways/mkw-remote-together
+
+**Orbitals Together**\
+https://github.com/sinedgiveaways/Orbitals-Together
+
+**Mario Tennis Fever Together**\
+https://github.com/sinedgiveaways/Mario-Tennis-Fever-Together
 
 ---
 
