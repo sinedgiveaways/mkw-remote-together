@@ -2,7 +2,8 @@
 the browser maps as non-standard gives ZL/ZR from its trigger axes and its right stick from the axes after them, and
 the touch controls have ZL, ZR and a right stick, and a decoder that falls behind skips to a key frame, then asks for
 30 frames a second (Firefox at 1080p60, 24/12/2026: 320 frames late), and the game's rumble plays on the friend's
-gamepad or phone.
+gamepad or phone. The View button (each friend's own view, 28/12/2026) shows while the host says this browser can
+have its own view (type 10), and sends the friend's choice of the whole screen.
 
 Why: on such a pad (Firefox, some DirectInput and Linux pads) the triggers come as axes resting at -1, not as buttons 6
 and 7: ZL/ZR did nothing and the right stick read a trigger stuck at -1 (Orbitals Together, 19/12/2026). The page is a
@@ -290,3 +291,40 @@ def test_renewals_do_not_restart_the_effect(node: str, tmp_path: Path) -> None:
 def test_the_page_reports_its_rumble_to_the_host() -> None:
     script = page_script()
     assert "ws.send(JSON.stringify(Object.assign({type:'rumble'},rd)));" in script
+
+
+VIEW_HARNESS = """
+const els = {};
+globalThis.document = {getElementById: id => (els[id] = els[id] || {style: {}, textContent: ''})};
+const sent = [];
+let ws = {readyState: 1, send: m => sent.push(m)};
+%s
+const out = [];
+const snap = () => out.push([els.btnView.style.display, els.btnView.textContent]);
+viewCan = false; showView(); snap();          // no split screen: hidden
+viewCan = true; showView(); snap();           // the host says it can: shown, own view
+els.btnView.onclick(); snap();                // the friend chooses the whole screen
+viewCan = false; showView(); snap();          // the race ended: still shown, to go back
+els.btnView.onclick(); snap();                // back to its own view, nothing to show
+console.log(JSON.stringify({out, sent}));
+"""
+
+
+def test_the_view_button_follows_the_host_and_sends_the_choice(node: str, tmp_path: Path) -> None:
+    script = page_script()
+    part = script[script.index("let viewWhole") :]
+    part = part[: part.index("};", part.index("btnView.onclick")) + 2]
+    js = tmp_path / "view.js"
+    js.write_text(VIEW_HARNESS % part, encoding="utf-8")
+    done = subprocess.run([node, str(js)], capture_output=True, text=True, check=True)
+    r = json.loads(done.stdout)
+    assert r["out"] == [
+        ["none", "View: mine"],
+        ["", "View: mine"],
+        ["", "View: whole screen"],
+        ["", "View: whole screen"],
+        ["none", "View: mine"],
+    ]
+    assert [json.loads(m) for m in r["sent"]] == [{"type": "view", "whole": 1}, {"type": "view", "whole": 0}]
+    assert "else if(t===10){viewCan=u[1]===1;showView();}" in script
+

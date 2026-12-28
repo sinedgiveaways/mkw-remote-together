@@ -701,6 +701,12 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   course à 3 joueurs donne bien 3 passes ; que le passage course ↔ menus ne fait pas clignoter (nouvel encodeur à
   chaque changement de taille). Lignes du journal : `stream: player N: their own view, V of a split screen of S` et
   `stream: player N: the whole picture`.
+- Premier essai (`mkw-test-c227d16`, 28/12/2026) : **vérifié** à 4 joueurs, le navigateur du joueur 3 a reçu le quart
+  3 et celui du joueur 4 le quart 4 (60 i/s, 0 image perdue), retour à l'image entière aux menus ; à 2 joueurs (les
+  deux sur le PC hôte) le navigateur du joueur 3 garde l'image entière. Problème : les joueurs 2 et 3 regardaient le
+  même navigateur, mais la manette du joueur 2 est branchée sur le PC hôte (Steam Input) : rien ne le dit au jeu.
+  Correction : bouton **View** sur la page (« mine » / « whole screen »), le choix de l'ami pour ce navigateur
+  (message `{"type":"view","whole":1}`) ; l'hôte dit à la page quand la vue propre est possible (type 10).
 
 ## Transmettre une découverte
 

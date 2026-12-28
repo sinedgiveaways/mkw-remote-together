@@ -98,11 +98,12 @@ enum { MAX_PADS = 3 };
 // if that was 60, then one resolution lower at a time); w_now, h_now, fps_now, kbps_now: what its encoder makes now;
 // drops: its delta frames its socket could not take at once. The s_* counters are its own, read by its log line.
 // view: the picture its encoder takes (webplay_views, the present thread): 0 the whole one, 1 to 4 its player's own
-// view of a split screen.
+// view of a split screen; view_can: it could have its own view now; want_whole: its page's View button chose the whole
+// screen; view_sent: what its page was last told (type 10, sent by its encoder thread), 0 nothing yet.
 typedef struct {
     SOCKET sock;
     int used, active, player, wait_kf;
-    volatile int view;
+    volatile int view, view_can, want_whole, view_sent;
     volatile int h264, rtt_ms, fps_rx, gen, force_kf, level, drops;
     volatile int w_now, h_now, fps_now, kbps_now;
     volatile int s_enc, s_enc_us, s_skip, s_rx, s_kfwait, s_dec, s_drawn, s_queue, s_ms;
@@ -301,7 +302,7 @@ static const char k_page[] =
 "<div id='bar'><strong>MKW Together</strong>"
 "<button id='btnConn'>Reconnect</button><button id='btnAudio' class='sec'>Sound: off</button>"
 "<button id='btnTouch' class='sec'>Touch controls</button><button id='btnFs' class='sec'>Full screen</button>"
-"<button id='btnStats' class='sec'>Stats</button>"
+"<button id='btnStats' class='sec'>Stats</button><button id='btnView' class='sec' style='display:none'>View: mine</button>"
 "<span id='stat'>Connecting...</span></div>"
 "<div id='stage'><canvas id='cv' width='1280' height='720'></canvas><div id='stats'></div><div id='sndHint'>Click or touch the picture to turn the sound on</div>"
 "<div id='hint'>Gamepad (automatic) or keyboard: WASD stick, arrows right stick, J/K/U/I = A/B/Y/X, Q/E = L/R, 1/3 = ZL/ZR, Enter = +, Backspace = -</div>"
@@ -388,7 +389,10 @@ static const char k_page[] =
 "if(needKf&&!kf){cKf++;return;}needKf=false;vdec.decode(new EncodedVideoChunk({type:kf?'key':'delta',timestamp:ts,data:u.subarray(10)}));"
 "cDec++;if(vdec.decodeQueueSize>cQ)cQ=vdec.decodeQueueSize;}"
 "else if(t===2&&adec&&adec.state==='configured'&&audioOn){adec.decode(new EncodedAudioChunk({type:'key',timestamp:dv.getUint32(4,true)*1000,data:u.subarray(8)}));}"
-"else if(t===3){hostLayout=u[2];pl={0:u[1]};showPl();}"
+"else if(t===3){hostLayout=u[2];pl={0:u[1]};showPl();if(viewWhole&&ws&&ws.readyState===1)ws.send('{\"type\":\"view\",\"whole\":1}');}"
+// type 10: whether this browser can have its player's own view now (the host's option, a split-screen race), and the
+// view it gets (0: the whole screen). The View button shows while it can, or while the friend chose the whole screen
+"else if(t===10){viewCan=u[1]===1;showView();}"
 "else if(t===5){pl[u[1]]=u[2];showPl();}else if(t===6){delete pl[u[1]];showPl();}"
 "else if(t===7){lastRtt=Math.max(1,Math.round(performance.now()-dv.getFloat64(1,true)));"
 "statsEl.textContent=lastRtt+' ms \u00b7 '+fpsRx+' fps \u00b7 '+(dv.getUint32(9,true)/1000).toFixed(1)+' Mb/s \u00b7 '+dv.getUint16(15,true)+'p \u00b7 '+(vcodec==='vp8'?'VP8':'H.264');}"
@@ -441,6 +445,11 @@ static const char k_page[] =
 // once a second: frames decoded, and the link report the host answers (its round trip, rate and size on the page)
 "let framesRx=0,fpsRx=0,lastRtt=0,cRx=0,cKf=0,cDec=0,cQ=0,cT=performance.now();const statsEl=document.getElementById('stats');"
 "document.getElementById('btnStats').onclick=()=>{statsEl.style.display=statsEl.style.display==='block'?'none':'block';};"
+// View: the player's own view or the whole screen, the friend's choice for this browser (friends who watch one screen
+// together, one of them on a controller of the host's PC: 28/12/2026)
+"let viewWhole=false,viewCan=false;const btnView=document.getElementById('btnView');"
+"function showView(){btnView.style.display=viewCan||viewWhole?'':'none';btnView.textContent=viewWhole?'View: whole screen':'View: mine';}"
+"btnView.onclick=()=>{viewWhole=!viewWhole;showView();if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'view',whole:viewWhole?1:0}));};"
 // the window's counts go with it, and its length (a timer does not fire every 1000 ms exactly), then start again
 "setInterval(()=>{const now=performance.now(),ms=Math.min(65535,Math.round(now-cT)),c=[cRx,cKf,cDec,framesRx,cQ,ms];cT=now;"
 "fpsRx=Math.round(framesRx*1000/Math.max(ms,1));framesRx=cRx=cKf=cDec=cQ=0;if(!ws||ws.readyState!==1)return;"
@@ -596,6 +605,12 @@ static void client_main(void *arg) {
                 rt_log("stream: the browser of player %d: rumble %s", c->player + 1, line);
                 continue;
             }
+            if (strstr((const char *)buf, "\"type\":\"view\"")) {   // its View button
+                c->want_whole = strstr((const char *)buf, "\"whole\":1") != NULL;
+                rt_log("stream: the browser of player %d chose %s", c->player + 1,
+                       c->want_whole ? "the whole screen" : "its own view");
+                continue;
+            }
             if (strstr((const char *)buf, "\"caps\"")) {   // what the page's VideoDecoder takes
                 c->h264 = strstr((const char *)buf, "\"h264\":1") != NULL;
                 add(&c->gen, 1);
@@ -705,7 +720,7 @@ static void handle_conn(SOCKET s) {
     plat_mutex_lock(&g_send_lock);
     // its encoder's wake-up before it counts as in: a capture wakes every browser that is in
     if (!c->wake_init) plat_event_init(&c->wake, 0, 0), c->wake_init = 1;
-    c->sock = s, c->active = 1, c->player = p, c->view = 0, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
+    c->sock = s, c->active = 1, c->player = p, c->view = c->view_can = c->want_whole = c->view_sent = 0, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
     c->h264 = c->level = c->drops = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0, c->rum_dirty = 0, c->force_kf = 1;
     c->w_now = c->h_now = c->fps_now = c->kbps_now = 0;
     c->s_enc = c->s_enc_us = c->s_skip = c->s_rx = c->s_kfwait = c->s_dec = c->s_drawn = c->s_queue = c->s_ms = 0;
@@ -862,6 +877,12 @@ static void video_main(void *arg) {
     int last_drops = 0, tick = 0, tick_drops = 0, logged = 0;
     while (g_running && c->active) {
         plat_event_wait_ns(&c->wake, 100000000ull);
+        int tell = 1 + (c->view_can << 8 | c->view);   // its page's View button, told here: never on the present thread
+        if (tell != c->view_sent) {
+            uint8_t m[3] = {10, (uint8_t)(c->view_can != 0), (uint8_t)c->view};
+            c->view_sent = tell;
+            ws_send_to(c, 0x2, m, sizeof m);
+        }
         StreamQuality top = quality();
         // a new size chosen in F1 > Multiplayer: the browser starts again from it, 60 a second tried again (at 720p Firefox
         // keeps up where it did not at 1080p; the owner's test of 24/12/2026 stayed at 30 after going down)
@@ -1088,7 +1109,8 @@ int webplay_video_wanted(int *w, int *h) {
 }
 
 // Each friend's own view: the picture each browser takes, said in the log when it changes. A browser with a second
-// gamepad keeps the whole picture (two friends on one screen); a player past the views (a fourth with three) too.
+// gamepad keeps the whole picture (two friends on one screen); a player past the views (a fourth with three) too, and
+// a browser whose View button chose the whole screen (a friend beside it plays on a controller of the host's PC).
 unsigned webplay_views(int views) {
     if (!g_running) return 0;
     int own = views >= 2 && views <= 4 && cfg_int("MKW_STREAM_OWN_VIEW") == 1;
@@ -1096,9 +1118,11 @@ unsigned webplay_views(int views) {
     for (int i = 0; i < MAX_CLIENTS; i++) {
         Client *c = &g_cl[i];
         if (!c->active) continue;
-        int v = own && c->player >= 0 && c->player < views ? c->player + 1 : 0;
-        for (int k = 1; v && k < MAX_PADS; k++)
-            if (c->pad_player[k] >= 0) v = 0;
+        int can = own && c->player >= 0 && c->player < views;
+        for (int k = 1; can && k < MAX_PADS; k++)
+            if (c->pad_player[k] >= 0) can = 0;
+        c->view_can = can;
+        int v = can && !c->want_whole ? c->player + 1 : 0;
         if (v != c->view) {
             c->view = v;
             if (v) rt_log("stream: player %d: their own view, %d of a split screen of %d", c->player + 1, v, views);
