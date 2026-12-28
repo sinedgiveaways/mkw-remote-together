@@ -7,6 +7,8 @@
   counted; a second run is published to the queue order at once, on the replay thread only. The walk of a submission
   in chunks takes the census and commits it only if the frame did not turn over meanwhile (#600: chunk threads only
   read it).
+- vk_exec_player_views, the players' views each friend's own view is cut by (MKW_STREAM_OWN_VIEW): the shadow-map
+  runs once 10 frames in a row have the same count, back to 1 after 30 presents without the shadow map (a menu).
 - feedback_prepare / feedback_scan / FeedMemo: early-outs when !fb_dirty && !fbl_mask && !dopt_img; keys FeedMemo by
   texture id (bits 0..19) so sampler-only handle changes hit without re-querying sampled_sub; memoizes feedback_scan
   on fs_tex_serial rather than tex_serial.
@@ -151,6 +153,65 @@ def test_shadow_census_counts_runs_and_maps(exe: Path) -> None:
 
 def test_the_walk_commits_its_census(exe: Path) -> None:
     assert out(exe, "walk") == ["walk runs 2, census 0", "views 2", "committed census 2"]
+
+
+VIEWS_HARNESS = r"""
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define RT_TRACE_PERF 1
+static int rt_trace;
+static void rt_log(const char *f, ...) { (void)f; }
+static void nvn_qorder_views(int runs) { (void)runs; }
+static uint64_t vk_exec_presented;
+#include "shadow_h.inc"
+#include "views.inc"
+
+// argv[1..]: each frame's shadow-map runs; after each present, what the stream would cut the picture by
+int main(int argc, char **argv) {
+    for (int i = 1; i < argc; i++) {
+        vk_exec_presented = (uint64_t)i;
+        shadow_frame();   // the frame before is counted
+        SH.runs = atoi(argv[i]);
+        printf("%d", vk_exec_player_views());
+    }
+    printf("\n");
+    return 0;
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def views_exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    cuts = {
+        "shadow_h.inc": srccut.between(HEADER, "typedef struct {\n    uint64_t frame;", "enum { VK_SHADOW_BEGIN"),
+        "views.inc": srccut.between(SOURCE, "static int shadow_mode = -1", "static void shadow_init(void)")
+        + srccut.function(SOURCE, "static void shadow_frame(")
+        + srccut.function(SOURCE, "int vk_exec_player_views("),
+    }
+    flags = ("-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", "-Wno-unused-variable")
+    return srccut.build(tmp_path_factory.mktemp("vk_exec_views"), VIEWS_HARNESS, cuts, flags=flags)
+
+
+def views(exe: Path, *runs: int) -> str:
+    r = srccut.run(exe, *map(str, runs))
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def test_player_views_follow_ten_frames_of_the_same_runs(views_exe: Path) -> None:
+    # a two-player race: the 10th frame with 2 runs is counted at the 11th present
+    assert views(views_exe, *[2] * 12) == "1" * 10 + "22"
+    # four players, then one (the results): back to 1 after ten frames of one run
+    assert views(views_exe, *[4] * 11, *[1] * 11) == "1" * 10 + "4" + "4" * 10 + "1"
+    # a frame without the shadow map in a race keeps the views
+    assert views(views_exe, *[2] * 11, 0, 2) == "1" * 10 + "222"
+
+
+def test_player_views_end_after_30_presents_without_a_shadow_map(views_exe: Path) -> None:
+    got = views(views_exe, *[3] * 11, *[0] * 32)
+    assert got == "1" * 10 + "3" + "3" * 30 + "11"
 
 
 FB_HARNESS = r"""

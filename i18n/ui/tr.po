@@ -4884,6 +4884,21 @@ msgstr ""
 "60, oyunun 60'ta çalıştığı yerlerde daha akıcıdır ve aynı netlik için yaklaşık iki kat bit hızı "
 "ister."
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "Her arkadaş kendi görünümünü görür"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr ""
+"Bölünmüş ekran yarışında, tarayıcıdaki her arkadaş yalnızca kendi oyuncusunun ekran bölümünü daha "
+"büyük görür. Kapalı: herkes bu bilgisayardaki gibi bölünmüş ekranın tamamını görür. İki oyun "
+"kumandalı bir tarayıcı ekranın tamamını korur."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

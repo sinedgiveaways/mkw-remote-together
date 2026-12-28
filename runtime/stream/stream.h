@@ -30,6 +30,16 @@ const char *webplay_reason(void);            // why it failed (English, for the 
 // The copy is all the caller pays: the conversion and VP8 run on the stream's own thread.
 int webplay_video_wanted(int *w, int *h);
 void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba);
+// Each friend's own view (F1 > Multiplayer, MKW_STREAM_OWN_VIEW, off by default): the pictures the browsers want this
+// present, a bit each: bit 0 the whole picture, bit v (1 to 4) player v's view of a split screen of `views` players
+// (vk_exec_player_views; stream_scale.h stream_view_rect). Bit 0 alone with the setting off, outside a split screen,
+// and for a browser with two or more gamepads (they share its picture); 0 with no browser. The present thread.
+enum { WEBPLAY_PICS = 5 };
+unsigned webplay_views(int views);
+// The pictures of one present (pic[k].px NULL: not captured), each with its own size, taken together at the stream's
+// frame rate; webplay_push_video is pic[0] alone.
+typedef struct { const uint8_t *px; int w, h, stride; } WebplayPic;
+void webplay_push_views(const WebplayPic pic[WEBPLAY_PICS], int rgba);
 // The mixer's output (audio/audio_mixer.c output_push): interleaved float samples; only 48 kHz is sent (Opus, stereo).
 int webplay_audio_wanted(void);
 void webplay_push_audio(const float *pcm, uint32_t frames, int channels, int rate);

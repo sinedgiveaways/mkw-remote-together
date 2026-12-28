@@ -13,7 +13,7 @@ Together (sinedgiveaways/Orbitals-Together @ 9294b3b), which adapted it from MTF
 | `stream_win.c` | Windows: HTTP and WebSocket server on 127.0.0.1, `cloudflared` (pinned 2026.11.2, sha256 checked) and its `trycloudflare.com` address, H.264 or VP8 (libvpx) and Opus on a thread of their own, the browser page and its input as a player (`input_remote_pad`) |
 | `h264_mf_win.c`, `h264_mf_win.h` | Windows: H.264 from the GPU's own encoder (NVENC, AMF, Quick Sync) through Media Foundation, `mfplat.dll` loaded at run time (Windows N editions have none: VP8) |
 | `h264_annexb.c`, `h264_annexb.h` | The picture as NV12 for that encoder (BT.601 limited range) and WebCodecs' codec string from an access unit's SPS |
-| `stream_scale.c`, `stream_scale.h` | The picture made smaller for one browser (bilinear) and the level a browser that fell behind steps down to |
+| `stream_scale.c`, `stream_scale.h` | The picture made smaller for one browser (bilinear), the level a browser that fell behind steps down to, and a player's own view: its part of the picture and its size |
 | `stream_rate.c`, `stream_rate.h` | The rate against the link (a browser's resting round trip, late or calm, the rate for the next second) and the capture cadence |
 | `linux_stream.c` | Linux: the menu's Start says the browser stream is Windows only |
 
@@ -29,7 +29,13 @@ How it flows:
   friend counts as a connected controller (`input_player_mask`).
 - While the browser is connected, each present blits the swapchain image to the stream's size (F1 > Multiplayer: 480p, 720p by default, 900p or 1080p) and reads it back
   (`gfx_present.c`; a new size waits for the GPU once and makes its buffers again); `webplay_push_video` copies the newest one into a buffer no encoder reads and wakes each browser's encoder, 30 or 60 a second (the Frames per second row) kept as a cadence: a frame up to a quarter period before its due time is taken, and the next is due one period after that time, so a present that comes early after a late one is not lost. The
-  mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. **Each browser has its own encoder**, on
+  mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`.
+  **Each friend sees their own view** (F1 > Multiplayer, `MKW_STREAM_OWN_VIEW`, off by default): in a split-screen
+  race (`vk_exec_player_views`: the shadow-map passes, 2 with two players, 4 with four) `webplay_views` gives each
+  browser its player's view, and the present blits that part of the swapchain image at its own resolution into a
+  band of its own (`stream_view_rect`: halves with two players, quarters with three or four; `stream_fit` keeps its
+  shape, 8:9 with two). Menus, a browser with a second gamepad and a player past the views keep the whole picture;
+  the host's own screen does not change. Steam Remote Play streams the screen itself and has no such option. **Each browser has its own encoder**, on
   a thread of its own (`video_main`): it takes the newest capture at its own frame rate, scaled to its own size
   (`stream_scale.c`), as H.264 from the GPU's encoder when its page decodes it (its "caps" message) and the PC has one,
   VP8 otherwise, after any encoder error, or with `MKW_STREAM_CODEC=vp8` in `mkw.ini` (type 8 tells its page the

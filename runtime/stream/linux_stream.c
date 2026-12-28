@@ -29,5 +29,7 @@ void webplay_link(char *out, size_t cap) { if (cap) out[0] = 0; }
 const char *webplay_reason(void) { return kWhy; }
 int webplay_video_wanted(int *w, int *h) { (void)w, (void)h; return 0; }
 void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) { (void)px, (void)w, (void)h, (void)stride, (void)rgba; }
+unsigned webplay_views(int views) { (void)views; return 0; }
+void webplay_push_views(const WebplayPic pic[WEBPLAY_PICS], int rgba) { (void)pic, (void)rgba; }
 int webplay_audio_wanted(void) { return 0; }
 void webplay_push_audio(const float *pcm, uint32_t frames, int channels, int rate) { (void)pcm, (void)frames, (void)channels, (void)rate; }

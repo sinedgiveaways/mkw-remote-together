@@ -1,6 +1,9 @@
 """runtime/stream/stream_scale.c: the picture made smaller for one browser (bilinear, every channel alike) and the
 quality a browser that fell behind steps down to (stream_level): 60 a second to 30 first, then one resolution at a
-time to 480 lines, its rate cut with the picture.
+time to 480 lines, its rate cut with the picture. Each friend's own view (MKW_STREAM_OWN_VIEW): the part of the
+picture a player's view is (stream_view_rect: halves with two players, quarters with three or four) and the encoder
+size that keeps its shape (stream_fit: an 8:9 half stays 8:9 at a lower level, where the old min() of each side made
+640x480 of it).
 
 Why: one encoder served every browser, so one that could not keep up (Firefox at 1080p and 60) took the others down to
 30 a second (24/12/2026); each browser now has its own encoder at its own level, and the picture is captured once.
@@ -20,6 +23,18 @@ DRIVER = r"""
 #include <string.h>
 #include "stream/stream_scale.h"
 int main(int argc, char **argv) {
+    if (!strcmp(argv[1], "fit")) {   /* fit FW FH MW MH */
+        int w, h;
+        stream_fit(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), &w, &h);
+        printf("%d %d\n", w, h);
+        return 0;
+    }
+    if (!strcmp(argv[1], "view")) {   /* view VIEWS VIEW X Y W H */
+        int pic[4] = {atoi(argv[4]), atoi(argv[5]), atoi(argv[6]), atoi(argv[7])}, r[4] = {0};
+        int ok = stream_view_rect(atoi(argv[2]), atoi(argv[3]), pic, r);
+        printf("%d %d %d %d %d\n", ok, r[0], r[1], r[2], r[3]);
+        return 0;
+    }
     if (!strcmp(argv[1], "level")) {   /* level W H KBPS FPS LEVEL */
         StreamQuality q = {atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5])};
         StreamQuality o = stream_level(q, atoi(argv[6]));
@@ -85,3 +100,32 @@ def test_levels_go_to_30_then_down_one_resolution_at_a_time(exe: Path) -> None:
 def test_a_30_stream_steps_down_resolution_first_and_keeps_1000_kbps(exe: Path) -> None:
     assert run(exe, "level", 1280, 720, 2000, 30, 1) == "854 480 1000 30"
     assert run(exe, "level", 854, 480, 2000, 30, 1) == "854 480 2000 30"  # already the smallest: unchanged
+
+
+def test_fit_keeps_the_old_sizes_of_the_whole_picture(exe: Path) -> None:
+    assert run(exe, "fit", 1280, 720, 1280, 720) == "1280 720"
+    assert run(exe, "fit", 1280, 720, 854, 480) == "854 480"  # within 1 %: the 480-line size as before
+    assert run(exe, "fit", 1920, 1080, 1600, 900) == "1600 900"
+
+
+def test_fit_keeps_the_shape_of_an_own_view(exe: Path) -> None:
+    assert run(exe, "fit", 960, 1080, 1280, 720) == "640 720"  # a 1080p window's half, 8:9
+    assert run(exe, "fit", 640, 720, 854, 480) == "426 480"  # stepped down: still 8:9, not 640x480
+    assert run(exe, "fit", 960, 540, 1280, 720) == "960 540"  # a quarter is never made larger
+
+
+def test_two_players_get_the_left_and_the_right_half(exe: Path) -> None:
+    pic = (0, 0, 1920, 1080)
+    assert run(exe, "view", 2, 1, *pic) == "1 0 0 960 1080"
+    assert run(exe, "view", 2, 2, *pic) == "1 960 0 960 1080"
+    assert run(exe, "view", 2, 3, *pic) == "0 0 0 0 0"
+
+
+def test_three_or_four_players_get_the_quarters(exe: Path) -> None:
+    pic = (0, 140, 1920, 1080)  # a picture with bars above and below
+    assert run(exe, "view", 4, 1, *pic) == "1 0 140 960 540"
+    assert run(exe, "view", 4, 2, *pic) == "1 960 140 960 540"
+    assert run(exe, "view", 4, 3, *pic) == "1 0 680 960 540"
+    assert run(exe, "view", 3, 3, *pic) == "1 0 680 960 540"
+    assert run(exe, "view", 3, 4, *pic) == "0 0 0 0 0"  # with three, no fourth view
+    assert run(exe, "view", 1, 1, *pic) == "0 0 0 0 0"  # no split screen

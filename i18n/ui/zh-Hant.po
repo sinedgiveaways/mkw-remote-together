@@ -4576,6 +4576,18 @@ msgid ""
 "sharpness."
 msgstr "在遊戲以 60 影格執行時，60 更流暢；同樣清晰度約需兩倍位元率。"
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "每位好友只看自己的畫面"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr "在分割畫面比賽中，瀏覽器中的每位好友只看到自己玩家的那部分畫面，顯示更大。關閉：所有人都看到整個分割畫面，與這台電腦相同。有兩個控制器的瀏覽器保留整個畫面。"
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

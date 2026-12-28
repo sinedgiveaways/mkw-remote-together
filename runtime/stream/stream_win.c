@@ -97,9 +97,12 @@ enum { MAX_PADS = 3 };
 // force_kf, its next picture a key frame; level, how far it stepped down (0: the F1 > Multiplayer quality; then 30 a second
 // if that was 60, then one resolution lower at a time); w_now, h_now, fps_now, kbps_now: what its encoder makes now;
 // drops: its delta frames its socket could not take at once. The s_* counters are its own, read by its log line.
+// view: the picture its encoder takes (webplay_views, the present thread): 0 the whole one, 1 to 4 its player's own
+// view of a split screen.
 typedef struct {
     SOCKET sock;
     int used, active, player, wait_kf;
+    volatile int view;
     volatile int h264, rtt_ms, fps_rx, gen, force_kf, level, drops;
     volatile int w_now, h_now, fps_now, kbps_now;
     volatile int s_enc, s_enc_us, s_skip, s_rx, s_kfwait, s_dec, s_drawn, s_queue, s_ms;
@@ -141,12 +144,14 @@ static HANDLE g_cf_proc, g_cf_job, g_cf_pipe;
 static PlatEvent g_wake;
 static int g_wake_init;
 static PlatMutex g_in_lock = PLAT_MUTEX_INIT;
-// The captured pictures, shared by the browsers' encoders: the newest (g_vf_new) and those an encoder still reads
-// (refs); the present writes into another (writing). One per browser and two more: a capture never waits.
-enum { VBUF = MAX_CLIENTS + 2 };
-typedef struct { uint8_t *px; size_t cap; int w, h, stride, rgba, refs, writing; uint64_t seq, at_ns; } VFrame;
+// The captured pictures, shared by the browsers' encoders: the newest of each picture (g_vf_new: the whole one and
+// each player's own view, webplay_views) and those an encoder still reads (refs); the present writes into another
+// (writing). One per browser, one newest per picture and one more: a capture never waits. A buffer is allocated at its
+// first use: without own views the last four stay empty.
+enum { VBUF = MAX_CLIENTS + WEBPLAY_PICS + 1 };
+typedef struct { uint8_t *px; size_t cap; int w, h, stride, rgba, refs, writing, view; uint64_t seq, at_ns; } VFrame;
 static VFrame g_vf[VBUF];   // g_in_lock
-static int g_vf_new = -1;   // g_in_lock
+static int g_vf_new[WEBPLAY_PICS] = {-1, -1, -1, -1, -1};   // g_in_lock
 static uint64_t g_vf_seq;   // g_in_lock
 static uint64_t g_vid_due_ns;   // when the next capture is due (stream_cadence_take), the present's thread
 static float g_aring[AUDIO_RING];
@@ -700,7 +705,7 @@ static void handle_conn(SOCKET s) {
     plat_mutex_lock(&g_send_lock);
     // its encoder's wake-up before it counts as in: a capture wakes every browser that is in
     if (!c->wake_init) plat_event_init(&c->wake, 0, 0), c->wake_init = 1;
-    c->sock = s, c->active = 1, c->player = p, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
+    c->sock = s, c->active = 1, c->player = p, c->view = 0, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
     c->h264 = c->level = c->drops = 0, c->rtt_ms = c->fps_rx = c->rtt_rest = 0, c->rum_dirty = 0, c->force_kf = 1;
     c->w_now = c->h_now = c->fps_now = c->kbps_now = 0;
     c->s_enc = c->s_enc_us = c->s_skip = c->s_rx = c->s_kfwait = c->s_dec = c->s_drawn = c->s_queue = c->s_ms = 0;
@@ -819,10 +824,12 @@ static void h264_send(void *user, int key, const uint8_t *data, size_t size) {
     send_video_to(hs->c, key, hs->w, hs->h, data, size, 1);
 }
 
-// The newest capture, held (refs) while an encoder reads it; -1 when there is none newer than seq.
-static int frame_take(uint64_t seq) {
+// The newest capture of picture view, held (refs) while an encoder reads it; -1 when there is none newer than seq (the
+// captures of every picture count up together: a view taken again after the whole picture starts from a new one).
+static int frame_take(uint64_t seq, int view) {
+    if (view < 0 || view >= WEBPLAY_PICS) view = 0;
     plat_mutex_lock(&g_in_lock);
-    int i = g_vf_new;
+    int i = g_vf_new[view];
     if (i >= 0 && g_vf[i].seq > seq) g_vf[i].refs++;
     else i = -1;
     plat_mutex_unlock(&g_in_lock);
@@ -864,14 +871,14 @@ static void video_main(void *arg) {
         }
         asked_w = top.w, asked_h = top.h;
         StreamQuality q = stream_level(top, c->level);
-        int fi = frame_take(seq);
+        int fi = frame_take(seq, c->view);
         if (fi < 0) continue;
         VFrame f = g_vf[fi];   // its size and buffer stay while it is held
         seq = f.seq;
         if (!stream_cadence_take(&due, f.at_ns, q.fps)) { frame_release(fi), add(&c->s_skip, 1); continue; }
         int want = !h264_off && c->h264 ? 2 : 1;
-        int ow = q.w <= f.w ? q.w : f.w, oh = q.h <= f.h ? q.h : f.h;   // never larger than the capture
-        ow &= ~1, oh &= ~1;
+        int ow, oh;   // never larger than the capture, of its shape (an own view of two players is 8:9)
+        stream_fit(f.w, f.h, q.w, q.h, &ow, &oh);
         // it joined (its page starts on VP8 and must hear the codec), said what it decodes, fell behind, a new size,
         // frame rate or rate chosen, or a failed encoder: a new encoder, its first picture a key frame
         if (codec != want || w != ow || h != oh || fps != q.fps || gen != c->gen) {
@@ -1080,36 +1087,80 @@ int webplay_video_wanted(int *w, int *h) {
     return 1;
 }
 
-// A present's picture for the browsers: kept at the F1 > Multiplayer frame rate (a cadence: the rule before, at least
-// 0.9 / fps since the last capture, refused a frame presented soon after a late one; Orbitals Together b68d334), copied
-// into a buffer no encoder reads, made the newest, and each browser's encoder woken (each takes it at its own rate).
-void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {
-    if (!g_running || !any_active() || !px || w <= 0 || h <= 0) return;
+// Each friend's own view: the picture each browser takes, said in the log when it changes. A browser with a second
+// gamepad keeps the whole picture (two friends on one screen); a player past the views (a fourth with three) too.
+unsigned webplay_views(int views) {
+    if (!g_running) return 0;
+    int own = views >= 2 && views <= 4 && cfg_int("MKW_STREAM_OWN_VIEW") == 1;
+    unsigned m = 0;
+    for (int i = 0; i < MAX_CLIENTS; i++) {
+        Client *c = &g_cl[i];
+        if (!c->active) continue;
+        int v = own && c->player >= 0 && c->player < views ? c->player + 1 : 0;
+        for (int k = 1; v && k < MAX_PADS; k++)
+            if (c->pad_player[k] >= 0) v = 0;
+        if (v != c->view) {
+            c->view = v;
+            if (v) rt_log("stream: player %d: their own view, %d of a split screen of %d", c->player + 1, v, views);
+            else rt_log("stream: player %d: the whole picture", c->player + 1);
+        }
+        m |= 1u << v;
+    }
+    return m;
+}
+
+// A present's pictures for the browsers: kept at the F1 > Multiplayer frame rate (a cadence: the rule before, at least
+// 0.9 / fps since the last capture, refused a frame presented soon after a late one; Orbitals Together b68d334), each
+// copied into a buffer no encoder reads, made the newest of its picture, and each browser's encoder woken (each takes
+// its own picture at its own rate).
+void webplay_push_views(const WebplayPic pic[WEBPLAY_PICS], int rgba) {
+    if (!g_running || !any_active()) return;
+    int any = 0;
+    for (int k = 0; k < WEBPLAY_PICS; k++) any |= pic[k].px && pic[k].w > 0 && pic[k].h > 0;
+    if (!any) return;
     uint64_t now = plat_now_ns();
     if (!stream_cadence_take(&g_vid_due_ns, now, quality().fps == 60 ? 60 : 30)) return;
-    size_t need = (size_t)stride * h;
-    plat_mutex_lock(&g_in_lock);
-    int slot = -1;
-    for (int i = 0; i < VBUF && slot < 0; i++)
-        if (i != g_vf_new && !g_vf[i].refs && !g_vf[i].writing) slot = i;
-    if (slot >= 0) g_vf[slot].writing = 1;
-    plat_mutex_unlock(&g_in_lock);
-    add(&s_cap, 1);
-    if (slot < 0) { add(&s_over, 1); return; }   // every buffer read by an encoder: this one is lost
-    VFrame *f = &g_vf[slot];
-    if (f->cap < need) {
-        uint8_t *nb = realloc(f->px, need);
-        if (nb) f->px = nb, f->cap = need;
+    for (int k = 0; k < WEBPLAY_PICS; k++) {
+        const WebplayPic *p = &pic[k];
+        if (!p->px || p->w <= 0 || p->h <= 0) continue;
+        size_t need = (size_t)p->stride * p->h;
+        plat_mutex_lock(&g_in_lock);
+        int slot = -1;
+        for (int i = 0; i < VBUF && slot < 0; i++) {
+            int newest = 0;
+            for (int n = 0; n < WEBPLAY_PICS; n++) newest |= g_vf_new[n] == i;
+            if (!newest && !g_vf[i].refs && !g_vf[i].writing) slot = i;
+        }
+        if (slot >= 0) g_vf[slot].writing = 1;
+        plat_mutex_unlock(&g_in_lock);
+        add(&s_cap, 1);
+        if (slot < 0) { add(&s_over, 1); continue; }   // every buffer read by an encoder: this one is lost
+        VFrame *f = &g_vf[slot];
+        if (f->cap < need) {
+            uint8_t *nb = realloc(f->px, need);
+            if (nb) f->px = nb, f->cap = need;
+        }
+        int ok = f->cap >= need;
+        if (ok) memcpy(f->px, p->px, need), f->w = p->w, f->h = p->h, f->stride = p->stride, f->rgba = rgba, f->at_ns = now;
+        plat_mutex_lock(&g_in_lock);
+        f->writing = 0;
+        if (ok) f->view = k, f->seq = ++g_vf_seq, g_vf_new[k] = slot;
+        plat_mutex_unlock(&g_in_lock);
+        if (!ok) add(&s_over, 1);
     }
-    int ok = f->cap >= need;
-    if (ok) memcpy(f->px, px, need), f->w = w, f->h = h, f->stride = stride, f->rgba = rgba, f->at_ns = now;
+    // a picture no browser takes now (a race's views once it ended) is not the newest any more: its buffer is free, and
+    // a browser that takes it again later starts from a new capture, not one from the last race
     plat_mutex_lock(&g_in_lock);
-    f->writing = 0;
-    if (ok) f->seq = ++g_vf_seq, g_vf_new = slot;
+    for (int k = 0; k < WEBPLAY_PICS; k++)
+        if (!pic[k].px) g_vf_new[k] = -1;
     plat_mutex_unlock(&g_in_lock);
-    if (!ok) { add(&s_over, 1); return; }
     for (int i = 0; i < MAX_CLIENTS; i++)
         if (g_cl[i].active) plat_event_set(&g_cl[i].wake);
+}
+
+void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {
+    WebplayPic pic[WEBPLAY_PICS] = {{px, w, h, stride}};
+    webplay_push_views(pic, rgba);
 }
 
 int webplay_audio_wanted(void) { return g_running && any_active(); }

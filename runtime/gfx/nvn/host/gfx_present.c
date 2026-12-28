@@ -28,6 +28,7 @@
 #include "host.h"
 #include "nvn_api.h"
 #include "stream/stream.h"
+#include "stream/stream_scale.h"
 #include "plugin.h"
 #include "ui/menu/menu.h"
 #include "vk.h"
@@ -824,40 +825,59 @@ static void record_thumb(VkCommandBuffer cb, VkImage dst, unsigned fence_slot) {
 // at the first such present, freed with the swapchain. In the swapchain's own format (a blit to another 8-bit format
 // would decode sRGB without encoding it again); an HDR10 swapchain goes to R8G8B8A8_UNORM as the thumbnails do, so the
 // friend sees its PQ-encoded colours, paler. From MTF Recomp's gfx_present.c (b5ff778, MIT; stream_win.c).
-static int g_st_w, g_st_h, g_st_rgba, g_st_failed;
-static VkDeviceSize g_st_bytes;
+// Each friend's own view (F1 > Multiplayer, MKW_STREAM_OWN_VIEW): in a split-screen race (vk_exec_player_views) the
+// browsers that want one get their player's part of the picture, blitted from the swapchain image at its own
+// resolution (a quarter of a 1080p window is 960x540, where a quarter of the 720p capture would be 640x360) into a band
+// of its own: the image and each slot hold g_st_pics bands of the stream's size, band 0 the whole picture and band v
+// player v's view (stream_view_rect), each as large as fits of its own shape (stream_fit). One band until a split
+// screen wants more; then 1 + the views (37 MB at 720p with four players and two slots), kept until the size changes.
+static int g_st_w, g_st_h, g_st_rgba, g_st_failed, g_st_pics, g_st_slots;
+static VkDeviceSize g_st_bytes;   // one band
 static VkImage g_st_img;
 static VmaAllocation g_st_img_alloc;
 static VkFormat g_st_fmt;
 static VkBuffer g_st_buf;
 static VmaAllocation g_st_alloc;
 static uint8_t *g_st_ptr;
-static uint8_t g_st_pending[FRAMES];
+static unsigned g_st_want;                    // this present's pictures (webplay_views), a bit each
+static int g_st_views;                        // and the players' views they are cut from
+static unsigned g_st_pending[FRAMES];         // the pictures each slot's submission wrote
+static int g_st_pw[FRAMES][WEBPLAY_PICS], g_st_ph[FRAMES][WEBPLAY_PICS];
 
 static void free_stream_cap(void) {
     VkCtx *c = vk_ctx();
     if (g_st_img && c) vmaDestroyImage(c->vma, g_st_img, g_st_img_alloc);
     if (g_st_buf && c) vmaDestroyBuffer(c->vma, g_st_buf, g_st_alloc);
     g_st_img = VK_NULL_HANDLE, g_st_buf = VK_NULL_HANDLE, g_st_ptr = NULL, g_st_w = g_st_h = 0, g_st_bytes = 0;
+    g_st_pics = g_st_slots = 0;
     memset(g_st_pending, 0, sizeof g_st_pending);
 }
 
 static int ensure_stream_cap(void) {
     int tw, th;
     if (g_st_failed || !webplay_video_wanted(&tw, &th)) return 0;
+    int views = vk_exec_player_views();
+    g_st_want = webplay_views(views), g_st_views = views;
+    if (!g_st_want) return 0;
     VkCtx *c = vk_ctx();
+    int pics = g_st_want > 1 ? 1 + views : 1;
+    if (pics < g_st_pics) pics = g_st_pics;
+    if (pics > WEBPLAY_PICS) pics = WEBPLAY_PICS;
     // the size is the stream's resolution setting (stream_win.c quality): a new one, rare, waits for the GPU and makes
-    // the buffer and the image again (the pictures in flight are dropped)
-    if (g_st_buf && (tw != g_st_w || th != g_st_h)) {
+    // the buffer and the image again (the pictures in flight are dropped); so do more bands, at a split screen's first
+    // own view, and other slots (frame generation turned on or off)
+    if (g_st_buf && (tw != g_st_w || th != g_st_h || pics != g_st_pics || g_frames != g_st_slots)) {
         vk_queue_lock();
         vkDeviceWaitIdle(c->device);
         vk_queue_unlock();
-        rt_log("gfx: the browser stream's picture goes from %dx%d to %dx%d", g_st_w, g_st_h, tw, th);
+        rt_log("gfx: the browser stream's picture goes from %dx%d to %dx%d, %d picture%s", g_st_w, g_st_h, tw, th, pics,
+               pics > 1 ? "s (each friend's own view)" : "");
         free_stream_cap();
     }
     if (!g_st_buf) {
         g_st_bytes = (VkDeviceSize)tw * th * 4;
-        VkBufferCreateInfo bi = {.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, .size = g_st_bytes * FRAMES,
+        VkBufferCreateInfo bi = {.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+                                 .size = g_st_bytes * (VkDeviceSize)pics * (VkDeviceSize)g_frames,
                                  .usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT};
         VmaAllocationCreateInfo ai = {.usage = VMA_MEMORY_USAGE_AUTO,
                                       .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT};
@@ -868,7 +888,7 @@ static int ensure_stream_cap(void) {
             rt_log("gfx: no readback buffer for the browser stream: it gets no picture");
             return 0;
         }
-        g_st_ptr = info.pMappedData, g_st_w = tw, g_st_h = th;
+        g_st_ptr = info.pMappedData, g_st_w = tw, g_st_h = th, g_st_pics = pics, g_st_slots = g_frames;
     }
     VkFormat f = g_sc_hdr ? VK_FORMAT_R8G8B8A8_UNORM : g_sc_fmt;
     if (f != VK_FORMAT_B8G8R8A8_UNORM && f != VK_FORMAT_B8G8R8A8_SRGB && f != VK_FORMAT_R8G8B8A8_SRGB)
@@ -876,8 +896,8 @@ static int ensure_stream_cap(void) {
     if (g_st_img && g_st_fmt != f) vmaDestroyImage(c->vma, g_st_img, g_st_img_alloc), g_st_img = VK_NULL_HANDLE;
     if (!g_st_img) {
         VkImageCreateInfo ci = {.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .imageType = VK_IMAGE_TYPE_2D, .format = f,
-                                .extent = {(uint32_t)g_st_w, (uint32_t)g_st_h, 1}, .mipLevels = 1, .arrayLayers = 1,
-                                .samples = VK_SAMPLE_COUNT_1_BIT, .tiling = VK_IMAGE_TILING_OPTIMAL,
+                                .extent = {(uint32_t)g_st_w, (uint32_t)(g_st_h * g_st_pics), 1}, .mipLevels = 1,
+                                .arrayLayers = 1, .samples = VK_SAMPLE_COUNT_1_BIT, .tiling = VK_IMAGE_TILING_OPTIMAL,
                                 .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                                 .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED};
         VmaAllocationCreateInfo ai = {.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE};
@@ -892,27 +912,64 @@ static int ensure_stream_cap(void) {
     return 1;
 }
 
-// dst (TRANSFER_SRC, the swapchain image just written) -> the stream's image -> the fence slot's part of the buffer.
-static void record_stream_cap(VkCommandBuffer cb, VkImage dst, unsigned fence_slot) {
+// dst (TRANSFER_SRC, the swapchain image just written) -> the stream's image, a band per picture -> the fence slot's
+// part of the buffer. pic: where the game's picture is in dst {x, y, w, h}, which the own views are cut from.
+static void record_stream_cap(VkCommandBuffer cb, VkImage dst, unsigned fence_slot, const int pic[4]) {
+    VkImageBlit bl[WEBPLAY_PICS];
+    VkBufferImageCopy bc[WEBPLAY_PICS];
+    uint32_t n = 0;
+    unsigned done = 0;
+    for (int k = 0; k < g_st_pics; k++) {
+        if (!(g_st_want & 1u << k)) continue;
+        int src[4] = {0, 0, (int)g_sc_ext.width, (int)g_sc_ext.height}, pw = g_st_w, ph = g_st_h;
+        if (k) {   // a player's view: its part of the picture, at most the stream's size, of its shape
+            if (!stream_view_rect(g_st_views, k, pic, src)) continue;
+            stream_fit(src[2], src[3], g_st_w, g_st_h, &pw, &ph);
+            if (pw <= 0 || ph <= 0) continue;
+        }
+        int y = g_st_h * k;
+        bl[n] = (VkImageBlit){.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1},
+                              .srcOffsets = {{src[0], src[1], 0}, {src[0] + src[2], src[1] + src[3], 1}},
+                              .dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1},
+                              .dstOffsets = {{0, y, 0}, {pw, y + ph, 1}}};
+        bc[n] = (VkBufferImageCopy){.bufferOffset = g_st_bytes * ((VkDeviceSize)fence_slot * g_st_pics + k),
+                                    .bufferRowLength = (uint32_t)g_st_w,
+                                    .imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1},
+                                    .imageOffset = {0, y, 0}, .imageExtent = {(uint32_t)pw, (uint32_t)ph, 1}};
+        g_st_pw[fence_slot][k] = pw, g_st_ph[fence_slot][k] = ph;
+        done |= 1u << k, n++;
+    }
+    if (!n) return;
     sync_barrier(cb, g_st_img, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_TRANSFER_BIT,
                  0, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-    VkImageBlit region = {
-        .srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, .srcOffsets = {{0, 0, 0}, {(int)g_sc_ext.width, (int)g_sc_ext.height, 1}},
-        .dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, .dstOffsets = {{0, 0, 0}, {g_st_w, g_st_h, 1}}};
-    vkCmdBlitImage(cb, dst, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, g_st_img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region,
+    vkCmdBlitImage(cb, dst, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, g_st_img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, n, bl,
                    VK_FILTER_LINEAR);
     sync_barrier(cb, g_st_img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                  VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_TRANSFER_BIT,
                  VK_ACCESS_2_TRANSFER_READ_BIT);
-    VkBufferImageCopy bc = {.bufferOffset = g_st_bytes * fence_slot, .imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1},
-                            .imageExtent = {(uint32_t)g_st_w, (uint32_t)g_st_h, 1}};
-    vkCmdCopyImageToBuffer(cb, g_st_img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, g_st_buf, 1, &bc);
+    vkCmdCopyImageToBuffer(cb, g_st_img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, g_st_buf, n, bc);
     VkMemoryBarrier2 mb = {.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2, .srcStageMask = VK_PIPELINE_STAGE_2_TRANSFER_BIT,
                            .srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT, .dstStageMask = VK_PIPELINE_STAGE_2_HOST_BIT,
                            .dstAccessMask = VK_ACCESS_2_HOST_READ_BIT};
     VkDependencyInfo d = {.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO, .memoryBarrierCount = 1, .pMemoryBarriers = &mb};
     vkCmdPipelineBarrier2(cb, &d);
-    g_st_pending[fence_slot] = 1;
+    g_st_pending[fence_slot] = done;
+}
+
+// The pictures slot's submission wrote, handed to stream_win.c's encoder threads (a copy there)
+static void push_stream_cap(unsigned slot) {
+    unsigned m = g_st_pending[slot];
+    g_st_pending[slot] = 0;
+    if (!m || !g_st_ptr) return;
+    VkCtx *c = vk_ctx();
+    WebplayPic pic[WEBPLAY_PICS] = {{0}};
+    for (int k = 0; k < g_st_pics; k++) {
+        if (!(m & 1u << k)) continue;
+        VkDeviceSize off = g_st_bytes * ((VkDeviceSize)slot * g_st_pics + k);
+        vmaInvalidateAllocation(c->vma, g_st_alloc, off, g_st_bytes);
+        pic[k] = (WebplayPic){g_st_ptr + off, g_st_pw[slot][k], g_st_ph[slot][k], g_st_w * 4};
+    }
+    webplay_push_views(pic, g_st_rgba);
 }
 
 int vk_thumbs_read(uint64_t frame, uint8_t *rgba) {
@@ -1123,13 +1180,7 @@ static int present_image(VkImage src, VkImageLayout layout, VkFormat fmt, int w,
         g_th_tag[g_th_pending[slot] % (uint64_t)g_th_n] = g_th_pending[slot];
         g_th_pending[slot] = 0;
     }
-    if (g_st_pending[slot]) {   // and the stream's picture: handed to stream_win.c's encoder thread, a copy here
-        g_st_pending[slot] = 0;
-        if (g_st_ptr) {
-            vmaInvalidateAllocation(c->vma, g_st_alloc, g_st_bytes * slot, g_st_bytes);
-            webplay_push_video(g_st_ptr + g_st_bytes * slot, g_st_w, g_st_h, g_st_w * 4, g_st_rgba);
-        }
-    }
+    push_stream_cap(slot);   // and the stream's pictures that fence's submission wrote
 
     int cx = 0, cy = 0, cw = w, ch = h;
     if (crop && crop[2] > 0 && crop[3] > 0) { cx = crop[0]; cy = crop[1]; cw = crop[2]; ch = crop[3]; }
@@ -1287,7 +1338,7 @@ static int present_image(VkImage src, VkImageLayout layout, VkFormat fmt, int w,
         last = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
         last_stage = VK_PIPELINE_STAGE_2_TRANSFER_BIT;
         last_write = 0;
-        record_stream_cap(cb, dst, slot);
+        record_stream_cap(cb, dst, slot, to);
     }
     vk_crumb_end(cb, VK_CRUMB_OP, tail);
     sync_barrier(cb, dst, last, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, last_stage, last_write, VK_PIPELINE_STAGE_2_NONE, 0);

@@ -831,6 +831,8 @@ static void rows_stream(void) {
     opt_choice_list("MKW_STREAM_KBPS", UI_MENU_STREAM_KBPS, kb_v, kb_n, 6, UI_MENU_STREAM_KBPS_DESC);
     static const char *const fps_v[] = {"30", "60"}, *const fps_n[] = {"30", "60"};
     opt_choice_list("MKW_STREAM_FPS", UI_MENU_STREAM_FPS, fps_v, fps_n, 2, UI_MENU_STREAM_FPS_DESC);
+    // off by default: the friends see the split screen as the game draws it (stream_win.c webplay_views)
+    opt_toggle("MKW_STREAM_OWN_VIEW", UI_MENU_STREAM_OWN_VIEW, UI_MENU_STREAM_OWN_VIEW_DESC);
 }
 
 // The network LAN play uses (MKW_LAN_IP): Automatic, then each address of a local network with its adapter's name, so

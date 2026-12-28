@@ -120,6 +120,9 @@ static const CfgRow rows[] = {
     S("STREAM_FPS", "stream", "30", "30|60", LIVE),   // the App IDs typed in the menu, comma-separated; the App ID row lists them
     // auto: H.264 from the GPU's encoder when every browser decodes it, VP8 otherwise; vp8 keeps VP8 (stream_win.c)
     S("STREAM_CODEC", "stream", "auto", "auto|vp8", LIVE),
+    // 1: in a split-screen race each browser gets its player's own view (stream_win.c webplay_views); 0, the default,
+    // the whole picture as the game shows it
+    S("STREAM_OWN_VIEW", "stream", "0", "0|1", LIVE),
     S("LAN", "language", "0", "0|1", RESTART),   // LAN play (sdk/ov/ov_socket.c), off until played between two PCs (#144)
     S("LAN_IP", NULL, "", NULL, RESTART),
     // the Internet LAN (sdk/ov/ov_inet.c): this player's name, shown to hosts and in a public host's announcement, and

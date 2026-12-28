@@ -4803,6 +4803,21 @@ msgid ""
 "sharpness."
 msgstr "60 أكثر سلاسة حيث تعمل اللعبة بـ 60، ويحتاج إلى قرابة ضعف معدل البت للوضوح نفسه."
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "يرى كل صديق منظوره الخاص"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr ""
+"في سباق الشاشة المقسومة، يرى كل صديق في المتصفح جزء الشاشة الخاص بلاعبه فقط، بحجم أكبر. إيقاف: "
+"يرى الجميع الشاشة المقسومة كاملة، كما على هذا الحاسوب. يحتفظ المتصفح الذي فيه يدا تحكم بالشاشة "
+"كاملة."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

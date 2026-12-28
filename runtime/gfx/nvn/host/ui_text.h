@@ -431,6 +431,8 @@ typedef enum {
     // the browser stream's quality rows (settings_tabs.cpp rows_stream): resolution, bit rate, frames a second
     UI_MENU_STREAM_RES, UI_MENU_STREAM_RES_DESC, UI_MENU_STREAM_KBPS, UI_MENU_STREAM_KBPS_DESC, UI_MENU_STREAM_FPS,
     UI_MENU_STREAM_FPS_DESC,
+    // its row for each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW)
+    UI_MENU_STREAM_OWN_VIEW, UI_MENU_STREAM_OWN_VIEW_DESC,
     // boot prewarm progress screen in the game window (ui/menu/menu.cpp, #1166)
     UI_PREWARM_TITLE, UI_PREWARM_LOADING, UI_PREWARM_PAIRS, UI_PREWARM_KEYS, UI_PREWARM_NOTE,
     UI_MENU_LAST_ID = UI_PREWARM_NOTE,

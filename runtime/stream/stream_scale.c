@@ -46,3 +46,22 @@ StreamQuality stream_level(StreamQuality q, int level) {
     if (q.kbps < 1000) q.kbps = 1000;
     return q;
 }
+
+void stream_fit(int fw, int fh, int mw, int mh, int *ow, int *oh) {
+    int w = fw < mw ? fw : mw, h = fh < mh ? fh : mh;
+    if (fw > 0 && fh > 0) {
+        int64_t a = (int64_t)w * fh, b = (int64_t)h * fw;   // w / h against fw / fh, within 1 %
+        if (a * 100 > b * 101) w = (int)((int64_t)h * fw / fh);
+        else if (b * 100 > a * 101) h = (int)((int64_t)w * fh / fw);
+    }
+    *ow = w & ~1, *oh = h & ~1;
+}
+
+int stream_view_rect(int views, int view, const int pic[4], int out[4]) {
+    if (views < 2 || views > 4 || view < 1 || view > views) return 0;
+    int hw = pic[2] / 2, hh = pic[3] / 2, k = view - 1;
+    out[0] = pic[0] + (k & 1 ? pic[2] - hw : 0), out[2] = hw;
+    if (views == 2) out[1] = pic[1], out[3] = pic[3];
+    else out[1] = pic[1] + (k & 2 ? pic[3] - hh : 0), out[3] = hh;
+    return out[2] > 0 && out[3] > 0;
+}

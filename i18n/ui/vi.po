@@ -4876,6 +4876,21 @@ msgid ""
 "sharpness."
 msgstr "60 mượt hơn ở những chỗ trò chơi chạy 60, và cần khoảng gấp đôi tốc độ bit để nét như cũ."
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "Mỗi bạn xem góc nhìn riêng"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr ""
+"Trong cuộc đua chia đôi màn hình, mỗi bạn trên trình duyệt chỉ thấy phần màn hình của người chơi "
+"mình, to hơn. Tắt: mọi người thấy toàn bộ màn hình chia, như trên PC này. Trình duyệt có hai tay "
+"cầm vẫn thấy toàn màn hình."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

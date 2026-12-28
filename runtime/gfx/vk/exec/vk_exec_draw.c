@@ -576,6 +576,11 @@ static int sh_many, sh_few;   // auto: 3+ views seen (sticky), and frames since 
 // The players' views logged when their count holds 60 frames in a row: a report's log then says it was split screen
 // (#1094 had no line that told, and the bot could not send it to #600). Frames without the shadow map leave it as is.
 static int views_now, views_for, views_logged = 1;
+// The same count for the browser stream's own views (vk_exec_player_views): taken after 10 frames in a row, so a race
+// start switches within a sixth of a second, with the present that last saw a shadow map; written here, read by the
+// present thread
+static int views_stable = 1;
+static uint64_t views_seen;
 static VkExecShadow SH;       // this frame's census so far
 
 static void shadow_init(void) {
@@ -615,6 +620,8 @@ static void shadow_frame(void) {
         else if (runs > 0 && sh_many && ++sh_few >= 60) sh_many = 0;
         if (runs > 0) {
             views_for = runs == views_now ? views_for + 1 : 1, views_now = runs;
+            if (views_for >= 10 && runs <= 4) __atomic_store_n(&views_stable, runs, __ATOMIC_RELAXED);
+            __atomic_store_n(&views_seen, SH.frame, __ATOMIC_RELEASE);
             if (views_for == 60 && runs != views_logged && runs <= 4) {
                 views_logged = runs;
                 if (runs > 1) rt_log("race: split screen with %d player views (shadow-map runs, 60 frames in a row)", runs);
@@ -634,6 +641,13 @@ static void shadow_frame(void) {
     }
     memset(&SH, 0, sizeof SH);
     SH.frame = vk_exec_presented;
+}
+
+// 1 to 4 players' views, from the shadow-map runs; 1 when no frame drew the shadow map in the last 30 presents (a menu,
+// a loading screen: the browser's whole picture again, stream_win.c webplay_views)
+int vk_exec_player_views(void) {
+    uint64_t at = __atomic_load_n(&views_seen, __ATOMIC_ACQUIRE), now = __atomic_load_n(&vk_exec_presented, __ATOMIC_RELAXED);
+    return at && now - at <= 30 ? __atomic_load_n(&views_stable, __ATOMIC_RELAXED) : 1;
 }
 
 // A draw counted into census c; a second view published as soon as observed, before the next present.

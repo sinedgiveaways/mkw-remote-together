@@ -678,8 +678,29 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Laissés : le traducteur de shaders en C (`f57a8f1e`, `7eab50d3`, `3616f0c8` : gros, change la préparation),
   `747231e4`/`24e21677` (Linux), `d5703ae4` (option), `b8fcff96` (distance de détail : fonctionnalité).
 - Tests : `tests/runtime` comme sur la PR #62 seule, plus de tests passés ; un nouveau test (`test_vk_sparse_aspect.py`)
-  échoue ici faute d'en-têtes Vulkan, comme d'autres. Pas encore construit ni joué : build de test sur cette branche.
+  échoue ici faute d'en-têtes Vulkan, comme d'autres. Build `mkw-test-05f8a8d` joué par le mainteneur : « 0 problème ».
   Rien ne prouve encore que ces commits règlent les arrêts de 0,3-1,8 s (les blocages corrigés sont définitifs).
+
+## Vue propre de chaque ami dans le navigateur (28/12/2026, Kiro, PR #62)
+
+- Demande : comme le GameShare de Mario Tennis Fever, chaque ami du navigateur ne reçoit que sa partie de l'écran
+  partagé. Le mainteneur : une option choisie par l'hôte, **désactivée par défaut** (l'écran partagé normal du jeu),
+  pas de version Steam (Remote Play diffuse l'écran lui-même), sur la PR #62.
+- Réglage `MKW_STREAM_OWN_VIEW` (0|1, LIVE), F1 > Multijoueur sous les lignes de qualité du flux, textes dans les
+  24 langues. Statut : **corrigé à vérifier** (rien de joué).
+- Détection : le recensement des passes de carte d'ombre de `vk_exec_draw.c` (mesuré mp2_sa/mp4_sa : 2 passes à 2
+  joueurs, 4 à 4) donne `vk_exec_player_views` après 10 images de suite, et 1 après 30 présentations sans carte
+  d'ombre. Écarté : le crochet d'aspect de `patches.c` (`aspect_widen` voit bien 640x720 / 640x360), car son jeu de
+  patchs n'est actif qu'avec `MKW_ASPECT` différent de 16:9.
+- Découpe : 2 joueurs, moitiés gauche/droite (uw14-split, 0,0,640,720 et 640,0,1280,720) ; 3-4, quarts dans l'ordre
+  gauche-droite puis haut-bas (`split_blit_offset`). Faite sur le GPU depuis l'image de la swapchain à sa résolution
+  (`gfx_present.c`, une bande par image dans l'image et le tampon du flux), chaque vue à la taille du flux de sa
+  propre forme (`stream_fit` : 8:9 à 2 joueurs). Le joueur N du navigateur (`c->player`, index du joueur du jeu)
+  prend la vue N ; un navigateur avec une 2e manette, ou un joueur au-delà des vues, garde l'image entière.
+- À vérifier au premier essai : que l'ordre des vues suit bien l'index des joueurs (joueur 2 = moitié droite) ; que la
+  course à 3 joueurs donne bien 3 passes ; que le passage course ↔ menus ne fait pas clignoter (nouvel encodeur à
+  chaque changement de taille). Lignes du journal : `stream: player N: their own view, V of a split screen of S` et
+  `stream: player N: the whole picture`.
 
 ## Transmettre une découverte
 
