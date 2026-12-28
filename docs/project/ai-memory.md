@@ -707,6 +707,8 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   même navigateur, mais la manette du joueur 2 est branchée sur le PC hôte (Steam Input) : rien ne le dit au jeu.
   Correction : bouton **View** sur la page (« mine » / « whole screen »), le choix de l'ami pour ce navigateur
   (message `{"type":"view","whole":1}`) ; l'hôte dit à la page quand la vue propre est possible (type 10).
+- `mkw-test-f16e2ac` : le mainteneur ne voyait pas le bouton (il n'apparaissait qu'en course partagée). Il apparaît
+  désormais dès que l'option est activée, avant la course aussi.
 
 ## Transmettre une découverte
 

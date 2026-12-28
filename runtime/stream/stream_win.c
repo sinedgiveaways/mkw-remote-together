@@ -98,7 +98,7 @@ enum { MAX_PADS = 3 };
 // if that was 60, then one resolution lower at a time); w_now, h_now, fps_now, kbps_now: what its encoder makes now;
 // drops: its delta frames its socket could not take at once. The s_* counters are its own, read by its log line.
 // view: the picture its encoder takes (webplay_views, the present thread): 0 the whole one, 1 to 4 its player's own
-// view of a split screen; view_can: it could have its own view now; want_whole: its page's View button chose the whole
+// view of a split screen; view_can: the host's option is on and it has one gamepad (its page shows View); want_whole: its page's View button chose the whole
 // screen; view_sent: what its page was last told (type 10, sent by its encoder thread), 0 nothing yet.
 typedef struct {
     SOCKET sock;
@@ -390,8 +390,8 @@ static const char k_page[] =
 "cDec++;if(vdec.decodeQueueSize>cQ)cQ=vdec.decodeQueueSize;}"
 "else if(t===2&&adec&&adec.state==='configured'&&audioOn){adec.decode(new EncodedAudioChunk({type:'key',timestamp:dv.getUint32(4,true)*1000,data:u.subarray(8)}));}"
 "else if(t===3){hostLayout=u[2];pl={0:u[1]};showPl();if(viewWhole&&ws&&ws.readyState===1)ws.send('{\"type\":\"view\",\"whole\":1}');}"
-// type 10: whether this browser can have its player's own view now (the host's option, a split-screen race), and the
-// view it gets (0: the whole screen). The View button shows while it can, or while the friend chose the whole screen
+// type 10: whether this browser may have its player's own view (the host's option on, one gamepad here), and the view
+// it gets now (0: the whole screen). The View button shows while it may, or while the friend chose the whole screen
 "else if(t===10){viewCan=u[1]===1;showView();}"
 "else if(t===5){pl[u[1]]=u[2];showPl();}else if(t===6){delete pl[u[1]];showPl();}"
 "else if(t===7){lastRtt=Math.max(1,Math.round(performance.now()-dv.getFloat64(1,true)));"
@@ -1113,16 +1113,18 @@ int webplay_video_wanted(int *w, int *h) {
 // a browser whose View button chose the whole screen (a friend beside it plays on a controller of the host's PC).
 unsigned webplay_views(int views) {
     if (!g_running) return 0;
-    int own = views >= 2 && views <= 4 && cfg_int("MKW_STREAM_OWN_VIEW") == 1;
+    // the option on: each page shows its View button (before a race too, so the friends choose before it starts:
+    // the first build showed it only in a split-screen race and the maintainer did not find it, 28/12/2026)
+    int opt = cfg_int("MKW_STREAM_OWN_VIEW") == 1, split = views >= 2 && views <= 4;
     unsigned m = 0;
     for (int i = 0; i < MAX_CLIENTS; i++) {
         Client *c = &g_cl[i];
         if (!c->active) continue;
-        int can = own && c->player >= 0 && c->player < views;
+        int can = opt && c->player >= 0;
         for (int k = 1; can && k < MAX_PADS; k++)
             if (c->pad_player[k] >= 0) can = 0;
         c->view_can = can;
-        int v = can && !c->want_whole ? c->player + 1 : 0;
+        int v = can && split && c->player < views && !c->want_whole ? c->player + 1 : 0;
         if (v != c->view) {
             c->view = v;
             if (v) rt_log("stream: player %d: their own view, %d of a split screen of %d", c->player + 1, v, views);
