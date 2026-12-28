@@ -9,6 +9,9 @@ windows.h, so it runs on every CI:
 - MKW_PROFILE_SLOW asks for a dump of a present at least that late, from 20 ms before the slow interval, only inside
   that window (cb1bd7ff: the loading's slow presents used up the 64 dumps before the race) and not while one is pending;
   MKW_PROFILE_AT writes the profile at its present.
+- unwind_copy holds the module of a frame outside the exe while it reads its unwind tables, and ends the chain when
+  that frame is in no module any more: a DLL unloaded meanwhile (ShellExecuteW's helpers, the F1 menu's links,
+  28/12/2026) made the sampler read an unmapped page. Every reference taken is given back.
 
 Usage: uv run pytest tests/runtime/core/diag/test_prof_win.py
 """
@@ -183,3 +186,81 @@ def test_slow_dumps_inside_the_world_clock_window(exe: Path) -> None:
 def test_no_window_dumps_every_slow_present(exe: Path) -> None:
     out = run(exe, "window", "", "1:0:10", "2:0:60", "done", "3:0:49", "4:0:50")
     assert out[1:] == ["frame 2 dump 2 from 80 ms before", "frame 4 dump 4 from 70 ms before", "writes 0"]
+
+
+UNWIND_HARNESS = r"""
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef uint64_t DWORD64;
+typedef uint32_t DWORD;
+typedef void *HMODULE;
+typedef const uint16_t *LPCWSTR;
+typedef struct { DWORD BeginAddress, EndAddress, UnwindData; } RUNTIME_FUNCTION, *PRUNTIME_FUNCTION;
+typedef struct { DWORD64 Rax, Rcx, Rdx, Rbx, Rsp, Rbp, Rsi, Rdi, R8, R9, R10, R11, R12, R13, R14, R15, Rip; } CONTEXT;
+#define GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS 4
+#define UNW_FLAG_NHANDLER 0
+#define PROF_DEPTH 32
+static uint8_t stk_buf[4096];
+static uintptr_t exe_lo = 0x140000000, exe_hi = 0x150000000;
+static const uintptr_t dll_lo = 0x7ff800000000, dll_hi = 0x7ff900000000;
+static int dll_loaded, refs, lookups;
+static int GetModuleHandleExW(DWORD flags, LPCWSTR at, HMODULE *out) {
+    uintptr_t a = (uintptr_t)at;
+    if (flags != GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS) return 0;
+    if (a >= exe_lo && a < exe_hi) return *out = (HMODULE)exe_lo, refs++, 1;
+    if (dll_loaded && a >= dll_lo && a < dll_hi) return *out = (HMODULE)dll_lo, refs++, 1;
+    return 0;
+}
+static int FreeLibrary(HMODULE m) { (void)m; refs--; return 1; }
+static RUNTIME_FUNCTION fn = {0x1000, 0x2000, 0x3000};
+static uint8_t unwind_info[8];   // the DLL's UNWIND_INFO: no frame register (byte 3)
+// the DLL's frames have unwind data: base is its image, which must be mapped to be read; the exe's are leaves here
+static PRUNTIME_FUNCTION RtlLookupFunctionEntry(DWORD64 rip, DWORD64 *base, void *h) {
+    (void)h;
+    lookups++;
+    if (rip >= dll_lo && rip < dll_hi) {
+        *base = dll_loaded ? (DWORD64)(uintptr_t)unwind_info - fn.UnwindData : (DWORD64)8 - fn.UnwindData;   // unmapped
+        return &fn;
+    }
+    return NULL;
+}
+static void RtlVirtualUnwind(int t, DWORD64 base, DWORD64 rip, PRUNTIME_FUNCTION f, CONTEXT *c, void **hd,
+                             DWORD64 *est, void *p) {
+    (void)t, (void)base, (void)rip, (void)f, (void)hd, (void)est, (void)p;
+    c->Rip = *(DWORD64 *)c->Rsp;   // as a leaf: the stub's frames are plain return addresses
+    c->Rsp += 8;
+}
+
+#include "unwind.inc"
+
+int main(int argc, char **argv) {
+    dll_loaded = !strcmp(argv[1], "loaded");
+    uint64_t stack[3] = {0x140001234, 0x140005678, 0};   // the DLL frame returns into the exe twice, then the end
+    memcpy(stk_buf, stack, sizeof stack);                // the sampler's copy of the stopped thread's stack
+    CONTEXT c = {0};
+    c.Rip = 0x7ff800001500;   // in the DLL
+    uint64_t chain[PROF_DEPTH];
+    uint32_t d = unwind_copy(&c, 0x1000, sizeof stack, chain);
+    printf("depth %u refs %d lookups %d\n", d, refs, lookups);
+    return 0;
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def unwind_exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    cut = srccut.function(SOURCE, "static uint32_t unwind_copy(")
+    return srccut.build(tmp_path_factory.mktemp("unwind"), UNWIND_HARNESS, {"unwind.inc": cut})
+
+
+def test_unwind_holds_a_dll_while_reading_it(unwind_exe: Path) -> None:
+    # the DLL frame, then the exe's two (leaves here); the DLL's reference given back
+    assert run(unwind_exe, "loaded") == ["depth 3 refs 0 lookups 3"]
+
+
+def test_unwind_stops_at_a_dll_unloaded_meanwhile(unwind_exe: Path) -> None:
+    # its tables are gone: the chain ends at that frame, nothing of it read
+    assert run(unwind_exe, "unloaded") == ["depth 1 refs 0 lookups 0"]

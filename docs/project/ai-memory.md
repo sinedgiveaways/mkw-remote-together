@@ -622,6 +622,35 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   (`C:\Users\...\Downloads\flight` pour `Downloads\mkw-together`).
 - Retour à « en attente » : un enregistrement chez un joueur qui a les arrêts (ou un PC à 6 cœurs) serait nécessaire.
 
+## Onglet Together et section du README (28/12/2026, branche `feat/together-tab`)
+
+- **Décision du mainteneur (28/12/2026)**, après la première version publique de Mario Tennis Fever Together (v1.0.0) :
+  MKW reçoit l'onglet « Together » et la section du README de Tennis (`runtime/ui/menu.cpp tab_together`, commits
+  `b3e0085` et `f99ce3c` de `sinedgiveaways/Mario-Tennis-Fever-Together`).
+- **Menu F1** : dernier onglet, après Cheat, nommé « Together » dans toutes les langues (`SAME` de
+  `tests/tools/i18n/test_catalog_ui_text.py`) : une ligne d'introduction, puis le titre de nos trois jeux (MKW Together,
+  Orbitals Together, Mario Tennis Fever Together) et sous chacun le lien vers sa page GitHub. A ou un clic l'ouvre
+  dans le navigateur (`plat_open_url`) ; la ligne affiche « Ouvert » ou « Le navigateur ne s'est pas ouvert » 3 s.
+  Code : `runtime/ui/menu/settings_tabs.cpp tab_together`.
+- **Hors des onglets de base** : `TAB_TOGETHER` (99) est en dehors de l'enum, comme les `TAB_MOD` des mods ;
+  `TAB_COUNT` et les indices de l'API plugin 6 (`settings_tab_count`, `settings_tab_record` : Screen..Hacks) ne
+  changent pas. Seul le menu F1 l'affiche (`settings_show_together` autour de `settings_tabs` dans
+  `ui/menu/menu.cpp`) ; la page Réglages de l'écran de démarrage ne l'a pas.
+- **README** (EN et FR) : section « ## Together games » juste avant la licence, dans le sommaire, comme celle de Tennis.
+- Vérifié : tests du catalogue et des syllabes hindi, compilation sans avertissement (`-Wall`) des fichiers touchés pour
+  Linux et Windows (llvm-mingw). Pas essayé dans le jeu.
+- Essai du mainteneur (`test-ec24157`, 28/12/2026, `logs.7z` de `mkw-analysis`) : **le jeu se fermait en ouvrant un
+  lien**. Cause : le profileur (`MKW_PROFILE`, actif chez le mainteneur) déroule la pile d'un thread après
+  `ResumeThread` ; `ShellExecuteW` charge puis libère les DLL du shell, et `unwind_copy` lisait les tables de déroulement
+  d'une DLL déjà démappée (FATAL 0xc0000005 à `mkw+0x35e1b`, `sampler_main` ; une fois aussi au démarrage, sans lien).
+  Corrigé (`c2fb9d9c`) : une référence au module (`GetModuleHandleExW`) le tient pendant la lecture, une frame hors de
+  tout module arrête la chaîne (`tests/runtime/core/diag/test_prof_win.py`).
+- **L'écran de démarrage proposait une vieille mise à jour** : `publish-test.yml` ne prenait que les tags `v0.*`, donc
+  ce build se nommait `0.15-73-gec24157f`, plus vieux que v1.0. Corrigé (`b1974b36`) : `--match 'v[0-9].[0-9]'` et
+  `'v[0-9].[0-9][0-9]'` (`1.0-30-g…`, que `update.py version_key` lit comme 1.0).
+- **Vérifié** par le mainteneur (`test-b1974b3`, 28/12/2026 : « c'est ok ») : onglet Together, liens ouverts sans
+  fermer le jeu, plus de mise à jour vers un vieux build.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

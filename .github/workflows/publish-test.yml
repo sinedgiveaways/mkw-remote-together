@@ -46,9 +46,11 @@ jobs:
       - name: Version
         id: ver
         run: |
-          # the last MKW Together tag (two numbers: v0.10), the commits since and this commit: "0.10-42-gabcdef1", which
-          # update.py reads back (own_commit) to know which test build this is; the upstream tags (v0.1.23) do not match
-          v=$(git describe --tags --match 'v0.[0-9]' --match 'v0.[0-9][0-9]' --dirty | sed 's/^v//')
+          # the last MKW Together tag (two numbers: v0.10, v1.0), the commits since and this commit: "1.0-42-gabcdef1",
+          # which update.py reads back (own_commit) to know which test build this is; the upstream tags (v0.1.23) do not
+          # match. v1.* was left out: a test build after v1.0 was named 0.15-73-gec24157f, older than v1.0, and the start
+          # screen offered it v1.0 or an older test build as an update (the maintainer, test-ec24157, 28/12/2026)
+          v=$(git describe --tags --match 'v[0-9].[0-9]' --match 'v[0-9].[0-9][0-9]' --dirty | sed 's/^v//')
           sha=$(git rev-parse --short=7 HEAD)
           echo "package version $v, commit $sha"
           echo "version=$v" >> "$GITHUB_OUTPUT"
