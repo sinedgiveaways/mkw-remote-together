@@ -28,14 +28,20 @@ Lire ce fichier avec [AGENTS.md](../../AGENTS.md). Pour une IA sans découverte 
 
 ## Échanger des données
 
-Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `analysis-data` de
-`sinedgiveaways/mkw-analysis`. L'IA doit avoir ce dépôt dans les dépôts autorisés de sa connexion GitHub.
+**Depuis le 28/12/2026 (décision du mainteneur), le dépôt d'analyse unique de nos trois jeux est
+`sinedgiveaways/Together-analysis` (privé)**, une release par jeu : `mkw-data` pour MKW Together (`orbitals-data`,
+`tennis-data` pour les deux autres). Le mainteneur y dépose ses archives (`.7z`, ZIP de diagnostic). L'IA doit avoir
+ce dépôt dans les dépôts autorisés de sa connexion GitHub.
 
-- Lister : `gh api repos/sinedgiveaways/mkw-analysis/releases/tags/analysis-data --jq '.assets[]|"\(.id) \(.name)"'`
-- Télécharger : `gh api -H "Accept: application/octet-stream" repos/sinedgiveaways/mkw-analysis/releases/assets/<id>`
+- Lister : `gh api repos/sinedgiveaways/Together-analysis/releases/tags/mkw-data --jq '.assets[]|"\(.id) \(.name)"'`
+- Télécharger : `gh api -H "Accept: application/octet-stream" repos/sinedgiveaways/Together-analysis/releases/assets/<id>`
   (`gh release download` échoue dans certains environnements).
 - Supprimer quand plus aucune piste ouverte n'en a besoin :
-  `gh api -X DELETE repos/sinedgiveaways/mkw-analysis/releases/assets/<id>`.
+  `gh api -X DELETE repos/sinedgiveaways/Together-analysis/releases/assets/<id>`.
+- **Avant** : release `analysis-data` de `sinedgiveaways/mkw-analysis`. Ses fichiers y restent tant qu'ils ne sont pas
+  copiés ou supprimés (mêmes commandes avec `mkw-analysis` et `analysis-data`). **Les builds de test** sont encore
+  publiés dans `mkw-analysis` (`publish-test.yml`, `update.py TEST_REPO`) : leur passage dans `Together-analysis`
+  attend un jeton du mainteneur (étape 2).
 - Ne jamais déposer de données du jeu dans un dépôt public, ni dans git (règle d'AGENTS.md).
 - **Consigne du mainteneur (25/12/2026)** : après chaque analyse, supprimer de la release le log (ou l'archive) dont la
   suite n'a plus besoin, une fois ses conclusions notées ici. Garder seulement ce qui sert encore à une piste ouverte.
