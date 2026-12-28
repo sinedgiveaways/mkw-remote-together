@@ -13,8 +13,9 @@ this file says how to work by them without wasting runs.
    success. Ask only when an unresolved choice materially changes the outcome.
 3. For lasting findings (a cause found, a fix verified, an approach ruled out), update docs/project/ai-memory.md in
    the same change, following the template at its end. Skip routine chats and duplicates.
-4. The maintainer's diagnostics and captures are on the private `sinedgiveaways/mkw-analysis` repository (see the
-   memory's « Échanger des données »), never in git or a public repository.
+4. The maintainer's diagnostics and captures are on the private `sinedgiveaways/Together-analysis` repository, release
+   `mkw-data` (the analysis repository of our three games since 28/12/2026; see the memory's « Échanger des données »),
+   never in git or a public repository.
 
 ## What this is
 
