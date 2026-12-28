@@ -622,6 +622,24 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   (`C:\Users\...\Downloads\flight` pour `Downloads\mkw-together`).
 - Retour à « en attente » : un enregistrement chez un joueur qui a les arrêts (ou un PC à 6 cœurs) serait nécessaire.
 
+## Onglet Together et section du README (28/12/2026, branche `feat/together-tab`)
+
+- **Décision du mainteneur (28/12/2026)**, après la première version publique de Mario Tennis Fever Together (v1.0.0) :
+  MKW reçoit l'onglet « Together » et la section du README de Tennis (`runtime/ui/menu.cpp tab_together`, commits
+  `b3e0085` et `f99ce3c` de `sinedgiveaways/Mario-Tennis-Fever-Together`).
+- **Menu F1** : dernier onglet, après Cheat, nommé « Together » dans toutes les langues (`SAME` de
+  `tests/tools/i18n/test_catalog_ui_text.py`) : une ligne d'introduction, puis le titre de nos trois jeux (MKW Together,
+  Orbitals Together, Mario Tennis Fever Together) et sous chacun le lien vers sa page GitHub. A ou un clic l'ouvre
+  dans le navigateur (`plat_open_url`) ; la ligne affiche « Ouvert » ou « Le navigateur ne s'est pas ouvert » 3 s.
+  Code : `runtime/ui/menu/settings_tabs.cpp tab_together`.
+- **Hors des onglets de base** : `TAB_TOGETHER` (99) est en dehors de l'enum, comme les `TAB_MOD` des mods ;
+  `TAB_COUNT` et les indices de l'API plugin 6 (`settings_tab_count`, `settings_tab_record` : Screen..Hacks) ne
+  changent pas. Seul le menu F1 l'affiche (`settings_show_together` autour de `settings_tabs` dans
+  `ui/menu/menu.cpp`) ; la page Réglages de l'écran de démarrage ne l'a pas.
+- **README** (EN et FR) : section « ## Together games » juste avant la licence, dans le sommaire, comme celle de Tennis.
+- Vérifié : tests du catalogue et des syllabes hindi, compilation sans avertissement (`-Wall`) des fichiers touchés pour
+  Linux et Windows (llvm-mingw). Pas essayé dans le jeu.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

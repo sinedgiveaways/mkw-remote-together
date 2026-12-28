@@ -54,6 +54,32 @@ msgctxt "UI_MENU_TAB_GRAPHICS"
 msgid "Graphics"
 msgstr "Графіка"
 
+#. The in-game menu's last tab, with our three games and their GitHub pages: "Together" in every language (the
+#. maintainer, 28/12/2026)
+msgctxt "UI_MENU_TAB_TOGETHER"
+msgid "Together"
+msgstr "Together"
+
+#. The Together tab's line above the three games' titles
+msgctxt "UI_MENU_TOGETHER_INTRO"
+msgid "Our three games, to play with your friends."
+msgstr "Наші три гри, щоб грати з друзями."
+
+#. The description of a game's row on the Together tab: the row shows the address of the game's page on GitHub
+msgctxt "UI_MENU_TOGETHER_LINK_DESC"
+msgid "Opens the game's GitHub page in your browser."
+msgstr "Відкриває сторінку гри на GitHub у вашому браузері."
+
+#. Beside a game's link for 3 seconds once the browser was asked to open it
+msgctxt "UI_MENU_TOGETHER_OPENED"
+msgid "Opened"
+msgstr "Відкрито"
+
+#. Beside a game's link for 3 seconds when the system did not take the address
+msgctxt "UI_MENU_TOGETHER_FAILED"
+msgid "The browser did not open"
+msgstr "Браузер не відкрився"
+
 #. The settings tab of the shortcuts the console does not have: "Cheat" in every language (the maintainer, 25/12/2026)
 msgctxt "UI_MENU_TAB_HACKS"
 msgid "Cheat"

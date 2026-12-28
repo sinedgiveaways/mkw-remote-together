@@ -13,6 +13,10 @@ typedef enum {
     UI_MENU_TITLE = UI_MENU_FIRST,
     UI_MENU_TAB_SCREEN, UI_MENU_TAB_SOUND, UI_MENU_TAB_CONTROLS, UI_MENU_TAB_GENERAL,
     UI_MENU_TAB_ADVANCED, UI_MENU_TAB_GRAPHICS,
+    // the in-game menu's Together tab (ui/menu/settings_tabs.cpp tab_together): its name, "Together" in every language
+    // (the maintainer, 28/12/2026), its line above the games, a game's link row's help and the note beside it
+    UI_MENU_TAB_TOGETHER, UI_MENU_TOGETHER_INTRO, UI_MENU_TOGETHER_LINK_DESC, UI_MENU_TOGETHER_OPENED,
+    UI_MENU_TOGETHER_FAILED,
     UI_MENU_CONTINUE, UI_MENU_QUIT,
     UI_MENU_RESTART,          // Restart game: the game ends as with Quit game and starts again (both menus)
     UI_MENU_ON, UI_MENU_OFF, UI_MENU_AUTO, UI_MENU_DEFAULT_MARK,      // "default" beside the default value
