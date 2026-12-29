@@ -214,7 +214,7 @@ def release_json(endpoint: str, game: Path | None):
 
 def version_key(v: str) -> tuple[int, int, int] | None:
     """(major, minor, patch) of a tag or of rt_port_version ("0.1.2-12-g1c15097" counts as 0.1.2); None for "dev".
-    MKW Together's tags have two numbers (v0.7, v0.8): the patch is then 0."""
+    MKW Together's tags had two numbers until v1.0 (v0.7, v0.8): the patch is then 0; v1.0.1 has three."""
     m = re.match(r"v?(\d+)\.(\d+)(?:\.(\d+))?", v)
     return (int(m[1]), int(m[2]), int(m[3] or 0)) if m else None
 

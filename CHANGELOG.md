@@ -4,6 +4,48 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 1.0.1
+
+MKW Together 1.0.1: **each friend in a browser can see only their own view** of a split-screen race, and the fixes of
+mkw-recomp 0.1.28 for freezes, memory leaks and crashes on Windows. 1.0 offers the update on its start screen.
+
+### Changes
+
+- **Each friend sees their own view** (F1 > Multiplayer, off by default): in a split-screen race each friend in a
+  browser gets only their player's part of the screen (a half with two players, a quarter with three or four), cut
+  at the host window's resolution. Off, everyone sees the whole split screen as before; the host's screen never
+  changes. The page's **View** button picks another player's view or the whole screen, for friends who watch one
+  browser together or play on a controller of the host's PC. Not for Steam Remote Play, which streams the screen.
+- **Fewer freezes and crashes** (mkw-recomp 0.1.28): three hangs that never ended fixed; a full VRAM or a short page
+  file no longer stops or closes the game (it waits, or makes the work again); some 400 MiB an hour of RAM given
+  back; DLSS no longer leaks with NVIDIA's 610.88 driver; the game's code is read at the start, not during the race
+  load; the game ends at once after a fatal error.
+- **Graphics** (mkw-recomp 0.1.28): the sea's whirlpools on NVIDIA, the grass and flowers kept on courses, terrain
+  no longer dark on 4-6 GB cards, the race's haze no longer flashes white, AMD's late 2025 Windows drivers, an
+  NVIDIA shader cache the driver no longer reads made again.
+- **CPUs with 4 processors or fewer, and 8 to 11** (mkw-recomp 0.1.28): the replay's threads are placed and given
+  their priority so frames come more evenly.
+- **Together tab** (F1): our three games (MKW Together, Orbitals Together, Mario Tennis Fever Together) and their
+  GitHub pages.
+- Opening a link no longer closes the game when the profiler is on.
+
+### Tested
+
+- Played by the owner on Windows (28/12/2026): the fixes of 0.1.28 in races with no problem; each friend's own view
+  with two browsers in races of two, three and four players (the halves and the quarters, the View button's picks,
+  the whole picture back in the menus); the Together tab and its links.
+- Checked by tests: the view's rectangles and sizes, the players' views counted from the shadow-map passes, the
+  browser page's View button.
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- With two players each friend's view is 8:9, as the game draws it, with bars at the sides of a wide browser; the
+  minimap in the middle of the screen is cut in half.
+- A friend's view follows their gamepad's player number: when the host's PC has a second controller that does not
+  play, a friend may need the View button to pick their player.
+- As in 1.0: LAN over the internet needs one of the two networks to let the other in.
+
 ## 1.0
 
 MKW Together 1.0: **public games over the internet**. A host can list its Internet LAN game for every player of the
