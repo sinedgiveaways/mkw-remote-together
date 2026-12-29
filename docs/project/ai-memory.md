@@ -558,6 +558,15 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Le mainteneur a choisi « 1.0 » plutôt que « 0.16 » ; `update.py version_key` lit `v1.0` comme (1, 0, 0) : 0.15 la
   propose.
 
+## Version 1.0.1 publiée (29/12/2026)
+
+- Le mainteneur a choisi « 1.0.1 » plutôt que « 1.1 ». PR #67 (section `## 1.0.1` du CHANGELOG : vue propre de chaque
+  ami, corrections de mkw-recomp 0.1.28, onglet Together), tag `v1.0.1` sur `da0fbaf6`, run Release 52416365713,
+  brouillon publié (`latest`). SHA-256 : `526e211b…` (`mkw-together-v1.0.1-windows-x64.zip`) et `a03f17cb…`
+  (`-noavx2`). README FR et EN mis à jour.
+- Trois chiffres désormais : `publish-test.yml` reconnaît aussi `v[1-9].[0-9].[0-9]` (et deux chiffres au dernier),
+  pour qu'un build de test après v1.0.1 se nomme `1.0.1-N-g…` et non `1.0-N-g…`, plus vieux que v1.0.1.
+
 ## Bibliothèque commune avec Orbitals Together (26/12/2026, branche `feat/shared-library`)
 
 - Demande du mainteneur : une bibliothèque commune aux deux lanceurs, en **copie synchronisée** (pas de sous-module).
