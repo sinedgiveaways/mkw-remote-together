@@ -30,6 +30,8 @@ extern "C" {
 #include "stream/stream.h"
 #include "sysinfo.h"
 #include "ui/menu/menu.h"
+#include "host.h"
+#include "players.h"
 #include "sdk/ov/ov_inet.h"
 #include "sdk/ov/ov_lanif.h"
 #include "ui_text.h"
@@ -1054,6 +1056,35 @@ static void rows_updates(void) {
 
 // LAN play and the remote players (the languages went to Screen, the update check and the test builds to Advanced, and
 // the start screen and interface choices went with the native interface, 25/12/2026).
+// The profile's name (core/base/players.h): the start screen's Profiles page names it, but RecompLauncher skips that
+// screen, so its players stayed "Player" in every race (a player's report, 29/12/2026). Written as it is typed into
+// the profile played (rt_config()->profile) once it is not empty after cleaning; Enter says it. The hint is the name
+// the game shows now (player_name_or: without nickname.txt, the Internet LAN name).
+static void rows_profile(void) {
+    opt_group(UI_MENU_GROUP_PROFILE);
+    const char *dir = rt_config()->profile;
+    static char name[PLAYER_NAME_BYTES], shown[PLAYER_NAME_BYTES];
+    static bool read;
+    if (!read) {
+        if (player_has_name(dir)) player_name(dir, name);
+        read = true;
+    }
+    player_name_or(dir, cfg_get("MKW_INET_NAME"), shown);
+    char before[sizeof name];
+    memcpy(before, name, sizeof name);
+    bool enter = opt_text_field("##profile_name", UI_MENU_PROFILE_NAME, UI_MENU_PROFILE_NAME_DESC, name, sizeof name,
+                                PLAYER_NAME_CHARS, shown);
+    char clean[PLAYER_NAME_BYTES];
+    player_name_clean(name, clean);
+    if (strcmp(before, name) && clean[0]) player_name_set(dir, clean);
+    if (enter && clean[0]) {
+        rt_log("players: profile name set in F1 (%d bytes)", (int)strlen(clean));   // the name itself stays out of the log
+        char text[160];
+        snprintf(text, sizeof text, menu_text(UI_NOTICE_PROFILE_NAME_SET), clean);
+        menu_notice(text, 6);
+    }
+}
+
 static void tab_general(float scale) {
     opt_begin("##general", scale);
     opt_group(UI_MENU_GROUP_LAN);   // its own heading, as LAN over the internet's below (the maintainer, 25/12/2026)
@@ -1062,6 +1093,7 @@ static void tab_general(float scale) {
     rows_inet();         // sdk/ov/ov_inet.c
     rows_remote_play();   // its own group: last, so no row of the tab falls under its heading
     rows_stream();        // and the browser stream's, after it
+    rows_profile();       // its own heading too, after them: the LAN heading stays first (the maintainer, 25/12/2026)
     opt_end();
 }
 

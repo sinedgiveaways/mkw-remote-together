@@ -731,6 +731,21 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   mini-carte du milieu coupée en deux). Choix du mainteneur : on reste comme ça (pas de 32:9 pour l'hôte, pas de bande
   centrale élargie).
 
+## Nom en course sous RecompLauncher (29/12/2026, Kiro, branche `fix/profile-name`)
+
+- Rapport d'un joueur (RecompLauncher, 1.0) : « Player » pour tous les joueurs en course, même après avoir tapé un
+  pseudo. Cause trouvée par le joueur et confirmée dans le code : le nom vient de `profile/nickname.txt`
+  (`ov_system.c` `ov_nickname`, `players.c`), que seule la page Profiles de l'écran de démarrage écrit ; sous
+  RecompLauncher cet écran est sauté (`launcher.cpp` `launcher_start`, sauf View / Select tenu au lancement). Le pseudo
+  de F1 > Multijoueur (`MKW_INET_NAME`) ne sert qu'au LAN par internet. Créer le fichier à la main règle le problème
+  (le joueur : `account: nickname 'MiDooM'`). Le rapport 236923 (le début du journal manquait) a été supprimé.
+- Correction (choix du mainteneur, A + B) : A, sans `nickname.txt` le jeu prend `MKW_INET_NAME` coupé à 10 caractères
+  (`player_name_or`) ; B, groupe **Profile** en bas de F1 > Multijoueur, ligne **Profile name** qui écrit
+  `nickname.txt` du profil joué (`player_name_set`), textes dans les 24 langues. Statut : **vérifié** par le
+  mainteneur en LAN local (`mkw-test-bdfe6e9`, 29/12/2026) : « je vois bien les noms de chaque joueur ».
+- À vérifier en jeu : que le jeu relit le nom sans redémarrer (le journal dit `account: nickname` à chaque changement ;
+  la description demande de redémarrer si l'ancien nom reste).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

@@ -39,7 +39,8 @@ void player_name_clean(const char *name, char *out) {
     out[n] = 0;
 }
 
-void player_name(const char *dir, char *out) {
+// dir's nickname.txt cleaned into out ("" when missing or empty)
+static void read_name(const char *dir, char *out) {
     char path[PLAT_PATH_MAX * 2];
     snprintf(path, sizeof path, "%s/nickname.txt", dir);
     uint64_t size = 0;
@@ -50,6 +51,22 @@ void player_name(const char *dir, char *out) {
         player_name_clean(text, out);
         free(text);
     }
+}
+
+void player_name(const char *dir, char *out) {
+    read_name(dir, out);
+    if (!out[0]) snprintf(out, PLAYER_NAME_BYTES, "%s", PLAYER_DEFAULT_NAME);
+}
+
+int player_has_name(const char *dir) {
+    char name[PLAYER_NAME_BYTES];
+    read_name(dir, name);
+    return name[0] != 0;
+}
+
+void player_name_or(const char *dir, const char *fallback, char *out) {
+    read_name(dir, out);
+    if (!out[0]) player_name_clean(fallback, out);
     if (!out[0]) snprintf(out, PLAYER_NAME_BYTES, "%s", PLAYER_DEFAULT_NAME);
 }
 
@@ -120,6 +137,13 @@ int player_create(const char *base, const char *name, char *id_out, size_t cap) 
     }
     rt_log("players: new player %s in %s", id_out, dir);
     return 1;
+}
+
+int player_name_set(const char *dir, const char *name) {
+    plat_file_mkdir_p(dir);
+    int ok = write_name(dir, name);
+    if (!ok) rt_log("players: cannot name the player in %s", dir);
+    return ok;
 }
 
 int player_rename(const char *base, const char *id, const char *name) {

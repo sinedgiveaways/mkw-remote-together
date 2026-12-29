@@ -4679,6 +4679,29 @@ msgstr ""
 "화면 분할 레이스에서 브라우저의 친구는 각자 자기 플레이어의 화면 부분만 더 크게 봅니다. 끄기: 이 PC처럼 모두 분할 화면 전체를 봅니다. 컨트롤러가 두 개인 브라우저는 "
 "전체 화면을 유지합니다."
 
+#. F1 > Multiplayer > Profile: the name shown above the kart (profile/nickname.txt)
+msgctxt "UI_MENU_GROUP_PROFILE"
+msgid "Profile"
+msgstr "프로필"
+
+msgctxt "UI_MENU_PROFILE_NAME"
+msgid "Profile name"
+msgstr "프로필 이름"
+
+msgctxt "UI_MENU_PROFILE_NAME_DESC"
+msgid ""
+"The name shown above your kart and to the other players in a race (10 letters at most), as the "
+"start screen's Profiles page names it. Type it on the keyboard while this row is selected. "
+"Without one, the game shows your Internet LAN player name, else Player. If a race still shows the "
+"old name, restart the game."
+msgstr ""
+"레이스에서 내 카트 위에 표시되고 다른 플레이어에게 보이는 이름입니다(최대 10자). 시작 화면의 Profiles 페이지에서 정하는 이름과 같습니다. 이 줄을 선택한 채 "
+"키보드로 입력하세요. 이름이 없으면 인터넷 LAN 플레이어 이름이, 그것도 없으면 Player가 표시됩니다. 레이스에 예전 이름이 계속 보이면 게임을 다시 시작하세요."
+
+msgctxt "UI_NOTICE_PROFILE_NAME_SET"
+msgid "Your profile name is now %s."
+msgstr "프로필 이름이 이제 %s입니다."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

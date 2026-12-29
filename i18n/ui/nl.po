@@ -4941,6 +4941,31 @@ msgstr ""
 "eigen speler, groter. Uit: iedereen ziet het hele gedeelde scherm, zoals op deze pc. Een browser "
 "met twee controllers houdt het hele scherm."
 
+#. F1 > Multiplayer > Profile: the name shown above the kart (profile/nickname.txt)
+msgctxt "UI_MENU_GROUP_PROFILE"
+msgid "Profile"
+msgstr "Profiel"
+
+msgctxt "UI_MENU_PROFILE_NAME"
+msgid "Profile name"
+msgstr "Profielnaam"
+
+msgctxt "UI_MENU_PROFILE_NAME_DESC"
+msgid ""
+"The name shown above your kart and to the other players in a race (10 letters at most), as the "
+"start screen's Profiles page names it. Type it on the keyboard while this row is selected. "
+"Without one, the game shows your Internet LAN player name, else Player. If a race still shows the "
+"old name, restart the game."
+msgstr ""
+"De naam boven je kart die de andere spelers in de race zien (hoogstens 10 tekens), zoals de "
+"Profiles-pagina van het startscherm hem geeft. Typ hem op het toetsenbord terwijl deze regel "
+"geselecteerd is. Zonder naam toont het spel je spelersnaam voor LAN via internet, anders Player. "
+"Toont een race nog de oude naam, start het spel dan opnieuw."
+
+msgctxt "UI_NOTICE_PROFILE_NAME_SET"
+msgid "Your profile name is now %s."
+msgstr "Je profielnaam is nu %s."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

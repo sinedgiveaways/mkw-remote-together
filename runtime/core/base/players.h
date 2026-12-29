@@ -32,6 +32,15 @@ int players_list(const char *base, Player *out, int cap);
 void player_dir(const char *base, const char *id, char *out, size_t cap);
 // The name in folder dir: its nickname.txt, else PLAYER_DEFAULT_NAME. out holds PLAYER_NAME_BYTES.
 void player_name(const char *dir, char *out);
+// Whether folder dir's nickname.txt holds a name (not empty once cleaned).
+int player_has_name(const char *dir);
+// The name the game shows: dir's nickname.txt; without one, fallback (F1 > Multiplayer's player name, MKW_INET_NAME)
+// cut to PLAYER_NAME_CHARS; else PLAYER_DEFAULT_NAME. Under RecompLauncher the start screen and its Profiles page are
+// skipped, so nickname.txt was never written and every player was "Player" (a player's report, 29/12/2026).
+void player_name_or(const char *dir, const char *fallback, char *out);
+// Writes name (cleaned) into folder dir's nickname.txt, the folder made if missing (F1's Profile name row). 1 when
+// written; 0 when the name is empty after player_name_clean or the file cannot be written.
+int player_name_set(const char *dir, const char *name);
 // name cut to what the console takes: control characters dropped, spaces trimmed, at most PLAYER_NAME_CHARS
 // characters and 32 bytes, whole UTF-8 sequences only. out holds PLAYER_NAME_BYTES; "" when nothing is left.
 void player_name_clean(const char *name, char *out);

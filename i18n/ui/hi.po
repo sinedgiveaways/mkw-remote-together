@@ -4883,6 +4883,31 @@ msgstr ""
 "देखता है। बंद: सब पूरी स्प्लिट स्क्रीन देखते हैं, जैसे इस पीसी पर। दो गेमपैड वाला ब्राउज़र पूरी "
 "स्क्रीन रखता है।"
 
+#. F1 > Multiplayer > Profile: the name shown above the kart (profile/nickname.txt)
+msgctxt "UI_MENU_GROUP_PROFILE"
+msgid "Profile"
+msgstr "प्रोफ़ाइल"
+
+msgctxt "UI_MENU_PROFILE_NAME"
+msgid "Profile name"
+msgstr "प्रोफ़ाइल का नाम"
+
+msgctxt "UI_MENU_PROFILE_NAME_DESC"
+msgid ""
+"The name shown above your kart and to the other players in a race (10 letters at most), as the "
+"start screen's Profiles page names it. Type it on the keyboard while this row is selected. "
+"Without one, the game shows your Internet LAN player name, else Player. If a race still shows the "
+"old name, restart the game."
+msgstr ""
+"रेस में आपके कार्ट के ऊपर दिखने वाला और दूसरे खिलाड़ियों को दिखने वाला नाम (ज़्यादा से ज़्यादा 10 "
+"अक्षर), जैसा स्टार्ट स्क्रीन के Profiles पेज पर रखा जाता है। यह पंक्ति चुनी होने पर कीबोर्ड से "
+"लिखें। नाम न हो तो गेम इंटरनेट LAN वाला आपका खिलाड़ी नाम, वरना Player दिखाता है। अगर रेस में अब "
+"भी पुराना नाम दिखे, तो गेम फिर से शुरू करें।"
+
+msgctxt "UI_NOTICE_PROFILE_NAME_SET"
+msgid "Your profile name is now %s."
+msgstr "आपकी प्रोफ़ाइल का नाम अब %s है।"
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

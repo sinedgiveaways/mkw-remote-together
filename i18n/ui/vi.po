@@ -4891,6 +4891,31 @@ msgstr ""
 "mình, to hơn. Tắt: mọi người thấy toàn bộ màn hình chia, như trên PC này. Trình duyệt có hai tay "
 "cầm vẫn thấy toàn màn hình."
 
+#. F1 > Multiplayer > Profile: the name shown above the kart (profile/nickname.txt)
+msgctxt "UI_MENU_GROUP_PROFILE"
+msgid "Profile"
+msgstr "Hồ sơ"
+
+msgctxt "UI_MENU_PROFILE_NAME"
+msgid "Profile name"
+msgstr "Tên hồ sơ"
+
+msgctxt "UI_MENU_PROFILE_NAME_DESC"
+msgid ""
+"The name shown above your kart and to the other players in a race (10 letters at most), as the "
+"start screen's Profiles page names it. Type it on the keyboard while this row is selected. "
+"Without one, the game shows your Internet LAN player name, else Player. If a race still shows the "
+"old name, restart the game."
+msgstr ""
+"Tên hiện trên kart của bạn và cho người chơi khác thấy khi đua (tối đa 10 chữ), giống tên ở trang "
+"Profiles của màn hình bắt đầu. Gõ bằng bàn phím khi dòng này được chọn. Nếu chưa có tên, trò chơi "
+"hiện tên người chơi LAN qua internet của bạn, nếu không thì Player. Nếu cuộc đua vẫn hiện tên cũ, "
+"hãy khởi động lại trò chơi."
+
+msgctxt "UI_NOTICE_PROFILE_NAME_SET"
+msgid "Your profile name is now %s."
+msgstr "Tên hồ sơ của bạn giờ là %s."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

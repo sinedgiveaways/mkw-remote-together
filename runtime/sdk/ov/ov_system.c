@@ -602,7 +602,8 @@ static void ov_user_existence(Cpu *c) {
 }
 
 // Result GetNickname(Nickname *out, const Uid &): 33 bytes, NUL-terminated UTF-8; the name the launcher's Profiles
-// page gave the player (core/base/players.h), also what LAN players see
+// page gave the player (core/base/players.h), also what LAN players see; without one (RecompLauncher skips that page),
+// F1 > Multiplayer's player name (player_name_or)
 static void ov_nickname(Cpu *c) {
     char *out = arg_p(c, 0);
     plat_mutex_lock(&account_lock);
@@ -611,9 +612,13 @@ static void ov_nickname(Cpu *c) {
     plat_mutex_unlock(&account_lock);
     if (ok) {
         char name[PLAYER_NAME_BYTES];
-        player_name(rt_config()->profile, name);
-        static int logged;   // once: the game asks again on every screen that shows it
-        if (!logged++) rt_log("account: nickname '%s' (%s)", name, rt_config()->profile);
+        player_name_or(rt_config()->profile, cfg_get("MKW_INET_NAME"), name);
+        static char said[PLAYER_NAME_BYTES];   // said when it changes: the game asks again on every screen that shows it
+        if (strcmp(said, name)) {
+            rt_log("account: nickname '%s' (%s%s)", name, rt_config()->profile,
+                   player_has_name(rt_config()->profile) ? "" : ", no nickname.txt: F1's player name or the default");
+            snprintf(said, sizeof said, "%s", name);
+        }
         memset(out, 0, PLAYER_NAME_BYTES);
         memcpy(out, name, strlen(name));
     }
