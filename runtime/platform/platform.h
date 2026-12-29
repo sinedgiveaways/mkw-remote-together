@@ -356,6 +356,7 @@ void plat_aligned_free(void *p);
 
 // ---- process
 _Noreturn void plat_exit(int code);       // ends the process at once: other threads stop, no atexit handlers run
+_Noreturn void plat_exit_now(int code);   // the same after a fatal error: nothing but the flushed output, no DLL's say
 int plat_setenv(const char *name, const char *value);    // value NULL or "" removes it; 1 on success
 uint32_t plat_process_id(void);
 // CPU time of the process since it started (user and kernel), and wall time since it started, in ns; 0 when unknown.
@@ -549,6 +550,10 @@ void *plat_lib_sym(void *lib, const char *name);
 typedef struct PlatHandlers PlatHandlers;
 PlatHandlers *plat_handlers_save(void);
 int plat_handlers_restore(PlatHandlers *h);
+
+// Reads the file of the library (or executable) that holds code into memory, on a thread of its own: its pages come
+// from the disk now, in order, and not one by one the first time each is run. They stay reclaimable (file cache).
+void plat_lib_read_ahead(const void *code);
 
 // ---- power profile: the system's power profile ("performance", "power-saver") held while the process runs, released
 // when it ends (Linux: power-profiles-daemon's HoldProfile, linux_power.c). 1 when held; why gets the daemon and its

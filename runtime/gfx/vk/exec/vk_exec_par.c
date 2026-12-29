@@ -493,7 +493,8 @@ static int chunk_size(int k, int C) {
     return s < C ? s : C;
 }
 
-// MKW_REPLAY_PAR_COST (off by default; "ab"): chunks cut by what their draws cost as well as by their count. A
+// MKW_REPLAY_PAR_COST (on with 8 to 11 logical CPUs, cost_default; "ab"): chunks cut by what their draws cost as well as
+// by their count. A
 // race submission's draws do not cost alike: in a 1-player Grand Prix after 54431c7e, chunk 6 recorded 370 draws in
 // 1.68 ms and chunk 3 324 in 0.79 (0.29 against 0.15 us an op), and chunk 6 was ready last in 66 of 181 windows,
 // 0.41 ms after the one before it (median, p90 0.85; 5900X, 5 threads, ch-base-2, 08/12/2026). The submission is about
@@ -504,7 +505,7 @@ static int chunk_size(int k, int C) {
 // world clock (ch-cost-60a/60b, 139 pairs, 1 player, 1440p, MKW_FPS=60, 3080 Ti): replay -0.74 ms a frame (median
 // -0.80, better in 83 % of the pairs), the wait for chunks after the walk -0.69, GPU +0.03 (median -0.01), 1.3 more
 // chunks a submission, the frame unchanged (held at 60). With 4 players no chunk comes near the cap (~1 ms against ~5)
-// and cost_begin leaves the walk as it was (sp4-cost-a). Off by default: each chunk more ends its pass behind a full
+// and cost_begin leaves the walk as it was (sp4-cost-a). Off elsewhere: each chunk more ends its pass behind a full
 // barrier, which a slow GPU pays (+0.28 ms of GPU for 1.9 more chunks, the 3080 Ti held at 390 MHz, 02/12/2026).
 // The profile of a submission of `draws` draws: the one within a quarter of its draws (the closest), else with learn
 // the least recently used one, emptied; -1 when none matches and learn is 0.
@@ -1138,16 +1139,25 @@ void vk_exec_par_place(const uint64_t *masks, int n, int active) {
     __atomic_add_fetch(&place_gen, 1, __ATOMIC_RELEASE);
 }
 
+static int thread_prio;   // PLAT_PRIO_NORMAL
+void vk_exec_par_priority(int prio) { __atomic_store_n(&thread_prio, prio, __ATOMIC_RELAXED); }
+
 int vk_exec_par_threads(void) { return P.subs ? P.threads : 0; }
 
-// A thread late from the previous job takes nothing of the next one: its generation no longer matches.
+// A thread late from the previous job takes nothing of the next one: an index is claimed only while P.next still holds
+// the thread's own generation. Added to it blindly and compared after, a late thread used up an index of the next job
+// that nobody then recorded, and send_ready waited for it for good (04/12/2026: a capture's replay with a thread made
+// late had no end after 240 s).
 static void take_chunks(int t, uint32_t gen) {
     int active = __atomic_load_n(&place_active, __ATOMIC_RELAXED);
     if (t && active && t > active) return;   // MKW_REPLAY_L3: more threads than it has cores for
     for (;;) {
-        uint64_t v = __atomic_fetch_add(&P.next, 1, __ATOMIC_ACQ_REL);
+        uint64_t v = __atomic_load_n(&P.next, __ATOMIC_ACQUIRE);
+        do
+            if ((uint32_t)(v >> 32) != gen) return;
+        while (!__atomic_compare_exchange_n(&P.next, &v, v + 1, 1, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE));
         int k = (int)(uint32_t)v;
-        if ((uint32_t)(v >> 32) != gen || !chunk_wait(k, gen)) return;
+        if (!chunk_wait(k, gen)) return;
         k = P.reverse ? P.nch - 1 - k : k < P.norder && P.order[k] < P.nch ? P.order[k] : k;
         chunk_record(k, t, 0);
         plat_mutex_lock(&P.lock);   // the replay thread may wait for this chunk to send it (send_ready)
@@ -1162,6 +1172,7 @@ static void take_chunks(int t, uint32_t gen) {
 static void worker_main(void *arg) {
     int t = (int)(intptr_t)arg;
     uint32_t seen = 0, placed = 0;
+    int prio = PLAT_PRIO_NORMAL;
     for (;;) {
         plat_mutex_lock(&P.lock);
         while (P.gen == seen) plat_cond_wait(&P.work, &P.lock);
@@ -1173,9 +1184,29 @@ static void worker_main(void *arg) {
             if (m) plat_thread_affinity(NULL, m);
             placed = pg;
         }
+        int want = __atomic_load_n(&thread_prio, __ATOMIC_RELAXED);
+        if (want != prio) plat_thread_priority(want), prio = want;
         if (t <= __atomic_load_n(&P.threads_now, __ATOMIC_ACQUIRE)) take_chunks(t, seen);
     }
 }
+
+// Threads that record chunks, besides the replay thread, by logical CPUs (MKW_REPLAY_PAR_THREADS).
+// 5 from 12: in a 2-player race the replay waited 6.3 ms a frame for its chunks with the 3 threads busy 6.4 ms each
+// (off-CPU profile, sim2-off2); with 5 its median went from 15.4-15.9 ms to 13.9 and the frame from 22.1-22.9 to 21.1
+// (Ryzen 5 7535HS, 6 cores and 12 threads, simulated GPU; sim2-t5b against sim2-t3b, sim2-tr and sim2-notr).
+// 4 from 8 (3 before): the same wait with 1 player, 7.4-8.2 ms a frame with the 3 threads busy 7-8 ms each. MKW_AB with
+// 3 and 4 threads, 4 runs of 2 races at 150cc: replay -0.87 to -1.52 ms, stutters 51 -> 43 a minute, GPU the same
+// (p2thr, 25/12/2026: a 5900X held to 4 cores and 8 threads at 60 % of its clock, RTX 3080 Ti, 1080 lines). Not
+// measured on a Steam Deck (4 cores and 8 threads too, its CPU and GPU on one power budget).
+static int chunk_threads(uint32_t cpus) { return cpus >= 12 ? 5 : cpus >= 8 ? 4 : cpus >= 4 ? 2 : 1; }
+
+// MKW_REPLAY_PAR_COST by logical CPUs: on where the replay waits for full chunk threads. MKW_AB, 4 runs of 2 races each,
+// chunk_threads' setup: with 3 threads, stutters 45 -> 36 a minute and replay -0.15 to -0.67 ms (p2cost); with 4 and the
+// GPU held at 500 MHz, replay -0.74 to -1.01 ms, GPU +0.16, stutters 45 -> 43 (p2both). Both changes against neither, the
+// same GPU clock: replay -1.62 to -1.99 ms, frame -0.7 to -1.2, GPU +0.26, stutters 44 -> 42 (p2fin). With 24 logical CPUs
+// at 1440 lines the replay took 3.6 ms instead of 3.9 and the frame, stutters and GPU stayed the same (4 runs a side,
+// p2all, 26/12/2026): off from 12, where a slow GPU would pay the barriers. Under 8 it is not measured.
+static const char *cost_default(uint32_t cpus) { return cpus >= 8 && cpus < 12 ? "1" : "0"; }
 
 static void setup(void) {
     // On by default with 4+ physical cores: with the serial head it is neutral where the GPU sets the frame, with 1
@@ -1210,7 +1241,9 @@ static void setup(void) {
     // while the rest were by 5.6: the replay's tail after the game's last submit waited for it alone. A/B w60ab (same
     // card, 120 pairs of 1 s blocks): frame -0.89 ms +-0.29, replay -0.96 +-0.20, fence wait unchanged. On by default.
     P.inpass_one = rt_knob("REPLAY_PAR_INPASS_ONE", "1");
-    P.cost = rt_knob("REPLAY_PAR_COST", "0");   // ("ab": by cost in the B blocks; the profile is learned in both)
+    uint32_t cpus = plat_cpu_count();
+    // ("ab": by cost in the B blocks; the profile is learned in both)
+    P.cost = rt_knob("REPLAY_PAR_COST", cost_default(cpus));
     P.precheck = rt_knob("REPLAY_PAR_PRECHECK", "1") != 0;
     P.plan_drop = rt_knob("PLAN_DROP", "1");
     // MKW_REPLAY_PAR_PIPE (default 1; "ab"; 0: the walk in full first, as before 16/11/2026): each chunk handed out
@@ -1223,12 +1256,7 @@ static void setup(void) {
     if (P.head_ab) e = e[2] == ':' ? e + 3 : NULL;
     P.head_draws = e ? atoi(e) : 256;
     e = cfg_get("MKW_REPLAY_PAR_THREADS");   // threads besides the replay thread
-    uint32_t cpus = plat_cpu_count();
-    // 5 from 12 logical CPUs: in a 2-player race the replay waited 6.3 ms a frame for its chunks with the 3 threads
-    // busy 6.4 ms each (off-CPU profile, sim2-off2); with 5 its median went from 15.4-15.9 ms to 13.9 and the frame
-    // from 22.1-22.9 to 21.1 (Ryzen 5 7535HS, 6 cores and 12 threads, simulated GPU; sim2-t5b against sim2-t3b,
-    // sim2-tr and sim2-notr).
-    P.threads = e ? atoi(e) : cpus >= 12 ? 5 : cpus >= 8 ? 3 : cpus >= 4 ? 2 : 1;
+    P.threads = e ? atoi(e) : chunk_threads(cpus);
     if (P.threads < 0) P.threads = 0;   // 0: the chunks in order on the replay thread (a check of the chunking alone)
     // MKW_REPLAY_PAR_DEPTH=0 (a measurement): as before 07/11/2026, chunks after the first clear depth layer by layer
     // and are cut between the layers of one depth image.

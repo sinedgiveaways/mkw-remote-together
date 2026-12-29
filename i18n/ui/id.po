@@ -4897,6 +4897,21 @@ msgstr ""
 "60 lebih mulus saat game berjalan di 60, dan perlu sekitar dua kali bitrate untuk ketajaman yang "
 "sama."
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "Setiap teman melihat tampilannya sendiri"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr ""
+"Dalam balapan layar terbagi, setiap teman di browser hanya melihat bagian layar pemainnya "
+"sendiri, lebih besar. Mati: semua melihat seluruh layar terbagi, seperti di PC ini. Browser "
+"dengan dua gamepad tetap melihat seluruh layar."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

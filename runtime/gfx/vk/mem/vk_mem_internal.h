@@ -75,6 +75,7 @@ typedef struct PoolRec {
     int zc;                            // zero-copy pool (vk_mem_zc.c): its arena + 1, 0 none; zc_at: its first page there
     uint32_t zc_at;
     uint8_t lazy;                      // POOL_IMPORT whose GPU storage is made at its first resolve (lazy_back)
+    uint8_t due;                       // finalized and the GPU is done with it: the completion thread frees it
     uint32_t born_ms;                  // plat_now_ms at vk_pool_init (vk_mem_spill.c: how long it has been there)
 } PoolRec;
 
@@ -240,6 +241,8 @@ extern int mirror_verify, mirror_gap, mirror_cpu_gen, shadow_cpu_gen, presnap_pe
 extern volatile int64_t m_live_n, m_live_bytes;
 void mirror_forget(PoolRec *r);     // pool_lock exclusive: off the mirrored list
 void mirror_retiring(PoolRec *r);   // vk_pool_fini: kept until mirror_retire (or vk_mem_shutdown)
+void mirror_retire_due(PoolRec *r);  // the GPU is done with it: mirror_retire is on its way
+void mirror_retire_wait(void);      // 50 ms at most for the pools that are due
 void mirror_retire(void *arg);      // completion thread: destroys a finalized mirrored pool's record
 int retiring_count(void);
 void mirror_log(uint64_t frame);
@@ -268,6 +271,7 @@ void vk_pool_census_log(void);   // vk_memory.c: the live pool records by state 
 void vk_mem_grow(void **arr, int *cap, size_t elem);
 int dead_pending(void);
 uint64_t upload_batches(void);
+int vk_upload_held(void);   // this thread is inside a vk_upload_begin
 // vk_mem_uptime.c: MKW_UPLOAD_TIME, the GPU time of each upload batch
 int vk_uptime_begin(VkCommandBuffer cb);
 void vk_uptime_call(int slot, void *at);

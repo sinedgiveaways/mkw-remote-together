@@ -4665,6 +4665,20 @@ msgid ""
 "sharpness."
 msgstr "게임이 60으로 실행되는 곳에서는 60이 더 부드럽지만, 같은 선명도에 약 두 배의 비트레이트가 필요합니다."
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "친구마다 자기 화면 보기"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr ""
+"화면 분할 레이스에서 브라우저의 친구는 각자 자기 플레이어의 화면 부분만 더 크게 봅니다. 끄기: 이 PC처럼 모두 분할 화면 전체를 봅니다. 컨트롤러가 두 개인 브라우저는 "
+"전체 화면을 유지합니다."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

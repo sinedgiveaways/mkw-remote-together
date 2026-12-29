@@ -124,7 +124,10 @@ static VkResult queue_submit(VkQueue q, const VkSubmitInfo2 *si) {
     vk_pstate_activity();
     VkSubmitInfo2 bare;
     if (vk_sim_on()) bare = *si, bare.commandBufferInfoCount = 0, si = &bare;   // MKW_GPU_SIM: only the semaphores
-    VkResult r = vkQueueSubmit2(q, 1, si, VK_NULL_HANDLE);
+    VkResult r;
+    int ms = 0;
+    do r = vkQueueSubmit2(q, 1, si, VK_NULL_HANDLE);
+    while (vk_submit_again(r, &ms));
     __atomic_store_n(&qsub_since, 0, __ATOMIC_RELAXED);
     return r;
 }
@@ -354,7 +357,7 @@ static void completion_main(void *arg) {
             plat_mutex_unlock(&st_lock);
             vk_tl_reached(was, reached, 1);
             if (vk_tl_on() > 0) cb_log(reached - was);
-            vk_mem_collect();
+            vk_mem_collect_try();
             plat_mutex_lock(&st_lock);
         }
     }

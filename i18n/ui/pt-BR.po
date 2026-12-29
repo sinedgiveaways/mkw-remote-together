@@ -4906,6 +4906,21 @@ msgstr ""
 "60 é mais fluido onde o jogo roda a 60 e precisa de cerca do dobro da taxa de bits para a mesma "
 "nitidez."
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "Cada amigo vê sua própria visão"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr ""
+"Em uma corrida em tela dividida, cada amigo em um navegador vê apenas a parte da tela do seu "
+"jogador, maior. Desligado: todos veem a tela dividida inteira, como neste PC. Um navegador com "
+"dois controles mantém a tela inteira."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

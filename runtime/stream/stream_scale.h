@@ -20,3 +20,14 @@ StreamQuality stream_level(StreamQuality top, int level);
 // The size a stepped-down browser gets: the stream's lines (480, 720, 900 or 1080) down `steps` of those, 480 at
 // least, in 16:9 (854x480, 1280x720, 1600x900, 1920x1080).
 void stream_step_size(int lines, int steps, int *w, int *h);
+
+// The largest size within mw x mh, never larger than fw x fh, of the picture's own shape (within 1 %: a 1280x720
+// capture stays 854x480 at 480 lines), both even. A browser's encoder size: its own view of a split screen is 8:9 with
+// two players.
+void stream_fit(int fw, int fh, int mw, int mh, int *ow, int *oh);
+
+// Each friend's own view (F1 > Multiplayer, MKW_STREAM_OWN_VIEW): the rectangle {x, y, w, h} of player view's
+// (1 to views) part of the picture pic {x, y, w, h}. Two players: the left and the right half (patches.c, uw14-split:
+// 0,0,640,720 and 640,0,1280,720 on the console's 1280x720); three or four: the quarters, left to right then top to
+// bottom (the fourth empty with three). 0 when views is not 2 to 4 or view is not one of them.
+int stream_view_rect(int views, int view, const int pic[4], int out[4]);

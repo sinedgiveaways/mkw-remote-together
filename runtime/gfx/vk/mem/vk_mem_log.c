@@ -230,7 +230,10 @@ void vram_log(uint64_t frame) {
                                     vb[h].statistics.blockBytes / 1048576.0, vb[h].usage / 1048576.0);
     }
     VkTexCensus t;
-    vk_texture_census(&t);
+    // Inside an upload (staging out of memory) tex_lock is only tried: vk_texture_range_gone holds it and wants cmd_lock
+    // for what it defers.
+    if (!vk_texture_census(&t, !vk_upload_held()))
+        rt_log("mem: vram: textures not counted (0 in the lines below): another thread holds their lock");
     const double M = 1048576.0;
     rt_log("mem: vram frame %llu: vma %llu blocks %.0f MiB, %llu allocations %.0f MiB; textures live %llu (own memory %llu, "
            "%.0f MiB), released %llu (own memory %llu, %.0f MiB); mirrors %lld %.0f MiB; releases pending %d; vma/driver usage%s; "
@@ -295,6 +298,10 @@ void vram_log(uint64_t frame) {
            (unsigned long long)t.cls_n[3], t.cls_bytes[3] / M, (unsigned long long)t.idle_n[0], t.idle_bytes[0] / M,
            (unsigned long long)t.idle_n[1], t.idle_bytes[1] / M, (unsigned long long)t.idle_n[2], t.idle_bytes[2] / M,
            (unsigned long long)t.gpu_target_n, t.gpu_target_bytes / M, (long long)failed, (long long)failed_rt);
+    if (t.tile_n)
+        rt_log("mem: vram tile slots frame %llu: %llu sparse images name %.0f MiB; only images not looked up for >64 submits "
+               "%.0f MiB, >512 %.0f MiB, >4096 %.0f MiB", (unsigned long long)frame, (unsigned long long)t.tile_n,
+               t.tile_bytes / M, t.tile_idle[0] / M, t.tile_idle[1] / M, t.tile_idle[2] / M);
     vk_tex_dup_log();
 }
 

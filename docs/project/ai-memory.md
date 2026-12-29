@@ -665,6 +665,63 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - **Vérifié** par le mainteneur (`test-b1974b3`, 28/12/2026 : « c'est ok ») : onglet Together, liens ouverts sans
   fermer le jeu, plus de mise à jour vers un vieux build.
 
+## Reprise de l'amont v0.1.28 (28/12/2026, Kiro, PR #62, branche `perf/upstream-freeze-fixes`)
+
+- Le mainteneur : « go » pour reprendre les corrections de la v0.1.28 d'`adriadam10/mkw-recomp` (MIT, `cherry-pick -x`)
+  qui servent à nos joueurs Windows. Sur les 5 commits déjà dans la PR #62, 28 de plus : 25 sans conflit (tourbillons
+  NVIDIA, plantage au démarrage, ombres gardées en dernier, brume 1.8/1.9, cache de shaders NVIDIA refait, herbe et
+  fleurs, Windows à court de mémoire (4), ≤ 4 cœurs, vagues AMD, pilotes AMD fin 2025, terrain sombre 4-6 Go, aspect
+  profondeur des tuiles, fin de processus après une erreur fatale, trois blocages définitifs, à-coups VRAM pleine) et
+  3 avec des conflits réglés à la main : `36d84c44` (lecture du code au démarrage, à côté de nos gestionnaires de
+  signaux Steam : les deux gardés), `41baeb33` (~400 Mo/h de RAM rendus : seule la ligne Pit Stop de research.md),
+  `9aca1f40` (fuite DLSS, pilote 610.88 : seul son test, plus `reset` dans le faux `T`).
+- Laissés : le traducteur de shaders en C (`f57a8f1e`, `7eab50d3`, `3616f0c8` : gros, change la préparation),
+  `747231e4`/`24e21677` (Linux), `d5703ae4` (option), `b8fcff96` (distance de détail : fonctionnalité).
+- Tests : `tests/runtime` comme sur la PR #62 seule, plus de tests passés ; un nouveau test (`test_vk_sparse_aspect.py`)
+  échoue ici faute d'en-têtes Vulkan, comme d'autres. Build `mkw-test-05f8a8d` joué par le mainteneur : « 0 problème ».
+  Rien ne prouve encore que ces commits règlent les arrêts de 0,3-1,8 s (les blocages corrigés sont définitifs).
+
+## Vue propre de chaque ami dans le navigateur (28/12/2026, Kiro, PR #62)
+
+- Demande : comme le GameShare de Mario Tennis Fever, chaque ami du navigateur ne reçoit que sa partie de l'écran
+  partagé. Le mainteneur : une option choisie par l'hôte, **désactivée par défaut** (l'écran partagé normal du jeu),
+  pas de version Steam (Remote Play diffuse l'écran lui-même), sur la PR #62.
+- Réglage `MKW_STREAM_OWN_VIEW` (0|1, LIVE), F1 > Multijoueur sous les lignes de qualité du flux, textes dans les
+  24 langues. Statut : **corrigé à vérifier** (rien de joué).
+- Détection : le recensement des passes de carte d'ombre de `vk_exec_draw.c` (mesuré mp2_sa/mp4_sa : 2 passes à 2
+  joueurs, 4 à 4) donne `vk_exec_player_views` après 10 images de suite, et 1 après 30 présentations sans carte
+  d'ombre. Écarté : le crochet d'aspect de `patches.c` (`aspect_widen` voit bien 640x720 / 640x360), car son jeu de
+  patchs n'est actif qu'avec `MKW_ASPECT` différent de 16:9.
+- Découpe : 2 joueurs, moitiés gauche/droite (uw14-split, 0,0,640,720 et 640,0,1280,720) ; 3-4, quarts dans l'ordre
+  gauche-droite puis haut-bas (`split_blit_offset`). Faite sur le GPU depuis l'image de la swapchain à sa résolution
+  (`gfx_present.c`, une bande par image dans l'image et le tampon du flux), chaque vue à la taille du flux de sa
+  propre forme (`stream_fit` : 8:9 à 2 joueurs). Le joueur N du navigateur (`c->player`, index du joueur du jeu)
+  prend la vue N ; un navigateur avec une 2e manette, ou un joueur au-delà des vues, garde l'image entière.
+- À vérifier au premier essai : que l'ordre des vues suit bien l'index des joueurs (joueur 2 = moitié droite) ; que la
+  course à 3 joueurs donne bien 3 passes ; que le passage course ↔ menus ne fait pas clignoter (nouvel encodeur à
+  chaque changement de taille). Lignes du journal : `stream: player N: their own view, V of a split screen of S` et
+  `stream: player N: the whole picture`.
+- Premier essai (`mkw-test-c227d16`, 28/12/2026) : **vérifié** à 4 joueurs, le navigateur du joueur 3 a reçu le quart
+  3 et celui du joueur 4 le quart 4 (60 i/s, 0 image perdue), retour à l'image entière aux menus ; à 2 joueurs (les
+  deux sur le PC hôte) le navigateur du joueur 3 garde l'image entière. Problème : les joueurs 2 et 3 regardaient le
+  même navigateur, mais la manette du joueur 2 est branchée sur le PC hôte (Steam Input) : rien ne le dit au jeu.
+  Correction : bouton **View** sur la page (« mine » / « whole screen »), le choix de l'ami pour ce navigateur
+  (message `{"type":"view","whole":1}`) ; l'hôte dit à la page quand la vue propre est possible (type 10).
+- `mkw-test-f16e2ac` : le mainteneur ne voyait pas le bouton (il n'apparaissait qu'en course partagée). Il apparaît
+  désormais dès que l'option est activée, avant la course aussi.
+- Journal de `mkw-test-f16e2ac` : le PC hôte a **deux** manettes (Series X joueur 1, Xbox One joueur 2), les
+  navigateurs sont les joueurs 3 et 4. La course à 2 joueurs se joue avec les deux manettes de l'hôte : la personne à
+  la manette 2 regarde un navigateur (celui du joueur 3), qui garde donc l'image entière. Le numéro de manette ne dit
+  pas qui regarde quel navigateur : le bouton **View** choisit maintenant, à chaque appui, ma vue, l'écran entier, ou
+  la vue du joueur 1 à 4 (`{"type":"view","pick":N}`). Aussi : à 4 joueurs les navigateurs passaient d'un quart à
+  l'image entière et retour en moins d'une seconde dans des menus (quelques images à 4 passes d'ombre) : le compte
+  doit maintenant tenir 60 images de suite, comme la ligne `race: split screen`.
+- Journal de `mkw-test-f34cfcc` : le bouton marche (« whole screen » puis « mine », chaque appui pris). Une course à
+  3 joueurs donne **4** passes d'ombre (le 4e quart est dessiné aussi) : sans effet, les joueurs 1 à 3 ont leur quart.
+- `mkw-test-7a20a11` : **vérifié** par le mainteneur, à 2 joueurs « View: player 2 » donne la moitié droite (8:9, la
+  mini-carte du milieu coupée en deux). Choix du mainteneur : on reste comme ça (pas de 32:9 pour l'hôte, pas de bande
+  centrale élargie).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

@@ -127,9 +127,10 @@ typedef struct {
 extern VkCaps vk_caps;
 void vk_caps_features(VkPhysicalDeviceFeatures *f);   // before vkCreateDevice (MKW_VK_NO_FLOAT64 clears shaderFloat64)
 // Before vkCreateDevice, with the driver's graphics pipeline library feature and properties: sets vk_caps.gpl,
-// 1 = enable the extensions (VK_KHR_pipeline_library, VK_EXT_graphics_pipeline_library) and the feature.
+// 1 = enable the extensions (VK_KHR_pipeline_library, VK_EXT_graphics_pipeline_library) and the feature. driver_version
+// and mesh (the GPU has mesh shaders): one AMD driver crashes with them. Reads vk_caps.driver_id.
 int vk_caps_gpl(const VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT *f,
-                const VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT *p);
+                const VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT *p, uint32_t driver_version, int mesh);
 void vk_caps_init(VkCtx *c);                          // after it: pretend limits, fallbacks, the boot report
 
 VkCtx *vk_ctx(void);                        // NULL until vk_init() succeeded
@@ -213,6 +214,7 @@ void vk_fg_release(void);   // before the device goes away
 // rebuild do. Recursive.
 void vk_queue_lock(void);
 void vk_queue_unlock(void);
+int vk_submit_again(VkResult r, int *ms);   // 1: refused for lack of memory, waited a little: submit again (vk_submit_retry.c)
 void vk_sync_parts_flush(void);   // queue lock held: the parts waiting for the submit thread to the queue (vk_sync.c)
 struct PlatThread *vk_sync_submit_thread(void);   // the thread "vk submit" once started, else NULL (vk_sync.c)
 struct PlatThread *vk_present_thread(void);       // the thread "vk present" once started, else NULL (vk_backend.c)
@@ -418,7 +420,8 @@ void vk_tex_pool_stop(void);    // after image destruction, before destroying th
 // Memory priorities (vk_mem_prio.c). MKW_VK_MEM_PRIORITY: 0 off, 1 on, ab (side B on; needs pageable memory).
 enum { VK_MEM_PRIO_OFF = 0, VK_MEM_PRIO_ON = 1, VK_MEM_PRIO_AB = 2 };
 // Where vma_image put an image: VMA's shared blocks, the texture pool's, the render target reserve's (or its own).
-enum { TEX_PLACE_DEFAULT = 0, TEX_PLACE_POOL = 1, TEX_PLACE_RT = 2 };
+// YIELD: the blocks that go back when the budget falls (vk_tex_yield.c).
+enum { TEX_PLACE_DEFAULT = 0, TEX_PLACE_POOL = 1, TEX_PLACE_RT = 2, TEX_PLACE_YIELD = 3 };
 // The switch's mode for a value (NULL or "": the default) and the device's extensions; a bad value warns.
 int vk_mem_prio_parse(const char *v, int has_priority, int has_pageable);
 int vk_mem_prio_mode(void);   // this session's mode, from MKW_VK_MEM_PRIORITY and the device (OFF before it)
@@ -443,6 +446,8 @@ size_t vk_rt_reserve_max_blocks(int discrete, int set_by_user, int blocks);
 // ... and its blocks taken first (a discrete GPU at start): early_blocks from the resolution (vk_default_rt_early_mib).
 size_t vk_rt_reserve_min_blocks(int discrete, int set_by_user, int blocks);
 void vk_headroom_stop(void);   // before vmaDestroyAllocator
+// The driver's count of this process and its live budget on a discrete GPU's VRAM heap, asked now; 0 without them.
+int vk_vram_live(uint64_t *usage, uint64_t *budget);
 void vk_headroom_drop(void);   // the spare blocks held ahead go (MKW_TEX_RACE_PURGE)
 int vk_mem_resolve(uint64_t addr, uint64_t size, VkMemSpan *out);   // 1 when all of [addr, addr+size) is backed
 int vk_mem_virt_phys(uint64_t addr, uint64_t *phys);   // virtual pool page at addr: 1 and the GPU address it maps to
@@ -467,6 +472,7 @@ void vk_sparse_tail_free(void *alloc);   // vk_defer_call target: vmaFreeMemory 
 int vk_sparse_is(VkImage img);   // 1: img is a sparse image made by vk_sparse_create
 // Tile slots live, slots that found no memory, tile blocks placed outside device-local memory (probe-vkmem, #63).
 void vk_sparse_counts(int64_t *slots, int64_t *failed, int64_t *host_blocks);
+uint64_t vk_sparse_slot_bytes(const VkImage *img, int n);   // of the live tile slots those images name, each once
 void vk_sparse_binds_now(void);   // issues the pending binds (vk_upload_flush, before its batch)
 void vk_sparse_remap(uint64_t addr, uint64_t size);
 // A copy or a pass wrote the region (w == 0: the whole level) of img: counted when img is sparse.
@@ -584,6 +590,7 @@ void vk_mem_defer_idle(int on);                    // around destroying what the
 void vk_mem_defer_use(uint64_t use);               // around a deferred destruction: MKW_GPU_GUARD's last part using it
 uint64_t vk_mem_defer_fence(uint64_t fence);       // returns the previous value; around a deferred destruction: wait for that submission (0: off)
 void vk_mem_collect(void);                         // frees what has completed
+void vk_mem_collect_try(void);                     // the same, or nothing while another thread is inside an upload
 // phys_host_chunks: physical pool chunks backed outside device-local memory (it was full); phys_failed_chunks: left empty.
 typedef struct {
     uint64_t imported_pools, physical_pools, virtual_pools, import_failures, upload_batches, phys_host_chunks,
@@ -621,6 +628,7 @@ typedef struct {
     VkFormat twin;                 // its sRGB / UNORM twin, the only other format a view of it may have (listed)
     uint8_t drop;                  // NVN levels left out at the top (vk_tex_image.c tex_drop): image level = NVN level - drop;
                                    // copies, uploads and render targets of a dropped level are skipped
+    uint8_t sparse_drop;           // top levels of a sparse array without tiles (vk_sparse_drop): sampled views start below
     uint8_t fb_learned;            // a draw sampled it while it was a written attachment of the open pass: its passes
                                    // attach it in ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT (vk_exec.c vk_exec_pass_begin)
     uint8_t depth_sampled;         // a draw sampled it while its pass had it as depth in the optimal layout: its
@@ -632,6 +640,7 @@ int vk_texture_astc_copy(const tex_t *src, uint32_t level, uint32_t layer, uint3
                          uint32_t w, uint32_t h, const VkTexImage *dst, VkImageAspectFlags aspect, uint32_t dlevel,
                          uint32_t dlayer, int32_t dx, int32_t dy, int bc7);
 void vk_exec_recent_log(void);   // the last programs drawn or dispatched with (vk_exec_dstat.c), at a device loss
+int vk_exec_player_views(void);   // vk_exec_draw.c: the race's players' views (shadow-map runs), 1 outside a race
 // GPU breadcrumbs (diag/vk_crumbs.c, VK_AMD_buffer_marker): a start and an end mark around each upload batch, render
 // pass and dispatch, and at a device loss the last started and finished of each with what it was.
 enum { VK_CRUMB_PASS, VK_CRUMB_DISPATCH, VK_CRUMB_UPLOAD, VK_CRUMB_OP, VK_CRUMB_DRAW };
@@ -659,6 +668,7 @@ const VkTexImage *vk_texture_get(const tex_t *t);   // created and made current;
 const VkTexImage *vk_texture_by_id(int id, view_t *view, int *has_view);
 VkFormat vk_srgb_twin(VkFormat f);                    // the sRGB / UNORM twin of an 8-bit colour format, else UNDEFINED
 int vk_format_numeric(VkFormat f);                    // GFX_TYPE_* its components read as in a shader
+uint32_t vk_sparse_drop(uint32_t w, uint32_t h, uint32_t levels);   // top levels of a sparse image without slots
 void vk_sparse_granularity_texels(VkFormat f, uint32_t *gw, uint32_t *gh);   // a driver's imageGranularity as texels
 uint32_t vk_texture_slot_format(int id, uint64_t *addr);   // NVN format the game registered in slot id (0: none)
 // The replay looks up many slots per draw: it takes the texture lock once around them (vk_texture_lock) and uses the
@@ -748,6 +758,8 @@ typedef struct {
     // uncompressed), and the part of it not looked up for more than 64 / 512 / 4096 queue submits (the line gives the
     // epoch too, so submits per frame can be read). VRAM plan, 21/11/2026.
     uint64_t cls_bytes[4], cls_n[4], idle_bytes[3], idle_n[3];
+    // The same of the sparse images' tile slots: images, all their slots' bytes, and those only idle images name
+    uint64_t tile_n, tile_bytes, tile_idle[3];
     uint64_t size_bytes[3], size_n[3];   // sampled images by longest side: <512, 512-1023, >=1024
     // Live and released entries whose memory is not device-local: VMA's AUTO_PREFER_DEVICE puts an image in the host
     // heap once the device-local one is at MKW_GPU_MEM_LIMIT's cap, where an allocation does not fail.
@@ -757,7 +769,7 @@ typedef struct {
     uint64_t gpu_target_bytes, gpu_target_n;
     uint32_t epoch;
 } VkTexCensus;
-void vk_texture_census(VkTexCensus *s);
+int vk_texture_census(VkTexCensus *s, int wait);    // 0 (s zero): wait is 0 and another thread holds the textures
 void vk_texture_shutdown(void);                     // vk_mem_shutdown calls it
 void vk_texture_new_submit(void);                   // a queue submit starts: draw bindings check storage again
 uint32_t vk_texture_epoch(void);                    // the write-watch snapshot epoch vk_texture_new_submit started

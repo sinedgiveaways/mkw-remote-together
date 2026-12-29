@@ -2,8 +2,8 @@
 lock and the sparse binds stubbed to record what ran in which order:
 
 - vk_upload_flush and vk_mem_relieve run the pending sparse binds before taking cmd_lock, and not when this thread
-  already holds it: the binds take sp_lock, and slot_get takes cmd_lock under sp_lock (73968b7f: a copy into a tile
-  mapped since the last submission was lost; taking them under cmd_lock would invert the order).
+  already holds it (73968b7f: a copy into a tile mapped since the last submission was lost; the binds take sp_lock, which
+  was then held around cmd_lock).
 - an object destroyed while a submission is recorded waits for that submission, one released idle only for what was
   sent, and vk_mem_defer_fence's submission wins over both and gives back the one before it for a nested caller
   (ddf45bac, #7: a sparse image waits for the submission of its last bind).
@@ -112,7 +112,8 @@ int main(int argc, char **argv) {
 @pytest.fixture(scope="module")
 def exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
     cuts = {
-        "flush_head.inc": srccut.between(SOURCE, "uint64_t vk_upload_flush(int wait) {", "    VkCtx *c = vk_ctx();"),
+        "flush_head.inc": srccut.function(SOURCE, "int vk_upload_held(void)")
+        + srccut.between(SOURCE, "uint64_t vk_upload_flush(int wait) {", "    VkCtx *c = vk_ctx();"),
         "relieve_head.inc": srccut.between(SOURCE, "void vk_mem_relieve(", "    int outside = !depth;"),
         "defer.inc": srccut.between(SOURCE, "static _Thread_local VmaAllocator defer_vma;", "int dead_pending(void)")
         + srccut.function(SOURCE, "void vk_defer_view("),

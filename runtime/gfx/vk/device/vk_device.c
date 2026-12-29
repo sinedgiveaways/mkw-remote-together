@@ -53,7 +53,8 @@ static VKAPI_ATTR VkResult VKAPI_CALL timed_alloc(VkDevice d, const VkMemoryAllo
     uint64_t t0 = plat_now_ns();
     VkResult r = vkAllocateMemory(d, info, cb, mem);
     int64_t dt = (int64_t)(plat_now_ns() - t0);
-    int64_t all = plat_add64(&ns_all, dt), bytes = plat_add64(&bytes_all, (int64_t)info->allocationSize);
+    // (a refused one is tried again smaller or elsewhere: no bytes of it, or a full heap's log read 888 TB, RL134406)
+    int64_t all = plat_add64(&ns_all, dt), bytes = plat_add64(&bytes_all, r == VK_SUCCESS ? (int64_t)info->allocationSize : 0);
     if (dt >= 5000000) {
         int64_t k = plat_inc64(&n_slow);
         char name[32] = "";
@@ -388,6 +389,22 @@ static int fsr4_device_exts(int wants, int ffx_library, int has_descriptor_buffe
     return wants != 0;
 }
 
+// The graphics pipeline library declined (vk_caps_gpl) after its feature and its two extensions went into the lists:
+// only those are taken out. What is added after them (Anti-Lag, present id and wait, frame generation's occupancy) was
+// what went instead while this cut the chain there and dropped the last two names, their has_* flags still set.
+// link: the pNext that points at the feature; tail: the chain's end, moved back when the feature was the last.
+static void gpl_drop(void **link, VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT *f, const char **ext,
+                     uint32_t *n_ext, void ***tail) {
+    *link = f->pNext;
+    if (*tail == &f->pNext) *tail = link;
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < *n_ext; i++)
+        if (strcmp(ext[i], VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME) &&
+            strcmp(ext[i], VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME))
+            ext[n++] = ext[i];
+    *n_ext = n;
+}
+
 static int create_device(void) {
     uint32_t ne = 0;
     vkEnumerateDeviceExtensionProperties(g_vk.phys, NULL, &ne, NULL);
@@ -549,7 +566,7 @@ static int create_device(void) {
         ext[n_ext++] = VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_EXTENSION_NAME;
         CHAIN(pexe, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_EXECUTABLE_PROPERTIES_FEATURES_KHR);
     }
-    // Graphics pipeline library: chained last so it can be dropped again when vk_caps_gpl declines it.
+    // Graphics pipeline library: gpl_drop takes it out again when vk_caps_gpl declines it.
     void **gpl_link = NULL;
     if (has_ext(ep, ne, VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME) && has_ext(ep, ne, VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME)) {
         ext[n_ext++] = VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME;
@@ -589,7 +606,8 @@ static int create_device(void) {
     if (fg_start)
         OPTIONAL_EXT(has_occupancy, VK_NV_COMPUTE_OCCUPANCY_PRIORITY_EXTENSION_NAME, occ,
                      VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_OCCUPANCY_PRIORITY_FEATURES_NV);
-    free(ep);
+    const int offers_memreport = has_ext(ep, ne, VK_EXT_DEVICE_MEMORY_REPORT_EXTENSION_NAME);   // vk_memreport.c
+    free(ep);   // no has_ext below this line
 
     // The driver fills the chain with what it supports; the same chain then enables all of it (robustBufferAccess
     // stays on: guest shaders index constant buffers freely and out-of-range reads must stay harmless).
@@ -615,7 +633,8 @@ static int create_device(void) {
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_PROPERTIES_EXT};
         VkPhysicalDeviceProperties2 p2 = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &gp};
         vkGetPhysicalDeviceProperties2(g_vk.phys, &p2);
-        if (!vk_caps_gpl(&c->gpl, &gp)) { *gpl_link = NULL; n_ext -= 2; }
+        const int mesh = g_vk.has_mesh && c->mesh.meshShader;
+        if (!vk_caps_gpl(&c->gpl, &gp, g_vk.props.driverVersion, mesh)) gpl_drop(gpl_link, &c->gpl, ext, &n_ext, &tail);
     }
     if (g_vk.has_mesh) {
         // Only the two stages: the other mesh features need multiview or fragment shading rate enabled with them.
@@ -743,7 +762,7 @@ static int create_device(void) {
         qi[nqi++] = (VkDeviceQueueCreateInfo){.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
             .queueFamilyIndex = g_vk.clk_family, .queueCount = 1, .pQueuePriorities = &clk_prio};
     VkDeviceDeviceMemoryReportCreateInfoEXT *mr =
-        vk_memreport_setup(has_ext(ep, ne, VK_EXT_DEVICE_MEMORY_REPORT_EXTENSION_NAME), ext, &n_ext, &tail);
+        vk_memreport_setup(offers_memreport, ext, &n_ext, &tail);
     if (mr) mr->pNext = &c->f2;
     VkDeviceCreateInfo di = {.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .pNext = mr ? (void *)mr : (void *)&c->f2,
                              .queueCreateInfoCount = nqi,

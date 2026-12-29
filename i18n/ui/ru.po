@@ -4894,6 +4894,21 @@ msgstr ""
 "60 плавнее там, где игра идёт на 60, и требует примерно вдвое большего битрейта при той же "
 "чёткости."
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "Каждый друг видит свой вид"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr ""
+"В гонке на разделённом экране каждый друг в браузере видит только часть экрана своего игрока, "
+"крупнее. Выкл.: все видят весь разделённый экран, как на этом ПК. Браузер с двумя геймпадами "
+"сохраняет весь экран."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

@@ -4630,6 +4630,19 @@ msgid ""
 "sharpness."
 msgstr "ゲームが60で動く場面では60のほうが滑らかですが、同じ鮮明さには約2倍のビットレートが必要です。"
 
+#. Each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW, off by default)
+msgctxt "UI_MENU_STREAM_OWN_VIEW"
+msgid "Each friend sees their own view"
+msgstr "フレンドごとに自分の画面"
+
+msgctxt "UI_MENU_STREAM_OWN_VIEW_DESC"
+msgid ""
+"In a split-screen race, each friend in a browser sees only their own player's part of the screen, "
+"larger. Off: everyone sees the whole split screen, as on this PC. A browser with two gamepads "
+"keeps the whole screen."
+msgstr ""
+"画面分割のレースで、ブラウザのフレンドはそれぞれ自分のプレイヤーの画面だけを大きく見られます。オフ：このPCと同じく、全員が分割画面全体を見ます。コントローラーが2つあるブラウザは画面全体のままです。"
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

@@ -1,4 +1,5 @@
 // Windows implementation of platform.h, process, desktop and dynamic libraries (the parts: win32_int.h).
+#define _WIN32_WINNT 0x0A00   // Windows 10, as win32.c: PrefetchVirtualMemory
 #include <io.h>
 #include <stdio.h>
 #include <windows.h>
@@ -22,6 +23,8 @@
 #include "wheel.h"
 #include "win32_int.h"
 
+void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));   // core/base/host.h
+
 // ---- process
 
 // A game code build with --pgo gen (tools/build/build.py) carries clang's profile runtime, whose counts are written
@@ -31,12 +34,25 @@
 extern int __llvm_profile_write_file(void);
 #endif
 
+// After a fatal error: TerminateProcess, not ExitProcess. ExitProcess stops the other threads wherever they are and then
+// runs every DLL's detach code; a thread stopped inside the GPU driver, or holding one of its locks, leaves that code
+// waiting for ever (Microsoft's ExitProcess page warns of it), and with the device lost the driver's threads are in
+// the middle of something. The dead game then holds profile/instance.lock, and the next start says "already running
+// from this folder" (seen after a lost device on an Arc 140V, #925). _Exit is no better: the UCRT's calls ExitProcess.
+void plat_exit_now(int code) {
+    fflush(stdout);
+    fflush(stderr);
+    TerminateProcess(GetCurrentProcess(), (UINT)code);
+    ExitProcess((UINT)code);   // not reached; the declaration says this does not return
+}
+
 void plat_exit(int code) {
     renhdrum_shutdown();   // RenHDrum's worker and the DualSense's haptics stream must stop before ExitProcess (no atexit runs)
     wheel_ffb_shutdown();  // and a racing wheel's forces: a wheel left under force pulls on after the game (wheel_ffb.c)
 #ifdef MKW_PGO_GEN
     __llvm_profile_write_file();
 #endif
+    if (code == 70 || code == 71) plat_exit_now(code);   // after a fatal error or a crash
     fflush(stdout);
     fflush(stderr);
     ExitProcess((UINT)code);
@@ -711,6 +727,26 @@ void *plat_lib_sym(void *lib, const char *name) { return lib ? (void *)GetProcAd
 // platform.h: the vectored handlers (win32_mem.c) run before any unhandled-exception filter a library sets.
 PlatHandlers *plat_handlers_save(void) { return NULL; }
 int plat_handlers_restore(PlatHandlers *h) { (void)h; return 0; }
+
+// The pages of a mapped image are not the file cache's: reading the file would not bring them in, PrefetchVirtualMemory
+// does. In pieces, so the disk serves the rest of the start in between.
+#define READ_AHEAD_PIECE (8u << 20)
+static void read_ahead_main(void *arg) {
+    MEMORY_BASIC_INFORMATION m;
+    if (!VirtualQuery(arg, &m, sizeof m) || m.Type != MEM_IMAGE) return;
+    const uint8_t *base = m.AllocationBase;
+    const IMAGE_NT_HEADERS *nt = (const void *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);
+    size_t size = nt->OptionalHeader.SizeOfImage;
+    uint64_t t0 = GetTickCount64();
+    int failed = 0;
+    for (size_t at = 0; at < size; at += READ_AHEAD_PIECE) {
+        WIN32_MEMORY_RANGE_ENTRY r = {(void *)(base + at), size - at < READ_AHEAD_PIECE ? size - at : READ_AHEAD_PIECE};
+        failed += !PrefetchVirtualMemory(GetCurrentProcess(), 1, &r, 0);
+    }
+    rt_log("platform: %llu MiB of code read ahead in %llu ms%s", (unsigned long long)(size >> 20),
+           (unsigned long long)(GetTickCount64() - t0), failed ? " (refused in part)" : "");
+}
+void plat_lib_read_ahead(const void *code) { plat_thread_spawn(read_ahead_main, (void *)(uintptr_t)code, "read ahead", 0); }
 
 // No documented call holds the system's power mode for a process and drops it when the process ends; changing the
 // mode by hand would outlive a crash. The process opts out of power throttling (EcoQoS) instead (win32.c).

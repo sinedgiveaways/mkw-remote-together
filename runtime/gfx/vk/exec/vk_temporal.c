@@ -1479,6 +1479,21 @@ static int perf_quality(uint32_t w, uint32_t ow) {   // NVSDK_NGX_PerfQuality_Va
 
 static void feat_release(void *f) { N.release((NgxHandle *)f); }   // completion thread
 
+// The evaluations' parameters: one object for the run, as frame generation's G.p. NGX keeps each as hundreds of small
+// heap blocks, and one made and destroyed per evaluation left some 740 of about 50 bytes behind every time on a player's
+// PC (RTX 5090, driver 610.88): 74 million after 98,000 evaluations, and 60 fps down to 20-30 (#1324). Driver 621.47
+// frees them; there, with the destroy left out, the old code grew by the same 740 a frame and this one by none. Every
+// evaluation sets every value it hands over, so nothing of the last one is read. Replay thread only.
+static NgxParam *evalp;
+static NgxParam *eval_params(void) {
+    if (!evalp && !NGX_OK(N.alloc_params(&evalp))) evalp = NULL;
+    return evalp;
+}
+static void eval_params_release(void) {
+    if (evalp && N.destroy_params) N.destroy_params(evalp);
+    evalp = NULL;
+}
+
 // sw x sh: the game's screen target, which the setting's share is of; ow x oh: the upscaler's output, larger when
 // retargeted (retarget_wanted).
 static int dlss_feature(VkCommandBuffer cb, uint32_t w, uint32_t h, uint32_t sw, uint32_t sh, uint32_t ow, uint32_t oh,
@@ -1746,8 +1761,8 @@ static int run_upscaler(VkExec *ex, const Img *color, const Img *out, unsigned v
         // the share of the game's screen when retargeted; without it, of the scene-shaped picture as before (#893:
         // above 16:9 the screen target is wider than that picture, and a share of it is untested there)
         if (dlss_feature(cb, w, h, big ? out->w : uw, big ? out->h : uh, uw, uh, hdr, view)) {
-            NgxParam *p = NULL;
-            if (NGX_OK(N.alloc_params(&p)) && p) {
+            NgxParam *p = eval_params();
+            if (p) {
                 NgxResourceVK rc = res_image(cview, color->image, color->format, w, h, VK_IMAGE_ASPECT_COLOR_BIT, 0);
                 NgxResourceVK ro = res_image(R.outimg.view, R.outimg.img, of, uw, uh, VK_IMAGE_ASPECT_COLOR_BIT, 1);
                 NgxResourceVK rz = res_image(zview, T.depth.image, T.depth.format, w, h, VK_IMAGE_ASPECT_DEPTH_BIT, 0);
@@ -1767,7 +1782,6 @@ static int run_upscaler(VkExec *ex, const Img *color, const Img *out, unsigned v
                 p_setf(p, "DLSS.Exposure.Scale", 1.0f);
                 p_setf(p, "FrameTimeDeltaInMsec", frame_ms);
                 NgxResult r = N.evaluate(cb, F.feat, p, NULL);
-                if (N.destroy_params) N.destroy_params(p);
                 ok = NGX_OK(r);
                 if (ok) F.last_frame = T.frame;
                 if (!ok && T.fails++ < 8)
@@ -1955,6 +1969,7 @@ void vk_tmp_shutdown(void) {
     vkDeviceWaitIdle(c->device);
     for (int i = 0; i < FEATS; i++)
         if (FC[i].feat && N.release) N.release(FC[i].feat), FC[i].feat = NULL;
+    eval_params_release();
     dlssg_release();
     vk_tmp_ffx_shutdown();
     Own *o[] = {&R.mvs[0], &R.mvs[1], &R.mvs[2], &R.outimg, &R.zs[0], &R.zs[1], &R.zs[2], &R.big, &R.prevc, &R.casimg,
