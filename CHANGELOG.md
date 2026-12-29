@@ -4,6 +4,34 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 1.0.2
+
+MKW Together 1.0.2: **your name shows in races when you play from RecompLauncher**. Every player was "Player" there,
+whatever name they typed. Thanks to the RecompLauncher player who found the cause and the workaround, and told us: it
+made the fix quick. 1.0 and 1.0.1 offer the update on their start screen.
+
+### Changes
+
+- **Your name in races under RecompLauncher**: RecompLauncher skips the start screen, so its Profiles page, which
+  names your profile, never showed and the game used "Player". Now, without a profile name, the game shows your
+  player name from F1 > Multiplayer > LAN over the internet (cut to 10 letters).
+- **Profile name in F1** (F1 > Multiplayer > Profile, at the bottom): type the name shown above your kart and to the
+  other players, without going through the start screen. Texts in every language.
+
+### Tested
+
+- Played by the owner in local LAN between two PCs (29/12/2026): each player's name shown on both, one from the
+  player name of F1 and one from the new Profile name row.
+- Checked by tests: the name's order (the profile's name, then F1's player name cut to 10 letters, then Player), an
+  empty name never written, the row's place in the Multiplayer tab.
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- A name changed in F1 may need a restart of the game before a race shows it.
+- As in 1.0.1: with two players each friend's own view in the browser is 8:9, and LAN over the internet needs one of
+  the two networks to let the other in.
+
 ## 1.0.1
 
 MKW Together 1.0.1: **each friend in a browser can see only their own view** of a split-screen race, and the fixes of
