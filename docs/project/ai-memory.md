@@ -558,6 +558,13 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Le mainteneur a choisi « 1.0 » plutôt que « 0.16 » ; `update.py version_key` lit `v1.0` comme (1, 0, 0) : 0.15 la
   propose.
 
+## Version 1.0.2 publiée (29/12/2026)
+
+- Demande du mainteneur, avec un remerciement dans les notes au joueur de RecompLauncher qui a trouvé la cause (sans
+  son nom). PR #71 (section `## 1.0.2` : les noms en course sous RecompLauncher, #70), tag `v1.0.2` sur `e1a65b79`,
+  run Release 52564670950, brouillon publié (`latest`). SHA-256 : `1eefdb9c…` (`mkw-together-v1.0.2-windows-x64.zip`)
+  et `4bf356aa…` (`-noavx2`). README FR et EN mis à jour.
+
 ## Version 1.0.1 publiée (29/12/2026)
 
 - Le mainteneur a choisi « 1.0.1 » plutôt que « 1.1 ». PR #67 (section `## 1.0.1` du CHANGELOG : vue propre de chaque
