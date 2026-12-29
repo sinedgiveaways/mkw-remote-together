@@ -1,6 +1,8 @@
 """The aspect of a sparse image's tiles (sparse_aspect of runtime/gfx/vk/tex/vk_sparse.c), cut out of the source: depth
 for a depth format whatever the driver reports, the driver's for the rest.
 
+The Vulkan values it reads are written here: the CI's checks job has no Vulkan headers.
+
 Why: lavapipe reports COLOR for D16, and with it every bind of and copy into the shadow array was invalid (26/12/2026).
 
 Usage: uv run pytest tests/runtime/gfx/vk/tex/test_vk_sparse_aspect.py
@@ -16,7 +18,11 @@ SOURCE = Path(__file__).resolve().parents[5] / "runtime/gfx/vk/tex/vk_sparse.c"
 
 HARNESS = r"""
 #include <stdio.h>
-#include <vulkan/vulkan_core.h>
+/* the Vulkan values sparse_aspect reads (vulkan_core.h): the CI's checks job has no Vulkan headers */
+typedef enum { VK_FORMAT_BC7_UNORM_BLOCK = 145, VK_FORMAT_D16_UNORM = 124, VK_FORMAT_X8_D24_UNORM_PACK32 = 125,
+               VK_FORMAT_D32_SFLOAT = 126, VK_FORMAT_D24_UNORM_S8_UINT = 129 } VkFormat;
+typedef unsigned VkImageAspectFlags;
+enum { VK_IMAGE_ASPECT_COLOR_BIT = 1, VK_IMAGE_ASPECT_DEPTH_BIT = 2, VK_IMAGE_ASPECT_STENCIL_BIT = 4 };
 #include "aspect.inc"
 int main(void) {
     printf("%u %u %u %u %u\n", sparse_aspect(VK_FORMAT_D16_UNORM, VK_IMAGE_ASPECT_COLOR_BIT),
