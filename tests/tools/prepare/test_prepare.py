@@ -202,6 +202,9 @@ def test_versions() -> None:
     assert update.version_key("dev") is None
     assert update.version_key("v0.7") == (0, 7, 0)   # MKW Together's tags
     assert update.version_key("v0.8") > update.version_key("0.7") > update.version_key("0.1.15-rpt1")
+    # v1.0.1 (29/12/2026): newer than 1.0 and its test builds, older than its own test builds
+    assert update.version_key("v1.0.1") > update.version_key("1.0-85-g7c855c3") == update.version_key("v1.0")
+    assert update.version_key("1.0.1-3-gabcdef1") == update.version_key("v1.0.1")
     assert update.version_key("0.8-test1") == (0, 8, 0)
 
 

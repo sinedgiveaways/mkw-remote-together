@@ -4,9 +4,9 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
-## 1.1
+## 1.0.1
 
-MKW Together 1.1: **each friend in a browser can see only their own view** of a split-screen race, and the fixes of
+MKW Together 1.0.1: **each friend in a browser can see only their own view** of a split-screen race, and the fixes of
 mkw-recomp 0.1.28 for freezes, memory leaks and crashes on Windows. 1.0 offers the update on its start screen.
 
 ### Changes
