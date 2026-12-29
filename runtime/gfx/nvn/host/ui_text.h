@@ -433,6 +433,9 @@ typedef enum {
     UI_MENU_STREAM_FPS_DESC,
     // its row for each friend's own view in a split-screen race (MKW_STREAM_OWN_VIEW)
     UI_MENU_STREAM_OWN_VIEW, UI_MENU_STREAM_OWN_VIEW_DESC,
+    // F1 > Multiplayer's Profile group (settings_tabs.cpp rows_profile): the name shown above the kart, as the start
+    // screen's Profiles page names it (RecompLauncher skips that page); the notice after Enter
+    UI_MENU_GROUP_PROFILE, UI_MENU_PROFILE_NAME, UI_MENU_PROFILE_NAME_DESC, UI_NOTICE_PROFILE_NAME_SET,
     // boot prewarm progress screen in the game window (ui/menu/menu.cpp, #1166)
     UI_PREWARM_TITLE, UI_PREWARM_LOADING, UI_PREWARM_PAIRS, UI_PREWARM_KEYS, UI_PREWARM_NOTE,
     UI_MENU_LAST_ID = UI_PREWARM_NOTE,

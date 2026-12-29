@@ -4588,6 +4588,29 @@ msgid ""
 "keeps the whole screen."
 msgstr "在分割畫面比賽中，瀏覽器中的每位好友只看到自己玩家的那部分畫面，顯示更大。關閉：所有人都看到整個分割畫面，與這台電腦相同。有兩個控制器的瀏覽器保留整個畫面。"
 
+#. F1 > Multiplayer > Profile: the name shown above the kart (profile/nickname.txt)
+msgctxt "UI_MENU_GROUP_PROFILE"
+msgid "Profile"
+msgstr "個人資料"
+
+msgctxt "UI_MENU_PROFILE_NAME"
+msgid "Profile name"
+msgstr "個人資料名稱"
+
+msgctxt "UI_MENU_PROFILE_NAME_DESC"
+msgid ""
+"The name shown above your kart and to the other players in a race (10 letters at most), as the "
+"start screen's Profiles page names it. Type it on the keyboard while this row is selected. "
+"Without one, the game shows your Internet LAN player name, else Player. If a race still shows the "
+"old name, restart the game."
+msgstr ""
+"比賽中顯示在你的卡丁車上方、其他玩家也看得到的名字（最多 10 個字），與開始畫面 Profiles 頁面設定的名字相同。選取此列時用鍵盤輸入。沒有名字時，遊戲顯示你的網際網路 LAN "
+"玩家名稱，否則顯示 Player。如果比賽中仍顯示舊名字，請重新啟動遊戲。"
+
+msgctxt "UI_NOTICE_PROFILE_NAME_SET"
+msgid "Your profile name is now %s."
+msgstr "你的個人資料名稱現在是 %s。"
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

@@ -4899,6 +4899,31 @@ msgstr ""
 "büyük görür. Kapalı: herkes bu bilgisayardaki gibi bölünmüş ekranın tamamını görür. İki oyun "
 "kumandalı bir tarayıcı ekranın tamamını korur."
 
+#. F1 > Multiplayer > Profile: the name shown above the kart (profile/nickname.txt)
+msgctxt "UI_MENU_GROUP_PROFILE"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "UI_MENU_PROFILE_NAME"
+msgid "Profile name"
+msgstr "Profil adı"
+
+msgctxt "UI_MENU_PROFILE_NAME_DESC"
+msgid ""
+"The name shown above your kart and to the other players in a race (10 letters at most), as the "
+"start screen's Profiles page names it. Type it on the keyboard while this row is selected. "
+"Without one, the game shows your Internet LAN player name, else Player. If a race still shows the "
+"old name, restart the game."
+msgstr ""
+"Kartının üstünde ve yarışta diğer oyunculara gösterilen ad (en fazla 10 harf), başlangıç "
+"ekranının Profiles sayfasındaki gibi. Bu satır seçiliyken klavyeyle yaz. Ad yoksa oyun internet "
+"üzerinden LAN oyuncu adını, o da yoksa Player gösterir. Yarışta hâlâ eski ad görünüyorsa oyunu "
+"yeniden başlat."
+
+msgctxt "UI_NOTICE_PROFILE_NAME_SET"
+msgid "Your profile name is now %s."
+msgstr "Profil adın artık %s."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

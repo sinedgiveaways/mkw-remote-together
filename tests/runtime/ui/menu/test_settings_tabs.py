@@ -348,6 +348,7 @@ static void rows_inet(void) { row("rows_inet"); }
 static void rows_updates(void) { row("rows_updates"); }
 static void rows_remote_play(void) { row("rows_remote_play"); }
 static void rows_stream(void) { row("rows_stream"); }
+static void rows_profile(void) { row("rows_profile"); }
 
 #include "tabs.inc"
 
@@ -382,6 +383,7 @@ def test_the_languages_are_in_the_screen_tab_with_the_window(tabs: dict[str, lis
     assert screen.index("MKW_VK_PRESENT") < at
     assert screen[at + 1 : at + 4] == ["MKW_LANG", "MKW_MENU_LANG", "group picture"]
     assert general[:3] == ["group lan", "MKW_LAN", "MKW_LAN_IP"]  # under a LAN heading (the maintainer, 25/12/2026)
+    assert general[-1] == "rows_profile"  # the profile's name, under its own heading, last (29/12/2026)
     # the start screen and interface choices went with mkw-recomp's native interface (the maintainer, 25/12/2026)
     gone = {"MKW_START_SCREEN", "MKW_SHELL", "MKW_UI_THEME", "MKW_UI_CONTRAST", "MKW_MENU_FPS"}
     assert not gone & {row for rows in tabs.values() for row in rows}

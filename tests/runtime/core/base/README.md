@@ -9,3 +9,4 @@ Tests of [`runtime/core/base/`](../../../../runtime/core/base/), mirrored from t
 | `test_cfg.py` | The one table of runtime/core/base/cfg.c (`rows[]`) holds each key once, in the shapes the runtime reads. |
 | `test_cfg_bool.py` | cfg_bool (runtime/core/base/cfg.c) reads the words a player writes for a yes/no setting, not only "0" and "1". |
 | `test_ctl.py` | MKW_CTL's command parser (runtime/core/base/ctl.c ctl_run), cut from the source with every command's target stubbed to print what it was given: |
+| `test_players.py` | The name the game shows (runtime/core/base/players.c player_name_or, player_has_name, player_name_set), cut from the real source over a made-up file system: a profile's nickname.txt first; without one the Internet LAN's player name (MKW_INET_NAME) cut to 10 characters; else "Player". |

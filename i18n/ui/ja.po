@@ -4643,6 +4643,30 @@ msgid ""
 msgstr ""
 "画面分割のレースで、ブラウザのフレンドはそれぞれ自分のプレイヤーの画面だけを大きく見られます。オフ：このPCと同じく、全員が分割画面全体を見ます。コントローラーが2つあるブラウザは画面全体のままです。"
 
+#. F1 > Multiplayer > Profile: the name shown above the kart (profile/nickname.txt)
+msgctxt "UI_MENU_GROUP_PROFILE"
+msgid "Profile"
+msgstr "プロフィール"
+
+msgctxt "UI_MENU_PROFILE_NAME"
+msgid "Profile name"
+msgstr "プロフィール名"
+
+msgctxt "UI_MENU_PROFILE_NAME_DESC"
+msgid ""
+"The name shown above your kart and to the other players in a race (10 letters at most), as the "
+"start screen's Profiles page names it. Type it on the keyboard while this row is selected. "
+"Without one, the game shows your Internet LAN player name, else Player. If a race still shows the "
+"old name, restart the game."
+msgstr ""
+"レース中に自分のカートの上に表示され、ほかのプレイヤーにも見える名前です（10文字まで）。スタート画面の Profiles "
+"ページで付ける名前と同じです。この行を選んだままキーボードで入力してください。名前がないときはインターネット経由 LAN のプレイヤー名、それもなければ Player "
+"が表示されます。レースで古い名前のままなら、ゲームを再起動してください。"
+
+msgctxt "UI_NOTICE_PROFILE_NAME_SET"
+msgid "Your profile name is now %s."
+msgstr "プロフィール名を %s にしました。"
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"

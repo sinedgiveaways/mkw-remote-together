@@ -4968,6 +4968,31 @@ msgstr ""
 "pantaila-zatia bakarrik ikusten du, handiago. Desaktibatuta: denek pantaila zatitu osoa ikusten "
 "dute, PC honetan bezala. Bi aginteko nabigatzaile batek pantaila osoa gordetzen du."
 
+#. F1 > Multiplayer > Profile: the name shown above the kart (profile/nickname.txt)
+msgctxt "UI_MENU_GROUP_PROFILE"
+msgid "Profile"
+msgstr "Profila"
+
+msgctxt "UI_MENU_PROFILE_NAME"
+msgid "Profile name"
+msgstr "Profilaren izena"
+
+msgctxt "UI_MENU_PROFILE_NAME_DESC"
+msgid ""
+"The name shown above your kart and to the other players in a race (10 letters at most), as the "
+"start screen's Profiles page names it. Type it on the keyboard while this row is selected. "
+"Without one, the game shows your Internet LAN player name, else Player. If a race still shows the "
+"old name, restart the game."
+msgstr ""
+"Zure kartaren gainean eta lasterketan beste jokalariei erakusten zaien izena (gehienez 10 letra), "
+"hasierako pantailako Profiles orriak ematen duen bezala. Idatzi teklatuan errenkada hau hautatuta "
+"dagoela. Izenik gabe, jokoak interneteko LANeko zure jokalari-izena erakusten du; bestela, "
+"Player. Lasterketa batek oraindik izen zaharra erakusten badu, berrabiarazi jokoa."
+
+msgctxt "UI_NOTICE_PROFILE_NAME_SET"
+msgid "Your profile name is now %s."
+msgstr "Zure profilaren izena orain %s da."
+
 #. Boot prewarm progress screen in the game window (#1166)
 msgctxt "UI_PREWARM_TITLE"
 msgid "Preparing shaders"
