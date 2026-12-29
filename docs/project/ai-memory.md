@@ -716,6 +716,11 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   la vue du joueur 1 à 4 (`{"type":"view","pick":N}`). Aussi : à 4 joueurs les navigateurs passaient d'un quart à
   l'image entière et retour en moins d'une seconde dans des menus (quelques images à 4 passes d'ombre) : le compte
   doit maintenant tenir 60 images de suite, comme la ligne `race: split screen`.
+- Journal de `mkw-test-f34cfcc` : le bouton marche (« whole screen » puis « mine », chaque appui pris). Une course à
+  3 joueurs donne **4** passes d'ombre (le 4e quart est dessiné aussi) : sans effet, les joueurs 1 à 3 ont leur quart.
+- `mkw-test-7a20a11` : **vérifié** par le mainteneur, à 2 joueurs « View: player 2 » donne la moitié droite (8:9, la
+  mini-carte du milieu coupée en deux). Choix du mainteneur : on reste comme ça (pas de 32:9 pour l'hôte, pas de bande
+  centrale élargie).
 
 ## Transmettre une découverte
 
