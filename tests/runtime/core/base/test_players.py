@@ -51,7 +51,10 @@ int main(int argc, char **argv) {
     file_there = strcmp(argv[1], "-") != 0;
     if (file_there) snprintf(file_text, sizeof file_text, "%s", argv[1]);
     const char *inet = argc > 2 && strcmp(argv[2], "-") ? argv[2] : NULL;
-    if (argc > 3 && strcmp(argv[3], "-")) printf("set %d writes %d\n", player_name_set("p", argv[3]), writes);
+    if (argc > 3 && strcmp(argv[3], "-")) {   // set first: the order of printf's arguments is unspecified
+        int ok = player_name_set("p", argv[3]);
+        printf("set %d writes %d\n", ok, writes);
+    }
     char out[PLAYER_NAME_BYTES];
     player_name_or("p", inet, out);
     int has = player_has_name("p");
