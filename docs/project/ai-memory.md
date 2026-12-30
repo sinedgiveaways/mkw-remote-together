@@ -767,6 +767,10 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   specs de Wine master : plus aucun manquant ni stub. Sous Wine, `SetThreadSelectedCpuSets` et
   `SetProcessDefaultCpuSets` existent mais ne font rien : le placement des threads n'y agit pas. Orbitals et Tennis
   n'appellent pas ces fonctions.
+- Mainteneur (30/12, `mkw-test-2fc9571`, Windows, i7-13700KF) : « aucun problème », 59-60 i/s. Son journal n'a aucune
+  ligne de placement (`vk: the replay thread alone...`) : sur son processeur le placement ne se fait pas, donc ce test
+  montre l'absence de régression, pas le chemin corrigé. On attend SilverSplinter (exécutable de la PR #74 donné sur
+  #73). Journaux analysés supprimés de `mkw-data` et `orbitals-data`.
 
 ## Transmettre une découverte
 
