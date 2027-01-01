@@ -196,10 +196,28 @@ static ULONG cpu_set_ids(uint64_t mask, ULONG ids[64]) {
     return n;
 }
 
-// The processors of the CPU sets thread h has selected; 0: none (it follows the process's default sets).
+// GetThreadSelectedCpuSets, looked up at run time: Wine and Proton (8.0 to 10.0 and master) do not export it, and
+// their loader fills a missing import with a stub that raises 0x80000100 when called. Linked as an import, the first
+// placement of the replay thread ended the game under RecompLauncher on Linux (#73, 30/12/2026: "unhandled
+// exception (0x80000100) ... thread "vk replay"", right after the MKW_SUBMIT_APART line). NULL there.
+typedef BOOL(WINAPI *GetThreadSets)(HANDLE, PULONG, ULONG, PULONG);
+static GetThreadSets thread_sets_fn(void) {
+    static GetThreadSets fn;
+    static volatile LONG done;
+    if (!InterlockedCompareExchange(&done, 0, 0)) {
+        HMODULE k = GetModuleHandleW(L"kernel32.dll");
+        fn = k ? (GetThreadSets)(void *)GetProcAddress(k, "GetThreadSelectedCpuSets") : NULL;
+        InterlockedExchange(&done, 1);
+    }
+    return fn;
+}
+
+// The processors of the CPU sets thread h has selected; 0: none (it follows the process's default sets), or Windows
+// cannot say (Wine: thread_sets_fn).
 static uint64_t thread_set_mask(HANDLE h) {
     ULONG ids[64], n = 0, len;
-    if (!GetThreadSelectedCpuSets(h, ids, 64, &n) || !n) return 0;
+    GetThreadSets get = thread_sets_fn();
+    if (!get || !get(h, ids, 64, &n) || !n) return 0;
     uint64_t mask = 0;
     SYSTEM_CPU_SET_INFORMATION *info = cpu_sets_read(&len);
     for (ULONG at = 0; info && at + sizeof *info <= len;) {
