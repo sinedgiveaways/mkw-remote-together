@@ -753,6 +753,25 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - À vérifier en jeu : que le jeu relit le nom sans redémarrer (le journal dit `account: nickname` à chaque changement ;
   la description demande de redémarrer si l'ancien nom reste).
 
+## #73 : fermeture au démarrage sous Linux (Wine/Proton), code 71 (30/12/2026, Kiro, branche `fix/wine-cpu-sets`)
+
+- SilverSplinter, v1.0.1 par RecompLauncher 0.95.0-beta.3 sous Linux (le zip Windows sous Wine/Proton) : `FATAL:
+  unhandled exception (0x80000100) at host ... (ntdll.dll+0x6df40)`, thread « vk replay », juste après la ligne
+  `MKW_SUBMIT_APART`. `0x80000100` est `EXCEPTION_WINE_STUB` : le chargeur de Wine remplace un import qu'il n'exporte
+  pas par un stub qui lève cette exception à l'appel.
+- Cause : `win32.c` `thread_set_mask` appelait `GetThreadSelectedCpuSets`, absent de Wine master et de Proton 8.0 à
+  10.0 (`# @ stub` dans kernelbase.spec, rien dans kernel32.spec) ; `plat_thread_affinity` l'appelle au placement du
+  thread de replay. Corrigé : cherché par `GetProcAddress` (NULL sous Wine, le placement continue sans connaître la
+  sélection précédente). Statut : **corrigé à vérifier** par le joueur.
+- Contrôle : tous les imports Windows du runtime (372 fichiers compilés avec llvm-mingw, 218 fonctions) comparés aux
+  specs de Wine master : plus aucun manquant ni stub. Sous Wine, `SetThreadSelectedCpuSets` et
+  `SetProcessDefaultCpuSets` existent mais ne font rien : le placement des threads n'y agit pas. Orbitals et Tennis
+  n'appellent pas ces fonctions.
+- Mainteneur (30/12, `mkw-test-2fc9571`, Windows, i7-13700KF) : « aucun problème », 59-60 i/s. Son journal n'a aucune
+  ligne de placement (`vk: the replay thread alone...`) : sur son processeur le placement ne se fait pas, donc ce test
+  montre l'absence de régression, pas le chemin corrigé. On attend SilverSplinter (exécutable de la PR #74 donné sur
+  #73). Journaux analysés supprimés de `mkw-data` et `orbitals-data`.
+
 ## Reprise de l'amont v0.1.29 (30/12/2026, Kiro, branche `perf/upstream-0.1.29`)
 
 - Le mainteneur : « facile + gros gain à 4 joueurs ». Aucun des 100 commits de la v0.1.29 n'était chez nous ; 51
