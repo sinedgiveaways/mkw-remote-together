@@ -316,8 +316,8 @@ version, dans le respect de la licence MIT.
   Claude Code → [CLAUDE.md](CLAUDE.md) · Gemini CLI → [GEMINI.md](GEMINI.md) · Kiro → [.kiro/](.kiro/).
 
 **Vérifier un build** : les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v1.0.4`. SHA-256 :
-`f38dc8e4d9f8ab2f93dac8f12ff33da49d86ed776f6b7b8f4fea75a44cbe4ed6` (`mkw-together-v1.0.4-windows-x64.zip`) et
-`7a62bce39cc3a89b4a9b3c3ab1ff82a3b86c5a5fdbfd7a2d8cd49f72a4ca25ca` (`-noavx2`), vérifiables avec
+`e670f41a31cd949118026af1ac32732704502ca419ce336caaf0664251e5f63f` (`mkw-together-v1.0.4-windows-x64.zip`) et
+`0483fcc1680df54f5cc33db8042993deb2600fd76cace7787e3ecf1be8a7ae85` (`-noavx2`), vérifiables avec
 `certutil -hashfile <zip> SHA256` et `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`.
 `steam_api64.dll` est le fichier officiel de Valve, SHA-256
 `e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d`.
