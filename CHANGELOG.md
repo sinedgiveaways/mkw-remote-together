@@ -4,6 +4,38 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 1.0.4
+
+MKW Together 1.0.4: **fewer long frames on PCs with few processors**, above all on Windows, and fixes from
+mkw-recomp 0.1.30. The setup makes the game's patch tables again at this update. 1.0.3 offers it on its start screen.
+
+### Changes
+
+- **PCs with 4 to 6 processors** (mkw-recomp 0.1.30): far fewer long frames, as the drawing thread sleeps while the
+  one that talks to the graphics driver waits for a processor; the stops of about 100 ms on 4 processors are gone;
+  a texture job no longer waits for help that comes late.
+- **Windows**: the game runs one step above other programs while its window is in front, so they take less from it.
+- **A little less work each frame**: the game's drawing is handed over sooner, what the card has yet to write is
+  found faster, textures the game reads back are copied on their own, and what was checked once is not checked again.
+- **Sound**: a sound right after another starts at its beginning, and voices take less processor time.
+- **Controllers**: the game no longer waits for a controller while it takes its rumble.
+- A race no longer ends with a "staging buffer" error on integrated graphics; a shadow cleared to another depth and
+  back is drawn right; the graphics card finishes its work before the game closes.
+
+### Tested
+
+- Played by the owner on Windows from a test build of this version (01/01/2027): the update in the background, races
+  alone, in split screen and with a friend through Steam Remote Play, at 60 fps, the rumble, the browser stream and
+  LAN play.
+- Checked by tests: the changed pieces (the replay's sleep, the waits of the job dispatcher, the texture jobs, the
+  search of pending writes, the sound's decoding, the rumble without a wait).
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- As in 1.0.3: a name changed in F1 may need a restart of the game before a race shows it; with two players each
+  friend's own view in the browser is 8:9.
+
 ## 1.0.3
 
 MKW Together 1.0.3: **races of 3 and 4 players take less processor time**, and fixes from mkw-recomp 0.1.29. The
