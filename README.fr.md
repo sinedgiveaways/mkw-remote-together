@@ -56,11 +56,11 @@ l'améliorer ([voir la partie 10](#10-forker-et-améliorer-le-projet)). Le déve
 
 ## 2. Télécharger le build
 
-1. Téléchargez **[mkw-together-v1.0.3-windows-x64.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v1.0.3/mkw-together-v1.0.3-windows-x64.zip)**
+1. Téléchargez **[mkw-together-v1.0.4-windows-x64.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v1.0.4/mkw-together-v1.0.4-windows-x64.zip)**
    (environ 250 Mo), ou depuis la page des versions :
    **[Releases](https://github.com/sinedgiveaways/mkw-remote-together/releases/latest)**.
    Processeur sans AVX2 (AMD FX, Intel avant Haswell) :
-   **[mkw-together-v1.0.3-windows-x64-noavx2.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v1.0.3/mkw-together-v1.0.3-windows-x64-noavx2.zip)**.
+   **[mkw-together-v1.0.4-windows-x64-noavx2.zip](https://github.com/sinedgiveaways/mkw-remote-together/releases/download/v1.0.4/mkw-together-v1.0.4-windows-x64-noavx2.zip)**.
 2. Décompressez-le, par exemple dans `C:\Users\<vous>\Downloads\`. Le zip crée un dossier **`mkw-together`**, qui
    sera le dossier du jeu. Évitez `C:\Program Files` : le programme écrit ses fichiers dans son propre dossier.
 
@@ -315,9 +315,9 @@ version, dans le respect de la licence MIT.
 - Les assistants IA partagent [AGENTS.md](AGENTS.md) et [docs/project/ai-memory.md](docs/project/ai-memory.md).
   Claude Code → [CLAUDE.md](CLAUDE.md) · Gemini CLI → [GEMINI.md](GEMINI.md) · Kiro → [.kiro/](.kiro/).
 
-**Vérifier un build** : les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v1.0.3`. SHA-256 :
-`c7e6e324696bd4fdd44316a82e796c15492c5a0c04825b6c53c81d9274705c35` (`mkw-together-v1.0.3-windows-x64.zip`) et
-`f879a4ac920ebd8fbfe5e45f5673a7b50a264811d5366a70a4e02ac95cf14d6f` (`-noavx2`), vérifiables avec
+**Vérifier un build** : les zips sont ceux que GitHub Actions a construits dans ce dépôt pour le tag `v1.0.4`. SHA-256 :
+`f38dc8e4d9f8ab2f93dac8f12ff33da49d86ed776f6b7b8f4fea75a44cbe4ed6` (`mkw-together-v1.0.4-windows-x64.zip`) et
+`7a62bce39cc3a89b4a9b3c3ab1ff82a3b86c5a5fdbfd7a2d8cd49f72a4ca25ca` (`-noavx2`), vérifiables avec
 `certutil -hashfile <zip> SHA256` et `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-remote-together`.
 `steam_api64.dll` est le fichier officiel de Valve, SHA-256
 `e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d`.
