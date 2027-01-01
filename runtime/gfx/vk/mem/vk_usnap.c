@@ -149,11 +149,23 @@ uint64_t vk_usnap_vbuf_max(void) {
     return (uint64_t)m;
 }
 
+// MKW_USNAP_DEDUP (default 1; "ab"; 0: every binding kept, as before, to measure): a range already in v is not added
+// again. A four-player race submission binds ~39,000 ranges that are ~3,200 regions, and every copy went through the
+// radix sort and the merge while the chunk threads waited for the snapshot (p2_join): the sort alone took 0.65 ms, 0.1
+// without the copies (Ryzen 5 5600X, 27/12/2026). The table holds where in v a range of that hash went last and is
+// checked against v itself, so nothing has to be cleared between submissions; a range it lost is only added twice.
+#define SEEN_BITS 12
 static void collect_add(RngVec *v, uint64_t addr, uint64_t size) {
+    static _Thread_local uint32_t seen[1 << SEEN_BITS];
+    static int mode = -1;
     if (!addr || !size) return;
+    if (mode < 0) mode = rt_knob("USNAP_DEDUP", "1");
+    uint64_t lo = addr & ~(uint64_t)(ALIGN - 1), hi = addr + (size < MAX_RANGE ? size : MAX_RANGE);
+    uint32_t *at = &seen[(lo / ALIGN ^ hi << 20) * 0x9E3779B97F4A7C15ull >> (64 - SEEN_BITS)];
+    if (*at < (uint32_t)v->n && v->r[*at].lo == lo && v->r[*at].hi == hi && RT_KNOB_ON(mode)) return;
     if (v->n == v->cap) v->r = grow(v->r, &v->cap, sizeof *v->r);
-    uint64_t n = size < MAX_RANGE ? size : MAX_RANGE;
-    v->r[v->n++] = (Rng){addr & ~(uint64_t)(ALIGN - 1), addr + n};
+    *at = (uint32_t)v->n;
+    v->r[v->n++] = (Rng){lo, hi};
 }
 
 // Only vertex buffers in CPU_UNCACHED pools (the game's per-frame ring: 0.3 MiB of vertex ranges a frame) go into the
@@ -339,7 +351,7 @@ static void cmp_note(uint64_t lo, uint64_t n, const uint8_t *took) {
 // from the start of the submission's replay). The sorted ranges are cut where no range overlaps the cut, so each slice
 // merges alone; offsets are summed in slice order after, so the regions are the serial merge's.
 #define SLICES 16
-#define SLICE_MIN 1024   // ranges a slice takes at least
+#define SLICE_MIN 256   // ranges a slice takes at least (1024 while the copies of a range were kept)
 typedef struct { int from, to, n, cap; Reg *reg; uint64_t bytes, refused, inflight, base; } Slice;
 static Slice SL[SLICES];
 
@@ -466,6 +478,7 @@ static void p2_main(void *arg) {
     for (;;) {
         while (P2.state != 1) plat_cond_wait(&P2.cv, &P2.lock);
         plat_mutex_unlock(&P2.lock);
+        vk_place_helper();
         int ok = snap_full(P2.handles, P2.n, P2.fence, NULL);
         plat_mutex_lock(&P2.lock);
         P2.ok = ok;

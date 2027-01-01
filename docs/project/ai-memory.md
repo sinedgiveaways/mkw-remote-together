@@ -772,6 +772,19 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   montre l'absence de régression, pas le chemin corrigé. On attend SilverSplinter (exécutable de la PR #74 donné sur
   #73). Journaux analysés supprimés de `mkw-data` et `orbitals-data`.
 
+## Reprise de l'amont v0.1.29 (30/12/2026, Kiro, branche `perf/upstream-0.1.29`)
+
+- Le mainteneur : « facile + gros gain à 4 joueurs ». Aucun des 100 commits de la v0.1.29 n'était chez nous ; 51
+  passent sans conflit à la suite, 49 non, surtout faute des 153 commits de la v0.1.28 non repris (pas de notre code).
+- Repris (`cherry-pick -x`) : #1421, #1420, #1411 (marques de pages : change `recomp/` et `runtime/cpu`, donc le code
+  du jeu est régénéré à la mise à jour), #1427, #1428, #1463, #1417 (test réduit à `share_lines`), #1424 (`glyphs.c`
+  de l'amont sans `input_pointer_map`, absent ici), #1419 (une ligne `vk_place_helper()`).
+- **Pas repris** : #1409 (dessin en morceaux avec un upscaler, −6,8 ms à 4 joueurs) : il demande d'abord une dizaine
+  de fonctions de l'amont que nous n'avons pas dans `vk_temporal.c` (XeSS, VRS, FXAA, 3D stéréo, `split_dispatch` de
+  #1413, biais de mip, phases de jitter) et, dans `vk_exec_par.c`, `vk_exec_queues_set`, `vk_exec_draw_upd_seed`,
+  `vk_st_planned`. #1461 : demande la chaîne des correctifs d'écran large (`ui_whole_view`, #718, #1460). Profil
+  d'entraînement (#1412) : partie Linux seulement, inutile pour nos zips Windows.
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

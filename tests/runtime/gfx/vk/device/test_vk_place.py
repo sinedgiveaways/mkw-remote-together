@@ -8,6 +8,8 @@ on model CPUs (cores, L3 groups, fast and slow processors) that print each affin
   hybrid CPU (#1125: 13.7 frames over 100 ms a minute on a P-core, 88 on an E-core, 0.21 without the placement).
 - MKW_FAST_CORES (Linux, a hybrid CPU with 8 fast processors to spare): the frame's threads on the fast cores.
 - MKW_SUBMIT_APART: "vk submit" and "vk present" with the frame's threads, not on the replay's processor (aff2).
+- MKW_HELPERS_APART: a thread that works beside the replay thread moves itself to the frame's processors before its first
+  job, once, and to the replay's processor with 0 (as it inherited it, 27/12/2026); nowhere while nothing is pinned.
 - MKW_REPLAY_L3 (an L3 of 4 cores or more and 4 or more outside it): one recording chunk thread on each core of the
   replay's L3 from the last down, one on the replay core's sibling, the rest of the chunks and the process outside it.
 - MKW_CHAIN_FAST (off by default, #1081): the frame's chain on the fast cores, the rest off the low-power E-cores.
@@ -122,6 +124,8 @@ int main(int argc, char **argv) {
     snprintf(more, sizeof more, "sp%s", have);
     have = more;         // the submit and present threads start
     vk_replay_place();
+    printf("--\n");
+    vk_place_helper(), vk_place_helper();   // two jobs of a helper (this thread, "replay" to the stub)
     return 0;
 }
 """
@@ -164,10 +168,13 @@ def exe(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return srccut.build(tmp_path_factory.mktemp("place"), HARNESS, {"place.inc": cut})
 
 
+helper: list[list[str]] = []  # what the helper thread did in each run
+
+
 def run(exe: Path, cores: str, l3: str = "", fast: str = "0", slow: str = "0", nt: int = 0, have: str = "",
         self_fails: int = 0, **knobs: str) -> list[list[str]]:
-    """The affinity calls of the first placement, of a second with nothing changed, and of a third once "vk submit"
-    and "vk present" exist. MKW_REPLAY_PRIO is off unless asked for ("default": left unset)."""
+    """The affinity calls of the first placement, of a second with nothing changed, of a third once "vk submit" and
+    "vk present" exist, and (run_helper) of a helper's two jobs. MKW_REPLAY_PRIO is off unless asked for ("default": left unset)."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("MKW_")}
     knobs = {"REPLAY_PRIO": "0"} | knobs
     if knobs["REPLAY_PRIO"] == "default":
@@ -178,7 +185,9 @@ def run(exe: Path, cores: str, l3: str = "", fast: str = "0", slow: str = "0", n
         capture_output=True, text=True, timeout=30, env=env,
     )
     assert r.returncode == 0, r.stderr
-    return [part.strip().splitlines() for part in r.stdout.split("--\n")]
+    parts = [part.strip().splitlines() for part in r.stdout.split("--\n")]
+    helper.append(parts.pop())
+    return parts
 
 
 def test_replay_core_alone_and_its_sibling_found_by_core(exe: Path) -> None:
@@ -200,6 +209,20 @@ def test_six_core_smt_replay_core_by_default_on_linux_only(exe: Path) -> None:
 
 def test_submit_apart_off_keeps_them_on_the_replay_processor(exe: Path) -> None:
     assert run(exe, SMT6, REPLAY_CORE="1", SUBMIT_APART="0")[2] == ["submit 20", "present 20"]
+
+
+def test_a_helper_moves_itself_once_off_the_replay_processor(exe: Path) -> None:
+    run(exe, SMT6, REPLAY_CORE="1")
+    assert helper[-1] == [f"replay {bits(range(0, 5), range(6, 11))}"]
+    run(exe, SMT6, REPLAY_CORE="1", HELPERS_APART="0")
+    assert helper[-1] == ["replay 20"]
+
+
+def test_a_helper_stays_put_when_nothing_is_pinned(exe: Path) -> None:
+    run(exe, PLAIN6)
+    assert helper[-1] == []
+    run(exe, SMT6, REPLAY_CORE="1", self_fails=1)
+    assert helper[-1] == []
 
 
 def test_no_smt_no_replay_core(exe: Path) -> None:
