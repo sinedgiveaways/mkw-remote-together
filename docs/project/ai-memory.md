@@ -562,6 +562,10 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 - Demande du mainteneur : les reprises de v0.1.29 (PR #75) et la correction Wine de #73 (PR #74, fusionnée sans
   réponse du joueur, elle ne change rien sous Windows). #1411 change le code du jeu : l'installation le régénère.
+- Build de test `mkw-test-7f729fd` essayée par le mainteneur (01/01/2027) : mise à jour, courses en solo et à 4,
+  clavier ↔ manette, navigateur, LAN, noms : « aucun problème » (60 i/s). PR #76 (notes), tag `v1.0.3` sur `4c13fdd8`,
+  run Release 53068042930, brouillon publié (`latest`). SHA-256 : `c7e6e324…` (zip) et `f879a4ac…` (`-noavx2`).
+  En passant : le contrôle de documentation exige `roadmap.toml` revu depuis moins de 7 jours (daté du 01/01/2027).
 
 ## Version 1.0.2 publiée (29/12/2026)
 
