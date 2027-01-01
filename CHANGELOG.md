@@ -26,8 +26,9 @@ screen.
 
 ### Tested
 
-- Played by the owner on Windows (31/12/2026): a four-player split-screen race, as smooth as with 1.0.2 on a PC that
-  already holds 60 fps there; a start with the Wine fix on Windows, unchanged.
+- Played by the owner on Windows from a test build of this version (01/01/2027): the update made the game code again;
+  races alone and in split screen, of four players too, at 60 fps as with 1.0.2 (a PC that already held 60 there);
+  going from the keyboard to the controller; the browser stream, LAN play and the profile names.
 - Checked by tests: the changed pieces (the helpers' place, the recording chunks, the icon sheet, the 3D lines, no
   function Wine lacks among the imports).
 - Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
