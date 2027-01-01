@@ -794,6 +794,17 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   `vk_st_planned`. #1461 : demande la chaîne des correctifs d'écran large (`ui_whole_view`, #718, #1460). Profil
   d'entraînement (#1412) : partie Linux seulement, inutile pour nos zips Windows.
 
+## Reprise de l'amont v0.1.30 (01/01/2027, Kiro, branche `perf/upstream-0.1.30`)
+
+- 79 commits, aucun chez nous ; 23 sans conflit, 54 en conflit. Étape 1 (choix du mainteneur) : les 14 sans conflit
+  utiles, `cherry-pick -x` : #1515 #1505 (son), #1495 #1490 #1489 #1492 (−0,1 à −0,6 ms chacun), #1496 (rumble sans
+  attente), #1481 (attentes du répartiteur : change `recomp/patches-mkw-180/190.txt`, tables de patchs régénérées à
+  la mise à jour), #1482 #1485 #1519 (peu de processeurs), #1494 #1475 #1498 (corrections).
+- Piège : #1496 s'appliquait sans conflit mais ne compilait pas (`force_send`, les effets de gâchettes DualSense de
+  l'amont, absents ici) : remplacé par 0. Vérifier la compilation de chaque reprise, pas seulement l'absence de conflit.
+- Déjà chez nous : #1473 (Wine) = notre #74. Laissés : le 1.9.0 au-dessus de 60 i/s, 8-16 pilotes, diagnostics. Étape 2
+  possible : #1484, #1483, #1514, #1518, #1542 (en conflit).
+
 ## Transmettre une découverte
 
 Garder ici un résumé court et un lien vers la preuve ou la documentation détaillée. Ajouter une entrée

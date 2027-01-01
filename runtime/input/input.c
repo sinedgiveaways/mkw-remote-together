@@ -865,7 +865,7 @@ static void snap_publish_locked(uint64_t want) {
     memcpy(rq, rumble_q, sizeof rq);
     memset(rumble_q, 0, sizeof rumble_q);
     rumble_waiting = 0;
-    int sending = force_send;
+    int sending = 0;   // MKW Together: no DualSense trigger effects here (upstream sends them with force_send)
     for (int p = 0; p < INPUT_MAX_PLAYERS; p++) sending |= rq[p].pending;
     snap_sending = sending != 0;
     memcpy(snap, out, sizeof snap);
