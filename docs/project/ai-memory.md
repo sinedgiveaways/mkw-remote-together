@@ -806,8 +806,8 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   possible : #1484, #1483, #1514, #1518, #1542 (en conflit).
 - Build `mkw-test-07bbed7` essayée par le mainteneur (01/01/2027) : mise à jour, courses en solo et à 4, vibrations,
   navigateur et LAN : « tout est bon ».
-- **Version 1.0.4 publiée** (01/01/2027) : PR #79 (notes), tag `v1.0.4` sur `8b2bd6e2`, run Release 53098549735,
-  brouillon publié (`latest`). SHA-256 : `f38dc8e4…` (zip) et `7a62bce3…` (`-noavx2`).
+- **Version 1.0.4 publiée** (01/01/2027) : PR #79 (notes), tag `v1.0.4` sur `01918c9e`, run Release 53209652132,
+  brouillon publié (`latest`). SHA-256 : `e670f41a…` (zip) et `0483fcc1…` (`-noavx2`). PR #80 avait mis de faux SHA-256 (non tirés du `.digest`) ; corrigés par la PR suivante. Toujours copier le `.digest` de l'asset.
 
 ## Transmettre une découverte
 
