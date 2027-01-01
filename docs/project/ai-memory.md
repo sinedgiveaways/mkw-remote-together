@@ -38,8 +38,8 @@ ce dépôt dans les dépôts autorisés de sa connexion GitHub.
   (`gh release download` échoue dans certains environnements).
 - Supprimer quand plus aucune piste ouverte n'en a besoin :
   `gh api -X DELETE repos/sinedgiveaways/Together-analysis/releases/assets/<id>`.
-- **Avant** : release `analysis-data` de `sinedgiveaways/mkw-analysis`. Ses fichiers y restent tant qu'ils ne sont pas
-  copiés ou supprimés (mêmes commandes avec `mkw-analysis` et `analysis-data`).
+- **Avant** : release `analysis-data` de `sinedgiveaways/mkw-analysis`. **Supprimé par le mainteneur le 02/01/2027** (« rien d'important dedans ») : les entrées qui le citent parlent d'un dépôt qui n'existe plus. Le mainteneur
+  redéposera `exefs.7z` (1.9.0) dans `mkw-data` quand une analyse du code en aura besoin.
 - **Builds de test** (étape 2, 28/12/2026, jeton `TEST_BUILDS_TOKEN` mis par le mainteneur, Contents lecture/écriture
   sur `Together-analysis` seul) : releases `mkw-test-<commit>` de `Together-analysis` (`publish-test.yml`
   `TEST_PREFIX`, repère `test-builds/mkw-latest.txt`, les 5 derniers de MKW gardés, jamais ceux des autres jeux) ;
@@ -628,7 +628,7 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 
 ## Les fonctions qui figent le jeu, dans l'exécutable 1.9.0 (26/12/2026, Kiro, option B du mainteneur)
 
-- `exefs.7z` du mainteneur (1.9.0, build id `f5d2aabbe31e639e`) sur `mkw-analysis`, **gardé** pour les analyses suivantes (le mainteneur) ; `bindb.py` (8 s), `q.py`,
+- `exefs.7z` du mainteneur (1.9.0, build id `f5d2aabbe31e639e`) sur `mkw-analysis` (supprimé le 02/01/2027 ; le mainteneur le redépose dans `mkw-data` au besoin) ; `bindb.py` (8 s), `q.py`,
   `disasm.py` (pas de Ghidra ici). Rapport du joueur : entrée précédente.
 - **Les plus longs arrêts en course (1,2 à 1,7 s, images 24189, 25016, 38267) sont des « none »** : aucun thread dans
   le code du jeu, tous attendent (le runtime, un appel hôte : disque, son, synchronisation), avec un replay de 7 à 9 ms
