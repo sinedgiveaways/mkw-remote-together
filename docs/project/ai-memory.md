@@ -804,6 +804,8 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   l'amont, absents ici) : remplacé par 0. Vérifier la compilation de chaque reprise, pas seulement l'absence de conflit.
 - Déjà chez nous : #1473 (Wine) = notre #74. Laissés : le 1.9.0 au-dessus de 60 i/s, 8-16 pilotes, diagnostics. Étape 2
   possible : #1484, #1483, #1514, #1518, #1542 (en conflit).
+- Build `mkw-test-07bbed7` essayée par le mainteneur (01/01/2027) : mise à jour, courses en solo et à 4, vibrations,
+  navigateur et LAN : « tout est bon ».
 
 ## Transmettre une découverte
 
