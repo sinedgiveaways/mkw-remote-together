@@ -558,6 +558,11 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
 - Le mainteneur a choisi « 1.0 » plutôt que « 0.16 » ; `update.py version_key` lit `v1.0` comme (1, 0, 0) : 0.15 la
   propose.
 
+## Version 1.0.3 (31/12/2026, Kiro, branche `release/1.0.3`)
+
+- Demande du mainteneur : les reprises de v0.1.29 (PR #75) et la correction Wine de #73 (PR #74, fusionnée sans
+  réponse du joueur, elle ne change rien sous Windows). #1411 change le code du jeu : l'installation le régénère.
+
 ## Version 1.0.2 publiée (29/12/2026)
 
 - Demande du mainteneur, avec un remerciement dans les notes au joueur de RecompLauncher qui a trouvé la cause (sans

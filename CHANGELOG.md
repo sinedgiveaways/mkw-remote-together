@@ -4,6 +4,39 @@ Each version's section is that release's notes: `tools/build/notes.py` puts it i
 updating, known issues, reporting) for the GitHub release. A section has a summary paragraph, `### Changes` (each with
 its issue, #N), `### Tested` (what was run from the packages before publishing) and optionally `### Known issues`.
 
+## 1.0.3
+
+MKW Together 1.0.3: **races of 3 and 4 players take less processor time**, and fixes from mkw-recomp 0.1.29. The
+setup makes the game code again at this update, so it takes longer than usual. 1.0.2 offers the update on its start
+screen.
+
+### Changes
+
+- **Split screen of 3 or 4 players** (mkw-recomp 0.1.29): the drawing's helper threads run on the frame's cores and
+  no longer take the main drawing thread's (about 1.8 ms less a frame with 4 players there); the drawing is shared
+  better on processors with 12 threads; the data the draws share is copied once; the game's code takes about 5 % less
+  time in its threads. Where the processor is not the limit the frame rate does not change.
+- **No hitch when you go from the keyboard to the controller** or back (about 50 ms before).
+- **Textures** are decoded with less graphics card time as a course loads.
+- **Quality at 2160 lines** draws the scene at 2560x1440, as asked, not 2793x1571.
+- The transient buffers of the draws use coherent memory, which may fix the dark square under the kart on some
+  Intel graphics; the benchmark no longer stops at the kart select.
+- **Linux (Wine or Proton)**: the game no longer closes at start. We only release for Windows; this one was a small
+  fix.
+
+### Tested
+
+- Played by the owner on Windows (31/12/2026): a four-player split-screen race, as smooth as with 1.0.2 on a PC that
+  already holds 60 fps there; a start with the Wine fix on Windows, unchanged.
+- Checked by tests: the changed pieces (the helpers' place, the recording chunks, the icon sheet, the 3D lines, no
+  function Wine lacks among the imports).
+- Checked by the CI: the Linux, AArch64 and Windows builds, and the tests on Linux and Windows.
+
+### Known issues
+
+- As in 1.0.2: a name changed in F1 may need a restart of the game before a race shows it; with two players each
+  friend's own view in the browser is 8:9.
+
 ## 1.0.2
 
 MKW Together 1.0.2: **your name shows in races when you play from RecompLauncher**. Every player was "Player" there,
