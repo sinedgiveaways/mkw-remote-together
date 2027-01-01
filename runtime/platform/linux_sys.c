@@ -181,8 +181,11 @@ int plat_stderr_path(char *out, size_t cap) {
 // since the process ends without the atexit handler that would write them. Absent (NULL) in every other build.
 extern int __llvm_profile_write_file(void) __attribute__((weak));
 
+void vk_exit_idle(void) __attribute__((weak));   // vk_device.c; not in the probes' and tests' programs
+
 void plat_exit(int code) {
     wheel_ffb_shutdown();   // a racing wheel's forces stop before _exit (no atexit runs): wheel_ffb.c
+    if (code != 70 && code != 71 && vk_exit_idle) vk_exit_idle();   // not after a fatal error or a crash: vk_device.c
     if (__llvm_profile_write_file) __llvm_profile_write_file();
     fflush(stdout);
     fflush(stderr);
