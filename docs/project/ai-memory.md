@@ -780,6 +780,10 @@ Statut : **propositions à traiter / valider avec le mainteneur**, aucun code mo
   ligne de placement (`vk: the replay thread alone...`) : sur son processeur le placement ne se fait pas, donc ce test
   montre l'absence de régression, pas le chemin corrigé. On attend SilverSplinter (exécutable de la PR #74 donné sur
   #73). Journaux analysés supprimés de `mkw-data` et `orbitals-data`.
+- 02/01/2027 (joueur, sur Orbitals #255) : MKW 1.0.3 **se lance sous Wine**, mais à très peu d'images par seconde sur
+  sa RX 9070 XT ; un ami sous CachyOS avec une RTX 5070 joue sans problème. Diagnostics des deux demandés (suite dans
+  la mémoire d'Orbitals, #255). **Décision du mainteneur** : ne pas fermer les issues de SilverSplinter (#73 ici, #255
+  d'Orbitals), « il va souvent nous répondre » ; l'échéance du 02/01/2027 annoncée ne s'applique plus.
 
 ## Reprise de l'amont v0.1.29 (30/12/2026, Kiro, branche `perf/upstream-0.1.29`)
 
